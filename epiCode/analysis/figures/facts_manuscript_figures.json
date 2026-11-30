@@ -1,0 +1,141 @@
+{
+  "fig1B_percent_methylated": {
+    "0.7": {
+      "d6_un": 18.86,
+      "d6_cr": 41.7,
+      "d35_un": 19.69,
+      "d35_cr": 58.71
+    },
+    "0.995": {
+      "d6_un": 9.81,
+      "d6_cr": 20.7,
+      "d35_un": 11.91,
+      "d35_cr": 33.95
+    }
+  },
+  "fig2B_accuracy": {
+    "Day 6 \u00b7 0.7": {
+      "GLM": 93.83,
+      "Tree": 89.95,
+      "RF": 92.95,
+      "GBM": 94.18,
+      "NN": 91.89,
+      "Sparse GLM": 93.83
+    },
+    "Day 6 \u00b7 0.995": {
+      "GLM": 91.84,
+      "Tree": 87.06,
+      "RF": 92.02,
+      "GBM": 90.96,
+      "NN": 92.55,
+      "Sparse GLM": 90.6
+    },
+    "Day 35 \u00b7 0.7": {
+      "GLM": 98.02,
+      "Tree": 92.08,
+      "RF": 97.03,
+      "GBM": 95.05,
+      "NN": 97.03,
+      "Sparse GLM": 98.02
+    },
+    "Day 35 \u00b7 0.995": {
+      "GLM": 97.03,
+      "Tree": 93.07,
+      "RF": 98.02,
+      "GBM": 96.04,
+      "NN": 98.02,
+      "Sparse GLM": 95.05
+    }
+  },
+  "fig2C_sparse_kept_cpgs": 62,
+  "fig3C": {
+    "emseq": {
+      "unedited": 4.9,
+      "CRISPRoff": 62.7,
+      "ZFPoff": 66.0
+    },
+    "ont_core": {
+      "unedited": 5.951474268305952,
+      "CRISPRoff": 55.64956515876761
+    },
+    "ont_full": {
+      "unedited": 19.68634819686348,
+      "CRISPRoff": 58.707626169898354
+    },
+    "core_range": [
+      20,
+      110
+    ]
+  },
+  "fig4": {
+    "n_significant_high_vs_low": 117,
+    "auc": {
+      "HIGH\nvs LOW": [
+        0.921,
+        0.921
+      ],
+      "HIGH\nvs mock": [
+        0.952,
+        0.954
+      ],
+      "LOW\nvs mock": [
+        0.516,
+        0.491
+      ]
+    },
+    "percent_methylated": {
+      "low": 9.22,
+      "high": 29.37,
+      "mock": 7.41
+    }
+  },
+  "fig4E_cross_system_r": 0.8193,
+  "fig5A_footprint": {
+    "cpgs_inside": [
+      74,
+      75,
+      76,
+      77
+    ],
+    "rel_inside": [
+      39,
+      44,
+      47,
+      55
+    ],
+    "gain_inside_pp": [
+      3.0,
+      1.7,
+      2.4,
+      1.5
+    ],
+    "gain_neighbours_pp_median": 23.3,
+    "fold": 11.37
+  },
+  "fig5D_pyrimidine_vs_purine": {
+    "median_pp": {
+      "C": 7.9,
+      "T": 12.5,
+      "A": 13.9,
+      "G": 10.4
+    },
+    "pyrimidine_median_pp": 10.3,
+    "purine_median_pp": 10.9,
+    "mannwhitney_p": 0.7264,
+    "reading": "the DNMT3A +2 pyrimidine preference (mechanism M2) is NOT supported by this dataset; reported as a negative result"
+  },
+  "fig5D_plus2_median_gain_pp": {
+    "C": 7.9,
+    "T": 12.5,
+    "A": 13.9,
+    "G": 10.4
+  },
+  "fig6_panels": [
+    "regulatory_v1/a2_donors.png",
+    "summary_v2/v11_region_means_vs_expression.png",
+    "regulatory_v1/f1_layer_ranking.png",
+    "regulatory_v1/d3_scan_methylation.png",
+    "regulatory_v1/f5_predicted_vs_measured.png",
+    "summary_v3_models/m7_predictions_for_edited_cells.png"
+  ]
+}

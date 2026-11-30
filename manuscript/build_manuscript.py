@@ -23,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FONTS = HERE / "fonts"
 FIGDIR = HERE.parent / "epiCode/analysis/figures"
+def F(name): return str(FIGDIR / name)
 COMETH = FIGDIR / "facts_comethylation.json"
 STEM = "epicme_cd55_manuscript"
 DOC_FONT = "Red Hat Text"    # PDF and DOCX
@@ -78,7 +79,7 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Two results follow from reading single molecules rather than averages. First, the "
             f"differential signal is positional: it peaks 58–84 bp downstream of the transcription "
             "start site, immediately beyond a measured protection footprint in which the four CpGs "
-            "under the protospacer and PAM gain threefold less methylation than their neighbours. "
+            "under the protospacer and PAM gain about elevenfold less methylation than their neighbours. "
             "Second, methylation state is coupled along one molecule only at short range — the "
             "distance-dependent correlation halves within "
             f"{min(halfs):.0f}–{max(halfs):.0f} bp and is gone by about 1 kb — while correlation "
@@ -156,6 +157,17 @@ def content(cm: dict) -> list[tuple]:
     a(("note", "The two timepoints come from two different donors, so time since electroporation "
                "and donor identity are confounded in this design, and no statement about kinetics "
                "can be made from the comparison alone."))
+    a(("fig", F("fig1_tcells.png"),
+       "Figure 1. CRISPRoff writes a positionally structured methylation pattern across the CD55 "
+       "region of interest in primary human T cells. (A) The sequenced region in genomic "
+       "coordinates: all 137 CpGs, the published KLF/CACCC elements, and the editor target with its "
+       "verified PAM. (B) Share of CpG x molecule positions carrying a confident methylated call, "
+       "per group, at both calling thresholds. A floor estimate, not a per-site frequency. (C) The "
+       "same data at native resolution, one point per CpG, never binned. (D) One row per sequenced "
+       "molecule, sorted by methylation density; black is a confident methylated call and white is "
+       "no call, which is not the same as unmethylated. (E, F) The per-molecule methylation load, "
+       "which distinguishes graded methylation on every molecule from switch-like methylation on a "
+       "subset."))
 
     a(("h3", "The 137-CpG profile of a single DNA molecule identifies that molecule as edited or "
               "unedited, and the mark is coupled along the molecule only at short range"))
@@ -168,15 +180,27 @@ def content(cm: dict) -> list[tuple]:
             "condition of a molecule from its methylation profile alone (Fig 2A)."))
     a(("p", "The result is shown in Fig 2B and demonstrates that single molecules are separable. "
             "Every model exceeded the 50% chance level at both timepoints and both calling "
-            "thresholds. At Day 6 and the strict threshold, three unrelated families — random "
-            "forest, gradient boosting, and L1-penalised logistic regression — each reached 100% on "
-            "a held-out set of approximately 270 molecules, with the neural network the one laggard "
-            "at 96.67%. At Day 35, where the held-out sets were far smaller (approximately 39 and "
-            "84 molecules), the L1-penalised logistic regression was the strongest consistent "
-            "performer at 94.87% and 98.81%. The convergence of tree ensembles and a sparse linear "
-            "model on the same answer is more informative than any single accuracy, because it is "
-            "harder for three unrelated algorithms to overfit a small dataset in the same way than "
-            "for one flexible model to do so alone."))
+            "thresholds. At Day 6, where balancing leaves 564 molecules in the held-out set, "
+            "accuracies ran from 87.1% (a single decision tree) to 94.2% (gradient boosting), with "
+            "the L1-penalised logistic regression at 90.6% and 93.7% at the two thresholds. At "
+            "Day 35 the held-out set is only 101 molecules and every model scored higher, 92.1% to "
+            "98.0% — a difference we read as the smaller sample flattering the estimate rather than "
+            "as better separability. The convergence of tree ensembles and a sparse linear model on "
+            "the same answer is more informative than any single accuracy, because it is harder for "
+            "unrelated algorithms to overfit a dataset in the same way than for one flexible model "
+            "to do so alone."))
+    a(("p", "The sparse model also says where the information is. Its L1 penalty discards 75 of the "
+            "137 CpGs outright, and the 62 it keeps are not spread evenly: the largest coefficients "
+            "sit within roughly 500 bp of the transcription start site, around and just beyond the "
+            "editor footprint (Fig 2C)."))
+    a(("fig", F("fig2_singlemolecule.png"),
+       "Figure 2A-C. A single molecule's methylation profile identifies it as edited or unedited. "
+       "(A) Each sequenced molecule is one observation with 137 binary features; classes are "
+       "balanced by downsampling before a 75/25 split, so chance accuracy is 50%. (B) Held-out test "
+       "accuracy for six model families at two timepoints and two calling thresholds, with the "
+       "balanced test-set size given per series. (C) Coefficients retained by the L1-penalised "
+       "logistic regression, placed at each CpG's genomic position; grey band marks the editor "
+       "footprint."))
     a(("p", "Having established that a molecule can be classified, we next set out to determine how "
             "far along one molecule the methylation state stays correlated. To that end, we "
             "computed the correlation between every pair of CpGs across molecules within a group, "
@@ -232,7 +256,7 @@ def content(cm: dict) -> list[tuple]:
             "ZFPoff. Non-CpG methylation stayed between 0.02% and 0.22% in every library, "
             "confirming that conversion was clean."))
     a(("p", "Having established agreement in direction, we next compared the two platforms "
-            "quantitatively on the same material (Fig 3D). For CRISPRoff the two methods converge: "
+            "quantitatively on the same material (Fig 3C). For CRISPRoff the two methods converge: "
             "62.7% by EM-seq against 58.7% by nanopore, within about four percentage points despite "
             "entirely different conversion chemistry, sequencing platform and calling procedure. "
             "For the control they diverge: 4.9% against 19.7%. The divergence is explained by the "
@@ -242,6 +266,20 @@ def content(cm: dict) -> list[tuple]:
             "also accounts for the smaller apparent effect size in the nanopore data (+39.0 "
             "percentage points) than in EM-seq (+57.8), which reflects an inflated control baseline "
             "rather than a weaker editor."))
+    a(("p", "A second explanation turned out to matter more than the filter, and it is simply that "
+            "the two assays do not cover the same CpGs. The EM-seq amplicon spans CpG 20 to CpG 110 "
+            "of the 137-CpG window, and the flanks it omits carry high background methylation in "
+            "every condition. Restricting the nanopore window to those same CpGs moves the control "
+            "from 19.7% to 6.0%, against 4.9% by EM-seq, and the edited condition from 58.7% to "
+            "55.6%, against 62.7% (Fig 3C). On matched CpGs the two chemistries therefore agree "
+            "within about one percentage point in the control and seven in the edited condition, "
+            "and the apparent disagreement was mostly a coverage artefact rather than a calling one."))
+    a(("fig", F("fig3_emseq.png"),
+       "Figure 3. An orthogonal chemistry on the same donor and day. (A) Coverage-weighted CpG "
+       "methylation by EM-seq across all 91 amplicon positions, for the non-targeting control and "
+       "the two editors. (B) Per-position Fisher exact tests with Benjamini-Hochberg correction at "
+       "5% FDR. (C) The two platforms side by side, with the nanopore window shown both in full and "
+       "restricted to the CpGs the amplicon actually covers."))
     a(("p", "We also attempted to compare the two platforms position by position, by interpolating "
             "both difference profiles onto a shared relative-position axis. That comparison failed: "
             "Pearson r = −0.008 (p = 0.94) and Spearman rho = −0.123 (p = 0.24). We report this as "
@@ -290,6 +328,19 @@ def content(cm: dict) -> list[tuple]:
     a(("note", "Methylation and surface protein were measured on different cells from the same "
                "gate, so the inverse relationship between them follows from the sorting logic and "
                "the canonical model, not from a paired single-cell readout."))
+    a(("fig", F("fig4_k562.png"),
+       "Figure 4. Sorted K562 fractions after ZFPoff. (A) The design: the two fractions are taken "
+       "on the same day after the same procedure and differ only in the sort gate, which is why "
+       "they, and not the Day 2 mock, carry the comparison. (B) Methylated fraction at each of the "
+       "137 CpGs. (C) Every molecule, sorted by methylation density. (D) Per-CpG significance "
+       "between the fractions, Fisher exact with Benjamini-Hochberg correction. (E) Cross-validated "
+       "AUC for each group pair; the near-chance LOW against mock comparison is shown rather than "
+       "omitted."))
+    a(("fig", F("fig4e_cross_system.png"),
+       "Figure 4F. The per-CpG difference between the K562 fractions against the per-CpG difference "
+       "from the independent T-cell dataset, all 137 positions. The same positions move, in the "
+       "same relative order, in a different cell type, with a different editor, and with a "
+       "different definition of the two groups compared."))
 
     a(("h3", "The differential signal is positioned relative to a measured editor footprint and "
               "over occupied transcription-factor sites"))
@@ -307,10 +358,11 @@ def content(cm: dict) -> list[tuple]:
             "strand and its PAM is the CGG at chr1:207,321,733–207,321,735 (+55 to +57), both read "
             "directly from the reference, so the occupied footprint spans +35 to +57."))
     a(("p", "Four CpGs fall inside that footprint — CpG_74, CpG_75, CpG_76 and CpG_77, at +39, +44, "
-            "+47 and +55, the last being the PAM's own cytosine — and these four gained only 15 to "
-            "26 percentage points of methylation, against 50 to 85 percentage points in their "
-            "immediate neighbours. The dip is roughly threefold, it reproduces independently at "
-            "Day 6, and the peak resumes at +58, one base pair after the PAM ends. This is the "
+            "+47 and +55, the last being the PAM's own cytosine. Measured on the Day 6 T-cell "
+            "comparison at the strict threshold, these four gained 1.5 to 3.0 percentage points of "
+            "methylation, against a median of 23.3 percentage points across their neighbours in the "
+            "surrounding 240 bp — about an elevenfold difference (Fig 5A). The peak resumes at +58, "
+            "one base pair after the PAM ends. This is the "
             "signature predicted for dCas9–DNMT3A fusions: the 20–30 bp held by dCas9 and its "
             "R-loop stay comparatively unmethylated, while the tethered catalytic module acts on "
             "the nearest accessible DNA beyond that footprint [verify: Stepper et al., 2017; Vojta "
@@ -341,6 +393,25 @@ def content(cm: dict) -> list[tuple]:
             "reporter and ChIP work in other cell types (An et al., 2024) — an absence of evidence "
             "that reflects which factors have been profiled in which cells, not an absence of "
             "binding."))
+    a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "
+            "pyrimidine immediately 3' of its target CpG, which predicts that CpGs with C or T at "
+            "position +2 should gain more methylation than those with A or G. Annotating all 137 "
+            "CpGs with their flanking base from the reference and grouping the Day 6 gain "
+            "accordingly gives medians of 10.3 percentage points for pyrimidines against 10.9 for "
+            "purines (Mann-Whitney p = 0.73) — no detectable preference (Fig 5D). We report this as "
+            "a negative result. It does not refute the enzymology, which was measured in defined "
+            "systems; it says that at this locus, at this depth, flanking base identity is not a "
+            "visible determinant of where the editor writes."))
+    a(("fig", F("fig5_position.png"),
+       "Figure 5. The differential signal against the editor's own geometry. (A) Methylation gained "
+       "between unedited and CRISPRoff T cells at Day 6, per CpG, across the region around the "
+       "target; the four CpGs under the protospacer and PAM are marked in blue. (B) The same "
+       "quantity re-plotted against distance from the 3' end of the PAM rather than from the "
+       "transcription start site. (C) Per-CpG significance between the sorted K562 fractions, with "
+       "the ENCODE K562 CTCF and NRF1 intervals drawn over it; these occupancy data come from an "
+       "unsorted, unedited population and are provisional pending re-derivation from the primary "
+       "track files. (D) Methylation gained grouped by the base immediately 3' of each CpG, testing "
+       "the reported DNMT3A flanking preference."))
     a(("p", "Taken together, these data demonstrate that the shape of the written methylation "
             "profile is predictable from two things known before the experiment: the physical "
             "footprint of the editor, and which proteins occupy the DNA. They support a testable "
@@ -374,6 +445,14 @@ def content(cm: dict) -> list[tuple]:
             "of interest (+0.68) and H3K36me3 over the gene body (+0.67), with methylation over the "
             "region at −0.53 (Fig 6C). An unbiased positional scan placed the most informative "
             "interval at −0.5 to −1.5 kb from the transcription start site."))
+    a(("fig", F("fig6_expression.png"),
+       "Figure 6. In unedited human samples, methylation over this region tracks CD55 expression "
+       "within a donor and is outranked by H3K27ac. Panels are the same-donor analyses from the "
+       "companion cd55-multiomics pipeline: (A) the 46 ENCODE samples across 19 donors, (B) region "
+       "methylation against relative CD55 expression, (C) 139 single features ranked with the "
+       "false-discovery threshold marked, (D) the unbiased positional scan, (E) predicted against "
+       "measured expression with the donor held out, and (F) where the edited cells fall relative "
+       "to the natural range."))
     a(("p", "Taken together, these data demonstrate that methylation over the <i>CD55</i> region is "
             "a genuine but secondary correlate of expression in unedited human cells, that it is "
             "best read as a regional mean rather than per CpG at this sample size, and that the "
@@ -384,7 +463,7 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "The result we consider most useful is not that targeted methylation works, which was "
             "established when CRISPRoff was described, but that reading it per molecule turns a "
             "silencing experiment into a measurement of where a tool acts and how far its mark "
-            "travels on one chromosome. The four CpGs under the dCas9 footprint gain threefold less "
+            "travels on one chromosome. The four CpGs under the dCas9 footprint gain about elevenfold less "
             "methylation than their neighbours, and the peak resumes one base pair past the PAM. "
             "Read this way, part of the unevenness that looks like locus biology is the shadow of "
             "the editor, and because ZFPoff presents a different footprint on a different "
@@ -535,6 +614,25 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Analysis code and the interactive data pages are at github.com/MichalRozenwald "
             "(epicme.bio, cd55-multiomics, ml_epiCD55_model). Raw sequencing data will be deposited "
             "at [fill: SRA/GEO accession]."))
+
+    a(("h2", "Supplementary figures"))
+    a(("p", "Each main figure carries its legend directly beneath it. The panels below exist as "
+            "analysis output and are listed here for the record."))
+    for s in [
+        "S1. Threshold sensitivity: the per-CpG profile at 0.7 against 0.995 for each group "
+        "(K562 CD55-LOW r = 0.976, CD55-HIGH r = 0.906, mock r = 0.974).",
+        "S2. Coverage and molecule counts per group, timepoint and platform.",
+        "S3. Day 35 against Day 6 per-site reproducibility, with donor and timepoint annotated as "
+        "confounded; the unedited baseline correlates more tightly than the CRISPRoff response.",
+        "S4. The failed per-position cross-platform comparison on a relative-position axis "
+        "(r = -0.008, p = 0.94), shown as the negative result it is.",
+        "S5. The three region definitions - 31 bp window, 6,361 bp region of interest, 65,634 bp "
+        "gene - drawn to scale to show that they are not nested.",
+        "S6. DNA structure context: the alternating purine-pyrimidine tract containing the 31 bp "
+        "window, the (GC)9 length polymorphism rs145228184, and the ~84 kb convergent CTCF loop. "
+        "[decision needed: keep as supplementary, or hold for a separate paper]",
+    ]:
+        a(("task", s))
 
     a(("h2", "Open questions for co-authors"))
     a(("p", "Everything below is something this draft could not settle from the files on disk."))
