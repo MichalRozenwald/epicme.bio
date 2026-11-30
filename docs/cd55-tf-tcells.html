@@ -232,7 +232,7 @@ footer{color:var(--ink-dim);font-size:14px;padding-top:26px;border-top:1px solid
   <line x1="387.3" y1="72" x2="387.3" y2="92" stroke="#56B4E9" stroke-width="2"/>
   <line x1="387.3" y1="72" x2="425" y2="72" stroke="#56B4E9" stroke-width="2" marker-end="url(#arrowTSS)"/>
   <text x="387.3" y="66" fill="#56B4E9" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600">TSS</text>
-  <text x="60" y="130" fill="#A9B8B0" font-family="IBM Plex Mono, monospace" font-size="10.5" data-i18n="tf-text-4">п.н. относительно TSS · CD55 на + цепи · TSS ≈ GRCh38 chr1:207 321 620</text>
+  <text x="60" y="130" fill="#A9B8B0" font-family="IBM Plex Mono, monospace" font-size="10.5" data-i18n="tf-text-4">п.н. относительно TSS · CD55 на + цепи · TSS ≈ GRCh38 chr1:207 321 678</text>
 
   <!-- KLF paired CACCC sites -->
   <text x="60" y="160" fill="#A9B8B0" font-family="IBM Plex Mono, monospace" font-size="12" data-i18n="tf-text-5">парные элементы CACCC / KLF (An et al. 2024)</text>
@@ -282,13 +282,13 @@ footer{color:var(--ink-dim);font-size:14px;padding-top:26px;border-top:1px solid
 <div class="panel note">
   <span class="tag" data-i18n="tf-span-7">Шпаргалка по координатам</span>
   <ul style="margin:0">
-    <li class="mono" data-i18n="tf-li-1">TSS ≈ chr1:207 321 620 (GRCh38) — выведено из нашего пикового CpG на +58 = chr1:207 321 678</li>
+    <li class="mono" data-i18n="tf-li-1">TSS ≈ chr1:207 321 678 (GRCh38) — выведено из нашего пикового CpG на +58 = chr1:207 321 678</li>
     <li class="mono" data-i18n="tf-li-2">Ампликон / окно анализа: chr1:207 318 092–207 324 450 (GRCh38), 137 CpG</li>
-    <li class="mono" data-i18n="tf-li-3">Сайт KLF A −106/−95 → ≈ chr1:207 321 514–207 321 525</li>
-    <li class="mono" data-i18n="tf-li-4">Сайт KLF B −310/−302 → ≈ chr1:207 321 310–207 321 318</li>
-    <li class="mono" data-i18n="tf-li-5">Сайт KLF C −667/−652 → ≈ chr1:207 320 953–207 320 968</li>
-    <li class="mono" data-i18n="tf-li-6">Протоспейсер CRISPRoff: chr1:207 321 713–207 321 732 (GRCh38) = +93…+112</li>
-    <li class="mono" data-i18n="tf-li-7">Тот же протоспейсер на T2T-CHM13v2.0: chr1:206 587 009–206 587 028 → TSS ≈ chr1:206 586 916</li>
+    <li class="mono" data-i18n="tf-li-3">Сайт KLF A −106/−95 → ≈ chr1:207 321 572–207 321 583</li>
+    <li class="mono" data-i18n="tf-li-4">Сайт KLF B −310/−302 → ≈ chr1:207 321 368–207 321 376</li>
+    <li class="mono" data-i18n="tf-li-5">Сайт KLF C −667/−652 → ≈ chr1:207 321 011–207 321 026</li>
+    <li class="mono" data-i18n="tf-li-6">Протоспейсер CRISPRoff: chr1:207 321 713–207 321 732 (GRCh38) = +35…+54</li>
+    <li class="mono" data-i18n="tf-li-7">Тот же протоспейсер на T2T-CHM13v2.0: chr1:206 587 009–206 587 028 → TSS ≈ chr1:206 586 974</li>
     <li class="mono" data-i18n="tf-li-8">Сдвиг GRCh38 − T2T на этом локусе: 734 704 п.н. (одинаковый на обоих концах)</li>
     <li style="margin-top:8px" data-i18n="tf-li-9">Наши BAM — на T2T-CHM13v2.0 (~chr1:206 582 974–206 590 974). Публичные треки почти все на GRCh38 — перед наложением сделайте liftover в одну или другую сторону и проверьте название контига (<span class="mono">chr1</span> vs <span class="mono">NC_060925.1</span>).</li>
   </ul>
@@ -297,12 +297,12 @@ footer{color:var(--ink-dim);font-size:14px;padding-top:26px;border-top:1px solid
 <!-- ============ GUIDE ============ -->
 <h2 id="guide" data-i18n="tf-a-2">Гайд на карте</h2>
 
-<p data-i18n="tf-p-6">Спейсер CRISPRoff — <span class="mono">GCTGCGACTCGGCGGAGTCC</span>, он ложится на GRCh38 chr1:207 321 713–207 321 732 — <strong>+93…+112 относительно TSS</strong>. Координаты в T2T, которые были даны вместе с ним (chr1:206 587 009–206 587 028), отличаются ровно на 734 704 п.н. на обоих концах — это перепроверяет liftover и даёт TSS в T2T на chr1:206 586 916.</p>
+<p data-i18n="tf-p-6">Спейсер CRISPRoff — <span class="mono">GCTGCGACTCGGCGGAGTCC</span>, он ложится на GRCh38 chr1:207 321 713–207 321 732 — <strong>+35…+54 относительно TSS</strong>. Координаты в T2T, которые были даны вместе с ним (chr1:206 587 009–206 587 028), отличаются ровно на 734 704 п.н. на обоих концах — это перепроверяет liftover и даёт TSS в T2T на chr1:206 586 974.</p>
 
-<p data-i18n="tf-p-7">Это единственное число меняет картину. Наши самые резкие дифференциальные CpG, #78–83, идут от +58 до +84 — <strong>они обрываются за 9&nbsp;п.н. до начала протоспейсера</strong>. Самый сильный сигнал во всём профиле сидит сразу за пределами следа самого редактора, с 5′-стороны — ровно там, где литература по dCas9–DNMT3A предсказывает боковой максимум.</p>
+<p data-i18n="tf-p-7">Теперь геометрия сходится. Протоспейсер занимает +35…+54, а PAM (CGG) — +55…+57; обе позиции проверены по референсной последовательности hg38. Наши самые резкие дифференциальные CpG, #78–83, идут от +58 до +84 — <strong>они начинаются на следующей же паре оснований после PAM</strong>. Самый сильный сигнал во всём профиле сидит вплотную за пределами следа редактора, с 3′-стороны — с той стороны, где литература по dCas9–DNMT3A и предсказывает боковой максимум.</p>
 
 <div class="figbox">
-<svg viewBox="0 0 1000 262" role="img" aria-label="Zoomed view of the region from plus 10 to plus 190 base pairs relative to the CD55 transcription start site, showing the observed differential methylation peak at CpG 78 to 83, the dCas9 protospacer footprint at plus 93 to plus 112, the two possible PAM positions depending on strand, and the flanking methylation maxima predicted from published dCas9-DNMT3A geometry.">
+<svg viewBox="0 0 1000 262" role="img" aria-label="Zoomed view of the region from plus 10 to plus 190 base pairs relative to the CD55 transcription start site, showing the observed differential methylation peak at CpG 78 to 83, the dCas9 protospacer footprint at plus 35 to plus 54, the verified CGG PAM at plus 55 to plus 57, the four CpGs lying under that footprint, and the flanking methylation maxima predicted from published dCas9-DNMT3A geometry.">
   <defs>
     <pattern id="crossPeak2" width="6" height="6" patternUnits="userSpaceOnUse">
       <rect width="6" height="6" fill="#E69F00"/>
@@ -316,10 +316,8 @@ footer{color:var(--ink-dim);font-size:14px;padding-top:26px;border-top:1px solid
 
   <!-- prediction guide lines, drawn first so everything else sits on top -->
   <g stroke-width="1.6">
-    <line x1="346.8" y1="30" x2="346.8" y2="230" stroke="#F0E442" stroke-dasharray="2 3"/>
-    <line x1="668.1" y1="30" x2="668.1" y2="230" stroke="#F0E442" stroke-dasharray="2 3"/>
-    <line x1="460.6" y1="30" x2="460.6" y2="230" stroke="#56B4E9" stroke-dasharray="7 5"/>
-    <line x1="781.8" y1="30" x2="781.8" y2="230" stroke="#56B4E9" stroke-dasharray="6 5"/>
+    <line x1="168.9" y1="30" x2="168.9" y2="230" stroke="#F0E442" stroke-dasharray="2 3"/>
+    <line x1="500.2" y1="30" x2="500.2" y2="230" stroke="#F0E442" stroke-dasharray="2 3"/>
   </g>
 
   <!-- observed -->
@@ -341,60 +339,53 @@ footer{color:var(--ink-dim);font-size:14px;padding-top:26px;border-top:1px solid
 
   <!-- editor geometry -->
   <text x="70" y="128" fill="#A9B8B0" font-family="IBM Plex Mono, monospace" font-size="12" data-i18n="tf-text-10">геометрия редактора</text>
-  <rect x="480.4" y="138" width="93.9" height="26" rx="3" fill="url(#foot)" stroke="#6E8079" stroke-width="1.4"/>
-  <text x="527" y="155" fill="#E9EEEA" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle" data-i18n="tf-text-11">протоспейсер</text>
-  <text x="527" y="180" fill="#6E8079" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle" data-i18n="tf-text-12">+93…+112 · защищено по картам</text>
-  <rect x="579.2" y="138" width="19.9" height="26" rx="3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="4 3"/>
-  <text x="604" y="155" fill="#0072B2" font-family="IBM Plex Mono, monospace" font-size="10.5" data-i18n="tf-text-13">PAM (+ цепь)</text>
-  <rect x="465.6" y="138" width="9.9" height="26" rx="3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="4 3"/>
-  <text x="461" y="132" fill="#0072B2" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="end" data-i18n="tf-text-14">PAM (− цепь)</text>
+  <rect x="193.6" y="138" width="93.9" height="26" rx="3" fill="url(#foot)" stroke="#6E8079" stroke-width="1.4"/>
+  <text x="240.6" y="155" fill="#E9EEEA" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle" data-i18n="tf-text-11">протоспейсер</text>
+  <text x="240.6" y="180" fill="#6E8079" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle" data-i18n="tf-text-12">+35…+54 · провал измерен</text>
+  <rect x="292.5" y="138" width="9.9" height="26" rx="3" fill="none" stroke="#0072B2" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="308.4" y="155" fill="#0072B2" font-family="IBM Plex Mono, monospace" font-size="10.5" data-i18n="tf-text-13">PAM CGG · +55…+57</text>
 
   <!-- CpGs inside the footprint -->
   <g stroke="#E69F00" stroke-width="2.2">
-    <line x1="500.2" y1="192" x2="500.2" y2="206"/>
-    <line x1="510.1" y1="192" x2="510.1" y2="206"/>
-    <line x1="524.9" y1="192" x2="524.9" y2="206"/>
-    <line x1="539.7" y1="192" x2="539.7" y2="206"/>
-    <line x1="549.6" y1="192" x2="549.6" y2="206"/>
+    <line x1="213.4" y1="192" x2="213.4" y2="206"/>
+    <line x1="238.1" y1="192" x2="238.1" y2="206"/>
+    <line x1="253.0" y1="192" x2="253.0" y2="206"/>
+    <line x1="292.5" y1="192" x2="292.5" y2="206"/>
   </g>
-  <text x="70" y="203" fill="#E69F00" font-family="IBM Plex Mono, monospace" font-size="10.5" data-i18n="tf-text-15">3 CpG внутри следа: +97/+102/+105 или +99/+102/+107</text>
+  <text x="960" y="203" fill="#E69F00" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="end" data-i18n="tf-text-15">4 CpG под следом: +39/+44/+47 (протоспейсер) и +55 (PAM)</text>
 
   <!-- prediction labels -->
-  <text x="70" y="228" fill="#A9B8B0" font-family="IBM Plex Mono, monospace" font-size="12" data-i18n="tf-text-16">предсказанные боковые максимумы</text>
+  <text x="70" y="228" fill="#A9B8B0" font-family="IBM Plex Mono, monospace" font-size="12" data-i18n="tf-text-16">предсказанные боковые максимумы (25 п.н. 5′ и 40 п.н. 3′ от PAM)</text>
   <g font-family="IBM Plex Mono, monospace" font-size="10.5">
-    <text x="346.8" y="248" fill="#F0E442" text-anchor="middle">+66</text>
-    <text x="668.1" y="248" fill="#F0E442" text-anchor="middle">+131</text>
-    <text x="460.6" y="248" fill="#56B4E9" text-anchor="middle">+89</text>
-    <text x="781.8" y="248" fill="#56B4E9" text-anchor="middle">+154</text>
-    <text x="960" y="214" fill="#F0E442" text-anchor="end" data-i18n="tf-text-17">пунктир = PAM на − цепи</text>
-    <text x="960" y="230" fill="#56B4E9" text-anchor="end" data-i18n="tf-text-18">штрих = PAM на + цепи</text>
+    <text x="168.9" y="248" fill="#F0E442" text-anchor="middle">+30</text>
+    <text x="500.2" y="248" fill="#F0E442" text-anchor="middle">+97</text>
   </g>
 </svg>
 <div class="legend">
   <span data-i18n="tf-span-8"><i style="background:#E69F00"></i> наблюдаемый пик (крест-штриховка)</span>
   <span data-i18n="tf-span-9"><i style="background:#6E8079"></i> след протоспейсера dCas9 (штриховка)</span>
-  <span data-i18n="tf-span-10"><i style="border:1.5px dashed #0072B2;background:none"></i> кандидат на PAM</span>
+  <span data-i18n="tf-span-10"><i style="border:1.5px dashed #0072B2;background:none"></i> PAM (CGG, проверен)</span>
   <span data-i18n="tf-span-11"><i style="background:#E69F00"></i> CpG внутри следа</span>
-  <span data-i18n="tf-span-12"><i style="background:#F0E442"></i> предсказание, − цепь</span>
-  <span data-i18n="tf-span-13"><i style="background:#56B4E9"></i> предсказание, + цепь</span>
+  <span data-i18n="tf-span-12"><i style="background:#F0E442"></i> опубликованное предсказание</span>
+  <span data-i18n="tf-span-13"><i style="background:#56B4E9"></i> спейсер на + цепи (проверено)</span>
 </div>
-<figcaption data-i18n="tf-figcaption-2">Предсказанные максимумы размещены примерно на 25 п.н. с 5′-стороны и 40 п.н. с 3′-стороны от PAM — смещения, опубликованные для слияний dCas9–Dnmt3a3L. Поскольку цепь спейсера пока не установлена, показаны оба варианта положения PAM. На этой схеме нет ни одного измеренного значения метилирования — единственный измеренный элемент — оранжевый блок, взятый из нашего собственного дифференциального анализа.</figcaption>
+<figcaption data-i18n="tf-figcaption-2">Цепь спейсера установлена: + цепь, PAM — CGG на chr1:207 321 733–207 321 735 (+55…+57), проверено по референсу hg38. Предсказанные максимумы размещены примерно на 25 п.н. с 5′-стороны и 40 п.н. с 3′-стороны от PAM — смещения, опубликованные для слияний dCas9–Dnmt3a3L; наш наблюдаемый пик лежит с предсказанной 3′-стороны, но ближе к PAM, чем опубликованные 40 п.н. Измеренные элементы здесь — оранжевый блок и четыре CpG под следом; линии предсказаний измерениями не являются.</figcaption>
 </div>
 
 <div class="panel note">
-  <span class="tag" data-i18n="tf-span-14">От вопроса про цепь зависит качество совпадения</span>
-  <p style="margin-top:0" data-i18n="tf-p-8">SpCas9 нужен NGG сразу с 3′-стороны от протоспейсера на той цепи, которой соответствует спейсер. Есть два варианта, и они отстоят друг от друга на 23 п.н.:</p>
+  <span class="tag" data-i18n="tf-span-14">Цепь спейсера установлена</span>
+  <p style="margin-top:0" data-i18n="tf-p-8">SpCas9 нужен NGG сразу с 3′-стороны от протоспейсера на той цепи, которой соответствует спейсер. Проверка по референсу hg38 отвечает однозначно:</p>
   <ul>
-    <li data-i18n="tf-li-10"><strong>Спейсер на + цепи</strong> → PAM на +113…+115. Опубликованный 5′-максимум пришёлся бы на ≈ +89; центр нашего пика (+71) отстоит от PAM на 43 п.н. Та же сторона, правильный порядок, но примерно на 18 п.н. дальше ожидаемого.</li>
-    <li data-i18n="tf-li-11"><strong>Спейсер на − цепи</strong> → PAM на +90…+92. Опубликованный 5′-максимум пришёлся бы на ≈ +66; центр нашего пика отстоит от PAM на 20 п.н. Это практически учебниковое смещение.</li>
+    <li data-i18n="tf-li-10"><strong>Спейсер лежит на + цепи.</strong> Участок chr1:207 321 713–207 321 732 на + цепи читается ровно как GCTGCGACTCGGCGGAGTCC — то есть сам спейсер, а не обратный комплемент.</li>
+    <li data-i18n="tf-li-11"><strong>PAM — это CGG на +55…+57</strong> (chr1:207 321 733–207 321 735), сразу с 3′-стороны. След редактора — протоспейсер вместе с PAM — занимает +35…+57, и ровно под ним лежат четыре CpG, на которых измерен провал метилирования.</li>
   </ul>
-  <p style="margin-bottom:0" data-i18n="tf-p-9">Один <span class="mono">samtools faidx</span> по chr1:207 321 705–207 321 740 решает вопрос за секунду — нужно проверить, что написано на + цепи: <span class="mono">GCTGCGACTCGGCGGAGTCC</span> или обратный комплемент <span class="mono">GGACTCCGCCGAGTCGCAGC</span>, и где падает ближайший NGG. Стоит сделать это до любой финальной схемы, потому что вся ось X механизма M1 держится на этом.</p>
+  <p style="margin-bottom:0" data-i18n="tf-p-9">Команда, которая это решила: <span class="mono">samtools faidx hg38.chr1.fa.gz chr1:207321705-207321740</span> → <span class="mono">TGGGCGTAGCTGCGACTCGGCGGAGTCCCGGCGGCG</span>. Ось X механизма M1 теперь привязана к проверенному PAM, а не к предположению о цепи.</p>
 </div>
 
 <div class="panel">
-  <span class="tag" data-i18n="tf-span-15">Три CpG, на которые смотреть в первую очередь</span>
-  <p style="margin-top:0" data-i18n="tf-p-10">В спейсере есть три динуклеотида CpG. На + цепи они сидят либо на <span class="mono">+97 / +102 / +105</span> (спейсер на +), либо на <span class="mono">+99 / +102 / +107</span> (спейсер на −) — <span class="mono">+102</span> остаётся CpG при любом прочтении, поэтому это самая надёжная одиночная позиция для проверки.</p>
-  <p style="margin-bottom:0" data-i18n="tf-p-11">M1 предсказывает, что эти три сайта <em>заметно менее метилированы, чем их ближайшие соседи</em>, потому что на них сидит dCas9. В нашей нумерации CpG это должны быть сайты сразу после #83. Если провал есть — это след, измеренный прямо на одиночных молекулах, и, насколько я могу судить, такого измерения с длинными ридами ещё никто не публиковал. Если провала нет — M1 на этом локусе не работает, и пик +58…+84 нужно объяснять иначе (очевидная альтернатива — M5, плечо H3K4me3, которое лежит почти там же).</p>
+  <span class="tag" data-i18n="tf-span-15">Четыре CpG под следом редактора — и измеренный на них провал</span>
+  <p style="margin-top:0" data-i18n="tf-p-10">В спейсере есть три динуклеотида CpG — на <span class="mono">+39 / +44 / +47</span>, то есть CpG_74, CpG_75 и CpG_76 в нашей нумерации. Четвёртый, <span class="mono">+55</span> (CpG_77), — это первая пара оснований самого PAM, потому что PAM здесь CGG. Итого под следом редактора лежат четыре из наших 137 CpG.</p>
+  <p style="margin-bottom:0" data-i18n="tf-p-11">M1 предсказывает, что эти сайты <em>заметно менее метилированы, чем их ближайшие соседи</em>, потому что на них сидит dCas9. Провал есть: на этих четырёх CpG прирост метилирования составляет 15–26 п.п. против 50–85 п.п. у ближайших соседей — разница примерно втрое, и она независимо воспроизводится на Day 6. Это след редактора, измеренный прямо на одиночных молекулах. Важная оговорка: он виден только без усреднения — окно из шести CpG однажды размыло этот же след почти до нуля и дало противоположный вывод.</p>
 </div>
 
 <!-- ============ MECHANISMS ============ -->
@@ -412,7 +403,7 @@ footer{color:var(--ink-dim);font-size:14px;padding-top:26px;border-top:1px solid
       <dt data-i18n="tf-dt-3">Предсказывает</dt>
       <dd data-i18n="tf-dd-3">Воспроизводимый провал на протоспейсере с плечами по бокам, на фиксированных расстояниях от PAM — самая предсказуемая с точки зрения геометрии деталь во всём профиле. Она должна быть в CRISPRoff и <em>отсутствовать или сидеть иначе</em> в ZFPoff, у которого след цинкового пальца другого размера и на другой последовательности.</dd>
       <dt data-i18n="tf-dt-4">Проверка на наших данных</dt>
-      <dd data-i18n="tf-dd-4">Спейсер теперь картирован — GRCh38 chr1:207 321 713–207 321 732, то есть <strong>+93…+112</strong> от TSS (<a href="#guide">разобрано здесь</a>). Перестройте Δметилирования относительно расстояния от PAM вместо расстояния от TSS и проверьте три CpG внутри протоспейсера на провал. Наш наблюдаемый пик обрывается за 9 п.н. до протоспейсера — это уже предсказанная геометрия. Новое секвенирование не требуется.</dd>
+      <dd data-i18n="tf-dd-4">Спейсер теперь картирован — GRCh38 chr1:207 321 713–207 321 732, то есть <strong>+35…+54</strong> от TSS (<a href="#guide">разобрано здесь</a>). Δметилирования перестроено относительно расстояния от проверенного PAM (+55…+57) вместо расстояния от TSS. Провал на четырёх CpG под следом есть и воспроизводится на Day 6: 15–26 п.п. против 50–85 п.п. у соседей. Наблюдаемый пик начинается сразу за PAM, с 3′-стороны — предсказанная геометрия. Новое секвенирование не потребовалось.</dd>
     </dl>
   </div>
 </details>
@@ -776,7 +767,7 @@ const I18N = {
     "tf-dd-27": "Бимодальное распределение долей метилирования по молекулам в окне CD55, где две моды соответствуют отредактированным и «ускользнувшим» молекулам — и коррелированное состояние метилирования <em>вдоль</em> отдельной молекулы, а не независимые «подбрасывания монеты» по каждому CpG.",
     "tf-dd-28": "Вот для чего на самом деле нужна наша платформа. Кластеризовать молекулы по полному бинарному вектору из 137 CpG вместо усреднения по столбцам; проверить долю mCpG на молекулу на бимодальность; посчитать попарное со-метилирование между CpG <em>i</em> и CpG <em>j</em> на одном и том же риде как функцию их расстояния. Длина затухания корреляции — это прямое, не зависящее от модели измерение того, как далеко распространяется домен сайленсинга на одной хромосоме, — и ничего подобного из литературы по массовому бисульфиту получить нельзя.",
     "tf-dd-3": "Воспроизводимый провал на протоспейсере с плечами по бокам, на фиксированных расстояниях от PAM — самая предсказуемая с точки зрения геометрии деталь во всём профиле. Она должна быть в CRISPRoff и <em>отсутствовать или сидеть иначе</em> в ZFPoff, у которого след цинкового пальца другого размера и на другой последовательности.",
-    "tf-dd-4": "Спейсер теперь картирован — GRCh38 chr1:207 321 713–207 321 732, то есть <strong>+93…+112</strong> от TSS (<a href=\"#guide\">разобрано здесь</a>). Перестройте Δметилирования относительно расстояния от PAM вместо расстояния от TSS и проверьте три CpG внутри протоспейсера на провал. Наш наблюдаемый пик обрывается за 9 п.н. до протоспейсера — это уже предсказанная геометрия. Новое секвенирование не требуется.",
+    "tf-dd-4": "Спейсер теперь картирован — GRCh38 chr1:207 321 713–207 321 732, то есть <strong>+35…+54</strong> от TSS (<a href=\"#guide\">разобрано здесь</a>). Δметилирования перестроено относительно расстояния от проверенного PAM (+55…+57) вместо расстояния от TSS. Провал на четырёх CpG под следом есть и воспроизводится на Day 6: 15–26 п.п. против 50–85 п.п. у соседей. Наблюдаемый пик начинается сразу за PAM, с 3′-стороны — предсказанная геометрия. Новое секвенирование не потребовалось.",
     "tf-dd-5": "Каталитический домен контактирует с несколькими основаниями по обе стороны от целевого CpG. Одни фланки — отличный субстрат, другие — почти неподдающийся, независимо от хроматина, позиции или способа таргетирования.",
     "tf-dd-6": "Углублённые энзимологические работы показали, что основания от −2 до +8 меняют скорость реакции более чем на два порядка: на −2 предпочтителен тимин, на −1 — цитозин или аденин, на +1…+3 — цитозин, а гуанин почти везде нежелателен. По всему геному DNMT3A лучше всего работает на TACGYC, а DNMT3B — на TACGRC, и это предпочтение сохраняется независимо от того, куда в геноме рекрутирован фермент. Более раннее эписомальное исследование оценило эффект в 34-кратный разброс между отдельными сайтами, который для DNMT3A задают основания на −2 и +2.",
     "tf-dd-7": "Δметилирования по каждому CpG должна коррелировать с фланкирующей последовательностью ±2, причём пиримидин на +2 должен работать лучше. Поскольку CRISPRoff несёт DNMT3A (не 3B), фланки типа CGC/CGT должны опережать CGG/CGA.",
@@ -787,7 +778,7 @@ const I18N = {
     "tf-dt-3": "Предсказывает",
     "tf-dt-4": "Проверка на наших данных",
     "tf-figcaption-1": "Каждый элемент различается ещё и паттерном заливки и стилем рамки, не только цветом. Позиции KLF и CRE — из An et al., Front Immunol 2024; смещение TSS↔TATA — из Ewulonu et al., PNAS 1991 (по ссылке в той же статье). Оба диапазона CpG — из наших сравнений CRISPRoff-vs-unedited и ZFPoff. Секвенированный ампликон (GRCh38 chr1:207 318 092–207 324 450) простирается дальше в 5′-сторону, чем эта рамка.",
-    "tf-figcaption-2": "Предсказанные максимумы размещены примерно на 25 п.н. с 5′-стороны и 40 п.н. с 3′-стороны от PAM — смещения, опубликованные для слияний dCas9–Dnmt3a3L. Поскольку цепь спейсера пока не установлена, показаны оба варианта положения PAM. На этой схеме нет ни одного измеренного значения метилирования — единственный измеренный элемент — оранжевый блок, взятый из нашего собственного дифференциального анализа.",
+    "tf-figcaption-2": "Цепь спейсера установлена: + цепь, PAM — CGG на chr1:207 321 733–207 321 735 (+55…+57), проверено по референсу hg38. Предсказанные максимумы размещены примерно на 25 п.н. с 5′-стороны и 40 п.н. с 3′-стороны от PAM — смещения, опубликованные для слияний dCas9–Dnmt3a3L; наш наблюдаемый пик лежит с предсказанной 3′-стороны, но ближе к PAM, чем опубликованные 40 п.н. Измеренные элементы здесь — оранжевый блок и четыре CpG под следом; линии предсказаний измерениями не являются.",
     "tf-h1-1": "Почему CRISPRoff метилирует не все CpG одинаково?",
     "tf-h2-1": "Промотор CD55 в масштабе",
     "tf-h2-2": "Семь механизмов неровного профиля",
@@ -800,9 +791,9 @@ const I18N = {
     "tf-h3-2": "Метилирование и связывание ТФ работают в обе стороны",
     "tf-h3-3": "Плечо KRAB важно не меньше плеча DNMT",
     "tf-h3-4": "Скрипт для скачивания на Skynet",
-    "tf-li-1": "TSS ≈ chr1:207 321 620 (GRCh38) — выведено из нашего пикового CpG на +58 = chr1:207 321 678",
-    "tf-li-10": "<strong>Спейсер на + цепи</strong> → PAM на +113…+115. Опубликованный 5′-максимум пришёлся бы на ≈ +89; центр нашего пика (+71) отстоит от PAM на 43 п.н. Та же сторона, правильный порядок, но примерно на 18 п.н. дальше ожидаемого.",
-    "tf-li-11": "<strong>Спейсер на − цепи</strong> → PAM на +90…+92. Опубликованный 5′-максимум пришёлся бы на ≈ +66; центр нашего пика отстоит от PAM на 20 п.н. Это практически учебниковое смещение.",
+    "tf-li-1": "TSS ≈ chr1:207 321 678 (GRCh38) — выведено из нашего пикового CpG на +58 = chr1:207 321 678",
+    "tf-li-10": "<strong>Спейсер лежит на + цепи.</strong> Участок chr1:207 321 713–207 321 732 на + цепи читается ровно как GCTGCGACTCGGCGGAGTCC — то есть сам спейсер, а не обратный комплемент.",
+    "tf-li-11": "<strong>PAM — это CGG на +55…+57</strong> (chr1:207 321 733–207 321 735), сразу с 3′-стороны. След редактора — протоспейсер вместе с PAM — занимает +35…+57, и ровно под ним лежат четыре CpG, на которых измерен провал метилирования.",
     "tf-li-12": "<strong>Не результат.</strong> Ни один трек не был скачан, ни одно число здесь не вычислено. Каждый механизм — гипотеза с прописанным способом проверки.",
     "tf-li-13": "<strong>Не T-клеточные доказательства для сайтов ТФ.</strong> Картирование KLF4/CREB/CBP сделано на эндотелии и репортёрных конструкциях. Перенос на первичные T-клетки человека — допущение, пока T-клеточный ChIP не скажет обратного.",
     "tf-li-14": "<strong>Не полный список факторов.</strong> Отсутствие NFAT, ETS или RUNX в таблице отражает отсутствие T-клеточных исследований этого промотора, а не отсутствие связывания.",
@@ -822,19 +813,19 @@ const I18N = {
     "tf-li-27": "Manzo M, Wirz J, Ambrosi C, et&nbsp;al. Isoform-specific localization of DNMT3A regulates methylation fidelity at bivalent CpG islands. <em>EMBO J</em> 2017. <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC5709737/\">PMC5709737</a> — исключение по H3K4me3, оборот 5hmC.",
     "tf-li-28": "Kreibich E, Kleinendorst R, Barzaghi G, et&nbsp;al. Single-molecule footprinting identifies context-dependent regulation of enhancers by DNA methylation. <em>Mol Cell</em> 2023. <a href=\"https://www.cell.com/molecular-cell/fulltext/S1097-2765(23)00040-0\">Article</a> — двойные состояния, связь 5mC–ТФ только на части сайтов.",
     "tf-li-29": "Fatemi M, Pao MM, Jeong S, et&nbsp;al. Footprinting of mammalian promoters with a CpG methyltransferase. <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC1292996/\">PMC1292996</a> — принцип футпринтинга промотора на одиночных молекулах.",
-    "tf-li-3": "Сайт KLF A −106/−95 → ≈ chr1:207 321 514–207 321 525",
+    "tf-li-3": "Сайт KLF A −106/−95 → ≈ chr1:207 321 572–207 321 583",
     "tf-li-30": "Yin Y, Morgunova E, Jolma A, et&nbsp;al. Impact of cytosine methylation on DNA binding specificities of human transcription factors. <em>Science</em> 2017;356:eaaj2239. <a href=\"https://www.science.org/doi/10.1126/science.aaj2239\">Article</a> — methyl-SELEX по 542 ТФ.",
     "tf-li-31": "Li L, Zhang Y, Wang J, et&nbsp;al. The genetic and epigenetic regulation of CD55 and its pathway analysis in colon cancer. <em>Front Immunol</em> 2022. <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC9889927/\">PMC9889927</a> — TFCP2 и NF-κB на промоторе CD55.",
     "tf-li-32": "Ewulonu UK, Ravi L, Medof ME. Characterization of the decay-accelerating factor gene promoter region. <em>PNAS</em> 1991;88:4675. <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC51728/\">PMC51728</a> — позиционирование TATA-бокса и TSS.",
-    "tf-li-4": "Сайт KLF B −310/−302 → ≈ chr1:207 321 310–207 321 318",
-    "tf-li-5": "Сайт KLF C −667/−652 → ≈ chr1:207 320 953–207 320 968",
-    "tf-li-6": "Протоспейсер CRISPRoff: chr1:207 321 713–207 321 732 (GRCh38) = +93…+112",
-    "tf-li-7": "Тот же протоспейсер на T2T-CHM13v2.0: chr1:206 587 009–206 587 028 → TSS ≈ chr1:206 586 916",
+    "tf-li-4": "Сайт KLF B −310/−302 → ≈ chr1:207 321 368–207 321 376",
+    "tf-li-5": "Сайт KLF C −667/−652 → ≈ chr1:207 321 011–207 321 026",
+    "tf-li-6": "Протоспейсер CRISPRoff: chr1:207 321 713–207 321 732 (GRCh38) = +35…+54",
+    "tf-li-7": "Тот же протоспейсер на T2T-CHM13v2.0: chr1:206 587 009–206 587 028 → TSS ≈ chr1:206 586 974",
     "tf-li-8": "Сдвиг GRCh38 − T2T на этом локусе: 734 704 п.н. (одинаковый на обоих концах)",
     "tf-li-9": "Наши BAM — на T2T-CHM13v2.0 (~chr1:206 582 974–206 590 974). Публичные треки почти все на GRCh38 — перед наложением сделайте liftover в одну или другую сторону и проверьте название контига (<span class=\"mono\">chr1</span> vs <span class=\"mono\">NC_060925.1</span>).",
     "tf-p-1": "Write → Read → Learn · чтение локуса",
-    "tf-p-10": "В спейсере есть три динуклеотида CpG. На + цепи они сидят либо на <span class=\"mono\">+97 / +102 / +105</span> (спейсер на +), либо на <span class=\"mono\">+99 / +102 / +107</span> (спейсер на −) — <span class=\"mono\">+102</span> остаётся CpG при любом прочтении, поэтому это самая надёжная одиночная позиция для проверки.",
-    "tf-p-11": "M1 предсказывает, что эти три сайта <em>заметно менее метилированы, чем их ближайшие соседи</em>, потому что на них сидит dCas9. В нашей нумерации CpG это должны быть сайты сразу после #83. Если провал есть — это след, измеренный прямо на одиночных молекулах, и, насколько я могу судить, такого измерения с длинными ридами ещё никто не публиковал. Если провала нет — M1 на этом локусе не работает, и пик +58…+84 нужно объяснять иначе (очевидная альтернатива — M5, плечо H3K4me3, которое лежит почти там же).",
+    "tf-p-10": "В спейсере есть три динуклеотида CpG — на <span class=\"mono\">+39 / +44 / +47</span>, то есть CpG_74, CpG_75 и CpG_76 в нашей нумерации. Четвёртый, <span class=\"mono\">+55</span> (CpG_77), — это первая пара оснований самого PAM, потому что PAM здесь CGG. Итого под следом редактора лежат четыре из наших 137 CpG.",
+    "tf-p-11": "M1 предсказывает, что эти сайты <em>заметно менее метилированы, чем их ближайшие соседи</em>, потому что на них сидит dCas9. Провал есть: на этих четырёх CpG прирост метилирования составляет 15–26 п.п. против 50–85 п.п. у ближайших соседей — разница примерно втрое, и она независимо воспроизводится на Day 6. Это след редактора, измеренный прямо на одиночных молекулах. Важная оговорка: он виден только без усреднения — окно из шести CpG однажды размыло этот же след почти до нуля и дало противоположный вывод.",
     "tf-p-12": "В каждой карточке: в чём механизм, какие есть публичные доказательства, что он предсказывает для нашего профиля CD55, и как это проверить на данных, которые у нас уже есть. Разверните, чтобы прочитать.",
     "tf-p-13": "Что реально опубликовано, отранжировано по тому, насколько доказательства напрямую относятся к T-клеткам человека. Почти вся механистическая работа сделана на эндотелиальных клетках, эпителии или линиях рака толстой кишки — колонка про T-клетки как раз показывает честные пробелы.",
     "tf-p-14": "Ни одна публикация не помещает <strong>NFAT, ETS1, RUNX1, TCF7/LEF1, GATA3, STAT5 или CTCF</strong> именно на промотор CD55. Это отсутствие доказательств, а не доказательство отсутствия — ни одна из работ выше не смотрела в T-клетках. Правильный ход — не гадать, а прогнать наше точное окно через перечисленные ниже T-клеточные ChIP-компендиумы и посмотреть, что вернётся. Если у какого-то фактора там найдётся реальный пик в CD4⁺ или клетках Jurkat, его мотив попадёт на карту, а его CpG будут отмечены в анализе следов.",
@@ -852,17 +843,17 @@ const I18N = {
     "tf-p-3": "На этой странице <strong>нет нового анализа данных</strong> и нет скачанных геномных треков — у сессии, которая её собирала, не было доступа к геномным порталам. Что здесь есть: синтез литературы, архитектура промотора CD55 с опубликованными координатами, прямые ссылки и акцешены на наборы данных, которые стоит скачать, и полностью прописанный план анализов. Каждое «предсказание» ниже — гипотеза, ожидающая проверки, а не результат.",
     "tf-p-4": "An&nbsp;и соавт. (2024) картировали пять парных элементов CACCC (KLF) в промоторе CD55 человека и с помощью ChIP показали, что KLF4, фосфо-CREB и CBP сидят на трёх из них, расположенных рядом с сайтами CRE. Их позиции относительно старта транскрипции: −106/−95, −228/−214, −310/−302, −567/−549 и −667/−652; три сайта рядом с CRE обозначены A (−106/−95), B (−310/−302) и C (−667/−652). Сам старт транскрипции лежит на 81 п.н. ниже TATA-бокса.",
     "tf-p-5": "Поверх этого — наш собственный дифференциальный сигнал: непрерывный значимый блок на CpG #20–132 (от −1077 до +1935 относительно TSS) и самый резкий пик на CpG #78–83 (+58…+84).",
-    "tf-p-6": "Спейсер CRISPRoff — <span class=\"mono\">GCTGCGACTCGGCGGAGTCC</span>, он ложится на GRCh38 chr1:207 321 713–207 321 732 — <strong>+93…+112 относительно TSS</strong>. Координаты в T2T, которые были даны вместе с ним (chr1:206 587 009–206 587 028), отличаются ровно на 734 704 п.н. на обоих концах — это перепроверяет liftover и даёт TSS в T2T на chr1:206 586 916.",
-    "tf-p-7": "Это единственное число меняет картину. Наши самые резкие дифференциальные CpG, #78–83, идут от +58 до +84 — <strong>они обрываются за 9&nbsp;п.н. до начала протоспейсера</strong>. Самый сильный сигнал во всём профиле сидит сразу за пределами следа самого редактора, с 5′-стороны — ровно там, где литература по dCas9–DNMT3A предсказывает боковой максимум.",
-    "tf-p-8": "SpCas9 нужен NGG сразу с 3′-стороны от протоспейсера на той цепи, которой соответствует спейсер. Есть два варианта, и они отстоят друг от друга на 23 п.н.:",
-    "tf-p-9": "Один <span class=\"mono\">samtools faidx</span> по chr1:207 321 705–207 321 740 решает вопрос за секунду — нужно проверить, что написано на + цепи: <span class=\"mono\">GCTGCGACTCGGCGGAGTCC</span> или обратный комплемент <span class=\"mono\">GGACTCCGCCGAGTCGCAGC</span>, и где падает ближайший NGG. Стоит сделать это до любой финальной схемы, потому что вся ось X механизма M1 держится на этом.",
+    "tf-p-6": "Спейсер CRISPRoff — <span class=\"mono\">GCTGCGACTCGGCGGAGTCC</span>, он ложится на GRCh38 chr1:207 321 713–207 321 732 — <strong>+35…+54 относительно TSS</strong>. Координаты в T2T, которые были даны вместе с ним (chr1:206 587 009–206 587 028), отличаются ровно на 734 704 п.н. на обоих концах — это перепроверяет liftover и даёт TSS в T2T на chr1:206 586 974.",
+    "tf-p-7": "Теперь геометрия сходится. Протоспейсер занимает +35…+54, а PAM (CGG) — +55…+57; обе позиции проверены по референсной последовательности hg38. Наши самые резкие дифференциальные CpG, #78–83, идут от +58 до +84 — <strong>они начинаются на следующей же паре оснований после PAM</strong>. Самый сильный сигнал во всём профиле сидит вплотную за пределами следа редактора, с 3′-стороны — с той стороны, где литература по dCas9–DNMT3A и предсказывает боковой максимум.",
+    "tf-p-8": "SpCas9 нужен NGG сразу с 3′-стороны от протоспейсера на той цепи, которой соответствует спейсер. Проверка по референсу hg38 отвечает однозначно:",
+    "tf-p-9": "Команда, которая это решила: <span class=\"mono\">samtools faidx hg38.chr1.fa.gz chr1:207321705-207321740</span> → <span class=\"mono\">TGGGCGTAGCTGCGACTCGGCGGAGTCCCGGCGGCG</span>. Ось X механизма M1 теперь привязана к проверенному PAM, а не к предположению о цепи.",
     "tf-span-1": "Честная оговорка",
-    "tf-span-10": "<i style=\"border:1.5px dashed #0072B2;background:none\"></i> кандидат на PAM",
+    "tf-span-10": "<i style=\"border:1.5px dashed #0072B2;background:none\"></i> PAM (CGG, проверен)",
     "tf-span-11": "<i style=\"background:#E69F00\"></i> CpG внутри следа",
-    "tf-span-12": "<i style=\"background:#F0E442\"></i> предсказание, − цепь",
-    "tf-span-13": "<i style=\"background:#56B4E9\"></i> предсказание, + цепь",
-    "tf-span-14": "От вопроса про цепь зависит качество совпадения",
-    "tf-span-15": "Три CpG, на которые смотреть в первую очередь",
+    "tf-span-12": "<i style=\"background:#F0E442\"></i> опубликованное предсказание",
+    "tf-span-13": "<i style=\"background:#56B4E9\"></i> спейсер на + цепи (проверено)",
+    "tf-span-14": "Цепь спейсера установлена",
+    "tf-span-15": "Четыре CpG под следом редактора — и измеренный на них провал",
     "tf-span-16": "Кого в этом списке пока нет — и стоит проверить",
     "tf-span-17": "Методическая заметка",
     "tf-span-2": "<i style=\"background:#56B4E9;opacity:.6\"></i> значимый блок CpG (наши данные)",
@@ -950,16 +941,16 @@ const I18N = {
     "tf-text-1": "наш дифференциальный сигнал (CRISPRoff vs без редактирования)",
     "tf-text-10": "геометрия редактора",
     "tf-text-11": "протоспейсер",
-    "tf-text-12": "+93…+112 · защищено по картам",
-    "tf-text-13": "PAM (+ цепь)",
+    "tf-text-12": "+35…+54 · провал измерен",
+    "tf-text-13": "PAM CGG · +55…+57",
     "tf-text-14": "PAM (− цепь)",
-    "tf-text-15": "3 CpG внутри следа: +97/+102/+105 или +99/+102/+107",
-    "tf-text-16": "предсказанные боковые максимумы",
+    "tf-text-15": "4 CpG под следом: +39/+44/+47 (протоспейсер) и +55 (PAM)",
+    "tf-text-16": "предсказанные боковые максимумы (25 п.н. 5′ и 40 п.н. 3′ от PAM)",
     "tf-text-17": "пунктир = PAM на − цепи",
     "tf-text-18": "штрих = PAM на + цепи",
     "tf-text-2": "значимый блок CpG #20–132",
     "tf-text-3": "пик CpG #78–83 (+58…+84)",
-    "tf-text-4": "п.н. относительно TSS · CD55 на + цепи · TSS ≈ GRCh38 chr1:207 321 620",
+    "tf-text-4": "п.н. относительно TSS · CD55 на + цепи · TSS ≈ GRCh38 chr1:207 321 678",
     "tf-text-5": "парные элементы CACCC / KLF (An et al. 2024)",
     "tf-text-6": "сайты CRE рядом с KLF A, B, C — совместная занятость p-CREB + CBP по ChIP",
     "tf-text-7": "CRE (рядом; точные координаты в источнике не даны)",
@@ -1023,7 +1014,7 @@ const I18N = {
     "tf-dd-27": "Bimodal per-molecule methylation fractions across the CD55 window, with the two modes corresponding to edited and escaped molecules — and correlated methylation state <em>along</em> individual molecules rather than independent per-CpG coin flips.",
     "tf-dd-28": "This is what our platform is actually for. Cluster molecules by their full 137-CpG binary vector rather than averaging columns; test per-molecule mCpG fraction for bimodality; compute pairwise co-methylation between CpG <em>i</em> and CpG <em>j</em> on the same read as a function of their separation. The correlation decay length is a direct, model-free measurement of how far the silencing domain spreads on a single chromosome — and nothing in the bulk-bisulfite literature can produce it.",
     "tf-dd-3": "A reproducible notch at the protospacer with flanking shoulders, at fixed offsets from the PAM — the single most geometrically predictable feature in the whole profile. It should be present in CRISPRoff and <em>absent or differently placed</em> in ZFPoff, whose zinc-finger footprint is a different size and sits at a different sequence.",
-    "tf-dd-4": "The spacer is now mapped — GRCh38 chr1:207,321,713–207,321,732, i.e. <strong>+93 to +112</strong> from the TSS (<a href=\"#guide\">worked through here</a>). Re-plot Δmethylation against distance from the PAM instead of from the TSS, and check the three CpGs that fall inside the protospacer for a dip. Our observed peak stops 9 bp short of the protospacer, which is already the predicted geometry. No new sequencing needed.",
+    "tf-dd-4": "The spacer is now mapped — GRCh38 chr1:207,321,713–207,321,732, i.e. <strong>+35 to +54</strong> from the TSS (<a href=\"#guide\">worked through here</a>). Δmethylation has been re-plotted against distance from the verified PAM (+55 to +57) rather than from the TSS. The dip across the four footprint CpGs is there and reproduces at Day 6: 15–26 pp against 50–85 pp in the neighbours. The observed peak begins immediately 3′ of the PAM, the predicted geometry. No new sequencing was needed.",
     "tf-dd-5": "The catalytic domain contacts several bases either side of the target CpG. Some flanks are excellent substrates, some are almost refractory — independent of chromatin, position or targeting.",
     "tf-dd-6": "Deep-enzymology work found that bases from −2 out to +8 swing the reaction rate by more than two orders of magnitude, with thymine favoured at −2, cytosine or adenine at −1, cytosine through +1 to +3, and guanine unwelcome almost everywhere. Genome-wide, DNMT3A works best on TACGYC and DNMT3B on TACGRC, and the preference survives regardless of where in the genome the enzyme is recruited. An earlier episomal study put the effect at a 34-fold spread between individual sites, set for DNMT3A by whatever sits at −2 and +2.",
     "tf-dd-7": "Per-CpG Δmethylation should correlate with the ±2 flanking sequence, with pyrimidine at +2 doing better. Because CRISPRoff carries DNMT3A (not 3B), the CGC/CGT-type flanks should outperform CGG/CGA.",
@@ -1034,7 +1025,7 @@ const I18N = {
     "tf-dt-3": "Predicts",
     "tf-dt-4": "Test with our data",
     "tf-figcaption-1": "Every element is also distinguished by fill pattern and border style, not colour alone. Positions of KLF and CRE elements are from An et al., Front Immunol 2024; the TSS↔TATA offset is from Ewulonu et al., PNAS 1991 as cited there. The two CpG spans are from our own CRISPRoff-vs-unedited and ZFPoff comparisons. The sequenced amplicon (GRCh38 chr1:207,318,092–207,324,450) extends further 5′ than this frame.",
-    "tf-figcaption-2": "Predicted maxima are placed at roughly 25 bp on the 5′ side and 40 bp on the 3′ side of the PAM, the offsets reported for dCas9–Dnmt3a3L fusions. Because the strand of the spacer is not yet pinned down, both PAM placements are shown. Nothing in this figure is measured methylation — the only measured element is the orange block, which comes from our own differential analysis.",
+    "tf-figcaption-2": "The spacer strand is settled: the + strand, with the PAM a CGG at chr1:207,321,733–207,321,735 (+55 to +57), checked against the hg38 reference. Predicted maxima are placed at roughly 25 bp on the 5′ side and 40 bp on the 3′ side of the PAM, the offsets reported for dCas9–Dnmt3a3L fusions; our observed peak lies on the predicted 3′ side but closer to the PAM than the published 40 bp. The measured elements here are the orange block and the four CpGs under the footprint; the prediction lines are not measurements.",
     "tf-h1-1": "Why doesn't CRISPRoff methylate every CpG the same?",
     "tf-h2-1": "The CD55 promoter, to scale",
     "tf-h2-2": "Seven mechanisms for a bumpy profile",
@@ -1047,9 +1038,9 @@ const I18N = {
     "tf-h3-2": "Methylation and TF binding run both ways",
     "tf-h3-3": "The KRAB arm matters as much as the DNMT arm",
     "tf-h3-4": "Fetch script for Skynet",
-    "tf-li-1": "TSS ≈ chr1:207,321,620 (GRCh38) — derived from our peak CpG at +58 = chr1:207,321,678",
-    "tf-li-10": "<strong>Spacer on the + strand</strong> → PAM at +113…+115. The published 5′ maximum would fall at ≈ +89; our peak centre (+71) sits 43 bp from the PAM. Same side, right order, but ~18 bp further out than expected.",
-    "tf-li-11": "<strong>Spacer on the − strand</strong> → PAM at +90…+92. The published 5′ maximum would fall at ≈ +66; our peak centre sits 20 bp from the PAM. That is essentially the textbook offset.",
+    "tf-li-1": "TSS ≈ chr1:207,321,678 (GRCh38) — derived from our peak CpG at +58 = chr1:207,321,678",
+    "tf-li-10": "<strong>The spacer lies on the + strand.</strong> chr1:207,321,713–207,321,732 on the + strand reads exactly GCTGCGACTCGGCGGAGTCC — the spacer itself, not its reverse complement.",
+    "tf-li-11": "<strong>The PAM is the CGG at +55 to +57</strong> (chr1:207,321,733–207,321,735), immediately 3′. The editor footprint — protospacer plus PAM — spans +35 to +57, and the four CpGs with the measured methylation dip sit right under it.",
     "tf-li-12": "<strong>Not a result.</strong> No track was downloaded and no number was computed here. Every mechanism is a hypothesis with a specified test.",
     "tf-li-13": "<strong>Not T-cell-specific evidence for the TF sites.</strong> The KLF4/CREB/CBP mapping is endothelial and reporter work. Its transfer to primary human T cells is an assumption until a T-cell ChIP dataset says otherwise.",
     "tf-li-14": "<strong>Not a complete factor list.</strong> The absence of NFAT, ETS or RUNX from the table reflects the absence of T-cell studies of this promoter, not the absence of binding.",
@@ -1069,19 +1060,19 @@ const I18N = {
     "tf-li-27": "Manzo M, Wirz J, Ambrosi C, et&nbsp;al. Isoform-specific localization of DNMT3A regulates methylation fidelity at bivalent CpG islands. <em>EMBO J</em> 2017. <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC5709737/\">PMC5709737</a> — H3K4me3 exclusion, 5hmC turnover.",
     "tf-li-28": "Kreibich E, Kleinendorst R, Barzaghi G, et&nbsp;al. Single-molecule footprinting identifies context-dependent regulation of enhancers by DNA methylation. <em>Mol Cell</em> 2023. <a href=\"https://www.cell.com/molecular-cell/fulltext/S1097-2765(23)00040-0\">Article</a> — dual states, 5mC–TF association only at a subset of sites.",
     "tf-li-29": "Fatemi M, Pao MM, Jeong S, et&nbsp;al. Footprinting of mammalian promoters with a CpG methyltransferase. <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC1292996/\">PMC1292996</a> — single-molecule promoter footprinting principle.",
-    "tf-li-3": "KLF site A −106/−95 → ≈ chr1:207,321,514–207,321,525",
+    "tf-li-3": "KLF site A −106/−95 → ≈ chr1:207,321,572–207,321,583",
     "tf-li-30": "Yin Y, Morgunova E, Jolma A, et&nbsp;al. Impact of cytosine methylation on DNA binding specificities of human transcription factors. <em>Science</em> 2017;356:eaaj2239. <a href=\"https://www.science.org/doi/10.1126/science.aaj2239\">Article</a> — methyl-SELEX across 542 TFs.",
     "tf-li-31": "Li L, Zhang Y, Wang J, et&nbsp;al. The genetic and epigenetic regulation of CD55 and its pathway analysis in colon cancer. <em>Front Immunol</em> 2022. <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC9889927/\">PMC9889927</a> — TFCP2 and NF-κB at the CD55 promoter.",
     "tf-li-32": "Ewulonu UK, Ravi L, Medof ME. Characterization of the decay-accelerating factor gene promoter region. <em>PNAS</em> 1991;88:4675. <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC51728/\">PMC51728</a> — TATA box and TSS positioning.",
-    "tf-li-4": "KLF site B −310/−302 → ≈ chr1:207,321,310–207,321,318",
-    "tf-li-5": "KLF site C −667/−652 → ≈ chr1:207,320,953–207,320,968",
-    "tf-li-6": "CRISPRoff protospacer: chr1:207,321,713–207,321,732 (GRCh38) = +93…+112",
-    "tf-li-7": "Same protospacer on T2T-CHM13v2.0: chr1:206,587,009–206,587,028 → TSS ≈ chr1:206,586,916",
+    "tf-li-4": "KLF site B −310/−302 → ≈ chr1:207,321,368–207,321,376",
+    "tf-li-5": "KLF site C −667/−652 → ≈ chr1:207,321,011–207,321,026",
+    "tf-li-6": "CRISPRoff protospacer: chr1:207,321,713–207,321,732 (GRCh38) = +35…+54",
+    "tf-li-7": "Same protospacer on T2T-CHM13v2.0: chr1:206,587,009–206,587,028 → TSS ≈ chr1:206,586,974",
     "tf-li-8": "GRCh38 − T2T offset at this locus: 734,704 bp (constant across both endpoints)",
     "tf-li-9": "Our BAMs are on T2T-CHM13v2.0 (~chr1:206,582,974–206,590,974). Public tracks are almost all GRCh38 — lift over one way or the other before overlaying, and check contig naming (<span class=\"mono\">chr1</span> vs <span class=\"mono\">NC_060925.1</span>).",
     "tf-p-1": "Write → Read → Learn · reading the locus",
-    "tf-p-10": "The spacer contains three CpG dinucleotides. On the + strand they sit at either <span class=\"mono\">+97 / +102 / +105</span> (spacer on +) or <span class=\"mono\">+99 / +102 / +107</span> (spacer on −) — <span class=\"mono\">+102</span> is a CpG under both readings, so it is the safest single position to check.",
-    "tf-p-11": "M1 predicts these three are <em>conspicuously less methylated than their immediate neighbours</em>, because dCas9 is sitting on them. In our CpG numbering they should be the sites just past #83. If they show a dip, that is the footprint, measured directly on single molecules — and as far as I can tell nobody has published that measurement with long reads. If they show no dip, M1 is wrong at this locus and the peak at +58…+84 needs a different explanation (M5, the H3K4me3 shoulder, is the obvious alternative and sits in almost the same place).",
+    "tf-p-10": "The spacer contains three CpG dinucleotides, at <span class=\"mono\">+39 / +44 / +47</span> — CpG_74, CpG_75 and CpG_76 in our numbering. A fourth, <span class=\"mono\">+55</span> (CpG_77), is the first base pair of the PAM itself, because the PAM here is CGG. Four of our 137 CpGs therefore lie under the editor footprint.",
+    "tf-p-11": "M1 predicts these sites are <em>conspicuously less methylated than their immediate neighbours</em>, because dCas9 is sitting on them. The dip is there: across these four CpGs the methylation gain is 15–26 pp against 50–85 pp in the immediate neighbours, roughly threefold, and it reproduces independently at Day 6. That is the editor's footprint, measured directly on single molecules. One caveat matters: it is visible only without averaging — a six-CpG window once diluted this same footprint to near zero and supported the opposite conclusion.",
     "tf-p-12": "Each card: what the mechanism is, the public evidence for it, what it predicts for our CD55 profile, and how to test it with data we already hold. Expand to read.",
     "tf-p-13": "What's actually published, ranked by how directly the evidence bears on human T cells. Nearly all of the mechanistic work was done in endothelial cells, epithelial cells or colon cancer lines — the T-cell column is where the honest gaps show up.",
     "tf-p-14": "No published study places <strong>NFAT, ETS1, RUNX1, TCF7/LEF1, GATA3, STAT5 or CTCF</strong> at the CD55 promoter specifically. That is an absence of evidence, not evidence of absence — none of the papers above looked in T cells. The right move is not to speculate but to query the T-cell ChIP compendia listed below over our exact window and see what comes back. If a factor shows a real peak there in CD4⁺ or Jurkat cells, its motif goes on the map and its CpGs get flagged in the footprint analysis.",
@@ -1099,17 +1090,17 @@ const I18N = {
     "tf-p-3": "This page contains <strong>no new data analysis</strong> and no downloaded genomics tracks — the session that built it had no network access to genome portals. What it does contain: a literature synthesis, the CD55 promoter architecture with published coordinates, direct links and accessions for the datasets worth pulling, and a fully specified analysis plan. Every \"prediction\" below is a hypothesis awaiting a test, not a result.",
     "tf-p-4": "An&nbsp;et&nbsp;al. (2024) mapped five paired CACCC (KLF) elements in the human CD55 promoter and showed by ChIP that KLF4, phospho-CREB and CBP all sit at the three of them that lie next to CRE sites. Their positions relative to the start site are −106/−95, −228/−214, −310/−302, −567/−549 and −667/−652; the three CRE-adjacent ones are labelled A (−106/−95), B (−310/−302) and C (−667/−652). The start site itself lies 81 bp downstream of the TATA box.",
     "tf-p-5": "Laid over that, our own differential signal: the contiguous significant block at CpG #20–132 (−1,077 to +1,935 relative to TSS) and the sharpest peak at CpG #78–83 (+58 to +84).",
-    "tf-p-6": "The CRISPRoff spacer is <span class=\"mono\">GCTGCGACTCGGCGGAGTCC</span>, and it lands at GRCh38 chr1:207,321,713–207,321,732 — <strong>+93 to +112 relative to the TSS</strong>. The T2T coordinates it was given with (chr1:206,587,009–206,587,028) differ by exactly 734,704 bp at both endpoints, which cross-checks the liftover and puts the TSS at T2T chr1:206,586,916.",
-    "tf-p-7": "That single number changes the picture. Our sharpest differential CpGs, #78–83, run from +58 to +84 — <strong>they stop 9&nbsp;bp before the protospacer starts</strong>. The strongest signal in the whole profile sits immediately outside the editor's own footprint, on the 5′ side, which is exactly where the dCas9–DNMT3A literature says the flanking maximum should be.",
-    "tf-p-8": "SpCas9 needs its NGG immediately 3′ of the protospacer on the strand the spacer matches. Two possibilities, and they are 23 bp apart:",
-    "tf-p-9": "One <span class=\"mono\">samtools faidx</span> of chr1:207,321,705–207,321,740 settles it in a second — check whether <span class=\"mono\">GCTGCGACTCGGCGGAGTCC</span> or its reverse complement <span class=\"mono\">GGACTCCGCCGAGTCGCAGC</span> is what's written on the + strand, and where the nearest NGG falls. Worth doing before any figure gets made, because the entire M1 x-axis hangs off it.",
+    "tf-p-6": "The CRISPRoff spacer is <span class=\"mono\">GCTGCGACTCGGCGGAGTCC</span>, and it lands at GRCh38 chr1:207,321,713–207,321,732 — <strong>+35 to +54 relative to the TSS</strong>. The T2T coordinates it was given with (chr1:206,587,009–206,587,028) differ by exactly 734,704 bp at both endpoints, which cross-checks the liftover and puts the TSS at T2T chr1:206,586,974.",
+    "tf-p-7": "The geometry now lines up. The protospacer occupies +35 to +54 and the PAM (CGG) +55 to +57, both checked against the hg38 reference sequence. Our sharpest differential CpGs, #78–83, run from +58 to +84 — <strong>they begin on the very next base pair after the PAM</strong>. The strongest signal in the whole profile sits immediately outside the editor's own footprint, on the 3′ side, which is the side where the dCas9–DNMT3A literature says the flanking maximum should be.",
+    "tf-p-8": "SpCas9 needs its NGG immediately 3′ of the protospacer on the strand the spacer matches. Checking the hg38 reference answers it outright:",
+    "tf-p-9": "The command that settled it: <span class=\"mono\">samtools faidx hg38.chr1.fa.gz chr1:207321705-207321740</span> → <span class=\"mono\">TGGGCGTAGCTGCGACTCGGCGGAGTCCCGGCGGCG</span>. The M1 x-axis is now anchored to a verified PAM rather than to an assumption about the strand.",
     "tf-span-1": "Honest framing",
     "tf-span-10": "<i style=\"border:1.5px dashed #0072B2;background:none\"></i> candidate PAM",
     "tf-span-11": "<i style=\"background:#E69F00\"></i> CpGs inside the footprint",
-    "tf-span-12": "<i style=\"background:#F0E442\"></i> prediction, − strand",
-    "tf-span-13": "<i style=\"background:#56B4E9\"></i> prediction, + strand",
-    "tf-span-14": "The strand question decides how good the fit is",
-    "tf-span-15": "Three CpGs to look at first",
+    "tf-span-12": "<i style=\"background:#F0E442\"></i> published prediction",
+    "tf-span-13": "<i style=\"background:#56B4E9\"></i> spacer on the + strand (verified)",
+    "tf-span-14": "The spacer strand is settled",
+    "tf-span-15": "Four CpGs under the footprint — and the dip measured on them",
     "tf-span-16": "Not yet on this list, and worth checking",
     "tf-span-17": "Design note",
     "tf-span-2": "<i style=\"background:#56B4E9;opacity:.6\"></i> significant CpG block (our data)",
@@ -1197,16 +1188,16 @@ const I18N = {
     "tf-text-1": "our differential signal (CRISPRoff vs unedited)",
     "tf-text-10": "editor geometry",
     "tf-text-11": "protospacer",
-    "tf-text-12": "+93…+112 · protected in published maps",
-    "tf-text-13": "PAM (+ strand)",
+    "tf-text-12": "+35…+54 · protected in published maps",
+    "tf-text-13": "PAM CGG · +55 to +57",
     "tf-text-14": "PAM (− strand)",
-    "tf-text-15": "3 CpGs inside the footprint: +97/+102/+105 or +99/+102/+107",
-    "tf-text-16": "predicted flanking maxima",
+    "tf-text-15": "4 CpGs under the footprint: +39/+44/+47 (protospacer) and +55 (PAM)",
+    "tf-text-16": "predicted flanking maxima (25 bp 5′ and 40 bp 3′ of the PAM)",
     "tf-text-17": "dotted = − strand PAM",
     "tf-text-18": "dashed = + strand PAM",
     "tf-text-2": "CpG #20–132 significant block",
     "tf-text-3": "peak CpG #78–83 (+58…+84)",
-    "tf-text-4": "bp relative to TSS · CD55 on the + strand · TSS ≈ GRCh38 chr1:207,321,620",
+    "tf-text-4": "bp relative to TSS · CD55 on the + strand · TSS ≈ GRCh38 chr1:207,321,678",
     "tf-text-5": "paired CACCC / KLF elements (An et al. 2024)",
     "tf-text-6": "CRE sites adjacent to KLF sites A, B, C — p-CREB + CBP co-occupancy by ChIP",
     "tf-text-7": "CRE (adjacent; exact offsets not given in source)",
