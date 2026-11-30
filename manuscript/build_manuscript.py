@@ -5,7 +5,7 @@ Three files, one content tree, always regenerated together, so they cannot drift
 
     epicme_cd55_manuscript.pdf    Red Hat Text, the reading copy
     epicme_cd55_manuscript.docx   Red Hat Text, the copy co-authors edit
-    epicme_cd55_manuscript.pptx   Arial, the talk version
+    epicme_cd55_manuscript.pptx   Red Hat Text, the talk version
 
 Numbers that come from an analysis are read from that analysis's facts JSON at
 build time rather than typed here, so editing prose can never silently change a
@@ -25,6 +25,8 @@ FONTS = HERE / "fonts"
 FIGDIR = HERE.parent / "epiCode/analysis/figures"
 COMETH = FIGDIR / "facts_comethylation.json"
 STEM = "epicme_cd55_manuscript"
+DOC_FONT = "Red Hat Text"    # PDF and DOCX
+DECK_FONT = "Red Hat Text"   # PPTX too - one font across every document we produce
 
 TITLE = ("Single-molecule readout of targeted DNA methylation at the human CD55 promoter")
 SUBTITLE = ("Two epigenome editors, two cell systems, and a methylation fingerprint "
@@ -687,7 +689,7 @@ def build_docx(C, path: Path) -> None:
     for sty, size, bold in (("Normal", 10, False), ("Heading 1", 17, True),
                             ("Heading 2", 13, True), ("Heading 3", 10.5, True)):
         s = d.styles[sty]
-        s.font.name = "Red Hat Text"
+        s.font.name = DOC_FONT
         s.font.size = Pt(size)
         s.font.bold = bold
         s.font.color.rgb = RGBColor(0x14, 0x21, 0x1C)
@@ -731,7 +733,12 @@ def build_docx(C, path: Path) -> None:
 
 
 def build_pptx(C, path: Path) -> None:
-    """The talk version: Arial, one slide per Results section plus front and back matter."""
+    """The talk version: one slide per Results section plus front and back matter.
+
+    Red Hat Text throughout, like the PDF and the DOCX. Note that a .pptx only names
+    a font, it does not embed one, so Red Hat Text must be installed on whatever
+    machine opens the deck or PowerPoint will quietly substitute.
+    """
     from pptx import Presentation
     from pptx.dml.color import RGBColor
     from pptx.util import Inches, Pt
@@ -750,7 +757,7 @@ def build_pptx(C, path: Path) -> None:
             p.space_after = Pt(space)
             r = p.add_run()
             r.text = strip(line)
-            r.font.size, r.font.bold, r.font.name = Pt(size), bold, "Arial"
+            r.font.size, r.font.bold, r.font.name = Pt(size), bold, DECK_FONT
             r.font.color.rgb = colour
         return tb
 
