@@ -179,7 +179,7 @@ def fig1(plt, ref):
             fontsize=7.6, color=ORANGE, va="center")
     ax.set_yticks([])
     ax.set_xlabel("bp relative to the transcription start site (hg38 chr1:207,321,678)")
-    ax.set_title("A   The sequenced region: 6,361 bp, 137 CpGs, with the editor target", fontsize=9.4)
+    ax.set_title("C   The sequenced region: 6,361 bp, 137 CpGs, with the editor target", fontsize=9.4)
     ax.grid(False)
     for s in ("left", "right", "top"):
         ax.spines[s].set_visible(False)
@@ -202,7 +202,7 @@ def fig1(plt, ref):
     ax.set_xticklabels(["unedited\nDay 6", "CRISPRoff\nDay 6", "unedited\nDay 35", "CRISPRoff\nDay 35"],
                        fontsize=7.8)
     ax.set_ylabel("percent of CpG x molecule positions\nwith a confident methylated call")
-    ax.set_title("B   Overall signal (a floor estimate, not a per-site frequency)")
+    ax.set_title("D   Overall signal (a floor estimate, not a per-site frequency)")
     ax.legend(fontsize=7.2, loc="upper left")
     FACTS["fig1B_percent_methylated"] = {t: dict(zip(keys, [round(x, 2) for x in v]))
                                          for t, v in vals.items()}
@@ -221,13 +221,13 @@ def fig1(plt, ref):
                                 connectionstyle="arc3,rad=-0.2"))
     ax.set_xlabel("bp relative to the TSS")
     ax.set_ylabel("molecules with a methylated call (%)")
-    ax.set_title("C   Every one of the 137 CpGs, never binned")
+    ax.set_title("E   Every one of the 137 CpGs, never binned")
     ax.legend(fontsize=7, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.26))
 
     # ---- D: single molecules
     for i, k in enumerate(["d6_un", "d6_cr", "d35_un", "d35_cr"]):
         ax = fig.add_subplot(gs[2, i])
-        head = "D   " if i == 0 else ""
+        head = "F   " if i == 0 else ""
         heatmap(ax, load(k), f"{head}{LABEL[k]} · Day {'6' if 'd6' in k else '35'}")
         ax.set_xlabel("CpG 1 to 137", fontsize=7.4)
         if i == 0:
@@ -242,7 +242,7 @@ def fig1(plt, ref):
                 edgecolor="white", linewidth=0.3)
     ax.set_xlabel("percent of the 137 CpGs methylated on that molecule")
     ax.set_ylabel("molecules")
-    ax.set_title("E   Graded, or switch-like? The per-molecule distribution")
+    ax.set_title("G   Graded, or switch-like? The per-molecule distribution")
     ax.legend(fontsize=7.4)
 
     ax = fig.add_subplot(gs[3, 2:])
@@ -252,7 +252,7 @@ def fig1(plt, ref):
                 edgecolor="white", linewidth=0.3)
     ax.set_xlabel("percent of the 137 CpGs methylated on that molecule")
     ax.set_ylabel("molecules")
-    ax.set_title("F   The same question in the sorted K562 fractions")
+    ax.set_title("H   The same question in the sorted K562 fractions")
     ax.legend(fontsize=7.4)
 
     save(fig, "fig1_tcells")
@@ -298,7 +298,7 @@ def fig2(plt, ref):
     # ---- A: the scheme
     ax = fig.add_subplot(gs[0, 0])
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    ax.set_title("A   One molecule = one observation", fontsize=9.4)
+    ax.set_title("I   One molecule = one observation", fontsize=9.4)
     for i, (yy, col, lab) in enumerate([(0.74, BLUE, "unedited"), (0.52, ORANGE, "CRISPRoff")]):
         for j in range(12):
             v = (j in (3, 9)) if i == 0 else (j not in (1, 5, 6, 10))
@@ -333,7 +333,7 @@ def fig2(plt, ref):
     ax.set_xticks(xs); ax.set_xticklabels(names, fontsize=7.8)
     ax.set_ylim(45, 103)
     ax.set_ylabel("held-out test accuracy (%)")
-    ax.set_title("B   Six model families, two timepoints, two calling thresholds")
+    ax.set_title("J   Six model families, two timepoints, two calling thresholds")
     ax.legend(fontsize=6.8, ncol=4, loc="upper center",
               bbox_to_anchor=(0.5, -0.13), columnspacing=1.0)
     FACTS["fig2B_accuracy"] = {k: {n: round(a[n], 2) for n in names} for k, (a, _) in res.items()}
@@ -348,7 +348,7 @@ def fig2(plt, ref):
     ax.axvspan(PROTO[0] - TSS, PAM[1] - TSS, color=MUT, alpha=0.18, lw=0)
     ax.set_xlabel("bp relative to the TSS")
     ax.set_ylabel("L1 logistic regression\ncoefficient")
-    ax.set_title(f"C   The sparse model keeps {int(keep.sum())} of 137 CpGs "
+    ax.set_title(f"K   The sparse model keeps {int(keep.sum())} of 137 CpGs "
                  f"(Day 6, threshold 0.995); grey band = editor footprint")
     ax.legend(fontsize=7.2)
     FACTS["fig2C_sparse_kept_cpgs"] = int(keep.sum())
@@ -372,7 +372,7 @@ def fig3(plt):
         ax.text(i, v + 1.5, f"{v}%", ha="center", fontsize=8.4)
     ax.set_ylim(0, 78)
     ax.set_ylabel("CpG methylation (%), coverage weighted")
-    ax.set_title("A   EM-seq, one donor, Day 35\n91 CpGs on a 1,341 bp amplicon", fontsize=8.8)
+    ax.set_title("J   EM-seq, one donor, Day 35\n91 CpGs on a 1,341 bp amplicon", fontsize=8.8)
 
     # B: per-position significance
     ax = axes[1]
@@ -385,7 +385,7 @@ def fig3(plt):
                 fontsize=8, color="white", fontweight="bold")
     ax.set_xlim(0, 95)
     ax.set_xlabel("CpG positions significant, Fisher exact with BH at 5% FDR")
-    ax.set_title("B   Almost every position moves", fontsize=8.8)
+    ax.set_title("K   Almost every position moves", fontsize=8.8)
 
     # C: the two platforms, full window vs the range the amplicon covers
     ax = axes[2]
@@ -404,7 +404,7 @@ def fig3(plt):
     ax.set_xticks(xs); ax.set_xticklabels(["unedited", "CRISPRoff"])
     ax.set_ylim(0, 78)
     ax.set_ylabel("methylation (%)")
-    ax.set_title("C   Restricting nanopore to the amplicon's own\nCpGs closes most of the gap", fontsize=8.8)
+    ax.set_title("L   Restricting nanopore to the amplicon's own\nCpGs closes most of the gap", fontsize=8.8)
     ax.legend(fontsize=6.8, loc="upper left")
     FACTS["fig3C"] = {"emseq": d["emseq_pct"], "ont_core": d["ont_core_pct"],
                       "ont_full": d["ont_full_pct"], "core_range": d["core_range"]}
@@ -425,7 +425,7 @@ def fig4(plt, ref):
 
     # A: design
     ax = fig.add_subplot(gs[0, 0]); ax.axis("off")
-    ax.set_title("A   Same day, same procedure,\n      split only by the sort gate", fontsize=9.4)
+    ax.set_title("D   Same day, same procedure,\n      split only by the sort gate", fontsize=9.4)
     ax.text(0.0, 0.80, "K562 + ZFPoff, Day 16", fontsize=8.6, color=INK)
     ax.text(0.0, 0.68, "sorted on surface CD55", fontsize=7.8, color=MUT)
     ax.add_patch(plt.Rectangle((0.0, 0.46), 0.46, 0.15, color=BLUE, alpha=0.85))
@@ -447,13 +447,13 @@ def fig4(plt, ref):
     ax.axvspan(PROTO[0] - TSS, PAM[1] - TSS, color=MUT, alpha=0.18, lw=0)
     ax.set_xlabel("bp relative to the TSS")
     ax.set_ylabel("molecules with a\nmethylated call (%)")
-    ax.set_title("B   The sorted fractions differ in the direction the canonical model predicts")
+    ax.set_title("E   The sorted fractions differ in the direction the canonical model predicts")
     ax.legend(fontsize=7.2, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.30))
 
     # C: molecules
     for i, (m, lab) in enumerate(((low, "CD55-LOW"), (high, "CD55-HIGH"), (base, "mock baseline"))):
         ax = fig.add_subplot(gs[1, i])
-        heatmap(ax, m, ("C   " if i == 0 else "") + lab)
+        heatmap(ax, m, ("F   " if i == 0 else "") + lab)
         ax.set_xlabel("CpG 1 to 137", fontsize=7.4)
         if i == 0:
             ax.set_ylabel("one row = one molecule", fontsize=7.6)
@@ -468,7 +468,7 @@ def fig4(plt, ref):
     ax.set_xlabel("bp relative to the TSS")
     ax.set_ylabel("significance,\nminus log10 adjusted p")
     nsig = int((q < 0.05).sum())
-    ax.set_title(f"D   CD55-HIGH vs CD55-LOW: {nsig} of 137 CpGs pass 5% FDR")
+    ax.set_title(f"G   CD55-HIGH vs CD55-LOW: {nsig} of 137 CpGs pass 5% FDR")
 
     ax = fig.add_subplot(gs[2, 2])
     pairs = {"HIGH\nvs LOW": (high, low), "HIGH\nvs mock": (high, base), "LOW\nvs mock": (low, base)}
@@ -488,7 +488,7 @@ def fig4(plt, ref):
     ax.axhline(0.5, color=INK, ls=":", lw=0.9)
     ax.set_xticks(xs); ax.set_xticklabels(list(aucs), fontsize=7.4)
     ax.set_ylim(0.4, 1.02); ax.set_ylabel("AUC, 5-fold CV")
-    ax.set_title("E   Separability", fontsize=9.0)
+    ax.set_title("H   Separability", fontsize=9.0)
     ax.legend(fontsize=6.8, loc="lower center", bbox_to_anchor=(0.5, -0.56), ncol=2)
     FACTS["fig4"] = {"n_significant_high_vs_low": nsig,
                      "auc": {k: [round(v[0], 3), round(v[1], 3)] for k, v in aucs.items()},
@@ -510,7 +510,7 @@ def fig4(plt, ref):
     ax.set_xlim(lim); ax.set_ylim(lim)
     ax.set_xlabel("K562, CD55-HIGH minus CD55-LOW (percentage points)")
     ax.set_ylabel("T cells, CRISPRoff minus unedited\nDay 6 (percentage points)")
-    ax.set_title(f"F   The same CpGs move, in two systems\n      Pearson r = {r:.3f}, all 137 positions",
+    ax.set_title(f"I   The same CpGs move, in two systems\n      Pearson r = {r:.3f}, all 137 positions",
                  fontsize=9.2)
     FACTS["fig4E_cross_system_r"] = round(r, 4)
     save(fig, "fig4e_cross_system")
@@ -553,7 +553,7 @@ def fig5(plt, ref):
     ax.set_ylabel("methylation gained\n(percentage points)")
     _ins = delta[foot]
     _nb = float(np.median(delta[(rel > -40) & (rel < 200) & ~foot]))
-    ax.set_title(f"A   The footprint, measured: the four CpGs under the protospacer and PAM (blue) "
+    ax.set_title(f"C   The footprint, measured: the four CpGs under the protospacer and PAM (blue) "
                  f"gain {_ins.min():.1f}-{_ins.max():.1f} pp against a neighbour median of {_nb:.1f} pp")
     inside, outside = delta[foot], delta[(rel > -40) & (rel < 200) & ~foot]
     FACTS["fig5A_footprint"] = {
@@ -574,7 +574,7 @@ def fig5(plt, ref):
     ax.set_xlim(-400, 600)
     ax.set_xlabel("bp from the 3' end of the PAM")
     ax.set_ylabel("methylation gained (pp)")
-    ax.set_title("B   Re-plotted against the editor, not the TSS")
+    ax.set_title("D   Re-plotted against the editor, not the TSS")
     ax.legend(fontsize=7.2)
 
     # C: occupancy
@@ -589,7 +589,7 @@ def fig5(plt, ref):
     ax.axhline(-np.log10(0.05), color=INK, lw=0.9, ls=":")
     ax.set_xlabel("bp relative to the TSS")
     ax.set_ylabel("significance,\nminus log10 adjusted p")
-    ax.set_title("C   ENCODE K562 occupancy over the block (provisional)")
+    ax.set_title("E   ENCODE K562 occupancy over the block (provisional)")
 
     # D: flanking preference
     ax = fig.add_subplot(gs[2, :])
@@ -610,7 +610,7 @@ def fig5(plt, ref):
     _pyr = np.concatenate([data[0], data[1]]); _pur = np.concatenate([data[2], data[3]])
     from scipy.stats import mannwhitneyu
     _p = mannwhitneyu(_pyr, _pur).pvalue
-    ax.set_title("D   No flanking preference at +2 is detectable here: pyrimidine (orange) median "
+    ax.set_title("F   No flanking preference at +2 is detectable here: pyrimidine (orange) median "
                  f"{np.median(_pyr):.1f} pp against purine (blue) {np.median(_pur):.1f} pp, "
                  f"Mann-Whitney p = {_p:.2f}")
     FACTS["fig5D_pyrimidine_vs_purine"] = {
