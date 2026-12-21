@@ -24,9 +24,33 @@ condition-level table and the summaries in `facts_emseq_libraries.json`.
 
 ## The nanopore side
 
+Day 35 runs live outside git, under `/home/michalula/data/cas9_nanopore/data/`, each
+basecalled with dorado `dna_r9.4.1_e8_sup@v3.3` for 5mCG and aligned to CHM13v2.0:
+
+| condition | run folder | alignment used here | note |
+|---|---|---|---|
+| non-targeting control | `20251003_nCATS_T_NT_Day35` | `merged_2libraries/5mCG/to_t2t_v2_0/sort_align_*.bam` | 12,614 chr1 reads; equals `part1_37h` plus `reloaded_library`. `part1_21h` is an earlier slice of the same sample, so these are parts of one biological sample, not replicates |
+| CRISPRoff, replicate 1 | `20250908_nCATs_T_CRoff_Day_35` | `5mCG/to_t2t_v2_0/sort_align_*.bam` | the replicate the EM-seq CRISPRoff libraries were made from |
+| CRISPRoff, replicate 2 | `20251028_D35_repl2B_CRoff_Tcel_1368ngDNA` | `all_2libs/5mCG/to_t2t_v2_0/sort_align_*.bam` | aligned long ago, never processed into arrays, no EM-seq partner; added here as `day35_CRISPRoff_rep2_thr0.7.bed` |
+
 `make_pileups.sh` regenerates `day35_{NT,CRISPRoff}_{thr0.7,nofilter}.bed` from the
-two Day 35 BAMs with modkit. Both conditions use an explicit 0.7 call threshold so
-that they are filtered by the same rule; the unfiltered pass is a sensitivity check.
+first two. Both conditions use an explicit 0.7 call threshold so that they are
+filtered by the same rule; the unfiltered pass is a sensitivity check, and
+`*_bystrand.bed` repeats the 0.7 pass without combining strands, because the EM-seq
+assay reads one strand only.
+
+### Which processed arrays, and which threshold
+
+The filtered single-molecule arrays live in this repository under
+`epiCode/epiEditData/T_cells/Day_35/{UNedited,CRISPRoff/replica_1}/dimelo_v2_output/`
+and in the same path inside `tellmemore`. Each condition has **two** thresholds:
+
+- `mC0.7` ... used here, and the one the project page's figures were built from
+- `mC0.995` ... present beside it, not used in this comparison
+
+Both carry `filterMode10_NoFullyUnmeth_ovrlap0.9_mismat0.7_mapQ60`, so fully
+unmethylated molecules were dropped before the array was written. That is why every
+percentage taken from them is a floor estimate, and why the pileups above exist.
 
 ## The amplicon, verified
 
