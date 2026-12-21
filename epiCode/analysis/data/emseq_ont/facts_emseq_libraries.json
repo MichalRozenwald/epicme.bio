@@ -451,6 +451,32 @@
    "nanopore_median_depth": 392.0
   }
  },
+ "nanopore_replicate_arrays": {
+  "source": "/home/michalula/code/epiCausality/epiCode/analyze_ont_data/T2T_v2.0_mapped/T_cells/day_35",
+  "threshold": "mC0.7, filterMode10_NoFullyUnmeth_ovrlap0.9_mismat0.7_mapQ60",
+  "molecules": {
+   "control": 202,
+   "rep1": 326,
+   "rep2b": 245
+  },
+  "floor_mean_pct_91": {
+   "control": 5.951474268305953,
+   "rep1": 55.64956515876762,
+   "rep2b": 49.76003588248487
+  },
+  "rep1_vs_rep2_floor_r": 0.9766472198488522,
+  "rep1_vs_rep2_floor_median_abs_diff_pp": 6.376611994491043,
+  "gain_over_control_mean_pp": {
+   "rep1": 49.698090890461664,
+   "rep2b": 43.80856161417891
+  },
+  "gain_profiles_r": 0.9784190079862988,
+  "gain_dip_fold": {
+   "rep1": 3.02341967521138,
+   "rep2b": 3.6301615798922797
+  },
+  "note": "one Day 35 control run serves both replicates, so the two gains share it and are not independent on the control side"
+ },
  "nanopore_replicates": {
   "replicate_1_run": "20250908_nCATs_T_CRoff_Day_35",
   "replicate_2_run": "20251028_D35_repl2B_CRoff_Tcel_1368ngDNA (all_2libs)",

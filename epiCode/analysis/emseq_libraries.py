@@ -59,6 +59,18 @@ HG38 = Path("/home/michalula/code/cd55-multiomics/data/reference/hg38.chr1.fa.gz
 AMPLICON_START_T2T = 206_585_865
 T2T_TO_HG38 = 734_704
 
+# Both Day 35 CRISPRoff replicates were processed here, and the Day 35 control with them.
+# epicme.bio carries replicate 1 only, and its copy is identical to this one.
+EPICAUS = Path("/home/michalula/code/epiCausality/epiCode/analyze_ont_data/T2T_v2.0_mapped/"
+               "T_cells/day_35")
+ARRAYS = {
+    "control": ("unedited/merged_2libraries/dimelo_v2_output", "CG_137_*mC0.7_*numFWD87*.npy"),
+    "CRISPRoff_rep1": ("croff/replica_1/analyze_single_reads/dimelo_v2_output",
+                       "CG_137_*mC0.7_*numFWD104*.npy"),
+    "CRISPRoff_rep2b": ("croff/replica_2b/analyze_single_reads/dimelo_v2_output",
+                        "CG_137_*mC0.7_*numFWD78*.npy"),
+}
+
 # The CD55 primer pair from the lab's oligo table for this protocol. Designed against
 # converted DNA, so they contain no cytosine on the strand they prime. Checked against
 # the amplicon reference below rather than trusted.
@@ -410,6 +422,44 @@ def main() -> None:
                                 "pct": 100 * int(f[11]) / int(f[9]) if int(f[9]) else float("nan")}
         return d
 
+    # the processed single-molecule arrays, both replicates, as the project pipeline makes them
+    def _floor(key):
+        d, pat = ARRAYS[key]
+        a = np.load(next((EPICAUS / d).glob(pat)))
+        if a.shape[1] != 137:
+            raise SystemExit(f"{key}: {a.shape[1]} columns, expected 137")
+        return a, 100.0 * np.nansum(a == 1, axis=0) / a.shape[0]
+
+    try:
+        a_nt, f_nt = _floor("control")
+        a_r1, f_r1 = _floor("CRISPRoff_rep1")
+        a_r2, f_r2 = _floor("CRISPRoff_rep2b")
+    except (StopIteration, FileNotFoundError):
+        a_nt = None
+    if a_nt is not None:
+        keep = [int(cmap[p_]["cpg_index"]) - 1 for p_ in positions]
+        g1, g2 = f_r1[keep] - f_nt[keep], f_r2[keep] - f_nt[keep]
+        fpm = [i for i, p_ in enumerate(positions) if 74 <= int(cmap[p_]["cpg_index"]) <= 77]
+        nbm = [i for i, p_ in enumerate(positions)
+               if int(cmap[p_]["cpg_index"]) in (71, 72, 73, 78, 79, 80)]
+        facts["nanopore_replicate_arrays"] = {
+            "source": str(EPICAUS),
+            "threshold": "mC0.7, filterMode10_NoFullyUnmeth_ovrlap0.9_mismat0.7_mapQ60",
+            "molecules": {"control": int(a_nt.shape[0]), "rep1": int(a_r1.shape[0]),
+                          "rep2b": int(a_r2.shape[0])},
+            "floor_mean_pct_91": {"control": float(f_nt[keep].mean()),
+                                  "rep1": float(f_r1[keep].mean()),
+                                  "rep2b": float(f_r2[keep].mean())},
+            "rep1_vs_rep2_floor_r": float(np.corrcoef(f_r1[keep], f_r2[keep])[0, 1]),
+            "rep1_vs_rep2_floor_median_abs_diff_pp": float(np.median(np.abs(f_r1[keep] - f_r2[keep]))),
+            "gain_over_control_mean_pp": {"rep1": float(g1.mean()), "rep2b": float(g2.mean())},
+            "gain_profiles_r": float(np.corrcoef(g1, g2)[0, 1]),
+            "gain_dip_fold": {"rep1": float(np.median(g1[nbm]) / max(np.median(g1[fpm]), 1e-9)),
+                              "rep2b": float(np.median(g2[nbm]) / max(np.median(g2[fpm]), 1e-9))},
+            "note": ("one Day 35 control run serves both replicates, so the two gains share it and "
+                     "are not independent on the control side"),
+        }
+
     rep2_path = OUT / "day35_CRISPRoff_rep2_thr0.7.bed"
     if rep2_path.exists():
         rep2 = _pileup(rep2_path)
@@ -485,6 +535,19 @@ def main() -> None:
                       f"r={v['minus_vs_emseq_r']:.3f} bias={v['minus_vs_emseq_bias_pp']:+.1f} pp; "
                       f"the two strands differ by {v['median_abs_strand_difference_pp']:.1f} pp "
                       f"(median), {v['n_cpgs_strand_difference_over_20pp']} CpGs over 20 pp")
+    if "nanopore_replicate_arrays" in facts:
+        v = facts["nanopore_replicate_arrays"]
+        m, fl, g = v["molecules"], v["floor_mean_pct_91"], v["gain_over_control_mean_pp"]
+        print(f"\nprocessed arrays (mC0.7), control {m['control']} molecules, "
+              f"CRISPRoff rep1 {m['rep1']}, rep2b {m['rep2b']}")
+        print(f"  floor means over the 91 CpGs: control {fl['control']:.1f}%, "
+              f"rep1 {fl['rep1']:.1f}%, rep2b {fl['rep2b']:.1f}%")
+        print(f"  rep1 vs rep2b: r={v['rep1_vs_rep2_floor_r']:.3f}, median difference "
+              f"{v['rep1_vs_rep2_floor_median_abs_diff_pp']:.1f} pp")
+        print(f"  gain over the shared control: {g['rep1']:+.1f} and {g['rep2b']:+.1f} pp, "
+              f"profiles r={v['gain_profiles_r']:.3f}; footprint dip in gain "
+              f"{v['gain_dip_fold']['rep1']:.1f}x and {v['gain_dip_fold']['rep2b']:.1f}x")
+
     if "nanopore_replicates" in facts:
         v = facts["nanopore_replicates"]
         print(f"\nnanopore CRISPRoff replicates at the matched CpGs: rep1 {v['rep1_mean_pct']:.1f}% "

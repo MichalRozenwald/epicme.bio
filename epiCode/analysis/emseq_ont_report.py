@@ -40,6 +40,7 @@ def content() -> list[tuple]:
     M, A, D, G, C, FP, Z = (F["mapping"], F["agreement"], F["delta"], F["global"],
                             F["coverage"], F["footprint"], F["zfpoff"])
     NR = FL.get("nanopore_replicates")
+    NA = FL.get("nanopore_replicate_arrays")
     nt_p, co_p = A["NT"]["pileup_thr0.7"], A["CRISPRoff"]["pileup_thr0.7"]
     nt_f, co_f = A["NT"]["filtered_floor_arrays"], A["CRISPRoff"]["filtered_floor_arrays"]
     dp = D["pileup_thr0.7"]
@@ -317,6 +318,19 @@ def content() -> list[tuple]:
            f"reads {NR['rep2_vs_emseq_bias_pp']:+.1f} points, close to the first run's "
            f"{co_p['mean_bias_pp']:+.1f}, so the offset between the readouts is reproducible rather "
            "than a property of one library."))
+    a(("p", "Both replicates also exist as processed single-molecule arrays, at the project's usual "
+           f"0.7 call threshold: {NA['molecules']['rep1']} molecules for the first and "
+           f"{NA['molecules']['rep2b']} for the second, against {NA['molecules']['control']} for the "
+           "one Day 35 control run that serves them both. Read that way the two agree at r = "
+           f"{NA['rep1_vs_rep2_floor_r']:.3f} with a median difference of "
+           f"{NA['rep1_vs_rep2_floor_median_abs_diff_pp']:.1f} percentage points, and the gain over "
+           f"the control is {NA['gain_over_control_mean_pp']['rep1']:+.0f} and "
+           f"{NA['gain_over_control_mean_pp']['rep2b']:+.0f} points with gain profiles correlating "
+           f"at r = {NA['gain_profiles_r']:.3f}. The footprint dip measured on the gain is "
+           f"{NA['gain_dip_fold']['rep1']:.1f}-fold and {NA['gain_dip_fold']['rep2b']:.1f}-fold. "
+           "Note that the arrays disagree between replicates about three times as much as the "
+           "pileups do, which is the filtering showing through: a statistic that drops molecules "
+           "varies more between libraries than one that counts every call."))
     a(("p", "Because the assay reads one strand, the nanopore pileup was also split by strand rather "
            "than summed, which tests whether the residual offset is a strand effect. It is not. At "
            "the matched CpGs the two nanopore strands agree with each other to a median of "
@@ -456,10 +470,10 @@ def content() -> list[tuple]:
                "basecaller at the level of sequence, such as homopolymer slippage, are common to "
                "both and cannot be excluded by this comparison. What the comparison does exclude is "
                "the 5mC modification model, which the converted readout never uses."))
-    a(("task", "The second nanopore CRISPRoff replicate has no EM-seq partner and no control run of "
-               "its own at Day 35, so it can confirm levels and the footprint but cannot give a "
-               "second estimate of the gain over control. Its identity as biological replicate 2 is "
-               "read from the run folder's name and should be confirmed."))
+    a(("task", "There is one Day 35 control run, shared by both CRISPRoff replicates, so the two "
+               "estimates of the gain over control are not independent on the control side. The "
+               "second replicate also has no EM-seq partner, since the EM-seq round covered "
+               "biological replicates 1 and 3."))
     a(("task", "The control nanopore libraries are shallow, around 200 molecules, and the EM-seq "
                "control libraries are the uneven ones, so the control comparison rests on the thinnest "
                "data on both sides."))
@@ -509,6 +523,15 @@ def content() -> list[tuple]:
     a(("p", "Condition-level figures are pooled across libraries and weighted by coverage; "
            "confidence intervals are Wilson intervals on the pooled counts; per-position tests are "
            "Fisher exact with Benjamini-Hochberg correction across the 91 positions."))
+    a(("p", "The nanopore arrays quoted as floor estimates come from "
+           "<b>epiCausality/epiCode/analyze_ont_data/T2T_v2.0_mapped/T_cells/day_35/</b>, which holds "
+           "the Day 35 control and both CRISPRoff replicates processed the same way, at mC 0.7 and "
+           "mC 0.995 under filterMode10_NoFullyUnmeth. Only the 0.7 pair is used here. The copy of "
+           "replicate 1 in this repository is identical to that one, checked value by value. One "
+           "trap for anyone choosing files by name: the arrays under the control's "
+           "<b>part1_21h_sequenced</b> and <b>part1_37h_sequenced</b> folders are named as if they "
+           "were CRISPRoff, but they hold control data, correlating with the merged control at "
+           "r = 0.999 and sitting 39 points below CRISPRoff."))
     a(("p", "The comparison with the protocol paper reads their published heatmap: the figure page "
            "is extracted from the PDF as an image, the colour bar calibrated from its tick marks, "
            "and each cell converted to a percentage by nearest colour, in "

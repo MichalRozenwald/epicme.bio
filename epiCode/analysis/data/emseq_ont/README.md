@@ -41,9 +41,25 @@ assay reads one strand only.
 
 ### Which processed arrays, and which threshold
 
-The filtered single-molecule arrays live in this repository under
-`epiCode/epiEditData/T_cells/Day_35/{UNedited,CRISPRoff/replica_1}/dimelo_v2_output/`
-and in the same path inside `tellmemore`. Each condition has **two** thresholds:
+The canonical processed arrays, **both CRISPRoff replicates and the control**, live in
+`epiCausality/epiCode/analyze_ont_data/T2T_v2.0_mapped/T_cells/day_35/`:
+
+| condition | folder | molecules |
+|---|---|---|
+| control | `unedited/merged_2libraries/dimelo_v2_output/` | 202 |
+| CRISPRoff replicate 1 | `croff/replica_1/analyze_single_reads/dimelo_v2_output/` | 326 |
+| CRISPRoff replicate 2B | `croff/replica_2b/analyze_single_reads/dimelo_v2_output/` | 245 |
+
+This repository and `tellmemore` carry only replicate 1 and the control, under
+`epiCode/epiEditData/T_cells/Day_35/`; that copy is identical to the one above,
+checked value by value.
+
+**A naming trap.** Under the control, the arrays in `part1_21h_sequenced/` and
+`part1_37h_sequenced/` are named `day35_CRoff_Tcells` but contain control data: they
+correlate with the merged control at r = 0.999 and sit 39 points below CRISPRoff.
+Pick those files by folder, never by name.
+
+Each condition has **two** thresholds:
 
 - `mC0.7` ... used here, and the one the project page's figures were built from
 - `mC0.995` ... present beside it, not used in this comparison
