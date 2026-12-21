@@ -400,6 +400,57 @@ def main() -> None:
             "nanopore_median_depth": float(np.median(depths)),
         }
 
+    # the second nanopore CRISPRoff replicate, if its pileup has been made
+    def _pileup(path):
+        d = {}
+        for line in path.open():
+            f = line.split("\t")
+            d[int(f[1]) + 1] = {"n_mod": int(f[11]), "n_canonical": int(f[12]),
+                                "n_valid": int(f[9]),
+                                "pct": 100 * int(f[11]) / int(f[9]) if int(f[9]) else float("nan")}
+        return d
+
+    rep2_path = OUT / "day35_CRISPRoff_rep2_thr0.7.bed"
+    if rep2_path.exists():
+        rep2 = _pileup(rep2_path)
+        rep1 = _pileup(OUT / "day35_CRISPRoff_thr0.7.bed")
+        a, b, em, cov2 = [], [], [], []
+        for p_ in positions:
+            c = cmap[p_]
+            t = int(c["t2t_start"])
+            if t not in rep1 or t not in rep2 or rep2[t]["n_valid"] == 0:
+                continue
+            a.append(rep1[t]["pct"]); b.append(rep2[t]["pct"])
+            cov2.append(rep2[t]["n_valid"])
+            m, u = pooled["CRISPRoff"][p_]
+            em.append(100 * m / (m + u))
+        a, b, em = np.array(a), np.array(b), np.array(em)
+        kept = [p_ for p_ in positions
+                if int(cmap[p_]["t2t_start"]) in rep1 and int(cmap[p_]["t2t_start"]) in rep2
+                and rep2[int(cmap[p_]["t2t_start"])]["n_valid"] > 0]
+        fp_idx = [i for i, p_ in enumerate(kept) if 74 <= int(cmap[p_]["cpg_index"]) <= 77]
+        nb_idx = [i for i, p_ in enumerate(kept)
+                  if int(cmap[p_]["cpg_index"]) in (71, 72, 73, 78, 79, 80)]
+        gain2 = b  # replicate 2 has no matched control run; absolute levels only
+        facts["nanopore_replicates"] = {
+            "replicate_1_run": "20250908_nCATs_T_CRoff_Day_35",
+            "replicate_2_run": "20251028_D35_repl2B_CRoff_Tcel_1368ngDNA (all_2libs)",
+            "note": ("replicate 2 was aligned but never processed into arrays; it has no EM-seq "
+                     "counterpart, because the EM-seq round covered biological replicates 1 and 3"),
+            "n_cpgs": len(a),
+            "rep1_mean_pct": float(a.mean()), "rep2_mean_pct": float(b.mean()),
+            "rep2_median_depth": float(np.median(cov2)),
+            "rep1_vs_rep2_pearson_r": float(np.corrcoef(a, b)[0, 1]),
+            "rep1_vs_rep2_median_abs_diff_pp": float(np.median(np.abs(a - b))),
+            "rep1_vs_rep2_bias_pp": float(np.mean(b - a)),
+            "rep2_vs_emseq_pearson_r": float(np.corrcoef(em, b)[0, 1]),
+            "rep2_vs_emseq_bias_pp": float(np.mean(b - em)),
+            "rep2_footprint_pct": [round(float(b[i]), 1) for i in fp_idx],
+            "rep2_neighbour_pct": [round(float(b[i]), 1) for i in nb_idx],
+            "rep2_footprint_dip_fold": float(np.median(b[nb_idx]) / max(np.median(b[fp_idx]), 1e-9)),
+            "rep1_footprint_dip_fold": float(np.median(a[nb_idx]) / max(np.median(a[fp_idx]), 1e-9)),
+        }
+
     (OUT / "facts_emseq_libraries.json").write_text(json.dumps(facts, indent=1), encoding="utf-8")
 
     print("\nper condition, coverage weighted from counts (published value in brackets)")
@@ -434,6 +485,15 @@ def main() -> None:
                       f"r={v['minus_vs_emseq_r']:.3f} bias={v['minus_vs_emseq_bias_pp']:+.1f} pp; "
                       f"the two strands differ by {v['median_abs_strand_difference_pp']:.1f} pp "
                       f"(median), {v['n_cpgs_strand_difference_over_20pp']} CpGs over 20 pp")
+    if "nanopore_replicates" in facts:
+        v = facts["nanopore_replicates"]
+        print(f"\nnanopore CRISPRoff replicates at the matched CpGs: rep1 {v['rep1_mean_pct']:.1f}% "
+              f"vs rep2 {v['rep2_mean_pct']:.1f}% (median depth {v['rep2_median_depth']:.0f}), "
+              f"r={v['rep1_vs_rep2_pearson_r']:.3f}, median difference "
+              f"{v['rep1_vs_rep2_median_abs_diff_pp']:.1f} pp; rep2 vs EM-seq r="
+              f"{v['rep2_vs_emseq_pearson_r']:.3f} bias {v['rep2_vs_emseq_bias_pp']:+.1f} pp; "
+              f"footprint dip {v['rep2_footprint_dip_fold']:.1f}x in rep2 against "
+              f"{v['rep1_footprint_dip_fold']:.1f}x in rep1")
     print(f"\nwrote {OUT}/facts_emseq_libraries.json and two CSVs")
 
 

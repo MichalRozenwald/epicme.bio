@@ -39,6 +39,7 @@ def fig(name: str) -> str:
 def content() -> list[tuple]:
     M, A, D, G, C, FP, Z = (F["mapping"], F["agreement"], F["delta"], F["global"],
                             F["coverage"], F["footprint"], F["zfpoff"])
+    NR = FL.get("nanopore_replicates")
     nt_p, co_p = A["NT"]["pileup_thr0.7"], A["CRISPRoff"]["pileup_thr0.7"]
     nt_f, co_f = A["NT"]["filtered_floor_arrays"], A["CRISPRoff"]["filtered_floor_arrays"]
     dp = D["pileup_thr0.7"]
@@ -304,6 +305,18 @@ def content() -> list[tuple]:
            f"{FL['vs_nanopore']['CRISPRoff']['median_diff_pp']:+.1f} points with "
            f"{FL['vs_nanopore']['CRISPRoff']['n_within_10pp']} of 91 within 10, which is a real "
            "offset rather than noise, though still only a little larger than the replicate spread."))
+    a(("p", "The nanopore side has a second CRISPRoff run at Day 35 that had been aligned and then "
+           "left alone, with no processed arrays and no EM-seq counterpart, since the EM-seq round "
+           "covered biological replicates 1 and 3 and this is replicate 2. Piling it up with the "
+           "same parameters makes it the nanopore answer to the replicate question. At the matched "
+           f"CpGs the two runs read {NR['rep1_mean_pct']:.1f}% and {NR['rep2_mean_pct']:.1f}%, agree "
+           f"at r = {NR['rep1_vs_rep2_pearson_r']:.3f} with a median difference of "
+           f"{NR['rep1_vs_rep2_median_abs_diff_pp']:.1f} percentage points per CpG, and the "
+           f"footprint dip is {NR['rep2_footprint_dip_fold']:.1f}-fold in the new run against "
+           f"{NR['rep1_footprint_dip_fold']:.1f}-fold in the old one. Against EM-seq the second run "
+           f"reads {NR['rep2_vs_emseq_bias_pp']:+.1f} points, close to the first run's "
+           f"{co_p['mean_bias_pp']:+.1f}, so the offset between the readouts is reproducible rather "
+           "than a property of one library."))
     a(("p", "Because the assay reads one strand, the nanopore pileup was also split by strand rather "
            "than summed, which tests whether the residual offset is a strand effect. It is not. At "
            "the matched CpGs the two nanopore strands agree with each other to a median of "
@@ -443,6 +456,10 @@ def content() -> list[tuple]:
                "basecaller at the level of sequence, such as homopolymer slippage, are common to "
                "both and cannot be excluded by this comparison. What the comparison does exclude is "
                "the 5mC modification model, which the converted readout never uses."))
+    a(("task", "The second nanopore CRISPRoff replicate has no EM-seq partner and no control run of "
+               "its own at Day 35, so it can confirm levels and the footprint but cannot give a "
+               "second estimate of the gain over control. Its identity as biological replicate 2 is "
+               "read from the run folder's name and should be confirmed."))
     a(("task", "The control nanopore libraries are shallow, around 200 molecules, and the EM-seq "
                "control libraries are the uneven ones, so the control comparison rests on the thinnest "
                "data on both sides."))
