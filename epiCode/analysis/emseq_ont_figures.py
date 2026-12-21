@@ -211,31 +211,54 @@ def fig_agreement():
 
 
 def fig_footprint():
-    """The editor footprint, measured by two chemistries at single-CpG resolution."""
+    """The editor footprint, measured by two chemistries, then by two editors."""
     fp = F["footprint"]
-    fig, ax = plt.subplots(figsize=(7.4, 3.0))
+    z = F["zfpoff"]
+    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(7.4, 5.0))
     keep = (IDX >= 66) & (IDX <= 86)
     x = np.arange(keep.sum())
     w = 0.38
-    gain_em = (EM_CO - EM_NT)[keep]
-    gain_on = (ON_CO - ON_NT)[keep]
     inside = np.isin(IDX[keep], fp["cpg_indices"])
-    ax.bar(x - w / 2, gain_em, w, color=ORANGE, edgecolor=INK, linewidth=0.5,
-           label="EM-seq")
-    ax.bar(x + w / 2, gain_on, w, color="white", edgecolor=ORANGE, linewidth=0.9,
-           hatch="///", label="nanopore pileup")
+    ax.bar(x - w / 2, (EM_CO - EM_NT)[keep], w, color=ORANGE, edgecolor=INK,
+           linewidth=0.5, label="EM-seq")
+    ax.bar(x + w / 2, (ON_CO - ON_NT)[keep], w, color="white", edgecolor=ORANGE,
+           linewidth=0.9, hatch="///", label="nanopore pileup")
     for i in np.where(inside)[0]:
         ax.axvspan(i - 0.5, i + 0.5, color=INK, alpha=0.08, lw=0)
     ax.set_xticks(x)
     ax.set_xticklabels([f"{i}" for i in IDX[keep]], fontsize=6.8)
     ax.set_xlim(-0.8, len(x) - 0.2)
-    ax.set_xlabel("CpG index in the 137-CpG window (shaded: inside the protospacer and PAM)")
     ax.set_ylabel("methylation gained, pp\n(CRISPRoff minus control)")
-    ax.set_title(f"The four CpGs under the editor gain {fp['emseq_median_gain_pp']:.0f} pp by EM-seq "
-                 f"and {fp['ont_median_gain_pp']:.0f} pp by nanopore, against "
+    ax.set_xlabel("CpG index (shaded: under the CRISPRoff protospacer and PAM)")
+    ax.set_title(f"A   Both chemistries see the dip: {fp['emseq_median_gain_pp']:.0f} pp by EM-seq and "
+                 f"{fp['ont_median_gain_pp']:.0f} pp by nanopore under the editor, against "
                  f"{fp['emseq_neighbour_median_gain_pp']:.0f} and "
                  f"{fp['ont_neighbour_median_gain_pp']:.0f} pp either side", fontsize=8.6)
-    ax.legend(fontsize=7.4, loc="lower left")
+    ax.legend(fontsize=7.4, loc="lower center", ncol=2, frameon=True,
+              framealpha=0.96, edgecolor="none")
+
+    keep2 = (IDX >= 70) & (IDX <= 82)
+    x2 = np.arange(keep2.sum())
+    ax2.bar(x2 - w / 2, (EM_CO - EM_NT)[keep2], w, color=ORANGE, edgecolor=INK,
+            linewidth=0.5, label="CRISPRoff, EM-seq")
+    ax2.bar(x2 + w / 2, (EM_ZFP - EM_NT)[keep2], w, color=BLUE, edgecolor=INK,
+            linewidth=0.5, label="ZFPoff, EM-seq")
+    for i in np.where(np.isin(IDX[keep2], fp["cpg_indices"]))[0]:
+        ax2.axvspan(i - 0.5, i + 0.5, color=ORANGE, alpha=0.10, lw=0)
+    zfp_cpgs = [int(r["cpg_index"]) for r in T
+                if z["target_rel_to_TSS"][0] <= int(r["rel_to_TSS"]) <= z["target_rel_to_TSS"][1]]
+    for i in np.where(np.isin(IDX[keep2], zfp_cpgs))[0]:
+        ax2.axvspan(i - 0.5, i + 0.5, facecolor="none", edgecolor=BLUE, lw=0.8, ls="--")
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels([f"{i}" for i in IDX[keep2]], fontsize=7.2)
+    ax2.set_xlim(-0.8, len(x2) - 0.2)
+    ax2.set_ylabel("methylation gained, pp\n(editor minus control)")
+    ax2.set_xlabel("CpG index (orange shading: CRISPRoff footprint; dashed blue outline: ZFPoff target)")
+    ax2.set_title("B   Each editor spares its own site: at CpG_77, inside the CRISPRoff PAM but "
+                  f"outside the ZFP target, CRISPRoff adds {fp['emseq_gain_pp'][3]:.0f} pp and "
+                  f"ZFPoff {z['gain_pp_at_footprint_cpgs'][3]:.0f} pp", fontsize=8.6)
+    ax2.legend(fontsize=7.4, loc="lower left", frameon=True, framealpha=0.96,
+               edgecolor="none")
     fig.tight_layout()
     save(fig, "eo5_footprint")
 

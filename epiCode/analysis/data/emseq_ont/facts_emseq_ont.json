@@ -309,6 +309,119 @@
   "ont_neighbour_median_gain_pp": 83.63,
   "ont_dip_fold": 2.727658186562296
  },
+ "zfpoff": {
+  "target_hg38": [
+   207321707,
+   207321726
+  ],
+  "target_rel_to_TSS": [
+   29,
+   48
+  ],
+  "editor_vs_editor_pearson_r": 0.6386938487515524,
+  "gain_pp_at_footprint_cpgs": [
+   39.91,
+   63.5,
+   51.8,
+   96.07
+  ],
+  "median_gain_pp_at_footprint": 57.65,
+  "median_gain_pp_neighbours": 95.775,
+  "mean_gain_pp_all_91": 62.49384615384616,
+  "dip_fold": 1.6613183000867304,
+  "per_cpg_gain_71_80": [
+   {
+    "cpg_index": 71,
+    "rel_to_TSS": 20,
+    "in_crisproff_footprint": false,
+    "in_zfp_target": false,
+    "crisproff_gain_pp": 94.2,
+    "zfpoff_gain_pp": 94.9,
+    "nanopore_crisproff_gain_pp": 85.5
+   },
+   {
+    "cpg_index": 72,
+    "rel_to_TSS": 24,
+    "in_crisproff_footprint": false,
+    "in_zfp_target": false,
+    "crisproff_gain_pp": 93.9,
+    "zfpoff_gain_pp": 60.5,
+    "nanopore_crisproff_gain_pp": 88.3
+   },
+   {
+    "cpg_index": 73,
+    "rel_to_TSS": 31,
+    "in_crisproff_footprint": false,
+    "in_zfp_target": true,
+    "crisproff_gain_pp": 95.3,
+    "zfpoff_gain_pp": 54.5,
+    "nanopore_crisproff_gain_pp": 92.4
+   },
+   {
+    "cpg_index": 74,
+    "rel_to_TSS": 39,
+    "in_crisproff_footprint": true,
+    "in_zfp_target": true,
+    "crisproff_gain_pp": 17.1,
+    "zfpoff_gain_pp": 39.9,
+    "nanopore_crisproff_gain_pp": 24.1
+   },
+   {
+    "cpg_index": 75,
+    "rel_to_TSS": 44,
+    "in_crisproff_footprint": true,
+    "in_zfp_target": true,
+    "crisproff_gain_pp": 17.0,
+    "zfpoff_gain_pp": 63.5,
+    "nanopore_crisproff_gain_pp": 21.4
+   },
+   {
+    "cpg_index": 76,
+    "rel_to_TSS": 47,
+    "in_crisproff_footprint": true,
+    "in_zfp_target": true,
+    "crisproff_gain_pp": 42.9,
+    "zfpoff_gain_pp": 51.8,
+    "nanopore_crisproff_gain_pp": 37.2
+   },
+   {
+    "cpg_index": 77,
+    "rel_to_TSS": 55,
+    "in_crisproff_footprint": true,
+    "in_zfp_target": false,
+    "crisproff_gain_pp": 14.2,
+    "zfpoff_gain_pp": 96.1,
+    "nanopore_crisproff_gain_pp": 37.4
+   },
+   {
+    "cpg_index": 78,
+    "rel_to_TSS": 58,
+    "in_crisproff_footprint": false,
+    "in_zfp_target": false,
+    "crisproff_gain_pp": 20.6,
+    "zfpoff_gain_pp": 96.7,
+    "nanopore_crisproff_gain_pp": 46.5
+   },
+   {
+    "cpg_index": 79,
+    "rel_to_TSS": 61,
+    "in_crisproff_footprint": false,
+    "in_zfp_target": false,
+    "crisproff_gain_pp": 26.7,
+    "zfpoff_gain_pp": 96.8,
+    "nanopore_crisproff_gain_pp": 75.1
+   },
+   {
+    "cpg_index": 80,
+    "rel_to_TSS": 63,
+    "in_crisproff_footprint": false,
+    "in_zfp_target": false,
+    "crisproff_gain_pp": 94.6,
+    "zfpoff_gain_pp": 97.3,
+    "nanopore_crisproff_gain_pp": 81.8
+   }
+  ]
+ },
  "reproduction_check": {
   "NT": {
    "max_abs_diff_pp": 0.004950495049504955

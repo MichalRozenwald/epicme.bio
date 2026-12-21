@@ -292,6 +292,7 @@ def main() -> None:
         w.writerows(table)
 
     col = lambda k: np.array([r[k] for r in table], dtype=float)
+
     facts = {"mapping": loc | {
         "n_positions": len(pos),
         "amplicon_pos_first": pos[0], "amplicon_pos_last": pos[-1],
@@ -378,6 +379,30 @@ def main() -> None:
         facts["footprint"][f"{plat}_median_gain_pp"] = float(np.median(g))
         facts["footprint"][f"{plat}_neighbour_median_gain_pp"] = float(np.median(n))
         facts["footprint"][f"{plat}_dip_fold"] = float(np.median(n) / np.median(g)) if np.median(g) else None
+
+    # ZFPoff is EM-seq only, but it has its own footprint to look for
+    zfp_gain = col("emseq_zfpoff_pct") - col("emseq_nt_pct")
+    co_gain = col("emseq_crisproff_pct") - col("emseq_nt_pct")
+    fp_mask = np.isin(col("cpg_index", ), facts["footprint"]["cpg_indices"])
+    nb_mask = np.isin(col("cpg_index"), facts["footprint"]["neighbour_cpg_indices"])
+    facts["zfpoff"] = {
+        "target_hg38": [207_321_707, 207_321_726], "target_rel_to_TSS": [29, 48],
+        "editor_vs_editor_pearson_r": float(np.corrcoef(co_gain, zfp_gain)[0, 1]),
+        "gain_pp_at_footprint_cpgs": [round(float(v), 2) for v in zfp_gain[fp_mask]],
+        "median_gain_pp_at_footprint": float(np.median(zfp_gain[fp_mask])),
+        "median_gain_pp_neighbours": float(np.median(zfp_gain[nb_mask])),
+        "mean_gain_pp_all_91": float(zfp_gain.mean()),
+    }
+    facts["zfpoff"]["dip_fold"] = (facts["zfpoff"]["median_gain_pp_neighbours"] /
+                                   facts["zfpoff"]["median_gain_pp_at_footprint"])
+    facts["zfpoff"]["per_cpg_gain_71_80"] = [
+        {"cpg_index": r["cpg_index"], "rel_to_TSS": r["rel_to_TSS"],
+         "in_crisproff_footprint": bool(74 <= r["cpg_index"] <= 77),
+         "in_zfp_target": bool(29 <= r["rel_to_TSS"] <= 48),
+         "crisproff_gain_pp": round(r["emseq_crisproff_pct"] - r["emseq_nt_pct"], 1),
+         "zfpoff_gain_pp": round(r["emseq_zfpoff_pct"] - r["emseq_nt_pct"], 1),
+         "nanopore_crisproff_gain_pp": round(r["ont_crisproff_pileup_pct"] - r["ont_nt_pileup_pct"], 1)}
+        for r in table if 71 <= r["cpg_index"] <= 80]
 
     # does the published 137-value nanopore profile reproduce from the arrays?
     if site:
