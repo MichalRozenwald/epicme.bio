@@ -1,0 +1,154 @@
+{
+ "mapping": {
+  "sgrna_offset_from_tss": 43,
+  "sgrna_hg38": 207321721,
+  "labels_matched": 23,
+  "runner_up_hits": 6,
+  "labelled_cpg_indices": [
+   20,
+   24,
+   28,
+   32,
+   36,
+   40,
+   44,
+   48,
+   52,
+   56,
+   60,
+   64,
+   68,
+   72,
+   76,
+   80,
+   84,
+   88,
+   92,
+   96,
+   100,
+   104,
+   108
+  ],
+  "labels_are_every_nth_cpg": 4
+ },
+ "caveat": "their values are read off a published heatmap, so they carry a few percentage points of reading error; ours come from counts",
+ "their_global": {
+  "untreated_mean_pct": 2.799440056875998,
+  "crisproff_72h_mean_pct": 46.11889210284334
+ },
+ "our_global": {
+  "control_mean_pct": 4.415175824175824,
+  "crisproff_d35_mean_pct": 62.71181318681318,
+  "zfpoff_d35_mean_pct": 66.90846153846154
+ },
+ "profile_agreement": {
+  "their_72h_vs_our_emseq_D35": {
+   "label": "HEK293T 72 h vs T cells Day 35, EM-seq",
+   "pearson_r": 0.5835329689534594,
+   "pearson_p": 1.2761386050276845e-09,
+   "spearman_rho": 0.5813400678206445,
+   "spearman_p": 1.521070694056968e-09,
+   "mean_difference_pp": -16.59292108396985,
+   "n": 91
+  },
+  "their_72h_vs_our_nanopore_D35": {
+   "label": "HEK293T 72 h vs T cells Day 35, nanopore",
+   "pearson_r": 0.5683070816471404,
+   "pearson_p": 4.206437497853958e-09,
+   "spearman_rho": 0.5594476345150888,
+   "spearman_p": 8.192861897490504e-09,
+   "mean_difference_pp": -25.918335377622167,
+   "n": 91
+  },
+  "their_72h_vs_our_zfpoff_D35": {
+   "label": "HEK293T CRISPRoff 72 h vs T cells ZFPoff Day 35",
+   "pearson_r": 0.46151530113474964,
+   "pearson_p": 4.136649048445407e-06,
+   "spearman_rho": 0.48624456178148834,
+   "spearman_p": 1.0270392153099898e-06,
+   "mean_difference_pp": -20.7895694356182,
+   "n": 91
+  },
+  "their_untreated_vs_our_control": {
+   "label": "untreated, both",
+   "pearson_r": 0.7080708741911578,
+   "pearson_p": 4.194495050014426e-15,
+   "spearman_rho": 0.609438156265992,
+   "spearman_p": 1.4472999358799616e-10,
+   "mean_difference_pp": -1.6157357672998258,
+   "n": 91
+  }
+ },
+ "footprint": {
+  "cpg_indices": [
+   74,
+   75,
+   76,
+   77
+  ],
+  "their_72h_at_footprint_pct": [
+   1.0,
+   16.0,
+   12.1,
+   10.4
+  ],
+  "their_72h_at_neighbours_pct": [
+   91.5,
+   49.9,
+   8.2,
+   5.4,
+   78.7,
+   87.6
+  ],
+  "their_dip_fold": 5.715240870906968,
+  "our_emseq_at_footprint_pct": [
+   17.2,
+   17.2,
+   43.2,
+   14.6
+  ],
+  "our_emseq_at_neighbours_pct": [
+   94.3,
+   94.4,
+   95.7,
+   21.8,
+   27.5,
+   94.7
+  ],
+  "our_dip_fold": 5.479135813224149,
+  "their_lowest_cpg_in_window_66_86": 74,
+  "our_lowest_cpg_in_window_66_86": 77
+ },
+ "their_time_course": {
+  "mean_pct_by_timepoint": {
+   "untreated": 2.8,
+   "4h": 2.6,
+   "8h": 4.7,
+   "12h": 12.5,
+   "16h": 19.2,
+   "24h": 30.4,
+   "48h": 44.6,
+   "72h": 46.1
+  },
+  "mean_pct_within_200bp_of_guide": {
+   "untreated": 1.0,
+   "4h": 1.1,
+   "8h": 5.7,
+   "12h": 19.0,
+   "16h": 25.6,
+   "24h": 40.3,
+   "48h": 51.7,
+   "72h": 51.0
+  },
+  "mean_pct_beyond_200bp": {
+   "untreated": 4.3,
+   "4h": 3.9,
+   "8h": 4.0,
+   "12h": 7.2,
+   "16h": 13.9,
+   "24h": 22.3,
+   "48h": 38.8,
+   "72h": 42.1
+  }
+ }
+}

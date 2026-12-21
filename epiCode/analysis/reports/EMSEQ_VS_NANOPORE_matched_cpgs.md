@@ -152,7 +152,25 @@ Because the assay reads one strand, the nanopore pileup was also split by strand
 
 One more thing follows from the protocol paper, and it is about the footprint rather than the method. Christenson and colleagues profile CD55 with this same 1.43 kb amplicon and the same 91 CpGs in HEK293T cells, following CRISPRoff delivered as mRNA, and they report the same feature: methylation rises across the promoter but is depleted directly at the guide RNA site, which they attribute to the roughly 78 bp dCas9 footprint with a 20 bp strong interaction span, and which they name a glen. So the dip is now seen in two laboratories, two cell systems, two delivery routes and at two timepoints. What the data here add is the pair of readouts on one sample, the single-CpG geometry against the protospacer and PAM, and the second editor, which shows the gap tracking each editor's own site.
 
-## 8. What this changes in the manuscript
+## 8. The same locus, in the protocol paper
+
+The protocol paper profiles CD55 too, in HEK293T cells, after CRISPRoff delivered as mRNA, over a time course from 4 to 72 hours. Two questions follow. Is it the same target? And does methylation land on the same CpGs in a cell line within three days as it does in primary T cells after five weeks?
+
+The first is settled exactly. Their figure labels CpG positions as distances from their guide, and those labels fall on our CpG coordinates at exactly one offset, 23 of 23 against 6 for the nearest rival, every 4th CpG starting at CpG_20. That offset puts their guide at TSS+43, hg38 chr1:207,321,721, which is the centre of the protospacer our own editor uses. Same site, same amplicon, same 91 CpGs.
+
+The second needs their per-CpG values, which the preprint publishes only as a heatmap. Those values were therefore read back out of the figure: the colour bar was calibrated from its own tick marks and each cell converted by nearest colour. Every number from their side below is an estimate off a published picture, good to a few percentage points and no better, while ours come from counts.
+
+On that footing the two profiles agree in shape: across the 91 shared CpGs, their 72 hour profile against our Day 35 EM-seq gives r = 0.58 (p = 1e-09), and against our nanopore pileup r = 0.57. The untreated profiles agree a little better, r = 0.71, which is the unedited promoter looking the same in both cell types. Levels differ as expected for three days against five weeks: their 72 hour mean is 46% against our 63%.
+
+The footprint matches closely. Measured the same way on the same CpGs, the dip is 5.7-fold in their data and 5.5-fold in ours, and the single least methylated CpG in that stretch is CpG_74 for them and CpG_77 for us, both inside the protospacer and PAM. A feature that survives a different cell type, a different delivery and a twelvefold difference in elapsed time is a property of the editor, not of either experiment.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/eo9_lemon_preprint.png@@
+
+***Figure 9.** (A) The two CRISPRoff profiles on the same 91 CpGs; shading marks the protospacer and PAM. (B) The same data as a scatter, one point per CpG. (C) Their time course, split by distance from the guide.*
+
+> How to read it. In A the two lines are different experiments, so their levels need not match; what matters is that peaks and troughs fall at the same CpGs, including the narrow gap at the editor site. B puts a number on that. C is the part our data cannot show: methylation appears first within 200 bp of the guide, reaching 19% there at 12 hours against 7% further out, and the gap narrows to 51% against 42% by 72 hours as it spreads outward.
+
+## 9. What this changes in the manuscript
 
 - The Results sentence that calls the CpG 20 to 110 range the EM-seq amplicon can now cite a derived coordinate map instead of an assumption, with the hg38 interval.
 - Figure 5L can carry the per-CpG comparison rather than four global bars, and the gain-versus-gain panel is a stronger orthogonal validation than any pair of averages.
@@ -164,7 +182,7 @@ One more thing follows from the protocol paper, and it is about the footprint ra
 - The replicate structure is worth stating in the methods: technical repeats of the same tube agree to 1.9 percentage points per CpG, parallel cultures of the same donor to 5.7. Any cross-platform or cross-editor difference smaller than that is not interpretable.
 - Nanopore percentages quoted against EM-seq should come from a pileup with a stated threshold, not from the filtered arrays. The arrays remain the right input for the single-molecule analyses, where the question is about patterns within a read.
 
-## 9. What this does not settle
+## 10. What this does not settle
 
 - ZFPoff has no nanopore counterpart in T cells at Day 35, so the second editor appears in EM-seq alone. The ZFPoff primary T-cell material is in the freezer.
 - The CRISPRoff level differs by 9 points between the two readouts at these CpGs. Candidate causes, none tested here: PCR bias in the amplified, converted template, incomplete conversion in the other direction, the 0.7 threshold on the direct 5mC calls, and the fact that the direct readout sees whole native molecules while the amplicon samples 1.4 kb of them.
@@ -172,7 +190,7 @@ One more thing follows from the protocol paper, and it is about the footprint ra
 - The two readouts share a sequencing platform. Error modes of the pore and the basecaller at the level of sequence, such as homopolymer slippage, are common to both and cannot be excluded by this comparison. What the comparison does exclude is the 5mC modification model, which the converted readout never uses.
 - The control nanopore libraries are shallow, around 200 molecules, and the EM-seq control libraries are the uneven ones, so the control comparison rests on the thinnest data on both sides.
 
-## 10. How it was done
+## 11. How it was done
 
 Nanopore reads for both conditions were piled up over chr1:206,583,000-206,590,000 of CHM13v2.0 with modkit 0.5.1, restricted to CpG motifs, strands combined, with an explicit 0.7 call threshold so that both samples are filtered by the same rule rather than by a threshold estimated separately from each. A second pileup with no filtering is kept as a sensitivity check. Coordinates were converted to hg38 with the constant 734,704 offset that holds at both ends of all 137 CpGs.
 
@@ -186,9 +204,11 @@ The product is 1,480 bp including both 25-base primers and 1,430 bp between them
 
 Condition-level figures are pooled across libraries and weighted by coverage; confidence intervals are Wilson intervals on the pooled counts; per-position tests are Fisher exact with Benjamini-Hochberg correction across the 91 positions.
 
+The comparison with the protocol paper reads their published heatmap: the figure page is extracted from the PDF as an image, the colour bar calibrated from its tick marks, and each cell converted to a percentage by nearest colour, in **compare_lemon_preprint.py**. The decoded table is kept beside the facts file so the reading can be checked.
+
 The analysis is **epiCode/analysis/emseq_ont_coordinates.py** and **emseq_libraries.py**, the figures **emseq_ont_figures.py** and this document **emseq_ont_report.py**. Outputs, including a one-row-per-CpG table that holds every number used here, are in **epiCode/analysis/data/emseq_ont/**.
 
-## 11. Terms used here
+## 12. Terms used here
 
 **EM-seq.** Enzymatic methyl sequencing. Two enzymes, a TET and a deaminase, convert unmethylated cytosine to uracil and so to thymine, while 5-methylcytosine is protected and still reads as C. Methylation therefore becomes a difference in sequence, countable from reads, with no modification model involved. It replaces the bisulfite step with an enzymatic one, which is gentler on the DNA.
 

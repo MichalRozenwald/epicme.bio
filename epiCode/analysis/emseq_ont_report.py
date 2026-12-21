@@ -28,6 +28,8 @@ import build_manuscript as bm        # noqa: E402  (renderers, fonts, block gram
 
 F = json.loads((DATA / "facts_emseq_ont.json").read_text(encoding="utf-8"))
 FL = json.loads((DATA / "facts_emseq_libraries.json").read_text(encoding="utf-8"))
+LPATH = DATA / "facts_lemon_comparison.json"
+LM = json.loads(LPATH.read_text(encoding="utf-8")) if LPATH.exists() else None
 
 
 def fig(name: str) -> str:
@@ -335,7 +337,63 @@ def content() -> list[tuple]:
            "single-CpG geometry against the protospacer and PAM, and the second editor, which "
            "shows the gap tracking each editor's own site."))
 
-    a(("h2", "8. What this changes in the manuscript"))
+    if LM:
+        M2 = LM["mapping"]
+        pa = LM["profile_agreement"]
+        f2 = LM["footprint"]
+        tc = LM["their_time_course"]
+        a(("h2", "8. The same locus, in the protocol paper"))
+        a(("p", "The protocol paper profiles CD55 too, in HEK293T cells, after CRISPRoff delivered "
+               "as mRNA, over a time course from 4 to 72 hours. Two questions follow. Is it the same "
+               "target? And does methylation land on the same CpGs in a cell line within three days "
+               "as it does in primary T cells after five weeks?"))
+        a(("p", "The first is settled exactly. Their figure labels CpG positions as distances from "
+               f"their guide, and those labels fall on our CpG coordinates at exactly one offset, "
+               f"{M2['labels_matched']} of {M2['labels_matched']} against "
+               f"{M2['runner_up_hits']} for the nearest rival, every "
+               f"{M2['labels_are_every_nth_cpg']}th CpG starting at "
+               f"CpG_{M2['labelled_cpg_indices'][0]}. That offset puts their guide at "
+               f"TSS{M2['sgrna_offset_from_tss']:+}, hg38 chr1:{M2['sgrna_hg38']:,}, which is the "
+               "centre of the protospacer our own editor uses. Same site, same amplicon, same 91 "
+               "CpGs."))
+        a(("p", "The second needs their per-CpG values, which the preprint publishes only as a "
+               "heatmap. Those values were therefore read back out of the figure: the colour bar was "
+               "calibrated from its own tick marks and each cell converted by nearest colour. Every "
+               "number from their side below is an estimate off a published picture, good to a few "
+               "percentage points and no better, while ours come from counts."))
+        a(("p", f"On that footing the two profiles agree in shape: across the 91 shared CpGs, their "
+               f"72 hour profile against our Day 35 EM-seq gives r = "
+               f"{pa['their_72h_vs_our_emseq_D35']['pearson_r']:.2f} "
+               f"(p = {pa['their_72h_vs_our_emseq_D35']['pearson_p']:.0e}), and against our nanopore "
+               f"pileup r = {pa['their_72h_vs_our_nanopore_D35']['pearson_r']:.2f}. The untreated "
+               f"profiles agree a little better, r = "
+               f"{pa['their_untreated_vs_our_control']['pearson_r']:.2f}, which is the unedited "
+               "promoter looking the same in both cell types. Levels differ as expected for three "
+               f"days against five weeks: their 72 hour mean is "
+               f"{LM['their_global']['crisproff_72h_mean_pct']:.0f}% against our "
+               f"{LM['our_global']['crisproff_d35_mean_pct']:.0f}%."))
+        a(("p", f"The footprint matches closely. Measured the same way on the same CpGs, the dip is "
+               f"{f2['their_dip_fold']:.1f}-fold in their data and {f2['our_dip_fold']:.1f}-fold in "
+               f"ours, and the single least methylated CpG in that stretch is "
+               f"CpG_{f2['their_lowest_cpg_in_window_66_86']} for them and "
+               f"CpG_{f2['our_lowest_cpg_in_window_66_86']} for us, both inside the protospacer and "
+               "PAM. A feature that survives a different cell type, a different delivery and a "
+               "twelvefold difference in elapsed time is a property of the editor, not of either "
+               "experiment."))
+        a(("fig", fig("eo9_lemon_preprint.png"),
+           "<b>Figure 9.</b> (A) The two CRISPRoff profiles on the same 91 CpGs; shading marks the "
+           "protospacer and PAM. (B) The same data as a scatter, one point per CpG. (C) Their time "
+           "course, split by distance from the guide."))
+        a(("note", "How to read it. In A the two lines are different experiments, so their levels "
+                   "need not match; what matters is that peaks and troughs fall at the same CpGs, "
+                   "including the narrow gap at the editor site. B puts a number on that. C is the "
+                   "part our data cannot show: methylation appears first within 200 bp of the guide, "
+                   f"reaching {tc['mean_pct_within_200bp_of_guide']['12h']:.0f}% there at 12 hours "
+                   f"against {tc['mean_pct_beyond_200bp']['12h']:.0f}% further out, and the gap "
+                   f"narrows to {tc['mean_pct_within_200bp_of_guide']['72h']:.0f}% against "
+                   f"{tc['mean_pct_beyond_200bp']['72h']:.0f}% by 72 hours as it spreads outward."))
+
+    a(("h2", "9. What this changes in the manuscript"))
     a(("task", "The Results sentence that calls the CpG 20 to 110 range the EM-seq amplicon can now "
                "cite a derived coordinate map instead of an assumption, with the hg38 interval."))
     a(("task", "Figure 5L can carry the per-CpG comparison rather than four global bars, and the "
@@ -370,7 +428,7 @@ def content() -> list[tuple]:
                "threshold, not from the filtered arrays. The arrays remain the right input for the "
                "single-molecule analyses, where the question is about patterns within a read."))
 
-    a(("h2", "9. What this does not settle"))
+    a(("h2", "10. What this does not settle"))
     a(("task", "ZFPoff has no nanopore counterpart in T cells at Day 35, so the second editor appears "
                "in EM-seq alone. The ZFPoff primary T-cell material is in the freezer."))
     a(("task", f"The CRISPRoff level differs by {co_p['mean_bias_pp']:.0f} points between the two "
@@ -389,7 +447,7 @@ def content() -> list[tuple]:
                "control libraries are the uneven ones, so the control comparison rests on the thinnest "
                "data on both sides."))
 
-    a(("h2", "10. How it was done"))
+    a(("h2", "11. How it was done"))
     a(("p", "Nanopore reads for both conditions were piled up over chr1:206,583,000-206,590,000 of "
            "CHM13v2.0 with modkit 0.5.1, restricted to CpG motifs, strands combined, with an explicit "
            "0.7 call threshold so that both samples are filtered by the same rule rather than by a "
@@ -434,13 +492,18 @@ def content() -> list[tuple]:
     a(("p", "Condition-level figures are pooled across libraries and weighted by coverage; "
            "confidence intervals are Wilson intervals on the pooled counts; per-position tests are "
            "Fisher exact with Benjamini-Hochberg correction across the 91 positions."))
+    a(("p", "The comparison with the protocol paper reads their published heatmap: the figure page "
+           "is extracted from the PDF as an image, the colour bar calibrated from its tick marks, "
+           "and each cell converted to a percentage by nearest colour, in "
+           "<b>compare_lemon_preprint.py</b>. The decoded table is kept beside the facts file so the "
+           "reading can be checked."))
     a(("p", "The analysis is <b>epiCode/analysis/emseq_ont_coordinates.py</b> and "
            "<b>emseq_libraries.py</b>, the figures "
            "<b>emseq_ont_figures.py</b> and this document <b>emseq_ont_report.py</b>. Outputs, "
            "including a one-row-per-CpG table that holds every number used here, are in "
            "<b>epiCode/analysis/data/emseq_ont/</b>."))
 
-    a(("h2", "11. Terms used here"))
+    a(("h2", "12. Terms used here"))
     a(("p", "<b>EM-seq.</b> Enzymatic methyl sequencing. Two enzymes, a TET and a deaminase, convert "
            "unmethylated cytosine to uracil and so to thymine, while 5-methylcytosine is protected "
            "and still reads as C. Methylation therefore becomes a difference in sequence, countable "
