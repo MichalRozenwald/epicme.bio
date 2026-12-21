@@ -36,7 +36,7 @@ TITLE = ("Single-molecule readout of targeted DNA methylation at the human CD55 
 SUBTITLE = ("Two epigenome editors, two cell systems, and a methylation fingerprint "
             "legible on one DNA molecule")
 BYLINE = "Michal Rozenwald · UC Berkeley · Streets & Urnov labs"
-STATUS = "Draft · 6 December 2026 · not for circulation"
+STATUS = "Draft · 21 December 2026 · not for circulation"
 
 
 # --------------------------------------------------------------------- content
@@ -44,6 +44,8 @@ def content(cm: dict) -> list[tuple]:
     """The manuscript, as (kind, *args) blocks. kind: h1 h2 h3 p b task fig note."""
     g = cm["groups"]
     sub = cm["common_cpg_subset"]["n_cpgs"]
+    FACTS = json.loads(FACTSJSON.read_text(encoding="utf-8"))
+    rcs = f'{FACTS["fig4E_cross_system_r"]:.3f}'   # cross-system Pearson r, never typed
 
     def ex0(name):
         return g[name]["common_cpg_subset"]["excess_over_null_B_per_bin"][0]
@@ -72,13 +74,13 @@ def content(cm: dict) -> list[tuple]:
             "137 CpGs."))
     a(("p", "In primary human T cells, CRISPRoff raised methylation across the region at Day 6 and "
             "Day 35 after electroporation, in two donors. The 137-CpG profile of one DNA molecule "
-            "was sufficient to classify that molecule as edited or unedited: three unrelated model "
-            "families reached 94.9–100% held-out accuracy. Enzymatic methyl sequencing of the same "
+            "was sufficient to classify that molecule as edited or unedited: six unrelated model "
+            "families reached 87.1–98.0% held-out accuracy. Enzymatic methyl sequencing of the same "
             "donor and day confirmed the result with a different chemistry (62.7% for CRISPRoff and "
             "66.0% for ZFPoff, against 4.9% for the non-targeting control). In K562 cells sorted on "
             "surface CD55 after ZFPoff, the high- and low-methylation fractions differed at 117 of "
             "137 CpGs, and the per-CpG difference correlated with the independent T-cell CRISPRoff "
-            "difference (Pearson r = 0.784)."))
+            f"difference (Pearson r = {rcs})."))
     a(("p", "Two results follow from reading single molecules rather than averages. First, the "
             f"differential signal is positional: it peaks 58–84 bp downstream of the transcription "
             "start site, immediately beyond a measured protection footprint in which the four CpGs "
@@ -293,7 +295,7 @@ def content(cm: dict) -> list[tuple]:
             "137 CpGs outright, and the 62 it keeps are not spread evenly: the largest coefficients "
             "sit within roughly 500 bp of the transcription start site, around and just beyond the "
             "editor footprint (Fig 3K)."))
-    fm = json.loads(FACTSJSON.read_text(encoding="utf-8"))["fig2B_accuracy"]
+    fm = FACTS["fig2B_accuracy"]
     MODELS = [("GLM", "Logistic regression"), ("Sparse GLM", "Sparse logistic regression (L1)"),
               ("Tree", "Decision tree"), ("RF", "Random forest"),
               ("GBM", "Gradient boosting"), ("NN", "Neural network (MLP)")]
@@ -409,7 +411,7 @@ def content(cm: dict) -> list[tuple]:
             "recurs in an independent system. To that end, we computed the per-CpG difference "
             "between the K562 fractions and the per-CpG difference from the independent T-cell "
             "dataset, and compared them across all 137 positions. The result, shown in Fig 5I, "
-            "reveals a Pearson correlation of r = 0.784 between the two difference profiles. The "
+            f"reveals a Pearson correlation of r = {rcs} between the two difference profiles. The "
             "same positions gain methylation, in the same relative order, in a different cell type, "
             "with a different editor, and with a different definition of the two groups being "
             "compared."))
@@ -637,7 +639,7 @@ def content(cm: dict) -> list[tuple]:
             "would need the time course this design lacks."))
     a(("p", "Three features support the view that the pattern is a property of the locus and the "
             "tool rather than of any one experiment. The per-CpG difference profiles from two cell "
-            "types, two editors and two definitions of the compared groups correlate at r = 0.784. "
+            f"types, two editors and two definitions of the compared groups correlate at r = {rcs}. "
             "Two conversion chemistries agree within four percentage points on the edited "
             "condition. And three model families that fail in different ways converge on the same "
             "per-molecule classification."))
@@ -843,6 +845,14 @@ def content(cm: dict) -> list[tuple]:
     ]:
         a(("task", s))
 
+    a(("h2", "References"))
+    a(("p", "Every entry below was resolved against a source file in the project (<code>config/references.yaml</code>, <code>references.bib</code>), not typed from memory. Entries marked [verify] are cited in the text but have not yet been fetched and checked."))
+    a(("ol", ["Nuñez JK, Chen J, Pommier GC, et al. Genome-wide programmable transcriptional memory by CRISPR-based epigenome editing. <i>Cell</i>. 2021. doi:10.1016/j.cell.2021.03.025", "An F-Q, Zhou G, Harland MT, et al. KLF4 and CD55 expression and function depend on each other. <i>Front Immunol</i>. 2024;14:1290684. doi:10.3389/fimmu.2023.1290684", "Simpson JT, Workman RE, Zuzarte PC, et al. Detecting DNA cytosine methylation using nanopore sequencing. <i>Nat Methods</i>. 2017. doi:10.1038/nmeth.4184", "Vaisvila R, Ponnaluri VKC, Sun Z, et al. Enzymatic methyl sequencing detects DNA methylation at single-base resolution from picograms of DNA. <i>Genome Res</i>. 2021. doi:10.1101/gr.266551.120", "Domcke S, Bardet AF, Adrian Ginno P, et al. Competition between DNA methylation and transcription factors determines binding of NRF1. <i>Nature</i>. 2015. doi:10.1038/nature16462", "Hashimoto H, Wang D, Horton JR, et al. Structural basis for the versatile and methylation-dependent binding of CTCF to DNA. <i>Mol Cell</i>. 2017. doi:10.1016/j.molcel.2017.05.004", "Wang H, Maurano MT, Qu H, et al. Widespread plasticity in CTCF occupancy linked to DNA methylation. <i>Genome Res</i>. 2012. doi:10.1101/gr.136101.111", "Yin Y, Morgunova E, Jolma A, et al. Impact of cytosine methylation on DNA binding specificities of human transcription factors. <i>Science</i>. 2017;356:eaaj2239. doi:10.1126/science.aaj2239", "Deaton AM, Bird A. CpG islands and the regulation of transcription. <i>Genes Dev</i>. 2011. doi:10.1101/gad.2037511", "Jones PA. Functions of DNA methylation: islands, start sites, gene bodies and beyond. <i>Nat Rev Genet</i>. 2012. doi:10.1038/nrg3230", "Ewulonu UK, Ravi L, Medof ME. Characterization of the decay-accelerating factor gene promoter region. <i>PNAS</i>. 1991;88:4675. doi:10.1073/pnas.88.11.4675", "Post TW, Arce MA, Liszewski MK, et al. Structure of the gene for human complement protein decay accelerating factor. <i>J Immunol</i>. 1990;144:740. doi:10.4049/jimmunol.144.2.740", "Thomas DJ, Lublin DM. Identification of 5′-flanking regions affecting the expression of the human decay accelerating factor gene. <i>J Immunol</i>. 1993;150:151. doi:10.4049/jimmunol.150.1.151", "Liu Y, Fu W, Yang X, et al. The genetic and epigenetic regulation of CD55 and its pathway analysis in colon cancer. <i>Front Immunol</i>. 2023. doi:10.3389/fimmu.2022.947136", "Cheng Y, Clayton A, Acemel RD, et al. Regulatory architecture of the RCA gene cluster captures an intragenic TAD boundary, CTCF-mediated chromatin looping. <i>Front Immunol</i>. 2022;13:901747. doi:10.3389/fimmu.2022.901747", "Stergachis AB, Debo BM, Haugen E, et al. Single-molecule regulatory architectures captured by chromatin fiber sequencing. <i>Science</i>. 2020. doi:10.1126/science.aaz1646", "Vollger MR, Korlach J, Eldred KC, et al. Synchronized long-read genome, methylome, epigenome, and transcriptome for resolving a Mendelian condition. 2023. doi:10.1101/2023.09.26.559521", "Loyfer N, Magenheim J, Peretz A, et al. A DNA methylation atlas of normal human cell types. <i>Nature</i>. 2023. doi:10.1038/s41586-022-05580-6", "The ENCODE Project Consortium. An integrated encyclopedia of DNA elements in the human genome. <i>Nature</i>. 2012. doi:10.1038/nature11247", "The ENCODE Project Consortium, Abascal F, Acosta R, et al. Expanded encyclopaedias of DNA elements in the human and mouse genomes. <i>Nature</i>. 2020. doi:10.1038/s41586-020-2493-4", "Dixon-Luinenburg O, Bajwa G, Vollger MR, et al. Epigenetic conditioning improves sequence-based modeling of gene regulation across cell types and alleles. 2026. doi:10.64898/2026.06.02.729723", "Rauluseviciute I, Riudavets-Puig R, Blanc-Mathieu R, et al. JASPAR 2024: 20th anniversary of the open-access database of transcription factor binding profiles. <i>Nucleic Acids Res</i>. 2024. doi:10.1093/nar/gkad1059", "Hammal F, de Langen P, Bergon A, et al. ReMap 2022: a database of human, mouse, Drosophila and Arabidopsis regulatory regions. <i>Nucleic Acids Res</i>. 2022. doi:10.1093/nar/gkab996", "Pedregosa F, Varoquaux G, Gramfort A, et al. Scikit-learn: machine learning in Python. <i>JMLR</i>. 2011.", "Tibshirani R. Regression shrinkage and selection via the lasso. <i>J R Stat Soc B</i>. 1996. doi:10.1111/j.2517-6161.1996.tb02080.x", "Breiman L. Random forests. <i>Mach Learn</i>. 2001. doi:10.1023/A:1010933404324", "Friedman JH. Greedy function approximation: a gradient boosting machine. <i>Ann Stat</i>. 2001. doi:10.1214/aos/1013203451", "Wagner GP, Kin K, Lynch VJ. Measurement of mRNA abundance using RNA-seq data: RPKM measure is inconsistent among samples. <i>Theory Biosci</i>. 2012. doi:10.1007/s12064-012-0162-3"]))
+    a(("h3", "Cited in the text, not yet verified — fetch before submission"))
+    for t in ["<b>[verify]</b> Stepper P, Kungulovski G, Jurkowska RZ, et al. Efficient targeted DNA methylation with chimeric dCas9–Dnmt3a–Dnmt3L. <i>Nucleic Acids Res</i>. 2017;45:1703. — the dCas9 protective footprint and the flanking methylation maxima; load-bearing for the Figure 7 argument.", "<b>[verify]</b> Vojta A, Dobrinić P, Tadić V, et al. Repurposing the CRISPR-Cas9 system for targeted DNA methylation. <i>Nucleic Acids Res</i>. 2016;44:5615. — the 25–35 bp activity band centred ~27 bp from the PAM.", "<b>[verify]</b> Altemose N, et al. DiMeLo-seq: a long-read, single-molecule method for mapping protein–DNA interactions genome wide. <i>Nat Methods</i>. 2022. — cited for the Read platform.", "<b>[verify]</b> Adam S, Bräcker J, Klingel V, et al. DNMT3A forms interaction networks with the CpG site and flanking sequence elements. <i>J Biol Chem</i>. 2022. — needed if Figure 7F (flanking sequence preference) stays in.", "<b>[verify]</b> Kreibich E, Kleinendorst R, Barzaghi G, et al. Single-molecule footprinting identifies context-dependent regulation of enhancers by DNA methylation. <i>Mol Cell</i>. 2023. — needed for the joint-readout proposal in the Discussion."]:
+        a(("task", t))
+    a(("note", "Naming check before submission: the framework is called epiCme throughout this draft; earlier material also used EpiCG and epiCausality. Pick one and apply it everywhere."))
+
     a(("h2", "Open questions for co-authors"))
     a(("p", "Everything below is something this draft could not settle from the files on disk."))
     for t in [
@@ -1006,6 +1016,11 @@ def build_pdf(C, path: Path) -> None:
                          Paragraph(blk[2], cap), Spacer(1, 5)]
             else:
                 flow.append(Paragraph("[missing figure file: %s]" % p.name, note))
+        elif kind == "ol":
+            flow.append(ListFlowable(
+                [ListItem(Paragraph(t, body), leftIndent=16) for t in blk[1]],
+                bulletType="1", leftIndent=16, bulletFontName="RHT", bulletFontSize=9.6))
+            flow.append(Spacer(1, 4))
         elif kind == "table":
             _, caption, headers, rows = blk
             cell = ParagraphStyle("cell", parent=body, fontSize=8.2, leading=11.2,
@@ -1084,6 +1099,9 @@ def build_docx(C, path: Path) -> None:
                 para(blk[2], grey=True, justify=False)
             else:
                 para("[missing figure file: %s]" % p.name, italic=True, grey=True)
+        elif kind == "ol":
+            for t in blk[1]:
+                para(t, style="List Number", justify=False)
         elif kind == "table":
             _, caption, headers, rows = blk
             t = d.add_table(rows=1, cols=len(headers))
@@ -1202,6 +1220,72 @@ def build_pptx(C, path: Path) -> None:
     print(f"  PPTX -> {path.name}")
 
 
+def build_markdown(C, path: Path) -> None:
+    """The same content tree as markdown, for the live Claude doc.
+
+    Figures come out as a line `@@FIG:<absolute path>@@` so that the caller can
+    swap in a `blob/<id>` reference after uploading each image; the caption
+    follows on its own line in italics. The list of figure paths, in document
+    order, is written beside the markdown as <stem>.figures.json.
+    """
+    import json as _json
+
+    out, tasks, figs = [], [], []
+
+    def flush():
+        if tasks:
+            out.extend("- " + t for t in tasks)
+            out.append("")
+            tasks.clear()
+
+    for blk in C:
+        kind = blk[0]
+        if kind != "task":
+            flush()
+        if kind == "h1":
+            out += [f"# {strip(blk[1])}", "",
+                    f"*{strip(SUBTITLE)}*", "",
+                    f"{strip(BYLINE)} \u00b7 {strip(STATUS)}", ""]
+        elif kind == "h2":
+            out += [f"## {strip(blk[1])}", ""]
+        elif kind == "h3":
+            out += [f"### {strip(blk[1])}", ""]
+        elif kind == "p":
+            out += [md(blk[1]), ""]
+        elif kind == "note":
+            out += ["> " + md(blk[1]), ""]
+        elif kind == "task":
+            tasks.append(md(blk[1]))
+        elif kind == "fig":
+            p = Path(blk[1])
+            if p.exists():
+                figs.append(str(p))
+                out += [f"@@FIG:{p}@@", "", f"*{md(blk[2])}*", ""]
+            else:
+                out += [f"*[missing figure file: {p.name}]*", ""]
+        elif kind == "ol":
+            out.extend(f"{i}. " + md(t) for i, t in enumerate(blk[1], 1))
+            out.append("")
+        elif kind == "table":
+            _, caption, headers, rows = blk
+            out.append("| " + " | ".join(strip(h) for h in headers) + " |")
+            out.append("| " + " | ".join("---" for _ in headers) + " |")
+            for r in rows:
+                out.append("| " + " | ".join(
+                    strip(c).replace("|", "\\|") for c in r) + " |")
+            out += ["", f"*{strip(caption)}*", ""]
+    flush()
+    path.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8")
+    path.with_suffix(".figures.json").write_text(_json.dumps(figs, indent=1), encoding="utf-8")
+    print(f"  MD   -> {path.name}  ({len(figs)} figures)")
+
+
+def md(text: str) -> str:
+    """<i>/<b> markup to markdown emphasis."""
+    return (text.replace("<i>", "*").replace("</i>", "*")
+                .replace("<b>", "**").replace("</b>", "**"))
+
+
 def main() -> None:
     cm = json.loads(COMETH.read_text(encoding="utf-8"))
     C = content(cm)
@@ -1209,6 +1293,7 @@ def main() -> None:
     build_pdf(C, HERE / f"{STEM}.pdf")
     build_docx(C, HERE / f"{STEM}.docx")
     build_pptx(C, HERE / f"{STEM}.pptx")
+    build_markdown(C, HERE / f"{STEM}.md")
 
 
 if __name__ == "__main__":
