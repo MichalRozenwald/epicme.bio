@@ -1,0 +1,4 @@
+> parsing region chr1:206583000-206590000
+> calculated chunk size: 12, interval size 100000, processing 1200000 positions concurrently
+> filtering to only CpG motifs
+> Done, processed 142 rows. Processed ~296 reads and skipped zero reads.
