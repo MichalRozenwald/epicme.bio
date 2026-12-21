@@ -61,17 +61,17 @@ def fig_map():
     ax.vlines(rel_all[~inside], 0.52, 0.78, color=MUT, lw=1.0)
     ax.vlines(rel_all[inside], 0.52, 0.78, color=ORANGE, lw=1.1)
     ax.axvline(0, color=INK, lw=0.9, ls=":")
-    ax.text(0, 0.95, "TSS", ha="center", fontsize=7.6, color=INK)
+    ax.text(40, 1.06, "TSS", ha="left", fontsize=7.6, color=INK)
     m = F["mapping"]
     ax.add_patch(plt.Rectangle((m["rel_to_TSS_first"], 0.30), m["span_bp"], 0.13,
                                color=ORANGE, alpha=0.30))
-    ax.text((m["rel_to_TSS_first"] + m["rel_to_TSS_last"]) / 2, 0.21,
+    ax.text((m["rel_to_TSS_first"] + m["rel_to_TSS_last"]) / 2, 0.14,
             f"EM-seq amplicon, {m['n_positions']} CpGs = CpG_{m['cpg_index_first']} to "
             f"CpG_{m['cpg_index_last']}  ({m['span_bp']:,} bp)",
             ha="center", fontsize=7.6, color=ORANGE)
-    ax.add_patch(plt.Rectangle((ISLAND[0] - TSS, 0.86), ISLAND[1] - ISLAND[0], 0.09,
+    ax.add_patch(plt.Rectangle((ISLAND[0] - TSS, 0.84), ISLAND[1] - ISLAND[0], 0.08,
                                color=BLUE, alpha=0.35))
-    ax.text(ISLAND[0] - TSS + 60, 1.00, "CpG island", fontsize=7.2, color=BLUE)
+    ax.text(ISLAND[0] - TSS - 90, 0.945, "CpG island", fontsize=7.2, color=BLUE, ha="right")
     for lo, hi, lab in ((PROTO[0] - TSS, PROTO[1] - TSS, "protospacer"),
                         (PAM[0] - TSS, PAM[1] - TSS, "PAM")):
         ax.add_patch(plt.Rectangle((lo, 0.46), max(hi - lo, 12), 0.38,
@@ -80,7 +80,7 @@ def fig_map():
                 xytext=(900, 0.14), fontsize=7.2, color=INK,
                 arrowprops=dict(arrowstyle="-", color=INK, lw=0.7))
     ax.set_xlim(rel_all.min() - 150, rel_all.max() + 150)
-    ax.set_ylim(0, 1.12)
+    ax.set_ylim(0.02, 1.16)
     ax.set_yticks([])
     ax.set_xlabel("position relative to the CD55 TSS (bp, hg38)")
     ax.set_title("A   The 91 EM-seq positions are CpG_20 to CpG_110 of the 137-CpG nanopore window",
@@ -131,11 +131,17 @@ def fig_profiles():
                 label="EM-seq")
         ax.axvspan(PROTO[0] - TSS, PAM[1] - TSS, color=INK, alpha=0.08, lw=0)
         ax.axvline(0, color=INK, lw=0.8, ls=":")
-        ax.set_ylim(-4, 104)
+        ax.annotate("editor site", xy=((PROTO[0] + PAM[1]) / 2 - TSS, 100),
+                    xytext=(700, 72), fontsize=7.2, color=INK, ha="left",
+                    arrowprops=dict(arrowstyle="->", color=INK, lw=0.7))
+        ax.set_ylim(-4, 106)
         ax.set_ylabel("% CpG methylation")
         ax.set_title(f"{'A' if col == BLUE else 'B'}   {lab}, Day 35, one donor", fontsize=8.8)
-        ax.legend(fontsize=7.0, loc="upper left", ncol=3)
     axes[1].set_xlabel("position relative to the CD55 TSS (bp, hg38)")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, ["nanopore, CpGs the amplicon cannot see", "nanopore pileup, matched CpGs",
+                   "EM-seq, matched CpGs"], loc="lower center", ncol=3, fontsize=7.4,
+               bbox_to_anchor=(0.5, -0.035))
     fig.tight_layout()
     save(fig, "eo2_profiles")
 
@@ -187,15 +193,19 @@ def fig_agreement():
                 label="pileup of every read")
         ax.plot((em + fl) / 2, fl - em, "^", ms=3.2, mfc="white", color=col,
                 label="filtered floor arrays")
-        for s, ls in ((s_on, "-"), (s_fl, "--")):
-            ax.axhline(s["mean_bias_pp"], color=INK, lw=0.9, ls=ls)
-            ax.axhline(s["loa_lower_pp"], color=MUT, lw=0.7, ls=ls)
-            ax.axhline(s["loa_upper_pp"], color=MUT, lw=0.7, ls=ls)
+        ax.axhline(s_on["mean_bias_pp"], color=INK, lw=1.0)
+        ax.axhline(s_fl["mean_bias_pp"], color=INK, lw=1.0, ls="--")
+        for v in (s_on["loa_lower_pp"], s_on["loa_upper_pp"]):
+            ax.axhline(v, color=MUT, lw=0.7)
+        ax.text(0.015, 0.03, f"bias {s_on['mean_bias_pp']:+.1f} pp (pileup, solid)\n"
+                             f"bias {s_fl['mean_bias_pp']:+.1f} pp (floor arrays, dashed)\n"
+                             f"thin lines: limits of agreement, pileup",
+                transform=ax.transAxes, fontsize=6.9, color=MUT)
         ax.axhline(0, color=MUT, lw=0.8, ls=":")
         ax.set_title(f"{'A' if col == BLUE else 'B'}   {lab}", fontsize=8.8)
         ax.set_xlabel("mean of the two methods, %")
         ax.set_ylabel("nanopore minus EM-seq, pp")
-        ax.legend(fontsize=7.0, loc="lower right")
+        ax.legend(fontsize=7.0, loc="upper left", ncol=2)
     fig.tight_layout()
     save(fig, "eo4_agreement")
 
@@ -218,6 +228,7 @@ def fig_footprint():
         ax.axvspan(i - 0.5, i + 0.5, color=INK, alpha=0.08, lw=0)
     ax.set_xticks(x)
     ax.set_xticklabels([f"{i}" for i in IDX[keep]], fontsize=6.8)
+    ax.set_xlim(-0.8, len(x) - 0.2)
     ax.set_xlabel("CpG index in the 137-CpG window (shaded: inside the protospacer and PAM)")
     ax.set_ylabel("methylation gained, pp\n(CRISPRoff minus control)")
     ax.set_title(f"The four CpGs under the editor gain {fp['emseq_median_gain_pp']:.0f} pp by EM-seq "
