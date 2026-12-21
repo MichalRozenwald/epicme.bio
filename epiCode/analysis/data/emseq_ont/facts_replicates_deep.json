@@ -363,5 +363,30 @@
    "mannwhitney_p": 0.016209334543876755
   }
  },
+ "cross_check_modkit_dmr": {
+  "their_file": "20251110_single_base_noFilter_mC07_noFilter_repl1_vs_repl2_CRoff_day35.bed",
+  "n_sites_theirs": 286,
+  "n_sites_shared": 284,
+  "rep1": {
+   "their_mean_pct": 74.64092238028168,
+   "my_mean_pct": 75.19556342376985,
+   "pearson_r": 0.9961351838626911,
+   "median_abs_diff_pp": 1.1352934344160523,
+   "their_mean_depth": 138.74295774647888,
+   "my_mean_depth": 188.42253521126761
+  },
+  "rep2": {
+   "their_mean_pct": 73.94974958802817,
+   "my_mean_pct": 73.60347366166002,
+   "pearson_r": 0.9934602682428405,
+   "median_abs_diff_pp": 1.515617620706223,
+   "their_mean_depth": 103.57394366197182,
+   "my_mean_depth": 151.32746478873239
+  },
+  "replicate_difference_pp": {
+   "theirs": -0.6911727922535214,
+   "mine": -1.592089762109823
+  }
+ },
  "note_no_second_control": "the Day 35 control is one biological sample sequenced in parts, so nanopore has no second control library; EM-seq has no second CRISPRoff culture either, which leaves each platform blind to one arm of the design"
 }

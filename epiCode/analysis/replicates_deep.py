@@ -201,6 +201,50 @@ def main() -> None:
         molecules["rep1_vs_rep2b"] = {"ks_statistic": float(ks.statistic), "ks_p": float(ks.pvalue),
                                       "mannwhitney_p": float(mw.pvalue)}
 
+    # cross-check against the replicate DMR run already in the project
+    dmr = (EPICAUS.parent / "day_35/modkit_dmr/replicas_compare/repl_modkit_dmr/mc_07/notFiltered/"
+           "rel12_croff_dmr_output/"
+           "20251110_single_base_noFilter_mC07_noFilter_repl1_vs_repl2_CRoff_day35.bed")
+    cross = None
+    if dmr.exists():
+        theirs = {}
+        for line in dmr.open():
+            f = line.rstrip("\n").split("\t")
+            theirs[(int(f[1]), f[5])] = (100 * float(f[12]), 100 * float(f[13]),
+                                         int(f[7]), int(f[9]))
+
+        def bystrand(name):
+            d = {}
+            path = OUT / name
+            if not path.exists():
+                return d
+            for line in path.open():
+                f = line.split("\t")
+                if int(f[9]):
+                    d[(int(f[1]), f[5])] = (100 * int(f[11]) / int(f[9]), int(f[9]))
+            return d
+
+        m1, m2 = bystrand("day35_CRISPRoff_thr0.7_bystrand.bed"), bystrand("day35_CRISPRoff_rep2_thr0.7_bystrand.bed")
+        shared = [k for k in theirs if k in m1 and k in m2]
+        if shared:
+            ta = np.array([theirs[k][0] for k in shared]); tb = np.array([theirs[k][1] for k in shared])
+            ma = np.array([m1[k][0] for k in shared]);     mb = np.array([m2[k][0] for k in shared])
+            cross = {
+                "their_file": dmr.name, "n_sites_theirs": len(theirs), "n_sites_shared": len(shared),
+                "rep1": {"their_mean_pct": float(ta.mean()), "my_mean_pct": float(ma.mean()),
+                         "pearson_r": float(np.corrcoef(ta, ma)[0, 1]),
+                         "median_abs_diff_pp": float(np.median(np.abs(ma - ta))),
+                         "their_mean_depth": float(np.mean([theirs[k][2] for k in shared])),
+                         "my_mean_depth": float(np.mean([m1[k][1] for k in shared]))},
+                "rep2": {"their_mean_pct": float(tb.mean()), "my_mean_pct": float(mb.mean()),
+                         "pearson_r": float(np.corrcoef(tb, mb)[0, 1]),
+                         "median_abs_diff_pp": float(np.median(np.abs(mb - tb))),
+                         "their_mean_depth": float(np.mean([theirs[k][3] for k in shared])),
+                         "my_mean_depth": float(np.mean([m2[k][1] for k in shared]))},
+                "replicate_difference_pp": {"theirs": float(np.mean(tb - ta)),
+                                            "mine": float(np.mean(mb - ma))},
+            }
+
     by_kind = defaultdict(list)
     for p in pairs:
         by_kind[p["kind"]].append(p["median_abs_diff_pp"])
@@ -211,6 +255,7 @@ def main() -> None:
                    for k, v in sorted(by_kind.items(), key=lambda kv: np.median(kv[1]))},
         "pairs": pairs,
         "molecules": molecules,
+        "cross_check_modkit_dmr": cross,
         "note_no_second_control": ("the Day 35 control is one biological sample sequenced in parts, "
                                    "so nanopore has no second control library; EM-seq has no second "
                                    "CRISPRoff culture either, which leaves each platform blind to "
@@ -222,6 +267,17 @@ def main() -> None:
     for k, v in facts["ladder"].items():
         print(f"  {k:28s} {v['median_pp']:5.1f} pp   ({v['n_pairs']} pair"
               f"{'s' if v['n_pairs'] > 1 else ''}, range {v['range_pp'][0]:.1f} to {v['range_pp'][1]:.1f})")
+    if facts.get("cross_check_modkit_dmr"):
+        c = facts["cross_check_modkit_dmr"]
+        print(f"\ncross-check against the project's own replicate DMR run, "
+              f"{c['n_sites_shared']} shared sites")
+        for k in ("rep1", "rep2"):
+            v = c[k]
+            print(f"  {k}: {v['their_mean_pct']:.1f}% theirs vs {v['my_mean_pct']:.1f}% mine, "
+                  f"r={v['pearson_r']:.4f}, median difference {v['median_abs_diff_pp']:.2f} pp, "
+                  f"depth {v['their_mean_depth']:.0f} vs {v['my_mean_depth']:.0f}")
+        print(f"  replicate difference: {c['replicate_difference_pp']['theirs']:+.2f} pp theirs, "
+              f"{c['replicate_difference_pp']['mine']:+.2f} pp mine")
     print("\nmolecules, CRISPRoff replicates and the control")
     for k in ("control", "rep1", "rep2b"):
         if k in molecules:
