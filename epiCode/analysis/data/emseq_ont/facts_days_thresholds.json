@@ -1,0 +1,194 @@
+{
+ "threshold_choice": {
+  "control": {
+   "filtered array 0.7": {
+    "n": 91,
+    "pearson_r": 0.9659335020088606,
+    "spearman_rho": 0.4932574362772599,
+    "bias_pp": 1.5362984441301273,
+    "median_abs_diff_pp": 1.8031980198019801,
+    "rmse_pp": 3.444239103749677,
+    "n_molecules": 202
+   },
+   "filtered array 0.995": {
+    "n": 91,
+    "pearson_r": 0.9579138690371226,
+    "spearman_rho": 0.5064861913848834,
+    "bias_pp": -1.7800000546716965,
+    "median_abs_diff_pp": 0.274,
+    "rmse_pp": 5.301010980807489,
+    "n_molecules": 201
+   },
+   "pileup 0.7": {
+    "n": 91,
+    "pearson_r": 0.9534323126807439,
+    "spearman_rho": 0.4718425112333992,
+    "bias_pp": 3.61603873158221,
+    "median_abs_diff_pp": 2.6885806451612906,
+    "rmse_pp": 5.371291365552507,
+    "calls_discarded_pct": 4.8
+   },
+   "pileup 0.995": {
+    "n": 91,
+    "pearson_r": 0.9445789694501379,
+    "spearman_rho": 0.5086204886945167,
+    "bias_pp": 1.8509006382123414,
+    "median_abs_diff_pp": 0.353,
+    "rmse_pp": 5.704959932508261,
+    "calls_discarded_pct": 46.0
+   },
+   "pileup unfiltered": {
+    "n": 91,
+    "pearson_r": 0.9435100728287993,
+    "spearman_rho": 0.4809925980336284,
+    "bias_pp": 5.225408018277818,
+    "median_abs_diff_pp": 4.0738260869565215,
+    "rmse_pp": 6.716112355937177,
+    "calls_discarded_pct": 0.0
+   }
+  },
+  "CRISPRoff": {
+   "filtered array 0.7": {
+    "n": 91,
+    "pearson_r": 0.9088144325948083,
+    "spearman_rho": 0.9187475920470743,
+    "bias_pp": -7.062248028045574,
+    "median_abs_diff_pp": 9.039478527607358,
+    "rmse_pp": 13.100973935990595,
+    "n_molecules": 326
+   },
+   "filtered array 0.995": {
+    "n": 91,
+    "pearson_r": 0.7764072130196531,
+    "spearman_rho": 0.7946180803183112,
+    "bias_pp": -31.463919975729794,
+    "median_abs_diff_pp": 30.61971165644171,
+    "rmse_pp": 35.26014739104311,
+    "n_molecules": 326
+   },
+   "pileup 0.7": {
+    "n": 91,
+    "pearson_r": 0.8930612320845448,
+    "spearman_rho": 0.8824812868291129,
+    "bias_pp": 9.325414293652324,
+    "median_abs_diff_pp": 8.10817369727047,
+    "rmse_pp": 14.704748822875494,
+    "calls_discarded_pct": 6.6
+   },
+   "pileup 0.995": {
+    "n": 91,
+    "pearson_r": 0.8608582262325957,
+    "spearman_rho": 0.8615259656301988,
+    "bias_pp": 15.109861647472272,
+    "median_abs_diff_pp": 13.595963302752295,
+    "rmse_pp": 19.730448162555675,
+    "calls_discarded_pct": 51.1
+   },
+   "pileup unfiltered": {
+    "n": 91,
+    "pearson_r": 0.8956685226931218,
+    "spearman_rho": 0.8853479853479854,
+    "bias_pp": 8.1895564660218,
+    "median_abs_diff_pp": 7.765000000000001,
+    "rmse_pp": 14.066441797458122,
+    "calls_discarded_pct": 0.0
+   }
+  }
+ },
+ "days": {
+  "day6": {
+   "control 0.7": {
+    "n_molecules": 1134,
+    "mean_pct_137": 18.86224076005098,
+    "mean_pct_91": 6.27749675368723
+   },
+   "CRISPRoff 0.7": {
+    "n_molecules": 2282,
+    "mean_pct_137": 41.7017982689023,
+    "mean_pct_91": 38.16779189259469
+   },
+   "gain 0.7": {
+    "mean_pp": 31.890295138907465,
+    "footprint_dip_fold": 5.1224147279816155
+   }
+  },
+  "day28": {
+   "control 0.7": {
+    "n_molecules": 24,
+    "mean_pct_137": 18.64355231143552,
+    "mean_pct_91": 7.417582417582418
+   },
+   "CRISPRoff 0.7": {
+    "n_molecules": 12,
+    "mean_pct_137": 53.89294403892944,
+    "mean_pct_91": 50.641025641025635
+   },
+   "gain 0.7": {
+    "mean_pp": 43.22344322344322,
+    "footprint_dip_fold": 4.166666666666666
+   }
+  },
+  "day35": {
+   "control 0.7": {
+    "n_molecules": 202,
+    "mean_pct_137": 19.68634819686348,
+    "mean_pct_91": 5.951474268305953
+   },
+   "control 0.995": {
+    "n_molecules": 201,
+    "mean_pct_137": 11.90761520862839,
+    "mean_pct_91": 2.635175769504128
+   },
+   "CRISPRoff 0.7": {
+    "n_molecules": 326,
+    "mean_pct_137": 58.70762616989835,
+    "mean_pct_91": 55.64956515876762
+   },
+   "CRISPRoff 0.995": {
+    "n_molecules": 326,
+    "mean_pct_137": 33.952801038914515,
+    "mean_pct_91": 31.2478932110834
+   },
+   "CRISPRoff_rep2b 0.7": {
+    "n_molecules": 245,
+    "mean_pct_137": 53.281692238939364,
+    "mean_pct_91": 49.76003588248487
+   },
+   "gain 0.7": {
+    "mean_pp": 49.698090890461664,
+    "footprint_dip_fold": 3.02341967521138
+   },
+   "gain 0.995": {
+    "mean_pp": 28.612717441579267,
+    "footprint_dip_fold": 4.460000000000001
+   }
+  }
+ },
+ "between_days": {
+  "control, Day 6 vs Day 35": {
+   "n": 91,
+   "pearson_r": 0.9708469906304011,
+   "spearman_rho": 0.7935475552595346,
+   "bias_pp": -0.3260224853812782,
+   "median_abs_diff_pp": 1.0023224544676692,
+   "rmse_pp": 2.905243399377435
+  },
+  "CRISPRoff, Day 6 vs Day 35": {
+   "n": 91,
+   "pearson_r": 0.9340349954293912,
+   "spearman_rho": 0.9438099847618168,
+   "bias_pp": 17.48177326617292,
+   "median_abs_diff_pp": 18.624014022787026,
+   "rmse_pp": 18.816867851259516
+  },
+  "gain profile, Day 6 vs Day 35": {
+   "n": 91,
+   "pearson_r": 0.9536524867263836,
+   "spearman_rho": 0.9626291020300589,
+   "bias_pp": 17.807795751554195,
+   "median_abs_diff_pp": 18.75419210048379,
+   "rmse_pp": 18.890908757800265
+  }
+ },
+ "caveat_donor": "Day 6 comes from a December 2024 run and Day 35 from September and October 2025; whether they share a donor is not in the files"
+}

@@ -30,6 +30,8 @@ F = json.loads((DATA / "facts_emseq_ont.json").read_text(encoding="utf-8"))
 FL = json.loads((DATA / "facts_emseq_libraries.json").read_text(encoding="utf-8"))
 RDP = DATA / "facts_replicates_deep.json"
 RD = json.loads(RDP.read_text(encoding="utf-8")) if RDP.exists() else None
+DTP = DATA / "facts_days_thresholds.json"
+DT = json.loads(DTP.read_text(encoding="utf-8")) if DTP.exists() else None
 LPATH = DATA / "facts_lemon_comparison.json"
 LM = json.loads(LPATH.read_text(encoding="utf-8")) if LPATH.exists() else None
 
@@ -422,12 +424,82 @@ def content() -> list[tuple]:
                "biological spread quoted above comes from the control and ZFPoff pairs on one side "
                "and the CRISPRoff pair on the other."))
 
+    if DT:
+        TC, DY, BD = DT["threshold_choice"], DT["days"], DT["between_days"]
+        a(("h2", "9. Which threshold, and what the earlier days look like"))
+        a(("p", "Two questions the project has to answer before any of these numbers go into a "
+               "paper. Which nanopore threshold should be quoted when the comparison is against "
+               "EM-seq, and does Day 35 say anything Day 6 did not."))
+        a(("p", "The threshold can be decided rather than argued, because EM-seq is an outside "
+               "standard. Each nanopore variant was compared to it at the 91 shared CpGs."))
+        a(("table", "<b>Table 5.</b> Each nanopore variant against EM-seq at Day 35. Bias is "
+                    "nanopore minus EM-seq. The last column is how many calls the threshold throws "
+                    "away, for the pileups.",
+           ["condition", "nanopore variant", "bias, pp", "r", "median difference, pp", "calls discarded"],
+           [[cond, label, f"{v['bias_pp']:+.1f}", f"{v['pearson_r']:.3f}",
+             f"{v['median_abs_diff_pp']:.1f}",
+             (f"{v['calls_discarded_pct']:.0f}%" if "calls_discarded_pct" in v else "-")]
+            for cond in ("control", "CRISPRoff") for label, v in TC[cond].items()]))
+        a(("p", "In the control the two thresholds are interchangeable, because almost nothing is "
+               "methylated and almost every call is confident. The edited condition decides it. At "
+               "0.995 the filtered array falls "
+               f"{abs(TC['CRISPRoff']['filtered array 0.995']['bias_pp']):.0f} points below EM-seq "
+               f"while the pileup rises {TC['CRISPRoff']['pileup 0.995']['bias_pp']:.0f} points "
+               "above it, and the pileup gets there by discarding "
+               f"{TC['CRISPRoff']['pileup 0.995']['calls_discarded_pct']:.0f}% of its calls. The "
+               "two statistics fail in opposite directions at the strict threshold, which is the "
+               "signature of a threshold that is doing the deciding rather than the data: an "
+               "ambiguous call counted as unmethylated drags the array down, and the same call "
+               "discarded leaves the pileup enriched for confident methylation."))
+        a(("p", f"At 0.7 both land within ten points of EM-seq, the pileup "
+               f"{TC['CRISPRoff']['pileup 0.7']['bias_pp']:+.1f} and the array "
+               f"{TC['CRISPRoff']['filtered array 0.7']['bias_pp']:+.1f}, and the correlations are "
+               "the highest of any variant. So: <b>quote 0.7 for anything compared against EM-seq "
+               "or against absolute methylation</b>. The 0.995 arrays remain reasonable where the "
+               "question is about patterns within a molecule and only confident calls should count, "
+               "but their levels are not comparable to another assay's."))
+        a(("p", "On time, the control does not move: "
+               f"{DY['day6']['control 0.7']['mean_pct_137']:.1f}% at Day 6, "
+               f"{DY['day28']['control 0.7']['mean_pct_137']:.1f}% at Day 28 and "
+               f"{DY['day35']['control 0.7']['mean_pct_137']:.1f}% at Day 35, with the Day 6 and "
+               f"Day 35 profiles correlating at r = "
+               f"{BD['control, Day 6 vs Day 35']['pearson_r']:.3f}. The edited condition climbs: the "
+               f"gain over control is {DY['day6']['gain 0.7']['mean_pp']:+.0f} points at Day 6, "
+               f"{DY['day28']['gain 0.7']['mean_pp']:+.0f} at Day 28 and "
+               f"{DY['day35']['gain 0.7']['mean_pp']:+.0f} at Day 35. The shape is already fixed at "
+               f"Day 6: the two gain profiles correlate at r = "
+               f"{BD['gain profile, Day 6 vs Day 35']['pearson_r']:.3f} and differ by a near-constant "
+               f"{BD['gain profile, Day 6 vs Day 35']['bias_pp']:+.0f} points. Methylation does not "
+               "move to new CpGs between six days and five weeks; the same CpGs get more of it."))
+        a(("p", "One thing does change, and it is the footprint. The dip at the editor site is "
+               f"{DY['day6']['gain 0.7']['footprint_dip_fold']:.1f}-fold at Day 6, "
+               f"{DY['day28']['gain 0.7']['footprint_dip_fold']:.1f}-fold at Day 28 and "
+               f"{DY['day35']['gain 0.7']['footprint_dip_fold']:.1f}-fold at Day 35. The gap the "
+               "editor leaves behind slowly fills in, which is what maintenance methylation would "
+               "be expected to do once the editor is gone."))
+        a(("fig", fig("eo11_days_thresholds.png"),
+           "<b>Figure 11.</b> (A) Each nanopore variant's distance from EM-seq at Day 35. (B) The "
+           "gain over control along the locus at Day 6 and Day 35, with the EM-seq gain for "
+           "comparison; shading marks the protospacer and PAM. (C) The same two gains, one point "
+           "per CpG."))
+        a(("note", "How to read it. In A, bars near zero agree with EM-seq; the long bar is the "
+                   "0.995 array, which is the variant to avoid for absolute levels. In B the two "
+                   "nanopore curves run parallel, Day 35 above Day 6 almost everywhere, and both "
+                   "dip at the shaded editor site. C says the same thing: the points sit on a line "
+                   "parallel to equality, shifted up, rather than scattering. Day 28 is omitted "
+                   "from the profiles because it has 12 edited and 24 control molecules, enough "
+                   "for a level and not for a per-CpG curve."))
+        a(("p", "Two cautions. Day 28's numbers rest on a dozen molecules. And Day 6 comes from a "
+               "December 2024 run while Day 35 comes from September and October 2025, so they are "
+               "different experiments; whether they share a donor is not something the files can "
+               "say."))
+
     if LM:
         M2 = LM["mapping"]
         pa = LM["profile_agreement"]
         f2 = LM["footprint"]
         tc = LM["their_time_course"]
-        a(("h2", "9. The same locus, in the protocol paper"))
+        a(("h2", "10. The same locus, in the protocol paper"))
         a(("p", "The protocol paper profiles CD55 too, in HEK293T cells, after CRISPRoff delivered "
                "as mRNA, over a time course from 4 to 72 hours. Two questions follow. Is it the same "
                "target? And does methylation land on the same CpGs in a cell line within three days "
@@ -478,7 +550,7 @@ def content() -> list[tuple]:
                    f"narrows to {tc['mean_pct_within_200bp_of_guide']['72h']:.0f}% against "
                    f"{tc['mean_pct_beyond_200bp']['72h']:.0f}% by 72 hours as it spreads outward."))
 
-    a(("h2", "10. What this changes in the manuscript"))
+    a(("h2", "11. What this changes in the manuscript"))
     a(("task", "The Results sentence that calls the CpG 20 to 110 range the EM-seq amplicon can now "
                "cite a derived coordinate map instead of an assumption, with the hg38 interval."))
     a(("task", "Figure 5L can carry the per-CpG comparison rather than four global bars, and the "
@@ -513,7 +585,7 @@ def content() -> list[tuple]:
                "threshold, not from the filtered arrays. The arrays remain the right input for the "
                "single-molecule analyses, where the question is about patterns within a read."))
 
-    a(("h2", "11. What this does not settle"))
+    a(("h2", "12. What this does not settle"))
     a(("task", "ZFPoff has no nanopore counterpart in T cells at Day 35, so the second editor appears "
                "in EM-seq alone. The ZFPoff primary T-cell material is in the freezer."))
     a(("task", f"The CRISPRoff level differs by {co_p['mean_bias_pp']:.0f} points between the two "
@@ -536,7 +608,7 @@ def content() -> list[tuple]:
                "control libraries are the uneven ones, so the control comparison rests on the thinnest "
                "data on both sides."))
 
-    a(("h2", "12. How it was done"))
+    a(("h2", "13. How it was done"))
     a(("p", "Nanopore reads for both conditions were piled up over chr1:206,583,000-206,590,000 of "
            "CHM13v2.0 with modkit 0.5.1, restricted to CpG motifs, strands combined, with an explicit "
            "0.7 call threshold so that both samples are filtered by the same rule rather than by a "
@@ -601,7 +673,7 @@ def content() -> list[tuple]:
            "including a one-row-per-CpG table that holds every number used here, are in "
            "<b>epiCode/analysis/data/emseq_ont/</b>."))
 
-    a(("h2", "13. Terms used here"))
+    a(("h2", "14. Terms used here"))
     a(("p", "<b>EM-seq.</b> Enzymatic methyl sequencing. Two enzymes, a TET and a deaminase, convert "
            "unmethylated cytosine to uracil and so to thymine, while 5-methylcytosine is protected "
            "and still reads as C. Methylation therefore becomes a difference in sequence, countable "
