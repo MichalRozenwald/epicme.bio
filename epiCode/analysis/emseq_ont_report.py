@@ -28,6 +28,8 @@ import build_manuscript as bm        # noqa: E402  (renderers, fonts, block gram
 
 F = json.loads((DATA / "facts_emseq_ont.json").read_text(encoding="utf-8"))
 FL = json.loads((DATA / "facts_emseq_libraries.json").read_text(encoding="utf-8"))
+RDP = DATA / "facts_replicates_deep.json"
+RD = json.loads(RDP.read_text(encoding="utf-8")) if RDP.exists() else None
 LPATH = DATA / "facts_lemon_comparison.json"
 LM = json.loads(LPATH.read_text(encoding="utf-8")) if LPATH.exists() else None
 
@@ -364,12 +366,68 @@ def content() -> list[tuple]:
            "single-CpG geometry against the protospacer and PAM, and the second editor, which "
            "shows the gap tracking each editor's own site."))
 
+    if RD:
+        L = RD["ladder"]
+        mo = RD["molecules"]
+        a(("h2", "8. What moves a number, and by how much"))
+        a(("p", "Every claim in this project is a difference between two methylation numbers, so the "
+               "question behind all of them is which differences are real. Every pair of Day 35 "
+               "measurements that exists was therefore compared on one scale, percentage points per "
+               "CpG over the 91 CpGs both platforms measure, and sorted by what separates the two "
+               "members of the pair."))
+        a(("table", "<b>Table 4.</b> Sources of variation, smallest first. Each row is one kind of "
+                    "difference; the value is the median across pairs of the median difference per "
+                    "CpG.",
+           ["what differs between the two measurements", "pairs", "median, pp", "range, pp"],
+           [[k, str(v["n_pairs"]), f"{v['median_pp']:.1f}",
+             f"{v['range_pp'][0]:.1f} to {v['range_pp'][1]:.1f}"] for k, v in L.items()]))
+        a(("p", "The order is the result. Splitting one sequencing run in two moves a CpG by well "
+               "under a point. Repeating EM-seq on the same tube moves it by about two. Two "
+               "nanopore CRISPRoff libraries differ by about four, two cultures of the same donor "
+               "by about six, and the two chemistries by about six. All of that sits below what the "
+               "analyst decides: changing the nanopore call threshold from 0.7 to 0.995 moves a CpG "
+               f"by a median of {L['same reads, two thresholds']['median_pp']:.0f} points, and "
+               "choosing the filtered array over the pileup by "
+               f"{L['same reads, two statistics']['median_pp']:.0f}. The processing choices are the "
+               "largest single source of variation in this dataset, larger than the biology they "
+               "are used to measure."))
+        a(("p", "The molecules say the same thing in a different way. In the control, "
+               f"{mo['control']['pct_molecules_under_10']:.0f}% of the "
+               f"{mo['control']['n_molecules']} molecules carry under 10% methylation and not one "
+               f"exceeds 50%. Under CRISPRoff, {mo['rep1']['pct_molecules_over_50']:.0f}% of "
+               f"molecules in replicate 1 and {mo['rep2b']['pct_molecules_over_50']:.0f}% in "
+               "replicate 2B are above 50%. Comparing the two replicate distributions rather than "
+               f"their means gives a Kolmogorov-Smirnov statistic of "
+               f"{mo['rep1_vs_rep2b']['ks_statistic']:.3f}, p = {mo['rep1_vs_rep2b']['ks_p']:.2f}: "
+               "the second library has a slightly heavier tail of unedited molecules, which is "
+               "where its lower mean comes from, and the difference sits at the edge of "
+               "significance."))
+        a(("fig", fig("eo10_replicates.png"),
+           "<b>Figure 10.</b> (A) Every pair of Day 35 measurements, grouped by what differs "
+           "between them; bars are medians. (B) Methylation per molecule, as cumulative "
+           "distributions. (C) The three CRISPRoff measurements of the same locus."))
+        a(("note", "How to read it. In A, lower is more reproducible. The two rightmost groups are "
+                   "not experiments at all, they are decisions made at the keyboard, and they "
+                   "dominate. That is the practical message of this document: state the threshold "
+                   "and the statistic, and treat a per-CpG difference under about six points as "
+                   "within the noise of the experiment unless it survives both replicate levels. B "
+                   "shows why the control's mean is not a weak version of the edited one: the "
+                   "distributions barely overlap, and the editing is close to all-or-nothing per "
+                   "molecule. C is the reassurance that the three measurements trace the same "
+                   "curve."))
+        a(("p", "Two gaps in the design are visible from this table rather than argued. Nanopore has "
+               "no second control library, because the Day 35 control is one sample sequenced in "
+               "parts, and EM-seq has no second CRISPRoff culture, because that round covered "
+               "biological replicates 1 and 3. Each platform is therefore blind to one arm, and the "
+               "biological spread quoted above comes from the control and ZFPoff pairs on one side "
+               "and the CRISPRoff pair on the other."))
+
     if LM:
         M2 = LM["mapping"]
         pa = LM["profile_agreement"]
         f2 = LM["footprint"]
         tc = LM["their_time_course"]
-        a(("h2", "8. The same locus, in the protocol paper"))
+        a(("h2", "9. The same locus, in the protocol paper"))
         a(("p", "The protocol paper profiles CD55 too, in HEK293T cells, after CRISPRoff delivered "
                "as mRNA, over a time course from 4 to 72 hours. Two questions follow. Is it the same "
                "target? And does methylation land on the same CpGs in a cell line within three days "
@@ -420,7 +478,7 @@ def content() -> list[tuple]:
                    f"narrows to {tc['mean_pct_within_200bp_of_guide']['72h']:.0f}% against "
                    f"{tc['mean_pct_beyond_200bp']['72h']:.0f}% by 72 hours as it spreads outward."))
 
-    a(("h2", "9. What this changes in the manuscript"))
+    a(("h2", "10. What this changes in the manuscript"))
     a(("task", "The Results sentence that calls the CpG 20 to 110 range the EM-seq amplicon can now "
                "cite a derived coordinate map instead of an assumption, with the hg38 interval."))
     a(("task", "Figure 5L can carry the per-CpG comparison rather than four global bars, and the "
@@ -455,7 +513,7 @@ def content() -> list[tuple]:
                "threshold, not from the filtered arrays. The arrays remain the right input for the "
                "single-molecule analyses, where the question is about patterns within a read."))
 
-    a(("h2", "10. What this does not settle"))
+    a(("h2", "11. What this does not settle"))
     a(("task", "ZFPoff has no nanopore counterpart in T cells at Day 35, so the second editor appears "
                "in EM-seq alone. The ZFPoff primary T-cell material is in the freezer."))
     a(("task", f"The CRISPRoff level differs by {co_p['mean_bias_pp']:.0f} points between the two "
@@ -478,7 +536,7 @@ def content() -> list[tuple]:
                "control libraries are the uneven ones, so the control comparison rests on the thinnest "
                "data on both sides."))
 
-    a(("h2", "11. How it was done"))
+    a(("h2", "12. How it was done"))
     a(("p", "Nanopore reads for both conditions were piled up over chr1:206,583,000-206,590,000 of "
            "CHM13v2.0 with modkit 0.5.1, restricted to CpG motifs, strands combined, with an explicit "
            "0.7 call threshold so that both samples are filtered by the same rule rather than by a "
@@ -543,7 +601,7 @@ def content() -> list[tuple]:
            "including a one-row-per-CpG table that holds every number used here, are in "
            "<b>epiCode/analysis/data/emseq_ont/</b>."))
 
-    a(("h2", "12. Terms used here"))
+    a(("h2", "13. Terms used here"))
     a(("p", "<b>EM-seq.</b> Enzymatic methyl sequencing. Two enzymes, a TET and a deaminase, convert "
            "unmethylated cytosine to uracil and so to thymine, while 5-methylcytosine is protected "
            "and still reads as C. Methylation therefore becomes a difference in sequence, countable "

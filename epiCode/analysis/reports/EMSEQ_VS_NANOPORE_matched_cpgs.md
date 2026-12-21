@@ -156,7 +156,35 @@ Because the assay reads one strand, the nanopore pileup was also split by strand
 
 One more thing follows from the protocol paper, and it is about the footprint rather than the method. Christenson and colleagues profile CD55 with this same 1.43 kb amplicon and the same 91 CpGs in HEK293T cells, following CRISPRoff delivered as mRNA, and they report the same feature: methylation rises across the promoter but is depleted directly at the guide RNA site, which they attribute to the roughly 78 bp dCas9 footprint with a 20 bp strong interaction span, and which they name a glen. So the dip is now seen in two laboratories, two cell systems, two delivery routes and at two timepoints. What the data here add is the pair of readouts on one sample, the single-CpG geometry against the protospacer and PAM, and the second editor, which shows the gap tracking each editor's own site.
 
-## 8. The same locus, in the protocol paper
+## 8. What moves a number, and by how much
+
+Every claim in this project is a difference between two methylation numbers, so the question behind all of them is which differences are real. Every pair of Day 35 measurements that exists was therefore compared on one scale, percentage points per CpG over the 91 CpGs both platforms measure, and sorted by what separates the two members of the pair.
+
+| what differs between the two measurements | pairs | median, pp | range, pp |
+| --- | --- | --- | --- |
+| one library, two slices | 1 | 0.7 | 0.7 to 0.7 |
+| one tube, two EM-seq runs | 5 | 1.9 | 0.2 to 2.6 |
+| two CRISPRoff libraries | 2 | 4.2 | 2.1 to 6.4 |
+| two cultures, one donor | 8 | 5.7 | 0.2 to 12.4 |
+| two chemistries | 3 | 6.0 | 2.7 to 8.1 |
+| same reads, two statistics | 3 | 14.0 | 0.9 to 19.2 |
+| same reads, two thresholds | 3 | 19.8 | 2.0 to 22.7 |
+
+*Table 4. Sources of variation, smallest first. Each row is one kind of difference; the value is the median across pairs of the median difference per CpG.*
+
+The order is the result. Splitting one sequencing run in two moves a CpG by well under a point. Repeating EM-seq on the same tube moves it by about two. Two nanopore CRISPRoff libraries differ by about four, two cultures of the same donor by about six, and the two chemistries by about six. All of that sits below what the analyst decides: changing the nanopore call threshold from 0.7 to 0.995 moves a CpG by a median of 20 points, and choosing the filtered array over the pileup by 14. The processing choices are the largest single source of variation in this dataset, larger than the biology they are used to measure.
+
+The molecules say the same thing in a different way. In the control, 79% of the 202 molecules carry under 10% methylation and not one exceeds 50%. Under CRISPRoff, 75% of molecules in replicate 1 and 70% in replicate 2B are above 50%. Comparing the two replicate distributions rather than their means gives a Kolmogorov-Smirnov statistic of 0.113, p = 0.05: the second library has a slightly heavier tail of unedited molecules, which is where its lower mean comes from, and the difference sits at the edge of significance.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/eo10_replicates.png@@
+
+***Figure 10.** (A) Every pair of Day 35 measurements, grouped by what differs between them; bars are medians. (B) Methylation per molecule, as cumulative distributions. (C) The three CRISPRoff measurements of the same locus.*
+
+> How to read it. In A, lower is more reproducible. The two rightmost groups are not experiments at all, they are decisions made at the keyboard, and they dominate. That is the practical message of this document: state the threshold and the statistic, and treat a per-CpG difference under about six points as within the noise of the experiment unless it survives both replicate levels. B shows why the control's mean is not a weak version of the edited one: the distributions barely overlap, and the editing is close to all-or-nothing per molecule. C is the reassurance that the three measurements trace the same curve.
+
+Two gaps in the design are visible from this table rather than argued. Nanopore has no second control library, because the Day 35 control is one sample sequenced in parts, and EM-seq has no second CRISPRoff culture, because that round covered biological replicates 1 and 3. Each platform is therefore blind to one arm, and the biological spread quoted above comes from the control and ZFPoff pairs on one side and the CRISPRoff pair on the other.
+
+## 9. The same locus, in the protocol paper
 
 The protocol paper profiles CD55 too, in HEK293T cells, after CRISPRoff delivered as mRNA, over a time course from 4 to 72 hours. Two questions follow. Is it the same target? And does methylation land on the same CpGs in a cell line within three days as it does in primary T cells after five weeks?
 
@@ -174,7 +202,7 @@ The footprint matches closely. Measured the same way on the same CpGs, the dip i
 
 > How to read it. In A the two lines are different experiments, so their levels need not match; what matters is that peaks and troughs fall at the same CpGs, including the narrow gap at the editor site. B puts a number on that. C is the part our data cannot show: methylation appears first within 200 bp of the guide, reaching 19% there at 12 hours against 7% further out, and the gap narrows to 51% against 42% by 72 hours as it spreads outward.
 
-## 9. What this changes in the manuscript
+## 10. What this changes in the manuscript
 
 - The Results sentence that calls the CpG 20 to 110 range the EM-seq amplicon can now cite a derived coordinate map instead of an assumption, with the hg38 interval.
 - Figure 5L can carry the per-CpG comparison rather than four global bars, and the gain-versus-gain panel is a stronger orthogonal validation than any pair of averages.
@@ -186,7 +214,7 @@ The footprint matches closely. Measured the same way on the same CpGs, the dip i
 - The replicate structure is worth stating in the methods: technical repeats of the same tube agree to 1.9 percentage points per CpG, parallel cultures of the same donor to 5.7. Any cross-platform or cross-editor difference smaller than that is not interpretable.
 - Nanopore percentages quoted against EM-seq should come from a pileup with a stated threshold, not from the filtered arrays. The arrays remain the right input for the single-molecule analyses, where the question is about patterns within a read.
 
-## 10. What this does not settle
+## 11. What this does not settle
 
 - ZFPoff has no nanopore counterpart in T cells at Day 35, so the second editor appears in EM-seq alone. The ZFPoff primary T-cell material is in the freezer.
 - The CRISPRoff level differs by 9 points between the two readouts at these CpGs. Candidate causes, none tested here: PCR bias in the amplified, converted template, incomplete conversion in the other direction, the 0.7 threshold on the direct 5mC calls, and the fact that the direct readout sees whole native molecules while the amplicon samples 1.4 kb of them.
@@ -195,7 +223,7 @@ The footprint matches closely. Measured the same way on the same CpGs, the dip i
 - There is one Day 35 control run, shared by both CRISPRoff replicates, so the two estimates of the gain over control are not independent on the control side. The second replicate also has no EM-seq partner, since the EM-seq round covered biological replicates 1 and 3.
 - The control nanopore libraries are shallow, around 200 molecules, and the EM-seq control libraries are the uneven ones, so the control comparison rests on the thinnest data on both sides.
 
-## 11. How it was done
+## 12. How it was done
 
 Nanopore reads for both conditions were piled up over chr1:206,583,000-206,590,000 of CHM13v2.0 with modkit 0.5.1, restricted to CpG motifs, strands combined, with an explicit 0.7 call threshold so that both samples are filtered by the same rule rather than by a threshold estimated separately from each. A second pileup with no filtering is kept as a sensitivity check. Coordinates were converted to hg38 with the constant 734,704 offset that holds at both ends of all 137 CpGs.
 
@@ -215,7 +243,7 @@ The comparison with the protocol paper reads their published heatmap: the figure
 
 The analysis is **epiCode/analysis/emseq_ont_coordinates.py** and **emseq_libraries.py**, the figures **emseq_ont_figures.py** and this document **emseq_ont_report.py**. Outputs, including a one-row-per-CpG table that holds every number used here, are in **epiCode/analysis/data/emseq_ont/**.
 
-## 12. Terms used here
+## 13. Terms used here
 
 **EM-seq.** Enzymatic methyl sequencing. Two enzymes, a TET and a deaminase, convert unmethylated cytosine to uracil and so to thymine, while 5-methylcytosine is protected and still reads as C. Methylation therefore becomes a difference in sequence, countable from reads, with no modification model involved. It replaces the bisulfite step with an enzymatic one, which is gentler on the DNA.
 

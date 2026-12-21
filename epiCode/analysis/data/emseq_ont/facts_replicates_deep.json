@@ -1,0 +1,367 @@
+{
+ "scale": "percentage points per CpG, over the 91 CpGs both platforms measure",
+ "ladder": {
+  "one library, two slices": {
+   "n_pairs": 1,
+   "median_pp": 0.6913484525424825,
+   "range_pp": [
+    0.6913484525424825,
+    0.6913484525424825
+   ]
+  },
+  "one tube, two EM-seq runs": {
+   "n_pairs": 5,
+   "median_pp": 1.9231,
+   "range_pp": [
+    0.17809999999999998,
+    2.601399999999998
+   ]
+  },
+  "two CRISPRoff libraries": {
+   "n_pairs": 2,
+   "median_pp": 4.231223164112265,
+   "range_pp": [
+    2.0858343337334873,
+    6.376611994491043
+   ]
+  },
+  "two cultures, one donor": {
+   "n_pairs": 8,
+   "median_pp": 5.67015,
+   "range_pp": [
+    0.2199,
+    12.444299999999998
+   ]
+  },
+  "two chemistries": {
+   "n_pairs": 3,
+   "median_pp": 5.969784313725491,
+   "range_pp": [
+    2.6885806451612906,
+    8.10817369727047
+   ]
+  },
+  "same reads, two statistics": {
+   "n_pairs": 3,
+   "median_pp": 14.038774294317506,
+   "range_pp": [
+    0.8733624454148472,
+    19.19684002633312
+   ]
+  },
+  "same reads, two thresholds": {
+   "n_pairs": 3,
+   "median_pp": 19.79926396788224,
+   "range_pp": [
+    1.9801980198019802,
+    22.699386503067487
+   ]
+  }
+ },
+ "pairs": [
+  {
+   "kind": "one library, two slices",
+   "comparison": "control 21 h vs 37 h of the same run",
+   "note": "nanopore arrays, mC 0.7",
+   "n_cpgs": 91,
+   "pearson_r": 0.9924442554001663,
+   "spearman_rho": 0.8446986010632456,
+   "median_abs_diff_pp": 0.6913484525424825,
+   "mean_diff_pp": 0.6746984358924659,
+   "p95_abs_diff_pp": 4.295083026426311
+  },
+  {
+   "kind": "two CRISPRoff libraries",
+   "comparison": "nanopore replicate 1 vs 2B, arrays",
+   "note": "mC 0.7",
+   "n_cpgs": 91,
+   "pearson_r": 0.9766472198488522,
+   "spearman_rho": 0.9746594982388018,
+   "median_abs_diff_pp": 6.376611994491043,
+   "mean_diff_pp": -5.889529276282748,
+   "p95_abs_diff_pp": 11.897458369851009
+  },
+  {
+   "kind": "two CRISPRoff libraries",
+   "comparison": "nanopore replicate 1 vs 2B, pileups",
+   "note": "threshold 0.7",
+   "n_cpgs": 91,
+   "pearson_r": 0.9852862397464405,
+   "spearman_rho": 0.972101338203828,
+   "median_abs_diff_pp": 2.0858343337334873,
+   "mean_diff_pp": -1.7860063638518213,
+   "p95_abs_diff_pp": 8.80079892153087
+  },
+  {
+   "kind": "same reads, two thresholds",
+   "comparison": "control merged, mC 0.7 vs mC 0.995",
+   "note": "arrays",
+   "n_cpgs": 91,
+   "pearson_r": 0.9829481643829694,
+   "spearman_rho": 0.644463940072126,
+   "median_abs_diff_pp": 1.9801980198019802,
+   "mean_diff_pp": -3.3162984988018227,
+   "p95_abs_diff_pp": 9.345598738978374
+  },
+  {
+   "kind": "same reads, two statistics",
+   "comparison": "control merged, filtered array vs pileup",
+   "note": "both at 0.7",
+   "n_cpgs": 91,
+   "pearson_r": 0.9598803123039813,
+   "spearman_rho": 0.9566684359759073,
+   "median_abs_diff_pp": 0.8733624454148472,
+   "mean_diff_pp": 2.0797402874520827,
+   "p95_abs_diff_pp": 8.26511408182127
+  },
+  {
+   "kind": "same reads, two thresholds",
+   "comparison": "CRISPRoff rep1, mC 0.7 vs mC 0.995",
+   "note": "arrays",
+   "n_cpgs": 91,
+   "pearson_r": 0.8833627629474695,
+   "spearman_rho": 0.8999952214366476,
+   "median_abs_diff_pp": 22.699386503067487,
+   "mean_diff_pp": -24.40167194768422,
+   "p95_abs_diff_pp": 40.33742331288344
+  },
+  {
+   "kind": "same reads, two statistics",
+   "comparison": "CRISPRoff rep1, filtered array vs pileup",
+   "note": "both at 0.7",
+   "n_cpgs": 91,
+   "pearson_r": 0.8984913855656061,
+   "spearman_rho": 0.8860714188358269,
+   "median_abs_diff_pp": 14.038774294317506,
+   "mean_diff_pp": 16.387662321697903,
+   "p95_abs_diff_pp": 33.244078445656
+  },
+  {
+   "kind": "same reads, two thresholds",
+   "comparison": "CRISPRoff rep2b, mC 0.7 vs mC 0.995",
+   "note": "arrays",
+   "n_cpgs": 91,
+   "pearson_r": 0.9180210016256038,
+   "spearman_rho": 0.9183575135225941,
+   "median_abs_diff_pp": 19.79926396788224,
+   "mean_diff_pp": -20.675186305832003,
+   "p95_abs_diff_pp": 32.17380394780863
+  },
+  {
+   "kind": "same reads, two statistics",
+   "comparison": "CRISPRoff rep2b, filtered array vs pileup",
+   "note": "both at 0.7",
+   "n_cpgs": 91,
+   "pearson_r": 0.8975871793793686,
+   "spearman_rho": 0.8818212289356367,
+   "median_abs_diff_pp": 19.19684002633312,
+   "mean_diff_pp": 20.491185234128828,
+   "p95_abs_diff_pp": 39.93806923595885
+  },
+  {
+   "kind": "one tube, two EM-seq runs",
+   "comparison": "Coff_1.1 vs Coff_1.2",
+   "note": "CRISPRoff",
+   "n_cpgs": 91,
+   "pearson_r": 0.9761038762455673,
+   "spearman_rho": 0.978861995795288,
+   "median_abs_diff_pp": 2.497399999999999,
+   "mean_diff_pp": -0.7019637362637359,
+   "p95_abs_diff_pp": 12.00345
+  },
+  {
+   "kind": "one tube, two EM-seq runs",
+   "comparison": "NT_1B.1 vs NT_1B.2",
+   "note": "control",
+   "n_cpgs": 91,
+   "pearson_r": 0.9309158395972228,
+   "spearman_rho": 0.6575669494449128,
+   "median_abs_diff_pp": 1.9231,
+   "mean_diff_pp": -2.762573626373627,
+   "p95_abs_diff_pp": 15.807250000000002
+  },
+  {
+   "kind": "two cultures, one donor",
+   "comparison": "NT_1B.1 vs NT_3B.1",
+   "note": "control",
+   "n_cpgs": 91,
+   "pearson_r": 0.9742699991819539,
+   "spearman_rho": 0.3736561104403112,
+   "median_abs_diff_pp": 1.476,
+   "mean_diff_pp": -1.8721076923076923,
+   "p95_abs_diff_pp": 9.36345
+  },
+  {
+   "kind": "two cultures, one donor",
+   "comparison": "NT_1B.1 vs NT_3B.2",
+   "note": "control",
+   "n_cpgs": 91,
+   "pearson_r": 0.9728761397339488,
+   "spearman_rho": 0.5900436197041585,
+   "median_abs_diff_pp": 1.2816,
+   "mean_diff_pp": -1.7011901098901099,
+   "p95_abs_diff_pp": 8.367500000000001
+  },
+  {
+   "kind": "two cultures, one donor",
+   "comparison": "NT_1B.2 vs NT_3B.1",
+   "note": "control",
+   "n_cpgs": 91,
+   "pearson_r": 0.9716802876686353,
+   "spearman_rho": 0.6117441873552373,
+   "median_abs_diff_pp": 0.2252,
+   "mean_diff_pp": 0.8904659340659339,
+   "p95_abs_diff_pp": 8.01885
+  },
+  {
+   "kind": "two cultures, one donor",
+   "comparison": "NT_1B.2 vs NT_3B.2",
+   "note": "control",
+   "n_cpgs": 91,
+   "pearson_r": 0.9644257654891125,
+   "spearman_rho": 0.6100007791944491,
+   "median_abs_diff_pp": 0.2199,
+   "mean_diff_pp": 1.0613835164835164,
+   "p95_abs_diff_pp": 9.22265
+  },
+  {
+   "kind": "one tube, two EM-seq runs",
+   "comparison": "NT_3B.1 vs NT_3B.2",
+   "note": "control",
+   "n_cpgs": 91,
+   "pearson_r": 0.9914718510979775,
+   "spearman_rho": 0.47405592830509524,
+   "median_abs_diff_pp": 0.17809999999999998,
+   "mean_diff_pp": 0.17091758241758248,
+   "p95_abs_diff_pp": 3.5089000000000006
+  },
+  {
+   "kind": "one tube, two EM-seq runs",
+   "comparison": "ZFP_1A.1 vs ZFP_1A.2",
+   "note": "ZFPoff",
+   "n_cpgs": 91,
+   "pearson_r": 0.9908851220629619,
+   "spearman_rho": 0.9871954132823698,
+   "median_abs_diff_pp": 1.7987000000000002,
+   "mean_diff_pp": 0.012383516483516552,
+   "p95_abs_diff_pp": 6.683450000000004
+  },
+  {
+   "kind": "two cultures, one donor",
+   "comparison": "ZFP_1A.1 vs ZFP_3A.1",
+   "note": "ZFPoff",
+   "n_cpgs": 91,
+   "pearson_r": 0.7842945097400019,
+   "spearman_rho": 0.8308170090778786,
+   "median_abs_diff_pp": 9.8643,
+   "mean_diff_pp": -4.493273626373628,
+   "p95_abs_diff_pp": 33.86815
+  },
+  {
+   "kind": "two cultures, one donor",
+   "comparison": "ZFP_1A.1 vs ZFP_3A.2",
+   "note": "ZFPoff",
+   "n_cpgs": 91,
+   "pearson_r": 0.7870289723285417,
+   "spearman_rho": 0.8246695333651856,
+   "median_abs_diff_pp": 9.880899999999997,
+   "mean_diff_pp": -2.914536263736264,
+   "p95_abs_diff_pp": 33.0292
+  },
+  {
+   "kind": "two cultures, one donor",
+   "comparison": "ZFP_1A.2 vs ZFP_3A.1",
+   "note": "ZFPoff",
+   "n_cpgs": 91,
+   "pearson_r": 0.759407597983464,
+   "spearman_rho": 0.818330944417901,
+   "median_abs_diff_pp": 12.335299999999997,
+   "mean_diff_pp": -4.505657142857143,
+   "p95_abs_diff_pp": 36.6899
+  },
+  {
+   "kind": "two cultures, one donor",
+   "comparison": "ZFP_1A.2 vs ZFP_3A.2",
+   "note": "ZFPoff",
+   "n_cpgs": 91,
+   "pearson_r": 0.7631717450195601,
+   "spearman_rho": 0.8156872113393853,
+   "median_abs_diff_pp": 12.444299999999998,
+   "mean_diff_pp": -2.92691978021978,
+   "p95_abs_diff_pp": 36.22055
+  },
+  {
+   "kind": "one tube, two EM-seq runs",
+   "comparison": "ZFP_3A.1 vs ZFP_3A.2",
+   "note": "ZFPoff",
+   "n_cpgs": 91,
+   "pearson_r": 0.9890669065339104,
+   "spearman_rho": 0.9873865265169613,
+   "median_abs_diff_pp": 2.601399999999998,
+   "mean_diff_pp": 1.5787373626373635,
+   "p95_abs_diff_pp": 7.18665
+  },
+  {
+   "kind": "two chemistries",
+   "comparison": "EM-seq vs nanopore merged, control",
+   "note": "pileup at 0.7",
+   "n_cpgs": 91,
+   "pearson_r": 0.9534323126807439,
+   "spearman_rho": 0.4718425112333992,
+   "median_abs_diff_pp": 2.6885806451612906,
+   "mean_diff_pp": 3.61603873158221,
+   "p95_abs_diff_pp": 10.135446958858974
+  },
+  {
+   "kind": "two chemistries",
+   "comparison": "EM-seq vs nanopore rep1, CRISPRoff",
+   "note": "pileup at 0.7",
+   "n_cpgs": 91,
+   "pearson_r": 0.8930612320845448,
+   "spearman_rho": 0.8824812868291129,
+   "median_abs_diff_pp": 8.10817369727047,
+   "mean_diff_pp": 9.325414293652324,
+   "p95_abs_diff_pp": 30.968640703340153
+  },
+  {
+   "kind": "two chemistries",
+   "comparison": "EM-seq vs nanopore rep2b, CRISPRoff",
+   "note": "pileup at 0.7",
+   "n_cpgs": 91,
+   "pearson_r": 0.9027382210855823,
+   "spearman_rho": 0.896905944050524,
+   "median_abs_diff_pp": 5.969784313725491,
+   "mean_diff_pp": 7.539407929800503,
+   "p95_abs_diff_pp": 26.701535222353403
+  }
+ ],
+ "molecules": {
+  "control": {
+   "n_molecules": 202,
+   "mean_pct": 5.951474268305952,
+   "median_pct": 4.395604395604396,
+   "pct_molecules_over_50": 0.0,
+   "pct_molecules_under_10": 78.71287128712872
+  },
+  "rep1": {
+   "n_molecules": 326,
+   "mean_pct": 55.64956515876762,
+   "median_pct": 58.24175824175824,
+   "pct_molecules_over_50": 75.4601226993865,
+   "pct_molecules_under_10": 3.6809815950920246
+  },
+  "rep2b": {
+   "n_molecules": 245,
+   "mean_pct": 49.760035882484864,
+   "median_pct": 57.142857142857146,
+   "pct_molecules_over_50": 69.79591836734694,
+   "pct_molecules_under_10": 12.244897959183673
+  },
+  "rep1_vs_rep2b": {
+   "ks_statistic": 0.11309628145736822,
+   "ks_p": 0.050552794270026506,
+   "mannwhitney_p": 0.016209334543876755
+  }
+ },
+ "note_no_second_control": "the Day 35 control is one biological sample sequenced in parts, so nanopore has no second control library; EM-seq has no second CRISPRoff culture either, which leaves each platform blind to one arm of the design"
+}
