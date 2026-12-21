@@ -51,12 +51,19 @@ OUT = HERE / "data" / "emseq_ont"
 DRIVE = Path("/home/michalula/data/EM_seq_CD55_drive")
 TSV = DRIVE / "tsv"
 AMPLICON_FA = DRIVE / "reference" / "converted_CD55_AEC_Amplicon.fasta"
+BAMS = DRIVE / "bam"
 T2T = Path("/home/michalula/data/ref_genomes/t2t_v2_0/chm13v2.0.fa")
 HG38 = Path("/home/michalula/code/cd55-multiomics/data/reference/hg38.chr1.fa.gz")
 
 # amplicon position 1, from emseq_ont_coordinates.py's fingerprint search
 AMPLICON_START_T2T = 206_585_865
 T2T_TO_HG38 = 734_704
+
+# The CD55 primer pair from the lab's oligo table for this protocol. Designed against
+# converted DNA, so they contain no cytosine on the strand they prime. Checked against
+# the amplicon reference below rather than trusted.
+PRIMER_FWD = "TGGGTTGATGGGTGTAGTAAATTAT"
+PRIMER_REV = "ACACAACAAAAACCCCAAATACTAA"
 
 CONDITION = {"Coff": "CRISPRoff", "NT": "control", "ZFP": "ZFPoff"}
 LIB = re.compile(r"^(Coff|NT|ZFP)_(\d)([AB]?)\.(\d)_barcode(\d+)$")
@@ -94,6 +101,73 @@ def verify_amplicon() -> dict:
     out["length_bp"] = len(amp)
     out["length_bp_claimed_elsewhere"] = 1341
     out["n_bases"] = len(amp)
+
+    # where the primers sit, and therefore what was actually amplified
+    rc = amp[::-1].translate(str.maketrans("ACGT", "TGCA"))
+    fwd = amp.find(PRIMER_FWD)
+    rev = amp.find(PRIMER_REV[::-1].translate(str.maketrans("ACGT", "TGCA")))
+    out["primer_fwd"] = PRIMER_FWD
+    out["primer_rev"] = PRIMER_REV
+    out["primer_fwd_at"] = fwd + 1 if fwd >= 0 else None
+    out["primer_rev_site_at"] = rev + 1 if rev >= 0 else None
+    out["primers_found"] = fwd == 0 and rev == len(amp) - len(PRIMER_REV)
+    out["insert_between_primers_bp"] = (rev - (fwd + len(PRIMER_FWD))
+                                        if fwd >= 0 and rev >= 0 else None)
+    out["product_with_primers_bp"] = len(amp)
+    out["insert_hg38_start"] = out["hg38_start"] + len(PRIMER_FWD)
+    out["insert_hg38_end"] = out["hg38_end"] - len(PRIMER_REV)
+    return out
+
+
+def sequencing_stats() -> dict:
+    """What the alignments themselves say about how the EM-seq side was read.
+
+    The protocol is a colleague's, so rather than describe it from memory this reads
+    it off the files: the aligner and its preset from the BAM header, the reference
+    the reads were mapped to, and the read lengths. A minimap2 map-ont preset and
+    UUID read names mean the converted amplicon was sequenced on nanopore, not on a
+    short-read instrument.
+    """
+    out = {"per_library": {}}
+    bams = sorted(BAMS.glob("*.bam"))
+    if not bams:
+        return {}
+    for b in bams:
+        hdr = subprocess.run(["samtools", "view", "-H", str(b)],
+                             capture_output=True, text=True, check=True).stdout
+        view = subprocess.run(["samtools", "view", "-F", "0x900", str(b)],
+                              capture_output=True, text=True, check=True).stdout
+        lens, rev = [], 0
+        for line in view.splitlines():
+            f = line.split("\t")
+            lens.append(len(f[9]))
+            rev += (int(f[1]) // 16) % 2
+        lens.sort()
+        name = b.stem
+        out["per_library"][name] = {
+            "n_reads": len(lens),
+            "median_read_bp": lens[len(lens) // 2] if lens else 0,
+            "n_reads_spanning_1400bp": sum(l >= 1400 for l in lens),
+            "pct_reads_spanning_1400bp": 100 * sum(l >= 1400 for l in lens) / len(lens) if lens else 0,
+            "n_reverse_strand": rev,
+        }
+        for line in hdr.splitlines():
+            if line.startswith("@PG") and "minimap2" in line:
+                cl = [x for x in line.split("\t") if x.startswith("CL:")]
+                if cl:
+                    out.setdefault("aligner_command", cl[0][3:].split("/")[-1])
+                    out.setdefault("aligner_preset",
+                                   "map-ont" if "map-ont" in cl[0] else "not map-ont")
+            if line.startswith("@SQ"):
+                d = dict(x.split(":", 1) for x in line.split("\t")[1:])
+                out.setdefault("reference_name", d.get("SN"))
+                out.setdefault("reference_length", int(d.get("LN", 0)))
+    tot = sum(v["n_reads"] for v in out["per_library"].values())
+    allspan = sum(v["n_reads_spanning_1400bp"] for v in out["per_library"].values())
+    out["total_reads"] = tot
+    out["pct_reads_spanning_amplicon"] = 100 * allspan / tot if tot else 0
+    out["read_names_are_uuids"] = bool(re.match(
+        r"^[0-9a-f]{8}-[0-9a-f]{4}-", view.splitlines()[0].split("\t")[0])) if view else None
     return out
 
 
@@ -122,6 +196,9 @@ def main() -> None:
     if len(libs) != 10:
         print(f"  note: {len(libs)} libraries found, the experiment has ten")
     amp = verify_amplicon()
+    print(f"primers: forward at position {amp['primer_fwd_at']}, reverse site at "
+          f"{amp['primer_rev_site_at']}; product {amp['product_with_primers_bp']} bp with primers, "
+          f"{amp['insert_between_primers_bp']} bp between them")
     print(f"amplicon reference {amp['length_bp']} bp, matches the genome after C to T at "
           f"{amp['hg38_bases_matching']}/{amp['n_bases']} bases: "
           f"hg38 chr1:{amp['hg38_start']:,}-{amp['hg38_end']:,}")
@@ -192,6 +269,13 @@ def main() -> None:
             w.writerow(row)
 
     facts = {"amplicon": amp, "libraries": per_lib}
+    seq = sequencing_stats()
+    if seq:
+        facts["sequencing"] = seq
+        print(f"\nalignments: {seq['total_reads']:,} reads over {len(seq['per_library'])} libraries, "
+              f"aligner preset {seq['aligner_preset']}, reference {seq['reference_name']} "
+              f"({seq['reference_length']:,} bp), "
+              f"{seq['pct_reads_spanning_amplicon']:.1f}% of reads span 1,400 bp or more")
 
     facts["conditions"] = {}
     for cond in ("control", "CRISPRoff", "ZFPoff"):

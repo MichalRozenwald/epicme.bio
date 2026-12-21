@@ -6,7 +6,7 @@ Michal Rozenwald · UC Berkeley · Streets & Urnov labs · Day 35 T cells, one d
 
 ## What this settles
 
-The Day 35 CD55 locus was read twice on the same donor, by enzymatic methyl sequencing of an amplicon and by nanopore sequencing of native molecules. Until now the two could only be compared as global percentages, because the EM-seq table numbers its positions inside the read and the nanopore window numbers its CpGs 1 to 137, and nothing connected the two numberings. An earlier attempt to line the profiles up by relative position produced a correlation of essentially zero, which was reported honestly as a null result and left as an open task.
+The Day 35 CD55 locus was read twice on the same donor. One readout converts unmethylated cytosine enzymatically, amplifies the promoter and sequences the converted product, so methylation arrives as a sequence difference. The other sequences native molecules and infers methylation from the raw current. Until now the two could only be compared as global percentages, because the EM-seq table numbers its positions inside the read and the nanopore window numbers its CpGs 1 to 137, and nothing connected the two numberings. An earlier attempt to line the profiles up by relative position produced a correlation of essentially zero, which was reported honestly as a null result and left as an open task.
 
 That task is now closed. The amplicon has been located in the genome from its own CpG spacing, every position has an hg38 coordinate, and the two chemistries can be compared at the CpGs they both measure.
 
@@ -76,7 +76,7 @@ The direction of the bias flips between the two. Against EM-seq the pileup runs 
 
 ## 5. The editor footprint, measured twice
 
-The four CpGs under the CRISPRoff protospacer and PAM gain far less methylation than their neighbours. That observation came from the nanopore arrays, and the obvious worry was that it reflected something about nanopore calling in a stretch the editor complex had occupied. EM-seq, which shares no chemistry, no platform and no calling model with nanopore, sees the same dip.
+The four CpGs under the CRISPRoff protospacer and PAM gain far less methylation than their neighbours. That observation came from the nanopore arrays, and the obvious worry was that it reflected something about nanopore calling in a stretch the editor complex had occupied. The EM-seq readout answers that worry directly: after enzymatic conversion, methylation is a C against a T in the sequence, with no modification model and no probability threshold anywhere in the path. It sees the same dip. The two readouts do share a sequencing platform, so this is independence from the 5mC caller rather than independence from nanopore altogether, and the caller is exactly what was in question.
 
 The stronger control is the second editor. ZFPoff binds an overlapping but different 20 bp site, +29 to +48 from the TSS. Its own spared CpGs follow its own target, not CRISPRoff's. CpG_73, inside the zinc-finger target and outside the protospacer, is spared by ZFPoff and fully methylated by CRISPRoff. CpG_77, inside the CRISPRoff PAM and outside the zinc-finger target, is the mirror image.
 
@@ -153,15 +153,17 @@ That replicate spread sets the scale for the cross-platform comparison. In the c
 - The Results sentence that calls the CpG 20 to 110 range the EM-seq amplicon can now cite a derived coordinate map instead of an assumption, with the hg38 interval.
 - Figure 5L can carry the per-CpG comparison rather than four global bars, and the gain-versus-gain panel is a stronger orthogonal validation than any pair of averages.
 - The open item 'EM-seq's 91 positions have never been coordinate-mapped to the 137 nanopore CpGs' is closed, and with it the claim in the earlier write-up that the cross-platform correlation is essentially zero. That claim should be withdrawn explicitly, since it was published on the project page.
-- The footprint result gains an orthogonal chemistry and a second editor as controls, which answers the obvious reviewer question about nanopore calling under a bound protein.
-- The amplicon length in the text is wrong. Its reference sequence is 1,480 bp, not 1,341, and it spans hg38 chr1:207,320,569-207,322,048. The methods section should carry the verified length and interval.
+- The footprint result gains a conversion-based readout and a second editor as controls, which answers the reviewer question about the 5mC caller. State the shared platform rather than claiming full platform independence.
+- The Results text calls the EM-seq arm deep short-read coverage. It is not short read. It is enzymatic conversion followed by targeted nanopore sequencing of the amplicon, 38,036 reads over the ten libraries, median read length in the hundreds of bases. The sentence needs rewriting and the protocol needs its citation.
+- The amplicon length in the text is wrong. The product is 1,480 bp including both primers, hg38 chr1:207,320,569-207,322,048, with 1,430 bp between them, which is the 1.43 kb the oligo table quotes. Neither figure is 1,341 bp.
 - The replicate structure is worth stating in the methods: technical repeats of the same tube agree to 1.9 percentage points per CpG, parallel cultures of the same donor to 5.7. Any cross-platform or cross-editor difference smaller than that is not interpretable.
 - Nanopore percentages quoted against EM-seq should come from a pileup with a stated threshold, not from the filtered arrays. The arrays remain the right input for the single-molecule analyses, where the question is about patterns within a read.
 
 ## 9. What this does not settle
 
 - ZFPoff has no nanopore counterpart in T cells at Day 35, so the second editor appears in EM-seq alone. The ZFPoff primary T-cell material is in the freezer.
-- The CRISPRoff level differs by 9 points between platforms at these CpGs. Candidate causes, none tested here: amplification bias in the amplicon, the nanopore call threshold, and the fact that nanopore reads whole molecules while the amplicon samples a 1.4 kb window of them.
+- The CRISPRoff level differs by 9 points between the two readouts at these CpGs. Candidate causes, none tested here: PCR bias in the amplified, converted template, incomplete conversion in the other direction, the 0.7 threshold on the direct 5mC calls, and the fact that the direct readout sees whole native molecules while the amplicon samples 1.4 kb of them.
+- The two readouts share a sequencing platform. Error modes of the pore and the basecaller at the level of sequence, such as homopolymer slippage, are common to both and cannot be excluded by this comparison. What the comparison does exclude is the 5mC modification model, which the converted readout never uses.
 - The control nanopore libraries are shallow, around 200 molecules, and the EM-seq control libraries are the uneven ones, so the control comparison rests on the thinnest data on both sides.
 
 ## 10. How it was done
@@ -170,13 +172,19 @@ Nanopore reads for both conditions were piled up over chr1:206,583,000-206,590,0
 
 Depth at the matched CpGs is a median of 233 calls in the control and 392 under CRISPRoff, from 202 and 326 molecules in the filtered arrays. As a provenance check, the 137-value nanopore profiles published on the project page were reproduced from those arrays to within 0.005 percentage points, confirming which files the page was built from.
 
-The EM-seq side comes from the experiment's own per-library tables on the shared drive, ten files of per-position methylated and unmethylated counts, together with the amplicon's converted reference sequence. Condition-level figures are pooled across libraries and weighted by coverage; confidence intervals are Wilson intervals on the pooled counts; per-position tests are Fisher exact with Benjamini-Hochberg correction across the 91 positions.
+The EM-seq side follows the targeted long-read protocol of Christenson and colleagues. Genomic DNA is converted enzymatically, the CD55 promoter is amplified from the converted template with a primer pair that carries no cytosine on the strand it primes, forward TGGGTTGATGGGTGTAGTAAATTAT and reverse ACACAACAAAAACCCCAAATACTAA, and the product is sequenced on nanopore. An optional restriction digest before conversion was not used for these libraries. Ten libraries were barcoded and run together: three conditions, biological replicates 1 and 3, two technical repeats each, except CRISPRoff which has one tube.
+
+The product is 1,480 bp including both 25-base primers and 1,430 bp between them. Reads were aligned with the minimap2 nanopore preset against the amplicon with every cytosine replaced by thymine, so a read still carrying C at a CpG counts as methylated there and a T counts as unmethylated. The ten libraries hold 38,036 aligned reads, of which 8% span 1,400 bases or more; most reads therefore cover part of the amplicon, and depth at a given CpG comes from many partly overlapping molecules.
+
+Condition-level figures are pooled across libraries and weighted by coverage; confidence intervals are Wilson intervals on the pooled counts; per-position tests are Fisher exact with Benjamini-Hochberg correction across the 91 positions.
 
 The analysis is **epiCode/analysis/emseq_ont_coordinates.py** and **emseq_libraries.py**, the figures **emseq_ont_figures.py** and this document **emseq_ont_report.py**. Outputs, including a one-row-per-CpG table that holds every number used here, are in **epiCode/analysis/data/emseq_ont/**.
 
 ## 11. Terms used here
 
-**EM-seq.** Enzymatic methyl sequencing. Two enzymes convert unmethylated cytosine to uracil while leaving 5-methylcytosine intact, so after short-read sequencing the proportion of reads still reading C at a position is the methylation level. It replaces the bisulfite step with an enzymatic one, which is gentler on the DNA, and it is read out on a different instrument by a different chemistry from nanopore.
+**EM-seq.** Enzymatic methyl sequencing. Two enzymes, a TET and a deaminase, convert unmethylated cytosine to uracil and so to thymine, while 5-methylcytosine is protected and still reads as C. Methylation therefore becomes a difference in sequence, countable from reads, with no modification model involved. It replaces the bisulfite step with an enzymatic one, which is gentler on the DNA.
+
+**Targeted long-read, in this experiment.** The converted DNA here was not sequenced on a short-read instrument. The CD55 promoter was amplified from converted DNA with a primer pair designed to contain no cytosine, and the product was sequenced on nanopore, the protocol of Christenson and colleagues. The alignments say so plainly: the reads carry nanopore identifiers and were mapped with the minimap2 nanopore preset onto a reference that is the amplicon with every cytosine replaced by thymine.
 
 **Nanopore pileup.** Nanopore reads the native molecule and a model calls 5mC directly from the current trace. A pileup counts, at each CpG, how many reads were called methylated and how many canonical, giving a fraction comparable to EM-seq's.
 
@@ -193,6 +201,8 @@ The analysis is **epiCode/analysis/emseq_ont_coordinates.py** and **emseq_librar
 **CRISPRoff and ZFPoff.** Two fusion proteins that write methylation. CRISPRoff is targeted by a guide RNA and dead Cas9; ZFPoff is targeted by an engineered zinc-finger protein with no guide RNA. Here their targets overlap by 14 of 20 bp, which is what makes them a control for each other.
 
 ## References
+
+Christenson AE, Divekar NS, Lubin JP, et al. LEMONmethyl-seq: targeted long-read DNA methylation profiling reveals dynamics of CRISPR epigenome editing and endogenous DNA methylation patterns. *bioRxiv*, 25 February 2026. doi:10.64898/2026.02.24.707761. The protocol followed for the EM-seq arm of this experiment.
 
 Vaisvila R, Ponnaluri VKC, Sun Z, et al. Enzymatic methyl sequencing detects DNA methylation at single-base resolution from picograms of DNA. *Genome Research* 2021; 31(7): 1280-1289. doi:10.1101/gr.266551.120
 

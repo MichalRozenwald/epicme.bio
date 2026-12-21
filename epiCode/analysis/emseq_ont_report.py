@@ -46,8 +46,10 @@ def content() -> list[tuple]:
     a(("h1", "EM-seq and nanopore, CpG by CpG"))
 
     a(("h2", "What this settles"))
-    a(("p", "The Day 35 CD55 locus was read twice on the same donor, by enzymatic methyl "
-           "sequencing of an amplicon and by nanopore sequencing of native molecules. Until now "
+    a(("p", "The Day 35 CD55 locus was read twice on the same donor. One readout converts "
+           "unmethylated cytosine enzymatically, amplifies the promoter and sequences the converted "
+           "product, so methylation arrives as a sequence difference. The other sequences native "
+           "molecules and infers methylation from the raw current. Until now "
            "the two could only be compared as global percentages, because the EM-seq table numbers "
            "its positions inside the read and the nanopore window numbers its CpGs 1 to 137, and "
            "nothing connected the two numberings. An earlier attempt to line the profiles up by "
@@ -196,8 +198,12 @@ def content() -> list[tuple]:
     a(("p", "The four CpGs under the CRISPRoff protospacer and PAM gain far less methylation than "
            "their neighbours. That observation came from the nanopore arrays, and the obvious worry "
            "was that it reflected something about nanopore calling in a stretch the editor complex "
-           "had occupied. EM-seq, which shares no chemistry, no platform and no calling model with "
-           "nanopore, sees the same dip."))
+           "had occupied. The EM-seq readout answers that worry directly: after enzymatic "
+           "conversion, methylation is a C against a T in the sequence, with no modification model "
+           "and no probability threshold anywhere in the path. It sees the same dip. The two "
+           "readouts do share a sequencing platform, so this is independence from the 5mC caller "
+           "rather than independence from nanopore altogether, and the caller is exactly what was "
+           "in question."))
     a(("p", "The stronger control is the second editor. ZFPoff binds an overlapping but different "
            f"20 bp site, {Z['target_rel_to_TSS'][0]:+} to {Z['target_rel_to_TSS'][1]:+} from the TSS. "
            "Its own spared CpGs follow its own target, not CRISPRoff's. CpG_73, inside the "
@@ -315,13 +321,19 @@ def content() -> list[tuple]:
                "nanopore CpGs' is closed, and with it the claim in the earlier write-up that the "
                "cross-platform correlation is essentially zero. That claim should be withdrawn "
                "explicitly, since it was published on the project page."))
-    a(("task", "The footprint result gains an orthogonal chemistry and a second editor as controls, "
-               "which answers the obvious reviewer question about nanopore calling under a bound "
-               "protein."))
-    a(("task", f"The amplicon length in the text is wrong. Its reference sequence is "
-               f"{FL['amplicon']['length_bp']:,} bp, not 1,341, and it spans hg38 "
-               f"chr1:{FL['amplicon']['hg38_start']:,}-{FL['amplicon']['hg38_end']:,}. The methods "
-               "section should carry the verified length and interval."))
+    a(("task", "The footprint result gains a conversion-based readout and a second editor as "
+               "controls, which answers the reviewer question about the 5mC caller. State the "
+               "shared platform rather than claiming full platform independence."))
+    a(("task", "The Results text calls the EM-seq arm deep short-read coverage. It is not short "
+               "read. It is enzymatic conversion followed by targeted nanopore sequencing of the "
+               f"amplicon, {FL['sequencing']['total_reads']:,} reads over the ten libraries, median "
+               "read length in the hundreds of bases. The sentence needs rewriting and the protocol "
+               "needs its citation."))
+    a(("task", f"The amplicon length in the text is wrong. The product is "
+               f"{FL['amplicon']['product_with_primers_bp']:,} bp including both primers, hg38 "
+               f"chr1:{FL['amplicon']['hg38_start']:,}-{FL['amplicon']['hg38_end']:,}, with "
+               f"{FL['amplicon']['insert_between_primers_bp']:,} bp between them, which is the "
+               "1.43 kb the oligo table quotes. Neither figure is 1,341 bp."))
     a(("task", "The replicate structure is worth stating in the methods: technical repeats of the "
                f"same tube agree to {FL['replicates']['technical']['median_abs_diff_pp']:.1f} "
                "percentage points per CpG, parallel cultures of the same donor to "
@@ -334,10 +346,15 @@ def content() -> list[tuple]:
     a(("h2", "9. What this does not settle"))
     a(("task", "ZFPoff has no nanopore counterpart in T cells at Day 35, so the second editor appears "
                "in EM-seq alone. The ZFPoff primary T-cell material is in the freezer."))
-    a(("task", f"The CRISPRoff level differs by {co_p['mean_bias_pp']:.0f} points between platforms at "
-               "these CpGs. Candidate causes, none tested here: amplification bias in the amplicon, "
-               "the nanopore call threshold, and the fact that nanopore reads whole molecules while "
-               "the amplicon samples a 1.4 kb window of them."))
+    a(("task", f"The CRISPRoff level differs by {co_p['mean_bias_pp']:.0f} points between the two "
+               "readouts at these CpGs. Candidate causes, none tested here: PCR bias in the "
+               "amplified, converted template, incomplete conversion in the other direction, the "
+               "0.7 threshold on the direct 5mC calls, and the fact that the direct readout sees "
+               "whole native molecules while the amplicon samples 1.4 kb of them."))
+    a(("task", "The two readouts share a sequencing platform. Error modes of the pore and the "
+               "basecaller at the level of sequence, such as homopolymer slippage, are common to "
+               "both and cannot be excluded by this comparison. What the comparison does exclude is "
+               "the 5mC modification model, which the converted readout never uses."))
     a(("task", "The control nanopore libraries are shallow, around 200 molecules, and the EM-seq "
                "control libraries are the uneven ones, so the control comparison rests on the thinnest "
                "data on both sides."))
@@ -355,12 +372,25 @@ def content() -> list[tuple]:
            "As a provenance check, the 137-value nanopore profiles published on the project page were "
            "reproduced from those arrays to within 0.005 percentage points, confirming which files the "
            "page was built from."))
-    a(("p", "The EM-seq side comes from the experiment's own per-library tables on the shared drive, "
-           "ten files of per-position methylated and unmethylated counts, together with the "
-           "amplicon's converted reference sequence. Condition-level figures are pooled across "
-           "libraries and weighted by coverage; confidence intervals are Wilson intervals on the "
-           "pooled counts; per-position tests are Fisher exact with Benjamini-Hochberg correction "
-           "across the 91 positions."))
+    a(("p", "The EM-seq side follows the targeted long-read protocol of Christenson and colleagues. "
+           "Genomic DNA is converted enzymatically, the CD55 promoter is amplified from the "
+           "converted template with a primer pair that carries no cytosine on the strand it primes, "
+           f"forward {FL['amplicon']['primer_fwd']} and reverse {FL['amplicon']['primer_rev']}, and "
+           "the product is sequenced on nanopore. An optional restriction digest before conversion "
+           "was not used for these libraries. Ten libraries were barcoded and run together: three "
+           "conditions, biological replicates 1 and 3, two technical repeats each, except CRISPRoff "
+           "which has one tube."))
+    a(("p", f"The product is {FL['amplicon']['product_with_primers_bp']:,} bp including both 25-base "
+           f"primers and {FL['amplicon']['insert_between_primers_bp']:,} bp between them. Reads were "
+           "aligned with the minimap2 nanopore preset against the amplicon with every cytosine "
+           "replaced by thymine, so a read still carrying C at a CpG counts as methylated there and "
+           f"a T counts as unmethylated. The ten libraries hold {FL['sequencing']['total_reads']:,} "
+           f"aligned reads, of which {FL['sequencing']['pct_reads_spanning_amplicon']:.0f}% span "
+           "1,400 bases or more; most reads therefore cover part of the amplicon, and depth at a "
+           "given CpG comes from many partly overlapping molecules."))
+    a(("p", "Condition-level figures are pooled across libraries and weighted by coverage; "
+           "confidence intervals are Wilson intervals on the pooled counts; per-position tests are "
+           "Fisher exact with Benjamini-Hochberg correction across the 91 positions."))
     a(("p", "The analysis is <b>epiCode/analysis/emseq_ont_coordinates.py</b> and "
            "<b>emseq_libraries.py</b>, the figures "
            "<b>emseq_ont_figures.py</b> and this document <b>emseq_ont_report.py</b>. Outputs, "
@@ -368,11 +398,17 @@ def content() -> list[tuple]:
            "<b>epiCode/analysis/data/emseq_ont/</b>."))
 
     a(("h2", "11. Terms used here"))
-    a(("p", "<b>EM-seq.</b> Enzymatic methyl sequencing. Two enzymes convert unmethylated cytosine to "
-           "uracil while leaving 5-methylcytosine intact, so after short-read sequencing the "
-           "proportion of reads still reading C at a position is the methylation level. It replaces "
-           "the bisulfite step with an enzymatic one, which is gentler on the DNA, and it is read out "
-           "on a different instrument by a different chemistry from nanopore."))
+    a(("p", "<b>EM-seq.</b> Enzymatic methyl sequencing. Two enzymes, a TET and a deaminase, convert "
+           "unmethylated cytosine to uracil and so to thymine, while 5-methylcytosine is protected "
+           "and still reads as C. Methylation therefore becomes a difference in sequence, countable "
+           "from reads, with no modification model involved. It replaces the bisulfite step with an "
+           "enzymatic one, which is gentler on the DNA."))
+    a(("p", "<b>Targeted long-read, in this experiment.</b> The converted DNA here was not sequenced "
+           "on a short-read instrument. The CD55 promoter was amplified from converted DNA with a "
+           "primer pair designed to contain no cytosine, and the product was sequenced on nanopore, "
+           "the protocol of Christenson and colleagues. The alignments say so plainly: the reads "
+           "carry nanopore identifiers and were mapped with the minimap2 nanopore preset onto a "
+           "reference that is the amplicon with every cytosine replaced by thymine."))
     a(("p", "<b>Nanopore pileup.</b> Nanopore reads the native molecule and a model calls 5mC directly "
            "from the current trace. A pileup counts, at each CpG, how many reads were called "
            "methylated and how many canonical, giving a fraction comparable to EM-seq's."))
@@ -400,6 +436,10 @@ def content() -> list[tuple]:
            "them a control for each other."))
 
     a(("h2", "References"))
+    a(("p", "Christenson AE, Divekar NS, Lubin JP, et al. LEMONmethyl-seq: targeted long-read DNA "
+           "methylation profiling reveals dynamics of CRISPR epigenome editing and endogenous DNA "
+           "methylation patterns. <i>bioRxiv</i>, 25 February 2026. doi:10.64898/2026.02.24.707761. "
+           "The protocol followed for the EM-seq arm of this experiment."))
     a(("p", "Vaisvila R, Ponnaluri VKC, Sun Z, et al. Enzymatic methyl sequencing detects DNA "
            "methylation at single-base resolution from picograms of DNA. <i>Genome Research</i> 2021; "
            "31(7): 1280-1289. doi:10.1101/gr.266551.120"))

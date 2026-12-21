@@ -8,7 +8,16 @@
   "hg38_bases_matching": 1480,
   "length_bp": 1480,
   "length_bp_claimed_elsewhere": 1341,
-  "n_bases": 1480
+  "n_bases": 1480,
+  "primer_fwd": "TGGGTTGATGGGTGTAGTAAATTAT",
+  "primer_rev": "ACACAACAAAAACCCCAAATACTAA",
+  "primer_fwd_at": 1,
+  "primer_rev_site_at": 1456,
+  "primers_found": true,
+  "insert_between_primers_bp": 1430,
+  "product_with_primers_bp": 1480,
+  "insert_hg38_start": 207320594,
+  "insert_hg38_end": 207322023
  },
  "libraries": {
   "Coff_1.1_barcode87": {
@@ -141,6 +150,87 @@
    "min_coverage": 824.0,
    "max_coverage": 4215.0
   }
+ },
+ "sequencing": {
+  "per_library": {
+   "Coff_1.1_barcode87": {
+    "n_reads": 2440,
+    "median_read_bp": 569,
+    "n_reads_spanning_1400bp": 160,
+    "pct_reads_spanning_1400bp": 6.557377049180328,
+    "n_reverse_strand": 1069
+   },
+   "Coff_1.2_barcode88": {
+    "n_reads": 2174,
+    "median_read_bp": 624,
+    "n_reads_spanning_1400bp": 184,
+    "pct_reads_spanning_1400bp": 8.463661453541858,
+    "n_reverse_strand": 969
+   },
+   "NT_1B.1_barcode83": {
+    "n_reads": 122,
+    "median_read_bp": 692,
+    "n_reads_spanning_1400bp": 7,
+    "pct_reads_spanning_1400bp": 5.737704918032787,
+    "n_reverse_strand": 66
+   },
+   "NT_1B.2_barcode84": {
+    "n_reads": 96,
+    "median_read_bp": 637,
+    "n_reads_spanning_1400bp": 9,
+    "pct_reads_spanning_1400bp": 9.375,
+    "n_reverse_strand": 39
+   },
+   "NT_3B.1_barcode85": {
+    "n_reads": 2298,
+    "median_read_bp": 516,
+    "n_reads_spanning_1400bp": 144,
+    "pct_reads_spanning_1400bp": 6.266318537859008,
+    "n_reverse_strand": 842
+   },
+   "NT_3B.2_barcode86": {
+    "n_reads": 3614,
+    "median_read_bp": 648,
+    "n_reads_spanning_1400bp": 254,
+    "pct_reads_spanning_1400bp": 7.028223574986165,
+    "n_reverse_strand": 1970
+   },
+   "ZFP_1A.1_barcode89": {
+    "n_reads": 6675,
+    "median_read_bp": 691,
+    "n_reads_spanning_1400bp": 452,
+    "pct_reads_spanning_1400bp": 6.771535580524344,
+    "n_reverse_strand": 3853
+   },
+   "ZFP_1A.2_barcode90": {
+    "n_reads": 5967,
+    "median_read_bp": 572,
+    "n_reads_spanning_1400bp": 426,
+    "pct_reads_spanning_1400bp": 7.139265962795375,
+    "n_reverse_strand": 2800
+   },
+   "ZFP_3A.1_barcode91": {
+    "n_reads": 6047,
+    "median_read_bp": 484,
+    "n_reads_spanning_1400bp": 584,
+    "pct_reads_spanning_1400bp": 9.657681494956176,
+    "n_reverse_strand": 3612
+   },
+   "ZFP_3A.2_barcode92": {
+    "n_reads": 8603,
+    "median_read_bp": 652,
+    "n_reads_spanning_1400bp": 678,
+    "pct_reads_spanning_1400bp": 7.8809717540392885,
+    "n_reverse_strand": 4242
+   }
+  },
+  "reference_name": "CD55_AEC_Amplicon",
+  "reference_length": 1480,
+  "aligner_command": "converted_CD55_AEC_Amplicon.fasta Coff_1.1_barcode87.fastq",
+  "aligner_preset": "map-ont",
+  "total_reads": 38036,
+  "pct_reads_spanning_amplicon": 7.6190976969187085,
+  "read_names_are_uuids": true
  },
  "conditions": {
   "control": {
