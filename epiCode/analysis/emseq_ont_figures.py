@@ -11,6 +11,8 @@ for CRISPRoff, everything else separated by marker, line style or position.
     eo4_agreement.png   Bland-Altman, pileup versus the filtered floor arrays
     eo5_footprint.png   the editor footprint, measured twice
     eo6_what_changed.png  why the old global comparison looked like a disagreement
+    eo7_libraries.png   the ten EM-seq libraries: depth, reproducibility, conversion
+    eo8_counts.png      both platforms as counts, against EM-seq's own replicate spread
 
 Run:  ~/miniconda3/envs/cd55mo/bin/python epiCode/analysis/emseq_ont_figures.py
 """
@@ -35,6 +37,9 @@ PAM = (207_321_733, 207_321_735)         # CGG, +55..+57
 
 plt = style()
 F = json.loads((DATA / "facts_emseq_ont.json").read_text())
+FL_PATH = DATA / "facts_emseq_libraries.json"
+FL = json.loads(FL_PATH.read_text()) if FL_PATH.exists() else None
+COND_PATH = DATA / "emseq_conditions_cpg.csv"
 T = list(csv.DictReader((DATA / "emseq_vs_ont_per_cpg.csv").open()))
 ALL = list(csv.DictReader((DATA / "ont_all_137_cpgs.csv").open()))
 
@@ -308,6 +313,99 @@ def fig_what_changed():
     save(fig, "eo6_what_changed")
 
 
+def fig_libraries():
+    """The ten libraries: what each one measured, and how well they repeat."""
+    L = FL["libraries"]
+    names = sorted(L, key=lambda n: (L[n]["condition"], L[n]["bio_rep"], L[n]["tech_rep"]))
+    fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.9),
+                             gridspec_kw={"width_ratios": [1.5, 1, 1]})
+
+    ax = axes[0]
+    y = np.arange(len(names))
+    vals = [L[n]["cpg_methylation_pct"] for n in names]
+    cols = [BLUE if L[n]["condition"] == "control" else ORANGE for n in names]
+    ax.barh(y, vals, 0.68, color=cols, edgecolor=INK, linewidth=0.5)
+    for i, n in enumerate(names):
+        ax.text(vals[i] + 1.5, i, f"{vals[i]:.1f}%  (depth {L[n]['median_coverage']:,.0f})",
+                va="center", fontsize=6.6, color=MUT)
+    ax.set_yticks(y)
+    ax.set_yticklabels([n.split("_barcode")[0] for n in names], fontsize=7.0)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 118)
+    ax.set_xlabel("% CpG methylation, coverage weighted")
+    ax.set_title("A   Every library, measured from its own counts", fontsize=8.8)
+
+    ax = axes[1]
+    tech = [p["pearson_r"] for p in FL["replicates"]["technical"]["pairs"]]
+    bio = [p["pearson_r"] for p in FL["replicates"]["biological"]["pairs"]]
+    ax.plot(np.full(len(tech), 0) + np.linspace(-0.08, 0.08, len(tech)), tech, "o",
+            ms=4.2, color=ORANGE)
+    ax.plot(np.full(len(bio), 1) + np.linspace(-0.12, 0.12, len(bio)), bio, "^",
+            ms=4.2, color=BLUE, mfc="white")
+    for x, v in ((0, tech), (1, bio)):
+        ax.hlines(np.median(v), x - 0.22, x + 0.22, color=INK, lw=1.4)
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels(["technical\npairs", "biological\npairs"], fontsize=7.6)
+    ax.set_xlim(-0.5, 1.5)
+    ax.set_ylim(0.5, 1.02)
+    ax.set_ylabel("Pearson r between profiles")
+    ax.set_title("B   Same tube repeats better\nthan same donor", fontsize=8.8)
+
+    ax = axes[2]
+    cph = [L[n]["cph_methylation_pct"] for n in names]
+    ax.barh(y, cph, 0.68, color=cols, edgecolor=INK, linewidth=0.5)
+    ax.set_yticks(y)
+    ax.set_yticklabels([])
+    ax.set_xlim(0, 0.32)
+    ax.invert_yaxis()
+    ax.set_xlabel("% non-CpG methylation")
+    ax.set_title("C   Conversion is clean", fontsize=8.8)
+    fig.tight_layout()
+    save(fig, "eo7_libraries")
+
+
+def fig_counts():
+    """Both platforms as counts, judged against EM-seq's own replicate spread."""
+    rows = list(csv.DictReader(COND_PATH.open()))
+    rel = np.array([float(r["rel_to_TSS"]) for r in rows])
+    fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.0))
+
+    ax = axes[0]
+    for cond, key, col, on in (("control", "control", BLUE, ON_NT),
+                               ("CRISPRoff", "CRISPRoff", ORANGE, ON_CO)):
+        em = np.array([float(r[f"{key}_pct"]) for r in rows])
+        lo = np.array([float(r[f"{key}_ci_lo"]) for r in rows])
+        hi = np.array([float(r[f"{key}_ci_hi"]) for r in rows])
+        ax.fill_between(rel, lo, hi, color=col, alpha=0.35, lw=0)
+        ax.plot(rel, em, "-", lw=1.0, color=col, label=f"EM-seq, {cond}")
+        ax.plot(rel, on, "--o", ms=2.2, lw=0.8, color=col, mfc="white",
+                label=f"nanopore, {cond}")
+    ax.set_xlabel("position relative to the TSS (bp)")
+    ax.set_ylabel("% CpG methylation")
+    ax.set_ylim(-4, 104)
+    ax.set_title("A   EM-seq with its 95% interval, nanopore on top", fontsize=8.8)
+    ax.legend(fontsize=6.8, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.26))
+
+    ax = axes[1]
+    spread = FL["replicates"]["biological"]["median_abs_diff_pp"]
+    for cond, key, col, on, mark in (("control", "control", BLUE, ON_NT, "o"),
+                                     ("CRISPRoff", "CRISPRoff", ORANGE, ON_CO, "^")):
+        em = np.array([float(r[f"{key}_pct"]) for r in rows])
+        ax.plot(rel, on - em, mark, ms=3.2, color=col, alpha=0.85,
+                mfc="white" if mark == "^" else col, label=cond)
+    ax.axhspan(-spread, spread, color=MUT, alpha=0.18, lw=0)
+    ax.axhline(0, color=INK, lw=0.9)
+    ax.text(rel.min(), spread + 2.5,
+            f"grey band: EM-seq's own biological replicate spread, {spread:.1f} pp",
+            fontsize=6.8, color=MUT)
+    ax.set_xlabel("position relative to the TSS (bp)")
+    ax.set_ylabel("nanopore minus EM-seq, pp")
+    ax.set_title("B   The gap against the assay's own noise", fontsize=8.8)
+    ax.legend(fontsize=7.0, loc="upper left", ncol=2, bbox_to_anchor=(0.0, -0.26))
+    fig.tight_layout()
+    save(fig, "eo8_counts")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     fig_map()
@@ -316,7 +414,14 @@ def main() -> None:
     fig_agreement()
     fig_footprint()
     fig_what_changed()
-    print(f"six figures written to {OUT}")
+    n = 6
+    if FL is not None and COND_PATH.exists():
+        fig_libraries()
+        fig_counts()
+        n = 8
+    else:
+        print("  (run emseq_libraries.py for the two library-level figures)")
+    print(f"{n} figures written to {OUT}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,341 @@
+{
+ "amplicon": {
+  "t2t_start": 206585865,
+  "t2t_end": 206587344,
+  "t2t_bases_matching": 1480,
+  "hg38_start": 207320569,
+  "hg38_end": 207322048,
+  "hg38_bases_matching": 1480,
+  "length_bp": 1480,
+  "length_bp_claimed_elsewhere": 1341,
+  "n_bases": 1480
+ },
+ "libraries": {
+  "Coff_1.1_barcode87": {
+   "condition": "CRISPRoff",
+   "bio_rep": 1,
+   "tube": "-",
+   "tech_rep": 1,
+   "barcode": 87,
+   "cpg_methylation_pct": 63.028754830680555,
+   "cph_methylation_pct": 0.1984997533882637,
+   "n_cph_positions": 382,
+   "median_coverage": 831.0,
+   "min_coverage": 183.0,
+   "max_coverage": 1121.0
+  },
+  "Coff_1.2_barcode88": {
+   "condition": "CRISPRoff",
+   "bio_rep": 1,
+   "tube": "-",
+   "tech_rep": 2,
+   "barcode": 88,
+   "cpg_methylation_pct": 62.38188530379966,
+   "cph_methylation_pct": 0.21186043459512158,
+   "n_cph_positions": 382,
+   "median_coverage": 828.0,
+   "min_coverage": 173.0,
+   "max_coverage": 1082.0
+  },
+  "NT_1B.1_barcode83": {
+   "condition": "control",
+   "bio_rep": 1,
+   "tube": "B",
+   "tech_rep": 1,
+   "barcode": 83,
+   "cpg_methylation_pct": 6.580145719489982,
+   "cph_methylation_pct": 0.016195206218959188,
+   "n_cph_positions": 381,
+   "median_coverage": 48.0,
+   "min_coverage": 14.0,
+   "max_coverage": 62.0
+  },
+  "NT_1B.2_barcode84": {
+   "condition": "control",
+   "bio_rep": 1,
+   "tube": "B",
+   "tech_rep": 2,
+   "barcode": 84,
+   "cpg_methylation_pct": 3.147632311977716,
+   "cph_methylation_pct": 0.035161744022503515,
+   "n_cph_positions": 379,
+   "median_coverage": 39.0,
+   "min_coverage": 7.0,
+   "max_coverage": 50.0
+  },
+  "NT_3B.1_barcode85": {
+   "condition": "control",
+   "bio_rep": 3,
+   "tube": "B",
+   "tech_rep": 1,
+   "barcode": 85,
+   "cpg_methylation_pct": 4.269010651989375,
+   "cph_methylation_pct": 0.0816560371139859,
+   "n_cph_positions": 382,
+   "median_coverage": 806.0,
+   "min_coverage": 166.0,
+   "max_coverage": 971.0
+  },
+  "NT_3B.2_barcode86": {
+   "condition": "control",
+   "bio_rep": 3,
+   "tube": "B",
+   "tech_rep": 2,
+   "barcode": 86,
+   "cpg_methylation_pct": 5.243448676987308,
+   "cph_methylation_pct": 0.08656965427750486,
+   "n_cph_positions": 382,
+   "median_coverage": 1323.0,
+   "min_coverage": 416.0,
+   "max_coverage": 1922.0
+  },
+  "ZFP_1A.1_barcode89": {
+   "condition": "ZFPoff",
+   "bio_rep": 1,
+   "tube": "A",
+   "tech_rep": 1,
+   "barcode": 89,
+   "cpg_methylation_pct": 67.29883464059887,
+   "cph_methylation_pct": 0.22374564411139872,
+   "n_cph_positions": 382,
+   "median_coverage": 2321.0,
+   "min_coverage": 716.0,
+   "max_coverage": 3669.0
+  },
+  "ZFP_1A.2_barcode90": {
+   "condition": "ZFPoff",
+   "bio_rep": 1,
+   "tube": "A",
+   "tech_rep": 2,
+   "barcode": 90,
+   "cpg_methylation_pct": 67.60397716579888,
+   "cph_methylation_pct": 0.1394593287517253,
+   "n_cph_positions": 382,
+   "median_coverage": 2046.0,
+   "min_coverage": 642.0,
+   "max_coverage": 2970.0
+  },
+  "ZFP_3A.1_barcode91": {
+   "condition": "ZFPoff",
+   "bio_rep": 3,
+   "tube": "A",
+   "tech_rep": 1,
+   "barcode": 91,
+   "cpg_methylation_pct": 62.854050484297034,
+   "cph_methylation_pct": 0.0916880078409055,
+   "n_cph_positions": 382,
+   "median_coverage": 1531.0,
+   "min_coverage": 679.0,
+   "max_coverage": 3506.0
+  },
+  "ZFP_3A.2_barcode92": {
+   "condition": "ZFPoff",
+   "bio_rep": 3,
+   "tube": "A",
+   "tech_rep": 2,
+   "barcode": 92,
+   "cpg_methylation_pct": 65.75407892319768,
+   "cph_methylation_pct": 0.21949695056854135,
+   "n_cph_positions": 382,
+   "median_coverage": 3304.0,
+   "min_coverage": 824.0,
+   "max_coverage": 4215.0
+  }
+ },
+ "conditions": {
+  "control": {
+   "coverage_weighted_pct": 4.890838574728004,
+   "ci95": [
+    4.798658085598229,
+    4.984697101934701
+   ],
+   "total_methylated": 10101,
+   "total_calls": 206529,
+   "n_libraries": 4
+  },
+  "CRISPRoff": {
+   "coverage_weighted_pct": 62.70810210876804,
+   "ci95": [
+    62.464169672118274,
+    62.95138954235158
+   ],
+   "total_methylated": 94920,
+   "total_calls": 151368,
+   "n_libraries": 2
+  },
+  "ZFPoff": {
+   "coverage_weighted_pct": 66.01044591646684,
+   "ci95": [
+    65.91128925659714,
+    66.10946245479128
+   ],
+   "total_methylated": 579476,
+   "total_calls": 877855,
+   "n_libraries": 4
+  },
+  "published_pct": {
+   "control": 4.9,
+   "CRISPRoff": 62.7,
+   "ZFPoff": 66.0
+  }
+ },
+ "replicates": {
+  "technical": {
+   "n_pairs": 5,
+   "median_pearson_r": 0.989066868397157,
+   "median_abs_diff_pp": 1.9230769230769231,
+   "pairs": [
+    {
+     "a": "Coff_1.1_barcode87",
+     "b": "Coff_1.2_barcode88",
+     "condition": "CRISPRoff",
+     "pearson_r": 0.976103878739915,
+     "median_abs_diff_pp": 2.4974154999912344
+    },
+    {
+     "a": "NT_1B.1_barcode83",
+     "b": "NT_1B.2_barcode84",
+     "condition": "control",
+     "pearson_r": 0.9309160721913048,
+     "median_abs_diff_pp": 1.9230769230769231
+    },
+    {
+     "a": "NT_3B.1_barcode85",
+     "b": "NT_3B.2_barcode86",
+     "condition": "control",
+     "pearson_r": 0.9914718419768809,
+     "median_abs_diff_pp": 0.1781230572981003
+    },
+    {
+     "a": "ZFP_1A.1_barcode89",
+     "b": "ZFP_1A.2_barcode90",
+     "condition": "ZFPoff",
+     "pearson_r": 0.9908851285169873,
+     "median_abs_diff_pp": 1.7987025891437671
+    },
+    {
+     "a": "ZFP_3A.1_barcode91",
+     "b": "ZFP_3A.2_barcode92",
+     "condition": "ZFPoff",
+     "pearson_r": 0.989066868397157,
+     "median_abs_diff_pp": 2.601360005406079
+    }
+   ]
+  },
+  "biological": {
+   "n_pairs": 8,
+   "median_pearson_r": 0.87572747857671,
+   "median_abs_diff_pp": 5.670099591532941,
+   "pairs": [
+    {
+     "a": "NT_1B.1_barcode83",
+     "b": "NT_3B.1_barcode85",
+     "condition": "control",
+     "pearson_r": 0.9742700919139772,
+     "median_abs_diff_pp": 1.4759120022277918
+    },
+    {
+     "a": "NT_1B.1_barcode83",
+     "b": "NT_3B.2_barcode86",
+     "condition": "control",
+     "pearson_r": 0.9728763098249721,
+     "median_abs_diff_pp": 1.2815390307066221
+    },
+    {
+     "a": "NT_1B.2_barcode84",
+     "b": "NT_3B.1_barcode85",
+     "condition": "control",
+     "pearson_r": 0.9716802779358219,
+     "median_abs_diff_pp": 0.22522522522522523
+    },
+    {
+     "a": "NT_1B.2_barcode84",
+     "b": "NT_3B.2_barcode86",
+     "condition": "control",
+     "pearson_r": 0.9644258380869473,
+     "median_abs_diff_pp": 0.21994134897360704
+    },
+    {
+     "a": "ZFP_1A.1_barcode89",
+     "b": "ZFP_3A.1_barcode91",
+     "condition": "ZFPoff",
+     "pearson_r": 0.7842946090668776,
+     "median_abs_diff_pp": 9.86428718083809
+    },
+    {
+     "a": "ZFP_1A.1_barcode89",
+     "b": "ZFP_3A.2_barcode92",
+     "condition": "ZFPoff",
+     "pearson_r": 0.7870291190664727,
+     "median_abs_diff_pp": 9.880893890296583
+    },
+    {
+     "a": "ZFP_1A.2_barcode90",
+     "b": "ZFP_3A.1_barcode91",
+     "condition": "ZFPoff",
+     "pearson_r": 0.7594076593210594,
+     "median_abs_diff_pp": 12.33531311255328
+    },
+    {
+     "a": "ZFP_1A.2_barcode90",
+     "b": "ZFP_3A.2_barcode92",
+     "condition": "ZFPoff",
+     "pearson_r": 0.7631718379565302,
+     "median_abs_diff_pp": 12.444315954072664
+    }
+   ]
+  }
+ },
+ "fisher": {
+  "CRISPRoff_vs_control": {
+   "n_positions": 91,
+   "n_significant_q05": 91,
+   "not_significant_cpg_indices": []
+  },
+  "ZFPoff_vs_control": {
+   "n_positions": 91,
+   "n_significant_q05": 90,
+   "not_significant_cpg_indices": [
+    21
+   ]
+  },
+  "CRISPRoff_vs_ZFPoff": {
+   "n_positions": 91,
+   "n_significant_q05": 79,
+   "not_significant_cpg_indices": [
+    39,
+    45,
+    48,
+    50,
+    60,
+    61,
+    71,
+    81,
+    83,
+    89,
+    105,
+    106
+   ]
+  }
+ },
+ "vs_nanopore": {
+  "control": {
+   "n_cpgs": 91,
+   "median_diff_pp": 2.409461294703486,
+   "n_within_5pp": 74,
+   "n_within_10pp": 86,
+   "n_significant_q05": 72,
+   "emseq_median_depth": 2227.0,
+   "nanopore_median_depth": 233.0
+  },
+  "CRISPRoff": {
+   "n_cpgs": 91,
+   "median_diff_pp": 8.017726841884695,
+   "n_within_5pp": 28,
+   "n_within_10pp": 54,
+   "n_significant_q05": 67,
+   "emseq_median_depth": 1654.0,
+   "nanopore_median_depth": 392.0
+  }
+ }
+}

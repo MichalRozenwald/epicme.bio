@@ -7,3 +7,8 @@ manuscript/results_section/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Per-library EM-seq read counts, mirrored from the lab shared drive.
+# Unpublished primary data, kept out of this PUBLIC repo; the pooled, condition-level
+# table (emseq_conditions_cpg.csv) and the summaries in facts_emseq_libraries.json stay.
+epiCode/analysis/data/emseq_ont/emseq_per_library_cpg.csv

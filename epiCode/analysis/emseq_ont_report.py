@@ -27,6 +27,7 @@ sys.path.insert(0, str(REPO / "manuscript"))
 import build_manuscript as bm        # noqa: E402  (renderers, fonts, block grammar)
 
 F = json.loads((DATA / "facts_emseq_ont.json").read_text(encoding="utf-8"))
+FL = json.loads((DATA / "facts_emseq_libraries.json").read_text(encoding="utf-8"))
 
 
 def fig(name: str) -> str:
@@ -80,6 +81,13 @@ def content() -> list[tuple]:
                f"{C['ont_nt_pileup_mean_outside']:.0f}% methylation, and the arrays used for that "
                "figure had been filtered to drop fully unmethylated molecules."))
 
+    a(("task", f"The published condition percentages hold up against the raw counts: "
+               f"{FL['conditions']['control']['coverage_weighted_pct']:.2f}% in the control, "
+               f"{FL['conditions']['CRISPRoff']['coverage_weighted_pct']:.2f}% for CRISPRoff and "
+               f"{FL['conditions']['ZFPoff']['coverage_weighted_pct']:.2f}% for ZFPoff, recomputed "
+               f"from {sum(v['total_calls'] for k, v in FL['conditions'].items() if k != 'published_pct'):,} "
+               f"individual calls across the ten libraries."))
+
     a(("h2", "1. Where the amplicon is, and how it was found"))
     a(("p", "The EM-seq table gives a methylation percentage at 91 positions numbered "
            f"{M['amplicon_pos_first']} to {M['amplicon_pos_last']} bp inside the read. Each position "
@@ -94,6 +102,14 @@ def content() -> list[tuple]:
        "<b>Figure 1.</b> (A) The 137 CpGs of the nanopore window as ticks, with the 91 the amplicon "
        "covers in orange, against the CpG island, the TSS and the CRISPRoff target. (B) The score of "
        "every candidate offset in the search."))
+    a(("p", "The map was then confirmed by a second, independent route. The amplicon's own reference "
+           f"sequence, {FL['amplicon']['length_bp']:,} bp of hg38 with every cytosine replaced by "
+           "thymine in silico, sits on the shared drive beside the libraries. Applying the same "
+           "conversion to the genome at the offset the fingerprint search found reproduces that "
+           f"sequence at {FL['amplicon']['hg38_bases_matching']:,} of "
+           f"{FL['amplicon']['n_bases']:,} bases, every one of them. The amplicon is therefore "
+           f"hg38 chr1:{FL['amplicon']['hg38_start']:,}-{FL['amplicon']['hg38_end']:,}, and its 91 "
+           "CpGs are the ones used throughout this document."))
     a(("note", "How to read it. In A, each tick is one CpG; grey ticks are CpGs only nanopore sees. "
                "The amplicon is a single unbroken block in the middle of the window, covering the "
                "promoter and about a kilobase of upstream flank, and it contains the editor target. "
@@ -230,7 +246,67 @@ def content() -> list[tuple]:
            "CRISPRoff is a real difference in level, not a coverage artefact, and it is the one thing "
            "in this comparison that still needs an explanation."))
 
-    a(("h2", "7. What this changes in the manuscript"))
+    a(("h2", "7. The experiment from its own counts"))
+    a(("p", "Everything above used the condition-level percentages. The ten libraries are also "
+           "available individually, each as a table of methylated and unmethylated read counts per "
+           "position, which allows three things the percentages cannot support: a check that the "
+           "published numbers follow from the data, a measure of how much the assay repeats, and a "
+           "comparison with nanopore in which both sides carry a depth."))
+    a(("table", "<b>Table 3.</b> The ten Day 35 libraries. Names read TYPE_N[tube].M, where N is the "
+                "biological replicate and M the technical repeat. Non-CpG methylation is the "
+                "conversion control: it should be near zero whatever the condition.",
+       ["library", "condition", "CpG methylation", "median depth", "non-CpG methylation"],
+       [[name.split("_barcode")[0], v["condition"], f"{v['cpg_methylation_pct']:.1f}%",
+         f"{v['median_coverage']:,.0f}", f"{v['cph_methylation_pct']:.2f}%"]
+        for name, v in sorted(FL["libraries"].items(),
+                              key=lambda kv: (kv[1]["condition"], kv[1]["bio_rep"],
+                                              kv[1]["tech_rep"]))]))
+    a(("p", f"Pooled over libraries and weighted by coverage, the control reads "
+           f"{FL['conditions']['control']['coverage_weighted_pct']:.2f}% "
+           f"(95% interval {FL['conditions']['control']['ci95'][0]:.2f} to "
+           f"{FL['conditions']['control']['ci95'][1]:.2f}), CRISPRoff "
+           f"{FL['conditions']['CRISPRoff']['coverage_weighted_pct']:.2f}% and ZFPoff "
+           f"{FL['conditions']['ZFPoff']['coverage_weighted_pct']:.2f}%. Those are the published "
+           "figures to within a few hundredths of a point, so the summary numbers in circulation are "
+           "sound. The per-position Fisher exact tests with Benjamini-Hochberg correction also "
+           f"reproduce exactly: {FL['fisher']['CRISPRoff_vs_control']['n_significant_q05']} of 91 "
+           f"positions for CRISPRoff against control, "
+           f"{FL['fisher']['ZFPoff_vs_control']['n_significant_q05']} of 91 for ZFPoff against "
+           f"control, and {FL['fisher']['CRISPRoff_vs_ZFPoff']['n_significant_q05']} of 91 between "
+           "the two editors."))
+    a(("fig", fig("eo7_libraries.png"),
+       "<b>Figure 7.</b> (A) Coverage-weighted CpG methylation and median depth for each library. "
+       "(B) Agreement between profiles of library pairs, split by whether the pair shares a tube or "
+       "only a donor. (C) Non-CpG methylation, the conversion control."))
+    a(("note", "How to read it. Panel A shows how uneven the control libraries are: the 1B pair sits "
+               "at a median depth in the tens while everything else is in the hundreds or thousands, "
+               "which is why the control is the weakest arm of the comparison on both platforms. "
+               "Panel B is the number to keep in mind when judging any difference: repeating the "
+               "measurement on the same material agrees to about "
+               f"{FL['replicates']['technical']['median_abs_diff_pp']:.1f} percentage points per CpG, "
+               "but two parallel cultures of the same donor differ by about "
+               f"{FL['replicates']['biological']['median_abs_diff_pp']:.1f}. Panel C is a pass: "
+               "conversion failure would show up as a tall bar here and does not."))
+    a(("p", "That replicate spread sets the scale for the cross-platform comparison. In the control "
+           f"the two platforms differ by a median of "
+           f"{FL['vs_nanopore']['control']['median_diff_pp']:+.1f} percentage points, and "
+           f"{FL['vs_nanopore']['control']['n_within_10pp']} of 91 CpGs agree within 10 points, so "
+           "the disagreement is no larger than EM-seq's own biology-to-biology variation. Under "
+           f"CRISPRoff the median difference is "
+           f"{FL['vs_nanopore']['CRISPRoff']['median_diff_pp']:+.1f} points with "
+           f"{FL['vs_nanopore']['CRISPRoff']['n_within_10pp']} of 91 within 10, which is a real "
+           "offset rather than noise, though still only a little larger than the replicate spread."))
+    a(("fig", fig("eo8_counts.png"),
+       "<b>Figure 8.</b> (A) EM-seq with its 95% confidence band from the pooled counts, nanopore "
+       "overlaid. (B) The difference at each CpG against EM-seq's own biological replicate spread."))
+    a(("note", "How to read it. In A the EM-seq band is narrow almost everywhere, because the "
+               "amplicon is deep: where the two lines part, it is not EM-seq being uncertain. In B "
+               "the grey band is how much two cultures of the same donor differ from each other. "
+               "Control points sit inside it; CRISPRoff points sit mostly above it. That is the "
+               "honest statement of the residual disagreement: small, systematic, and in one "
+               "direction."))
+
+    a(("h2", "8. What this changes in the manuscript"))
     a(("task", "The Results sentence that calls the CpG 20 to 110 range the EM-seq amplicon can now "
                "cite a derived coordinate map instead of an assumption, with the hg38 interval."))
     a(("task", "Figure 5L can carry the per-CpG comparison rather than four global bars, and the "
@@ -242,23 +318,22 @@ def content() -> list[tuple]:
     a(("task", "The footprint result gains an orthogonal chemistry and a second editor as controls, "
                "which answers the obvious reviewer question about nanopore calling under a bound "
                "protein."))
+    a(("task", f"The amplicon length in the text is wrong. Its reference sequence is "
+               f"{FL['amplicon']['length_bp']:,} bp, not 1,341, and it spans hg38 "
+               f"chr1:{FL['amplicon']['hg38_start']:,}-{FL['amplicon']['hg38_end']:,}. The methods "
+               "section should carry the verified length and interval."))
+    a(("task", "The replicate structure is worth stating in the methods: technical repeats of the "
+               f"same tube agree to {FL['replicates']['technical']['median_abs_diff_pp']:.1f} "
+               "percentage points per CpG, parallel cultures of the same donor to "
+               f"{FL['replicates']['biological']['median_abs_diff_pp']:.1f}. Any cross-platform or "
+               "cross-editor difference smaller than that is not interpretable."))
     a(("task", "Nanopore percentages quoted against EM-seq should come from a pileup with a stated "
                "threshold, not from the filtered arrays. The arrays remain the right input for the "
                "single-molecule analyses, where the question is about patterns within a read."))
 
-    a(("h2", "8. What this does not settle"))
-    a(("task", "The EM-seq per-library counts are not on this machine. The spreadsheet recorded in "
-               "the page's commit, with methylated and unmethylated counts per position for all ten "
-               "libraries, is the only source for replicate-level comparison, per-position Fisher "
-               "tests and coverage weighting. Everything here uses the condition-level percentages "
-               "already published on the page."))
+    a(("h2", "9. What this does not settle"))
     a(("task", "ZFPoff has no nanopore counterpart in T cells at Day 35, so the second editor appears "
                "in EM-seq alone. The ZFPoff primary T-cell material is in the freezer."))
-    a(("task", "The amplicon length does not reconcile. The write-up and the page both say 1,341 bp, "
-               f"but the first and last CpG are {M['amplicon_pos_last'] - M['amplicon_pos_first']:,} bp "
-               "apart in the read's own numbering, so the amplicon is at least 1,450 bp as numbered. "
-               "Worth checking against the primer design before either number goes into a methods "
-               "section."))
     a(("task", f"The CRISPRoff level differs by {co_p['mean_bias_pp']:.0f} points between platforms at "
                "these CpGs. Candidate causes, none tested here: amplification bias in the amplicon, "
                "the nanopore call threshold, and the fact that nanopore reads whole molecules while "
@@ -267,7 +342,7 @@ def content() -> list[tuple]:
                "control libraries are the uneven ones, so the control comparison rests on the thinnest "
                "data on both sides."))
 
-    a(("h2", "9. How it was done"))
+    a(("h2", "10. How it was done"))
     a(("p", "Nanopore reads for both conditions were piled up over chr1:206,583,000-206,590,000 of "
            "CHM13v2.0 with modkit 0.5.1, restricted to CpG motifs, strands combined, with an explicit "
            "0.7 call threshold so that both samples are filtered by the same rule rather than by a "
@@ -280,12 +355,19 @@ def content() -> list[tuple]:
            "As a provenance check, the 137-value nanopore profiles published on the project page were "
            "reproduced from those arrays to within 0.005 percentage points, confirming which files the "
            "page was built from."))
-    a(("p", "The analysis is <b>epiCode/analysis/emseq_ont_coordinates.py</b>, the figures "
+    a(("p", "The EM-seq side comes from the experiment's own per-library tables on the shared drive, "
+           "ten files of per-position methylated and unmethylated counts, together with the "
+           "amplicon's converted reference sequence. Condition-level figures are pooled across "
+           "libraries and weighted by coverage; confidence intervals are Wilson intervals on the "
+           "pooled counts; per-position tests are Fisher exact with Benjamini-Hochberg correction "
+           "across the 91 positions."))
+    a(("p", "The analysis is <b>epiCode/analysis/emseq_ont_coordinates.py</b> and "
+           "<b>emseq_libraries.py</b>, the figures "
            "<b>emseq_ont_figures.py</b> and this document <b>emseq_ont_report.py</b>. Outputs, "
            "including a one-row-per-CpG table that holds every number used here, are in "
            "<b>epiCode/analysis/data/emseq_ont/</b>."))
 
-    a(("h2", "10. Terms used here"))
+    a(("h2", "11. Terms used here"))
     a(("p", "<b>EM-seq.</b> Enzymatic methyl sequencing. Two enzymes convert unmethylated cytosine to "
            "uracil while leaving 5-methylcytosine intact, so after short-read sequencing the "
            "proportion of reads still reading C at a position is the methylation level. It replaces "
@@ -342,7 +424,8 @@ def main() -> None:
     bm.SUBTITLE = ("The Day 35 CD55 comparison on matched genomic coordinates, and what changes "
                    "once the amplicon is mapped onto the 137-CpG window")
     bm.BYLINE = "Michal Rozenwald · UC Berkeley · Streets & Urnov labs"
-    bm.STATUS = "Day 35 T cells, one donor · CD55 promoter, hg38 chr1:207,320,601-207,322,019"
+    bm.STATUS = ("Day 35 T cells, one donor · CD55 amplicon, hg38 chr1:207,320,569-207,322,048, "
+             "91 CpGs")
     C = content()
     print(f"building {STEM}.{{pdf,docx,pptx,md}} from {len(C)} blocks")
     bm.build_pdf(C, OUTDIR / f"{STEM}.pdf")

@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""The EM-seq experiment from its own per-library counts, not from published percentages.
+
+The ten Day 35 libraries are on the shared drive as one table each: position inside
+the amplicon, methylated and unmethylated read counts, and whether the cytosine is
+in a CpG or not. With those counts the comparison against nanopore stops being a
+comparison of two summary numbers and becomes a comparison of two sets of
+observations, each with its own depth.
+
+What this adds over emseq_ont_coordinates.py, which had only the condition-level
+percentages:
+
+  * the amplicon reference itself, checked base by base against the genome, which
+    fixes its length and its coordinates rather than inferring them;
+  * coverage-weighted methylation per condition, recomputed from counts;
+  * technical and biological replicate agreement, which says how much of the
+    EM-seq signal is reproducible before it is compared to anything;
+  * the non-CpG conversion rate per library, which is the assay's own control;
+  * per-position Fisher exact tests with Benjamini-Hochberg correction, so the
+    significance counts quoted in the manuscript can be reproduced here;
+  * a count-based comparison with the nanopore pileup, where both sides carry a
+    depth and a confidence interval.
+
+Inputs
+  /home/michalula/data/EM_seq_CD55_drive/tsv/*.tsv                 ten libraries
+  /home/michalula/data/EM_seq_CD55_drive/reference/converted_CD55_AEC_Amplicon.fasta
+  epiCode/analysis/data/emseq_ont/emseq_vs_ont_per_cpg.csv         the coordinate map
+  epiCode/analysis/data/emseq_ont/day35_*_thr0.7.bed               nanopore pileups
+
+Outputs (epiCode/analysis/data/emseq_ont/)
+  emseq_per_library_cpg.csv     one row per library and CpG, with coordinates
+  emseq_conditions_cpg.csv      one row per CpG: pooled counts for each condition
+  facts_emseq_libraries.json    every number the report quotes from this layer
+
+Run:  ~/miniconda3/envs/cd55mo/bin/python epiCode/analysis/emseq_libraries.py
+"""
+from __future__ import annotations
+
+import csv
+import json
+import re
+import subprocess
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+from scipy import stats
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE / "data" / "emseq_ont"
+DRIVE = Path("/home/michalula/data/EM_seq_CD55_drive")
+TSV = DRIVE / "tsv"
+AMPLICON_FA = DRIVE / "reference" / "converted_CD55_AEC_Amplicon.fasta"
+T2T = Path("/home/michalula/data/ref_genomes/t2t_v2_0/chm13v2.0.fa")
+HG38 = Path("/home/michalula/code/cd55-multiomics/data/reference/hg38.chr1.fa.gz")
+
+# amplicon position 1, from emseq_ont_coordinates.py's fingerprint search
+AMPLICON_START_T2T = 206_585_865
+T2T_TO_HG38 = 734_704
+
+CONDITION = {"Coff": "CRISPRoff", "NT": "control", "ZFP": "ZFPoff"}
+LIB = re.compile(r"^(Coff|NT|ZFP)_(\d)([AB]?)\.(\d)_barcode(\d+)$")
+
+
+def parse_library(path: Path) -> dict:
+    m = LIB.match(path.stem)
+    if not m:
+        raise SystemExit(f"cannot read a library name out of {path.name}")
+    kind, bio, tube, tech, barcode = m.groups()
+    rows = list(csv.DictReader(path.open(), delimiter="\t"))
+    for r in rows:
+        r["Pos"], r["Methylated"], r["Unmethylated"] = (int(r["Pos"]), int(r["Methylated"]),
+                                                        int(r["Unmethylated"]))
+    return {"name": path.stem, "condition": CONDITION[kind], "bio_rep": int(bio),
+            "tube": tube or "-", "tech_rep": int(tech), "barcode": int(barcode),
+            "cpg": [r for r in rows if r["C_Type"] == "CpG"],
+            "cph": [r for r in rows if r["C_Type"] != "CpG"]}
+
+
+def verify_amplicon() -> dict:
+    """Check the converted reference against the genome, base by base, at our offset."""
+    amp = "".join(l.strip() for l in AMPLICON_FA.open() if not l.startswith(">")).upper()
+    out = {}
+    for label, ref, start in (("t2t", T2T, AMPLICON_START_T2T),
+                              ("hg38", HG38, AMPLICON_START_T2T + T2T_TO_HG38)):
+        region = f"chr1:{start}-{start + len(amp) - 1}"
+        fa = subprocess.run(["samtools", "faidx", str(ref), region],
+                            capture_output=True, text=True, check=True).stdout
+        g = "".join(fa.split("\n")[1:]).upper()
+        converted = "".join("T" if b == "C" else b for b in g)
+        out[f"{label}_start"] = start
+        out[f"{label}_end"] = start + len(amp) - 1
+        out[f"{label}_bases_matching"] = int(sum(a == b for a, b in zip(converted, amp)))
+    out["length_bp"] = len(amp)
+    out["length_bp_claimed_elsewhere"] = 1341
+    out["n_bases"] = len(amp)
+    return out
+
+
+def bh(pvals: list[float]) -> np.ndarray:
+    """Benjamini-Hochberg adjusted p values."""
+    p = np.asarray(pvals, dtype=float)
+    n = p.size
+    order = np.argsort(p)
+    adj = np.empty(n)
+    running = 1.0
+    for rank, i in zip(range(n, 0, -1), order[::-1]):
+        running = min(running, p[i] * n / rank)
+        adj[i] = running
+    return adj
+
+
+def wilson(k: int, n: int) -> tuple[float, float]:
+    if n == 0:
+        return float("nan"), float("nan")
+    lo, hi = stats.binomtest(k, n).proportion_ci(confidence_level=0.95, method="wilson")
+    return 100 * lo, 100 * hi
+
+
+def main() -> None:
+    libs = [parse_library(p) for p in sorted(TSV.glob("*.tsv"))]
+    if len(libs) != 10:
+        print(f"  note: {len(libs)} libraries found, the experiment has ten")
+    amp = verify_amplicon()
+    print(f"amplicon reference {amp['length_bp']} bp, matches the genome after C to T at "
+          f"{amp['hg38_bases_matching']}/{amp['n_bases']} bases: "
+          f"hg38 chr1:{amp['hg38_start']:,}-{amp['hg38_end']:,}")
+    if amp["hg38_bases_matching"] != amp["n_bases"]:
+        raise SystemExit("the amplicon reference does not match the genome at this offset")
+
+    # positions -> coordinates, from the map built by emseq_ont_coordinates.py
+    cmap = {int(r["amplicon_pos"]): r for r in
+            csv.DictReader((OUT / "emseq_vs_ont_per_cpg.csv").open())}
+    positions = sorted(cmap)
+    for lib in libs:
+        got = [r["Pos"] for r in lib["cpg"]]
+        if got != positions:
+            raise SystemExit(f"{lib['name']} reports CpG positions that differ from the map")
+
+    with (OUT / "emseq_per_library_cpg.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["library", "condition", "bio_rep", "tube", "tech_rep", "barcode",
+                    "amplicon_pos", "cpg_index", "hg38_start", "rel_to_TSS",
+                    "methylated", "unmethylated", "coverage", "pct_methylation"])
+        for lib in libs:
+            for r in lib["cpg"]:
+                c = cmap[r["Pos"]]
+                cov = r["Methylated"] + r["Unmethylated"]
+                w.writerow([lib["name"], lib["condition"], lib["bio_rep"], lib["tube"],
+                            lib["tech_rep"], lib["barcode"], r["Pos"], c["cpg_index"],
+                            c["hg38_start"], c["rel_to_TSS"], r["Methylated"],
+                            r["Unmethylated"], cov,
+                            round(100 * r["Methylated"] / cov, 4) if cov else ""])
+
+    # per library summaries, including the assay's own conversion control
+    per_lib = {}
+    for lib in libs:
+        m = sum(r["Methylated"] for r in lib["cpg"])
+        u = sum(r["Unmethylated"] for r in lib["cpg"])
+        hm = sum(r["Methylated"] for r in lib["cph"])
+        hu = sum(r["Unmethylated"] for r in lib["cph"])
+        cov = np.array([r["Methylated"] + r["Unmethylated"] for r in lib["cpg"]], dtype=float)
+        per_lib[lib["name"]] = {
+            "condition": lib["condition"], "bio_rep": lib["bio_rep"], "tube": lib["tube"],
+            "tech_rep": lib["tech_rep"], "barcode": lib["barcode"],
+            "cpg_methylation_pct": 100 * m / (m + u),
+            "cph_methylation_pct": 100 * hm / (hm + hu),
+            "n_cph_positions": len(lib["cph"]),
+            "median_coverage": float(np.median(cov)), "min_coverage": float(cov.min()),
+            "max_coverage": float(cov.max()),
+        }
+
+    # pooled by condition, coverage weighted
+    pooled = {c: {p: [0, 0] for p in positions} for c in CONDITION.values()}
+    for lib in libs:
+        for r in lib["cpg"]:
+            pooled[lib["condition"]][r["Pos"]][0] += r["Methylated"]
+            pooled[lib["condition"]][r["Pos"]][1] += r["Unmethylated"]
+
+    with (OUT / "emseq_conditions_cpg.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["cpg_index", "amplicon_pos", "hg38_start", "rel_to_TSS"] +
+                   [f"{c}_{k}" for c in ("control", "CRISPRoff", "ZFPoff")
+                    for k in ("meth", "unmeth", "pct", "ci_lo", "ci_hi")])
+        for p in positions:
+            c = cmap[p]
+            row = [c["cpg_index"], p, c["hg38_start"], c["rel_to_TSS"]]
+            for cond in ("control", "CRISPRoff", "ZFPoff"):
+                m, u = pooled[cond][p]
+                lo, hi = wilson(m, m + u)
+                row += [m, u, round(100 * m / (m + u), 3), round(lo, 2), round(hi, 2)]
+            w.writerow(row)
+
+    facts = {"amplicon": amp, "libraries": per_lib}
+
+    facts["conditions"] = {}
+    for cond in ("control", "CRISPRoff", "ZFPoff"):
+        m = sum(v[0] for v in pooled[cond].values())
+        u = sum(v[1] for v in pooled[cond].values())
+        lo, hi = wilson(m, m + u)
+        facts["conditions"][cond] = {
+            "coverage_weighted_pct": 100 * m / (m + u), "ci95": [lo, hi],
+            "total_methylated": m, "total_calls": m + u,
+            "n_libraries": sum(1 for lib in libs if lib["condition"] == cond),
+        }
+    facts["conditions"]["published_pct"] = {"control": 4.9, "CRISPRoff": 62.7, "ZFPoff": 66.0}
+
+    # replicate agreement, per CpG
+    def prof(name):
+        lib = next(l for l in libs if l["name"] == name)
+        return np.array([100 * r["Methylated"] / max(r["Methylated"] + r["Unmethylated"], 1)
+                         for r in lib["cpg"]])
+    names = [l["name"] for l in libs]
+    pairs = {"technical": [], "biological": []}
+    for a in names:
+        for b in names:
+            if a >= b:
+                continue
+            la = per_lib[a]
+            lb = per_lib[b]
+            if la["condition"] != lb["condition"]:
+                continue
+            kind = ("technical" if la["bio_rep"] == lb["bio_rep"] else "biological")
+            r = float(np.corrcoef(prof(a), prof(b))[0, 1])
+            d = float(np.median(np.abs(prof(a) - prof(b))))
+            pairs[kind].append({"a": a, "b": b, "condition": la["condition"],
+                                "pearson_r": r, "median_abs_diff_pp": d})
+    facts["replicates"] = {
+        k: {"n_pairs": len(v), "median_pearson_r": float(np.median([p["pearson_r"] for p in v])),
+            "median_abs_diff_pp": float(np.median([p["median_abs_diff_pp"] for p in v])),
+            "pairs": v}
+        for k, v in pairs.items()}
+
+    # per-position Fisher exact, the three contrasts the manuscript quotes
+    facts["fisher"] = {}
+    for label, (x, y) in {"CRISPRoff_vs_control": ("CRISPRoff", "control"),
+                          "ZFPoff_vs_control": ("ZFPoff", "control"),
+                          "CRISPRoff_vs_ZFPoff": ("CRISPRoff", "ZFPoff")}.items():
+        ps = [stats.fisher_exact([pooled[x][p], pooled[y][p]])[1] for p in positions]
+        q = bh(ps)
+        facts["fisher"][label] = {
+            "n_positions": len(positions), "n_significant_q05": int((q < 0.05).sum()),
+            "not_significant_cpg_indices": [int(cmap[p]["cpg_index"])
+                                            for p, qq in zip(positions, q) if qq >= 0.05],
+        }
+
+    # EM-seq against the nanopore pileup, both as counts
+    ont = {}
+    for cond, fname in (("control", "day35_NT_thr0.7.bed"),
+                        ("CRISPRoff", "day35_CRISPRoff_thr0.7.bed")):
+        d = {}
+        for line in (OUT / fname).open():
+            f = line.split("\t")
+            d[int(f[1]) + 1] = (int(f[11]), int(f[12]))       # n_mod, n_canonical
+        ont[cond] = d
+    facts["vs_nanopore"] = {}
+    for cond in ("control", "CRISPRoff"):
+        diffs, ps, depths = [], [], []
+        for p in positions:
+            c = cmap[p]
+            em_m, em_u = pooled[cond][p]
+            on_m, on_u = ont[cond][int(c["t2t_start"])]
+            diffs.append(100 * on_m / (on_m + on_u) - 100 * em_m / (em_m + em_u))
+            ps.append(stats.fisher_exact([[em_m, em_u], [on_m, on_u]])[1])
+            depths.append(on_m + on_u)
+        q = bh(ps)
+        diffs = np.array(diffs)
+        facts["vs_nanopore"][cond] = {
+            "n_cpgs": len(positions),
+            "median_diff_pp": float(np.median(diffs)),
+            "n_within_5pp": int((np.abs(diffs) <= 5).sum()),
+            "n_within_10pp": int((np.abs(diffs) <= 10).sum()),
+            "n_significant_q05": int((q < 0.05).sum()),
+            "emseq_median_depth": float(np.median([sum(pooled[cond][p]) for p in positions])),
+            "nanopore_median_depth": float(np.median(depths)),
+        }
+
+    (OUT / "facts_emseq_libraries.json").write_text(json.dumps(facts, indent=1), encoding="utf-8")
+
+    print("\nper condition, coverage weighted from counts (published value in brackets)")
+    for cond in ("control", "CRISPRoff", "ZFPoff"):
+        c = facts["conditions"][cond]
+        print(f"  {cond:10s} {c['coverage_weighted_pct']:5.2f}%  "
+              f"[{c['ci95'][0]:.2f}, {c['ci95'][1]:.2f}]  "
+              f"({facts['conditions']['published_pct'][cond]}%)  "
+              f"{c['total_calls']:,} calls over {c['n_libraries']} libraries")
+    print("\nreplicate agreement, per CpG")
+    for k in ("technical", "biological"):
+        v = facts["replicates"][k]
+        print(f"  {k:12s} {v['n_pairs']} pairs, median r = {v['median_pearson_r']:.3f}, "
+              f"median difference {v['median_abs_diff_pp']:.1f} pp")
+    print("\nconversion control, non-CpG methylation per library: " +
+          ", ".join(f"{v['cph_methylation_pct']:.2f}%" for v in per_lib.values()))
+    print("\nFisher exact with BH correction")
+    for k, v in facts["fisher"].items():
+        print(f"  {k:24s} {v['n_significant_q05']}/{v['n_positions']} significant")
+    print("\nEM-seq against the nanopore pileup, per CpG")
+    for cond, v in facts["vs_nanopore"].items():
+        print(f"  {cond:10s} median difference {v['median_diff_pp']:+.1f} pp, "
+              f"{v['n_within_10pp']}/{v['n_cpgs']} CpGs within 10 pp, depth "
+              f"{v['emseq_median_depth']:.0f} vs {v['nanopore_median_depth']:.0f}")
+    print(f"\nwrote {OUT}/facts_emseq_libraries.json and two CSVs")
+
+
+if __name__ == "__main__":
+    main()

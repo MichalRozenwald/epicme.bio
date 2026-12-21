@@ -1,0 +1,14 @@
+meSMiLE-seq panel vs ENCODE factors at the CD55 promoter window
+==============================================================
+TFs with a meSMiLE-seq binding model      : 48
+ENCODE factors curated for this window    : 19
+  with a peak confirmed in K562           : 11  (POLR2A, POLR2AphosphoS5, POLR2G, CTCF, NRF1, EP300, ATF1, NR2C2, MAZ, GATA1, NFE2)
+  peak only outside K562                  : 1  (DNMT3B)
+  named in the literature, no peak found  : 7  (KLF4, TFCP2, RELA, NFKB1, SP1, CREB1, KLF1)
+overlap between the two sets              : 0  -- none
+
+No factor with a meSMiLE-seq model has a curated ENCODE peak in this
+window, so the assay says nothing directly about CTCF or NRF1, the two
+factors the site's mechanistic hypothesis rests on. What it supplies is
+a disjoint set of candidates whose methylation sensitivity is measured
+rather than assumed, and which have not been ChIP-ed at this locus.

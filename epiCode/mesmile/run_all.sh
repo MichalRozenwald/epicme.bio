@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Rebuild everything in epiCode/mesmile from scratch: fetch the published matrices
+# and the paper's supplementary classification, score our CD55 window against them,
+# validate the machinery, and rebuild docs/mesmile-cd55.html.
+#
+#   bash run_all.sh [WORKDIR]
+#
+# WORKDIR holds the downloads and intermediates (default: a temp dir). Everything
+# the repository keeps is written to results/, data/ and docs/.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WORK="${1:-$(mktemp -d)}"
+PY="${MESMILE_PYTHON:-/home/michalula/miniconda3/envs/cd55mo/bin/python}"
+REF="${HG38:-/home/michalula/data/ref_genomes/hg38.fa}"
+
+# CD55 promoter window, same on every K562 page of the site (GRCh38)
+CHROM=chr1; WIN_START=207318092; WIN_END=207324450
+
+mkdir -p "$WORK/download" "$WORK/out" "$HERE/results" "$HERE/data/benchmark"
+echo "workdir: $WORK"
+
+# ---------------------------------------------------------------- 0. inputs --
+# The matrices are vendored in psam/ (MIT, from DeplanckeLab/meSMiLEseq) so the
+# analysis runs offline. Set MESMILE_REFETCH=1 to pull a fresh copy instead.
+PSAM="$HERE/psam"
+if [ "${MESMILE_REFETCH:-0}" = "1" ] || [ ! -d "$PSAM" ]; then
+  echo "== fetching the released PSAM matrices"
+  rm -rf "$WORK/download/repo"
+  git clone --depth 1 --filter=blob:none --sparse \
+      https://github.com/DeplanckeLab/meSMiLEseq.git "$WORK/download/repo"
+  git -C "$WORK/download/repo" sparse-checkout set Motifs
+  PSAM="$WORK/download/repo/Motifs/psam"
+fi
+echo "   matrices: $PSAM ($(ls "$PSAM" | wc -l) files)"
+
+if [ ! -f "$HERE/data/mesmile_classification.tsv" ]; then
+  echo "== fetching the paper's supplementary files (open access, CC BY)"
+  mkdir -p "$WORK/download/supp"
+  curl -sS -o "$WORK/download/supp/supp.zip" \
+    "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13444138/supplementaryFiles"
+  ( cd "$WORK/download/supp" && unzip -oq supp.zip )
+  "$PY" -I - "$WORK/download/supp/41467_2026_71387_MOESM9_ESM.xlsx" \
+            "$HERE/data/mesmile_classification.tsv" <<'PYEOF'
+import sys, pandas as pd
+d = pd.ExcelFile(sys.argv[1]).parse('Classification by methylation', header=0)
+d.columns = ['tf', 'dbd', 'classification', 'misc']
+d.dropna(subset=['tf']).to_csv(sys.argv[2], sep='\t', index=False)
+PYEOF
+fi
+
+echo "== extracting the window sequence from $REF"
+samtools faidx "$REF" "$CHROM:$WIN_START-$WIN_END" > "$WORK/cd55_window.fa"
+
+echo "== extracting the ENCODE factor lists curated on the ChIP-seq page"
+sed -n '/^const DATA = {/p' "$HERE/../../docs/k562-chipseq.html" \
+  | sed 's/^const DATA = //; s/;[[:space:]]*$//' > "$WORK/encode_window.json"
+cp "$WORK/encode_window.json" "$HERE/data/encode_cd55_window.json"
+
+# ------------------------------------------------------------- 1. analysis --
+echo "== 01 per-CpG methylation, CD55-LOW vs CD55-HIGH"
+"$PY" -I "$HERE/01_per_cpg_methylation.py" "$WORK/per_cpg.tsv"
+
+echo "== 02 scanning the window with the ddG matrices"
+"$PY" -I "$HERE/02_scan_psam.py" --psam-dir "$PSAM" --fasta "$WORK/cd55_window.fa" \
+  --win-start "$WIN_START" --per-cpg "$WORK/per_cpg.tsv" --out-dir "$WORK/out" \
+  --n-shuffle 200 --top-per-tf 3
+
+echo "== 03 do the matrices reproduce the paper's own classes?"
+"$PY" -I "$HERE/03_validate_classification.py" --psam-dir "$PSAM" \
+  --classification "$HERE/data/mesmile_classification.tsv" \
+  --out "$WORK/out/library_validation.tsv" --length 400000
+
+echo "== 04 cross-reference against ENCODE at this locus"
+"$PY" -I "$HERE/04_crossref_encode.py" --occupancy "$WORK/out/tf_occupancy.tsv" \
+  --hits "$WORK/out/window_hits.tsv" --validation "$WORK/out/library_validation.tsv" \
+  --classification "$HERE/data/mesmile_classification.tsv" \
+  --encode-json "$WORK/encode_window.json" --out-dir "$WORK/out"
+
+echo "== 05 export the site data and build the benchmark probes"
+"$PY" -I "$HERE/05_export_site_and_benchmark.py" --psam-dir "$PSAM" \
+  --out-dir "$WORK/out" --per-cpg "$WORK/per_cpg.tsv" \
+  --encode-json "$WORK/encode_window.json" \
+  --site-json "$HERE/data/mesmile_cd55_site.json" \
+  --bench-dir "$HERE/data/benchmark"
+
+# --------------------------------------------------------------- 2. publish --
+cp "$WORK/out"/*.tsv "$WORK/out/overlap_summary.txt" "$HERE/results/"
+cp "$WORK/per_cpg.tsv" "$HERE/results/per_cpg_methylation.tsv"
+cp "$WORK/cd55_window.fa" "$HERE/results/cd55_window_hg38.fa"
+
+echo "== 06 building docs/mesmile-cd55.html"
+"$PY" -I "$HERE/06_build_page.py" --template "$HERE/site/mesmile-cd55.template.html" \
+  --data "$HERE/data/mesmile_cd55_site.json" --en "$HERE/site/i18n_en.json" \
+  --ui "$HERE/site/i18n_ui.json" --out "$HERE/../../docs/mesmile-cd55.html"
+
+echo
+echo "done. results/ data/ and docs/mesmile-cd55.html are up to date."

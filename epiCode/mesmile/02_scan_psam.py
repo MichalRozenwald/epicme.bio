@@ -44,6 +44,7 @@ import sys
 import numpy as np
 import pandas as pd
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mesmile_lib import (ALPHA, IDX, consensus_strings, cpg_c_positions,
                          dinuc_shuffle, encode, intrinsic_sensitivity, load_fasta,
                          load_psams, revcomp, score_all_sites)

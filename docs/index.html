@@ -246,6 +246,7 @@
       <a href="day6VSday35.html">Day 35 vs Day 6</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html" data-i18n="nav-chipseq">ChIP-seq</a>
+      <a href="mesmile-cd55.html" data-i18n="nav-mesmile">meSMiLE-seq</a>
       <a href="public-methylation.html" data-i18n="nav-public">Публичные данные</a>
       <a href="cd55-tf-tcells.html" data-i18n="nav-tf">Механизмы</a>
       <a href="methylation-and-memory.html" data-i18n="nav-memory">Метилирование и память</a>
@@ -330,6 +331,12 @@
         <h3 data-i18n="chipseq-h3">Кто сидит на промоторе CD55</h3>
         <p data-i18n="chipseq-p">Публичные данные ENCODE ChIP-seq по K562 транскрипционным факторам поверх значимого CpG-кластера со страницы K562 — CTCF и NRF1 как кандидаты на «метилирование мешает связыванию».</p>
         <span class="go"><span data-i18n="chipseq-go">Смотреть ChIP-seq</span> <span class="arrow">→</span></span>
+      </a>
+      <a class="page-card" href="mesmile-cd55.html">
+        <span class="tag amber" data-i18n="mesmile-tag">Анализ · meSMiLE-seq</span>
+        <h3 data-i18n="mesmile-h3">Измеренная чувствительность к метилированию</h3>
+        <p data-i18n="mesmile-p">Опубликованные энергетические матрицы из Nature Communications (2026), перенесённые на окно CD55: сначала проверка, что мы воспроизводим классификацию авторов, затем предсказание сдвига связывания при переходе CD55-LOW → CD55-HIGH.</p>
+        <span class="go"><span data-i18n="mesmile-go">Смотреть meSMiLE-seq</span> <span class="arrow">→</span></span>
       </a>
     </div>
   </section>
@@ -623,6 +630,11 @@ const I18N = {
     'k562-p': 'Другая клеточная линия, сортировка по самому белку CD55 (LOW/HIGH), а не просто edited/unedited. ML-классификаторы, геномные координаты и проверка сигнала на T-клетках.',
     'k562-go': 'Смотреть K562',
     'nav-chipseq': 'ChIP-seq',
+    'nav-mesmile': 'meSMiLE-seq',
+    'mesmile-tag': 'Анализ · meSMiLE-seq',
+    'mesmile-h3': 'Измеренная чувствительность к метилированию',
+    'mesmile-p': 'Опубликованные энергетические матрицы из Nature Communications (2026), перенесённые на окно CD55: сначала проверка, что мы воспроизводим классификацию авторов, затем предсказание сдвига связывания при переходе CD55-LOW → CD55-HIGH.',
+    'mesmile-go': 'Смотреть meSMiLE-seq',
     'chipseq-tag': 'Данные · ChIP-seq',
     'chipseq-h3': 'Кто сидит на промоторе CD55',
     'chipseq-p': 'Публичные данные ENCODE ChIP-seq по K562 транскрипционным факторам поверх значимого CpG-кластера со страницы K562 — CTCF и NRF1 как кандидаты на «метилирование мешает связыванию».',
@@ -754,6 +766,11 @@ const I18N = {
     'k562-p': 'A different cell line, sorted directly on CD55 protein (LOW/HIGH) rather than just edited/unedited. ML classifiers, genomic coordinates, and a cross-check against T-cell data.',
     'k562-go': 'View K562',
     'nav-chipseq': 'ChIP-seq',
+    'nav-mesmile': 'meSMiLE-seq',
+    'mesmile-tag': 'Analysis · meSMiLE-seq',
+    'mesmile-h3': 'Measured methylation sensitivity',
+    'mesmile-p': 'Published energy matrices from Nature Communications (2026), transferred onto the CD55 window: first a check that we reproduce the authors\' classification, then a prediction of the shift in binding across the CD55-LOW to CD55-HIGH transition.',
+    'mesmile-go': 'View meSMiLE-seq',
     'chipseq-tag': 'Data · ChIP-seq',
     'chipseq-h3': 'Who sits on the CD55 promoter',
     'chipseq-p': 'Public ENCODE ChIP-seq data for K562 transcription factors, overlaid on the significant CpG cluster from the K562 page — CTCF and NRF1 as candidates for "methylation blocks binding."',

@@ -1,0 +1,44 @@
+motif	tf	binding_mode	log2fc_mLib_vs_uLib	dbd	classification	misc	paper_class_ordinal
+ZHX2_FL_bindingmode_1	ZHX2	1	3.333	Homeodomain/ C2H2 ZF	putative Z-DNA binder (ZHX2)	putative Z-DNA binder	
+MBD1_DBD_bindingmode_1	MBD1	1	2.3591	MBD	methyl plus		2
+ZNF445_FL_bindingmode_1	ZNF445	1	2.1044	C2H2 ZF	methyl plus		2
+POU5F1_FL_bindingmode_1	POU5F1	1	1.2967	Homeodomain/POU	methyl plus	control, Yin et al 2017	2
+ZNF23_FL_bindingmode_1	ZNF23	1	1.0913	C2H2 ZF	weak methyl plus	control, Yin et al 2017	1
+RFX5_FL_bindingmode_1	RFX5	1	0.72225	RFX	methyl plus	control, Yin et al 2017	2
+TET2_FL_bindingmode_1	TET2	1	0.70769	unknown	methyl plus		2
+ZNF518B_DBD_bindingmode_1	ZNF518B	1	0.56002	C2H2 ZF	weak methyl plus		1
+PRDM13_DBD_bindingmode_1	PRDM13	1	0.45919	C2H2 ZF	weak methyl plus		1
+ZNF133_FL_bindingmode_1	ZNF133	1	0.44944	C2H2 ZF	weak methyl plus		1
+ZNF716_FL_bindingmode_1	ZNF716	1	0.41711	C2H2 ZF	methyl plus		2
+ZNF18_FL_bindingmode_1	ZNF18	1	0.39259	C2H2 ZF	weak methyl plus		1
+TTF1_DBD_bindingmode_1	TTF1	1	0.34249	Myb/SANT	little effect		0
+ZFP1_FL_bindingmode_1	ZFP1	1	0.15051	C2H2 ZF	no CG		0
+ZNF503_DBD_bindingmode_1	ZNF503	1	0.13084	C2H2 ZF	weak methyl plus		1
+MSANTD1_FL_bindingmode_1	MSANTD1	1	0.12998	MADF	no CG		0
+ZNF248_FL_bindingmode_1	ZNF248	1	0.11765	C2H2 ZF	little effect		0
+ZKSCAN4_DBD_bindingmode_1	ZKSCAN4	1	0.11319	C2H2 ZF	weak methyl plus		1
+ZNF680_FL_bindingmode_1	ZNF680	1	0.083005	C2H2 ZF	little effect		0
+ZNF263_FL_bindingmode_1	ZNF263	1	0.055165	C2H2 ZF	little effect	control, Yin et al 2017	0
+ZNF793_FL_bindingmode_1	ZNF793	1	0.027512	C2H2 ZF	little effect		0
+ZNF75D_FL_bindingmode_1	ZNF75D	1	-0.072319	C2H2 ZF	no CG		0
+CAMTA1_DBD_bindingmode_1	CAMTA1	1	-0.078502	CG-1	little effect		0
+ZBTB46_DBD_bindingmode_1	ZBTB46	1	-0.11639	C2H2 ZF	little effect		0
+ZBED4_DBD_bindingmode_1	ZBED4	1	-0.13127	BED ZF	weak methyl minus		-1
+ZNF131_FL_bindingmode_1	ZNF131	1	-0.15748	C2H2 ZF	methyl minus		-2
+USF3_DBD_bindingmode_1	USF3	1	-0.18418	bHLH 	methyl minus		-2
+PRDM10_DBD_bindingmode_1	PRDM10	1	-0.2038	C2H2 ZF	little effect		0
+ZNF468_FL_bindingmode_1	ZNF468	1	-0.21297	C2H2 ZF	no CG		0
+ZFP14_FL_bindingmode_1	ZFP14	1	-0.23672	C2H2 ZF	little effect		0
+ZBTB5_DBD_bindingmode_1	ZBTB5	1	-0.24304	C2H2 ZF	no CG		0
+ZNF891_FL_bindingmode_1	ZNF891	1	-0.24592	C2H2 ZF	little effect		0
+ZNF333_FL_bindingmode_1	ZNF333	1	-0.29068	C2H2 ZF	little effect		0
+ZNF614_FL_bindingmode_1	ZNF614	1	-0.32954	C2H2 ZF	weak methyl minus		-1
+ZNF695_FL_bindingmode_1	ZNF695	1	-0.35861	C2H2 ZF	little effect		0
+PRDM5_DBD_bindingmode_1	PRDM5	1	-0.43433	C2H2 ZF	weak methyl minus		-1
+CXXC4_FL_bindingmode_1	CXXC4	1	-0.47401	CXXC	methyl minus		-2
+ZNF777_FL_bindingmode_1	ZNF777	1	-0.53644	C2H2 ZF	methyl minus		-2
+FAM200B_DBD_bindingmode_1	FAM200B	1	-0.71827	BED ZF	methyl minus		-2
+ZNF8_FL_bindingmode_1	ZNF8	1	-0.83386	C2H2 ZF	weak methyl minus		-1
+ZNF395_DBD_bindingmode_1	ZNF395	1	-0.92345	C2H2 ZF	methyl minus		-2
+ZNF831_DBD_bindingmode_1	ZNF831	1	-1.4921	C2H2 ZF	little effect		0
+TIGD5_DBD_bindingmode_1	TIGD5	1	-2.0839	CENPB	methyl minus		-2

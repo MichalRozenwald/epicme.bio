@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="title">epicme.bio — meSMiLE-seq: метил-чувствительные факторы на промоторе CD55</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .page-hero{ padding:44px 0 8px; }
+  .page-hero h1{ font-size:clamp(26px,4.2vw,38px); font-weight:600; line-height:1.14; letter-spacing:-0.01em; margin:0 0 16px; }
+  .page-hero .lede{ max-width:720px; }
+  .chart-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px 22px 18px; margin:18px 0; }
+  .chart-card h3{ margin:0 0 4px; font-size:15.5px; color:var(--ink); }
+  .chart-card .how{ font-size:12.8px; color:var(--ink-faint); margin:0 0 14px; max-width:760px; }
+  .chart-card svg{ width:100%; height:auto; display:block; overflow:visible; }
+  table.data-table{ width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; }
+  table.data-table th, table.data-table td{ text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); }
+  table.data-table th{ color:var(--ink-faint); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.03em; }
+  table.data-table td{ color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+  table.data-table td:first-child{ color:var(--ink); font-weight:600; }
+  table.data-table td.mono, table.data-table th.mono{ font-family:'IBM Plex Mono',monospace; font-size:11.6px; }
+  .legend-row{ display:flex; gap:18px; flex-wrap:wrap; margin:12px 0 4px; font-size:12px; color:var(--ink-dim); align-items:center; }
+  .legend-row .sw{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .legend-row .sw.tri{ border-radius:0; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:10px solid currentColor; background:transparent !important; }
+  .stat-strip{ display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 6px; }
+  .stat-box{ background:var(--surface-2); border:1px solid var(--line); border-radius:11px; padding:12px 16px; min-width:140px; }
+  .stat-box .v{ font-size:21px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.2; }
+  .stat-box .k{ font-size:11.4px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.04em; margin-top:3px; }
+  .callout{ background:var(--blue-dim); border:1.5px solid var(--blue-deep); border-radius:var(--radius); padding:18px 22px; margin:18px 0; }
+  .callout.warn{ background:var(--orange-dim); border-color:var(--orange); }
+  .callout h3{ margin:0 0 8px; font-size:16px; color:var(--ink); }
+  .callout p{ margin:0 0 8px; font-size:14.2px; color:var(--ink-dim); }
+  .callout p:last-child{ margin-bottom:0; }
+  .note-list{ margin:10px 0 0; padding-left:18px; }
+  .note-list li{ font-size:13.6px; color:var(--ink-dim); margin-bottom:9px; }
+  .ref-list{ list-style:none; padding:0; margin:12px 0 0; }
+  .ref-list li{ display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:13.4px; color:var(--ink-dim); }
+  .ref-list .n{ color:var(--orange); font-weight:700; font-variant-numeric:tabular-nums; flex:0 0 20px; }
+  .ref-list a{ color:var(--blue); word-break:break-all; }
+  code.inline{ background:var(--surface-2); border:1px solid var(--line); padding:1px 6px; border-radius:5px;
+               font-family:'IBM Plex Mono',monospace; color:var(--blue); font-size:12.4px; }
+  .nav-inner{ flex-wrap:wrap; row-gap:10px; }
+  .nav-links{ display:flex; flex-wrap:wrap; gap:8px; }
+  .toc{ display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; }
+  .toc a{ font-size:13.3px; font-weight:600; color:var(--ink-dim); border:1px solid var(--line);
+          background:var(--surface-2); border-radius:999px; padding:7px 14px; text-decoration:none; }
+  .toc a:hover{ color:var(--ink); border-color:var(--blue); }
+  .seq{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.02em; }
+  .seq .me{ color:var(--orange); font-weight:700; }
+  .defs dt{ font-weight:600; color:var(--ink); font-size:13.8px; margin-top:14px; }
+  .defs dd{ margin:3px 0 0; font-size:13.4px; color:var(--ink-dim); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="lang-switch" id="lang-switch" role="group" aria-label="Language / Язык">
+      <button type="button" data-lang="ru" class="active">RU</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <a href="index.html" class="brand" style="text-decoration:none;">
+      <span class="brand-mark">epicme</span>
+      <span class="brand-sub" data-i18n="brand-sub">эпигеном · цитозин · метилирование</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" data-i18n="nav-home">Главная</a>
+      <a href="about.html" data-i18n="nav-about">О проекте</a>
+      <a href="about-cd55.html">CD55 explorer</a>
+      <a href="k562.html" data-i18n="nav-k562">K562</a>
+      <a href="k562-chipseq.html">ChIP-seq</a>
+      <a href="mesmile-cd55.html" class="active">meSMiLE-seq</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="page-hero">
+    <div class="kicker" data-i18n="hero-kicker">meSMiLE-seq · ddG-матрицы · перенос на CD55</div>
+    <h1 data-i18n="h1">Измеренная, а не предполагаемая чувствительность к метилированию — на нашем локусе</h1>
+    <p class="lede" data-i18n="lede">На <a href="k562-chipseq.html">странице ChIP-seq</a> мы назвали CTCF и NRF1 кандидатами на механизм «метилирование мешает связыванию» — но это был аргумент <em>по литературе</em>. В августе 2026 вышла работа, которая измеряет такую чувствительность напрямую: <a href="https://www.nature.com/articles/s41467-026-71387-y" target="_blank" rel="noopener">meSMiLE-seq</a> заставляет транскрипционный фактор выбирать между метилированной и неметилированной ДНК в одной пробирке и выдаёт энергетическую матрицу связывания. Авторы опубликовали эти матрицы. Эта страница — перенос их на окно промотора CD55: сначала мы проверяем, что воспроизводим их собственную классификацию, затем спрашиваем, что эти матрицы говорят о переходе CD55-LOW → CD55-HIGH.</p>
+    <div class="toc">
+      <a href="#how" data-i18n="toc-how">Как устроен метод</a>
+      <a href="#validation" data-i18n="toc-val">Проверка машинерии</a>
+      <a href="#cd55" data-i18n="toc-cd55">Предсказание на CD55</a>
+      <a href="#percpg" data-i18n="toc-percpg">Разбор по CpG</a>
+      <a href="#crossref" data-i18n="toc-cross">Пересечение с ENCODE</a>
+      <a href="#caveats" data-i18n="toc-caveats">Оговорки</a>
+      <a href="#next" data-i18n="toc-next">Что дальше</a>
+      <a href="#defs" data-i18n="toc-defs">Определения</a>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="kicker" data-i18n="how-kicker">Метод</div>
+    <h2 data-i18n="how-h2">Конкуренция в одной пробирке и энергетическая матрица на выходе</h2>
+    <p data-i18n="how-p1">Классический подход к метил-чувствительности ставит два отдельных опыта — на метилированной и на неметилированной ДНК — и сравнивает результаты. meSMiLE-seq делает иначе: две библиотеки случайной ДНК, одна метилированная ферментом M.SssI (<code class="inline">mLib</code>), другая нет (<code class="inline">uLib</code>), смешиваются поровну и конкурируют за один и тот же белок одновременно. Статус каждой молекулы читается по штрихкоду <code class="inline">mBC</code>, так что бисульфитная конверсия не нужна. Связанную ДНК ловят микрофлюидной ловушкой MITOMI.</p>
+    <p data-i18n="how-p2">На выходе — не обычная частотная матрица, а <strong>энергетическая</strong> (PSAM из пакета ProBound) в алфавите из шести букв: к A, C, G, T добавлены <code class="inline">m</code> (метилированный цитозин) и <code class="inline">g</code> (гуанин, парный метилированному цитозину на другой цепи). Каждое число — вклад буквы в <code class="inline">−ΔΔG/RT</code>: чем больше, тем прочнее связывание. Именно это делает перенос возможным: имея матрицу, можно посчитать, насколько метилирование конкретного CpG в конкретной геномной последовательности ослабит или усилит посадку фактора.</p>
+    <div class="callout">
+      <h3 data-i18n="how-key-h">Ключевая величина этой страницы</h3>
+      <p data-i18n="how-key-p">Для сайта <em>s</em> и CpG <em>c</em> внутри него:<br>
+      <code class="inline">ΔΔG(s,c) = [m + g] − [C + G]</code> — разница суммы матричных вкладов метилированного и неметилированного варианта этого CpG. Отрицательное значение означает, что метилирование вытесняет фактор, положительное — что привлекает. Умножив ΔΔG на измеренное нами изменение метилирования в этом CpG, получаем предсказанный сдвиг связывания.</p>
+    </div>
+    <div class="stat-strip" id="how-stats"></div>
+  </section>
+
+  <section id="validation">
+    <div class="kicker" data-i18n="val-kicker">Контроль</div>
+    <h2 data-i18n="val-h2">Сначала проверяем себя, а не локус</h2>
+    <p data-i18n="val-p1">Прежде чем смотреть на CD55, нужно убедиться, что наш пересчёт матриц вообще воспроизводит то, что измерили авторы. Мы эмулировали их опыт на синтетической случайной библиотеке: сгенерировали 400 000 п.н. равновероятной ДНК, посчитали суммарную аффинность каждого мотива дважды — со всеми CpG метилированными и со всеми неметилированными — и взяли логарифм отношения. Это ровно та величина, которую меряет конкуренция <code class="inline">mLib</code> против <code class="inline">uLib</code>. Затем сравнили с классификацией из Supplementary Data 5 статьи, которую мы в глаза не показывали расчёту.</p>
+    <div class="stat-strip" id="val-stats"></div>
+    <div class="chart-card">
+      <h3 data-i18n="val-chart-h">Наш пересчёт против классификации авторов</h3>
+      <p class="how" data-i18n="val-chart-how">Как читать: каждая точка — один мотив. По горизонтали — наша расчётная величина log₂(аффинность на метилированной ДНК / на неметилированной); вертикаль разбита на строки по классам, которые авторы присвоили вручную. Оранжевые треугольники — классы «предпочитает метилированную ДНК», синие круги — «избегает». Если машинерия работает, оранжевое должно лежать справа от нуля, синее слева, и ни одна точка не должна перепрыгивать через границу.</p>
+      <div id="val-chart"></div>
+      <div class="legend-row" id="val-legend"></div>
+    </div>
+    <p data-i18n="val-p2">Разделение оказалось полным: ни один фактор из «methyl plus» не попал в отрицательную область и ни один из «methyl minus» — в положительную. Контроли из статьи встали на свои места: MBD1, чей домен создан читать метилированный CpG, и CXXC4, читающий только неметилированный, оказались на противоположных концах шкалы. Это значит, что дальше можно считать: расхождения на CD55 будут свойством локуса, а не ошибкой нашего кода.</p>
+  </section>
+
+  <section id="cd55">
+    <div class="kicker" data-i18n="cd55-kicker">Перенос</div>
+    <h2 data-i18n="cd55-h2">Что матрицы говорят о переходе CD55-LOW → CD55-HIGH</h2>
+    <p data-i18n="cd55-p1">То же окно, что на всех наших страницах по K562: <code class="inline">chr1:207 318 092–207 324 450</code> (GRCh38), точка старта транскрипции CD55 при <code class="inline">chr1:207 321 678</code>. Для каждого мотива мы просканировали обе цепи окна, посчитали суммарную аффинность в двух состояниях — при измеренном нами метилировании во фракции CD55-LOW и во фракции CD55-HIGH — и взяли логарифм отношения. Отрицательное значение означает: в гиперметилированных CD55-HIGH клетках этот фактор должен держаться за промотор слабее.</p>
+    <div class="chart-card">
+      <h3 data-i18n="cd55-chart-h">Предсказанное изменение занятости промотора, LOW → HIGH</h3>
+      <p class="how" data-i18n="cd55-chart-how">Как читать: по одной полосе на мотив, отсортированы от самой большой потери к самому большому приросту. Влево от нуля (синий) — метилирование, набранное в CD55-HIGH, вытесняет фактор; вправо (оранжевый) — привлекает. Подпись справа от полосы — класс, присвоенный авторами статьи. Важно: шкала небольшая, потому что метилирование меняется частично (в среднем с 9 % до 29 %), а сайтов в окне немного — это сдвиг равновесия, а не включение-выключение.</p>
+      <div id="cd55-chart"></div>
+      <div class="legend-row" id="cd55-legend"></div>
+    </div>
+    <p data-i18n="cd55-p2">Картина получилась согласованной: все шесть факторов с наибольшим предсказанным приростом относятся к классам «предпочитает метилированную ДНК» (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2), а в хвосте потерь стоят CpG-избегающие цинковые пальцы. Отдельно стоит отметить TET2: это сама деметилаза, и то, что её матрица читает метилированный CpG как улучшение посадки, механистически ожидаемо — фермент должен находить свой субстрат.</p>
+    <div class="chart-card">
+      <h3 data-i18n="cd55-tab-h">Лучшие сайты в окне</h3>
+      <p class="how" data-i18n="cd55-tab-how">Как читать: по одному лучшему сайту на мотив. «Доля консенсуса» — отношение скора сайта к скору идеальной последовательности этого мотива; «p против фона» — эмпирическая вероятность получить такой же сайт в перемешанной последовательности с сохранением динуклеотидного состава (200 перемешиваний). Колонка «в кластере» говорит, попадает ли сайт в значимый кластер CpG, найденный на странице K562.</p>
+      <div style="overflow-x:auto;"><table class="data-table" id="cd55-table"></table></div>
+    </div>
+  </section>
+
+  <section id="percpg">
+    <div class="kicker" data-i18n="pc-kicker">Разрешение по CpG</div>
+    <h2 data-i18n="pc-h2">Какие именно CpG несут предсказанный эффект</h2>
+    <p data-i18n="pc-p1">Суммарная занятость прячет главное — где конкретно это происходит. Поэтому для лучшего сайта каждого мотива мы разложили эффект на отдельные CpG: для каждого считаем его собственную ΔΔG и умножаем на измеренное изменение метилирования между LOW и HIGH. Получается вклад этого CpG в предсказанный сдвиг.</p>
+    <div class="chart-card">
+      <h3 data-i18n="pc-chart-h">Изменение метилирования и предсказанные вклады, в координатах окна</h3>
+      <p class="how" data-i18n="pc-chart-how">Как читать: верхняя дорожка — измеренная разница метилирования HIGH минус LOW по каждому из 137 CpG (оранжевые столбики вверх = в CD55-HIGH метилирование выше); закрашены столбики с q&lt;0,05. Нижняя дорожка — вклады отдельных CpG в предсказанный сдвиг связывания: кружок вниз (синий) = фактор теряет сайт, треугольник вверх (оранжевый) = приобретает. Вертикальная линия — точка старта транскрипции.</p>
+      <div id="pc-chart"></div>
+      <div class="legend-row" id="pc-legend"></div>
+    </div>
+    <div class="callout">
+      <h3 data-i18n="pc-key-h">Совпадение, которое стоит проверить экспериментально</h3>
+      <p data-i18n="pc-key-p">Самый сильный предсказанный вклад приходится на <strong>CpG #78, +58 п.н. от точки старта транскрипции</strong> — внутрь того самого кластера #78–83, который на <a href="k562.html">странице K562</a> был найден как пик различия между фракциями. Сам #78 по величине разницы третий из 137 (метилирование 4 % в LOW против 63 % в HIGH; выше только #82 и #79, оба из того же кластера) — то есть предсказание указывает не на единственный максимум, а внутрь измеренного пика. Это не было заложено в расчёт: позиции CpG пришли из нашего нанопорового эксперимента, а ΔΔG — из чужой опубликованной матрицы. Смысл совпадения в том, что участок, где фракции сильнее всего расходятся по метилированию, оказался и участком, где это расхождение сильнее всего «видно» белку, а не только секвенатору.</p>
+    </div>
+    <div class="chart-card">
+      <h3 data-i18n="pc-tab-h">Вклады по CpG</h3>
+      <p class="how" data-i18n="pc-tab-how">Как читать: строки отсортированы по модулю вклада. ΔΔG — свойство матрицы (насколько метилирование этого CpG меняет посадку), Δ метилирования — свойство наших клеток, вклад — их произведение.</p>
+      <div style="overflow-x:auto;"><table class="data-table" id="pc-table"></table></div>
+    </div>
+  </section>
+
+  <section id="crossref">
+    <div class="kicker" data-i18n="cr-kicker">Пересечение</div>
+    <h2 data-i18n="cr-h2">Ноль общих факторов с тем, что уже видно в ENCODE</h2>
+    <p data-i18n="cr-p1">Прямой и несколько отрезвляющий результат: среди 48 факторов, для которых в статье есть модель связывания, нет ни одного из тех, у кого на нашем окне есть пик ChIP-seq в ENCODE. Это не случайность — панель статьи собрана намеренно из слабо охарактеризованных факторов, а ENCODE профилирует в основном хорошо изученные. Практическое следствие: meSMiLE-seq <em>не</em> подтверждает и не опровергает нашу гипотезу про CTCF и NRF1 — для них таких измерений просто нет.</p>
+    <div class="chart-card">
+      <h3 data-i18n="cr-chart-h">Два списка, которые не пересекаются</h3>
+      <p class="how" data-i18n="cr-chart-how">Как читать: слева — факторы с подтверждённым пиком ChIP-seq в K562 на нашем окне (данные ENCODE, со страницы ChIP-seq); справа — факторы с измеренной meSMiLE-seq чувствительностью к метилированию, у которых в окне есть сайт. Общая часть пуста. Это карта того, чего мы не знаем: ни один фактор не попал в обе категории сразу.</p>
+      <div id="cr-chart"></div>
+    </div>
+    <p data-i18n="cr-p2">Ценность здесь не в подтверждении старой гипотезы, а в появлении новой, проверяемой: набор кандидатов, чья чувствительность к метилированию <em>измерена</em>, а не взята из обзора, и которых на этом локусе никто не проверял ChIP-seq. Это конкретный список для CUT&amp;RUN на отсортированных фракциях.</p>
+  </section>
+
+  <section id="caveats">
+    <div class="kicker" data-i18n="cav-kicker">Оговорки</div>
+    <h2 data-i18n="cav-h2">Что здесь не доказано</h2>
+    <ul class="note-list">
+      <li data-i18n="cav-1"><strong>Это предсказание in vitro, перенесённое на геном.</strong> Матрицы получены на голой ДНК в пробирке. Сами авторы пишут, что чувствительность к метилированию не гарантирует такого же поведения в любом типе клеток: мешают хроматин, конкуренция с MBD-белками и кофакторы. Ни одного ChIP-эксперимента в K562 в статье нет — их клеточная проверка это HEK293/HEK293T.</li>
+      <li data-i18n="cav-2"><strong>Ни один мотив панели не имеет убедительно сильного сайта в этом окне.</strong> Из 43 метил-aware мотивов только один (ZBTB5, p = 0,045, за 2,6 т.п.н. от TSS) обошёл перемешанный фон — при 43 проверках примерно столько и ожидается случайно. Правильное чтение страницы: это сдвиги на сайтах умеренного качества, а не открытие сильного сайта связывания.</li>
+      <li data-i18n="cav-3"><strong>Усреднение по молекулам.</strong> Мы подставляем в формулу долю метилированных молекул в популяции, хотя белок видит одну конкретную молекулу. Наши нанопоровые данные позволяют считать это честно, по каждой прочитанной молекуле отдельно — это следующий шаг, здесь он не сделан.</li>
+      <li data-i18n="cav-4"><strong>CpG считаются независимыми.</strong> Предсказанный скор линеен по метилированию каждого CpG; реальные взаимодействия между соседними CpG внутри сайта модель не учитывает.</li>
+      <li data-i18n="cav-5"><strong>Короткие мотивы насыщаются.</strong> CXXC4 (6 п.н.) и TET2 (6 п.н.) достигают 100 % консенсуса в окне тривиально — в 6 т.п.н. любая гексамерная последовательность встретится. Их строки в таблице нужно читать с этой поправкой.</li>
+      <li data-i18n="cav-6"><strong>Расхождение в самой статье.</strong> В аннотации сказано про 11 факторов, предпочитающих метилированную ДНК, в разделе результатов — про 14. По Supplementary Data 5 выходит 6 «methyl plus» плюс 8 «weak methyl plus» = 14; 11 — это, судя по обсуждению, подмножество, проверенное в клетках. Мы везде пользуемся таблицей, а не аннотацией.</li>
+      <li data-i18n="cav-7"><strong>Экспрессия не проверена.</strong> Мы не проверяли, экспрессируются ли эти факторы в K562 вообще. Фактор с идеальным сайтом и нулевой экспрессией к делу не относится — это обязательный фильтр перед любым экспериментом.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <div class="kicker" data-i18n="next-kicker">Дальше</div>
+    <h2 data-i18n="next-h2">Что из этого следует делать</h2>
+    <ul class="note-list">
+      <li data-i18n="next-1"><strong>Пересчитать по отдельным молекулам.</strong> Заменить усреднённую долю метилирования на реальные нанопоровые прочтения: для каждой молекулы — своё состояние CpG, своя предсказанная аффинность. Тогда получится распределение, а не одно число, и можно спросить, есть ли в CD55-HIGH субпопуляция молекул, где сайт действительно потерян.</li>
+      <li data-i18n="next-2"><strong>Проверить экспрессию в K562 и отфильтровать список.</strong> ENCODE RNA-seq по K562; всё, что не экспрессируется, из списка кандидатов убрать.</li>
+      <li data-i18n="next-3"><strong>CUT&amp;RUN на отсортированных фракциях.</strong> Для верхних кандидатов — прямая проверка на тех же клетках CD55-LOW и CD55-HIGH. Это то, чего не хватает и нашей старой гипотезе про CTCF и NRF1: каталог ENCODE сделан на смешанной популяции.</li>
+      <li data-i18n="next-4"><strong>Использовать как внешний тест для MethylSeqNet.</strong> meSMiLE-seq меряет ровно то, что модель, обусловленная метилированием, claims уметь предсказывать — знак и величину эффекта от метилирования CpG. Из опубликованных матриц мы собрали набор проб (78 пар последовательностей, различающихся только маской метилирования, с ожидаемым знаком из ΔΔG) — это независимый от обучающих данных тест.</li>
+    </ul>
+  </section>
+
+  <section id="defs">
+    <div class="kicker" data-i18n="defs-kicker">Справка</div>
+    <h2 data-i18n="defs-h2">Определения и понятия</h2>
+    <dl class="defs">
+      <dt data-i18n="d1-t">PSAM / энергетическая матрица</dt>
+      <dd data-i18n="d1-d">Position-specific affinity matrix. В отличие от обычной частотной матрицы, где числа — частоты букв, здесь числа это вклады в энергию связывания (<code class="inline">−ΔΔG/RT</code>). Скор сайта — сумма вкладов его букв, относительная аффинность — экспонента этой суммы. Поэтому матрицы можно складывать и сравнивать количественно.</dd>
+      <dt data-i18n="d2-t">ΔΔG</dt>
+      <dd data-i18n="d2-d">Разница свободной энергии связывания между двумя вариантами сайта. Здесь — между метилированным и неметилированным состоянием CpG. Отрицательная ΔΔG в наших обозначениях = метилирование ухудшает связывание.</dd>
+      <dt data-i18n="d3-t">mLib / uLib</dt>
+      <dd data-i18n="d3-d">Метилированная и неметилированная библиотеки случайной ДНК в meSMiLE-seq. Ключевая идея метода в том, что они смешаны и конкурируют одновременно, а не тестируются по очереди.</dd>
+      <dt data-i18n="d4-t">Алфавит m / g</dt>
+      <dd data-i18n="d4-d">Расширение ACGT: <code class="inline">m</code> — метилированный цитозин, <code class="inline">g</code> — гуанин напротив метилированного цитозина на комплементарной цепи. Метилирование CpG симметрично, поэтому в реальной ДНК буквы встречаются только парой <code class="inline">mg</code>; одиночная <code class="inline">m</code> или <code class="inline">g</code> в консенсусе означает предпочтение, которое метилированием не реализуется.</dd>
+      <dt data-i18n="d5-t">methyl plus / methyl minus</dt>
+      <dd data-i18n="d5-d">Классы из статьи: фактор предпочитает метилированную ДНК («plus») или избегает её («minus»), с градацией «weak». Отдельно есть классы «little effect» и «no CG» — у последних в мотиве вообще нет CpG, так что вопрос не стоит.</dd>
+      <dt data-i18n="d6-t">Эмпирический p против динуклеотидного фона</dt>
+      <dd data-i18n="d6-d">Последовательность окна перемешивается с сохранением частот всех динуклеотидов (алгоритм Altschul–Erikson), в каждой перемешанной версии ищется лучший сайт мотива; p — доля перемешиваний, где лучший сайт не хуже настоящего. Сохранение динуклеотидов важно: в CpG-богатом промоторе обычное перемешивание дало бы заниженный фон.</dd>
+      <dt data-i18n="d7-t">Занятость (occupancy)</dt>
+      <dd data-i18n="d7-d">Сумма относительных аффинностей по всем позициям окна, <code class="inline">Σ exp(score)</code>. Отражает, что фактор видит не один сайт, а весь участок, и слабые сайты тоже вносят вклад.</dd>
+    </dl>
+  </section>
+
+  <section id="refs">
+    <div class="kicker" data-i18n="ref-kicker">Источники</div>
+    <h2 data-i18n="ref-h2">Ссылки</h2>
+    <ol class="ref-list" id="ref-list"></ol>
+    <p style="font-size:12.8px;color:var(--ink-faint);margin-top:16px;" data-i18n="repro">Воспроизводимость: код расчёта лежит в репозитории проекта, <code class="inline">epiCode/mesmile/</code> — четыре скрипта (метилирование по CpG, скан матриц, проверка классификации, кросс-реф с ENCODE) плюс общая библиотека и набор проб для бенчмарка. Матрицы берутся напрямую из репозитория авторов, классификация — из Supplementary Data 5.</p>
+  </section>
+
+  <footer class="footer">
+    <p data-i18n="footer">epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley.</p>
+  </footer>
+
+</main>
+
+<script>
+const DATA = /*__DATA__*/;
+
+const C_BLUE = '#56B4E9', C_ORANGE = '#E69F00', C_INK = '#E9EEEA',
+      C_DIM = '#A9B8B0', C_FAINT = '#6E8079', C_LINE = '#24352E';
+const PLUS_CLASSES = ['methyl plus', 'weak methyl plus'];
+const MINUS_CLASSES = ['methyl minus', 'weak methyl minus'];
+
+function svgEl(tag, attrs){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function clear(id){ const e = document.getElementById(id); if(e) e.innerHTML = ''; return e; }
+function isPlus(cls){ return PLUS_CLASSES.indexOf(cls) >= 0; }
+function isMinus(cls){ return MINUS_CLASSES.indexOf(cls) >= 0; }
+function tri(cx, cy, r, fill, extra){
+  const p = `${cx},${cy - r} ${cx - r * 0.92},${cy + r * 0.72} ${cx + r * 0.92},${cy + r * 0.72}`;
+  return svgEl('polygon', Object.assign({points: p, fill: fill}, extra || {}));
+}
+function fmt(v, n){ return (v >= 0 ? '+' : '') + v.toFixed(n === undefined ? 2 : n); }
+
+/* ---------------------------------------------------------------- stats --- */
+function renderStats(t){
+  const nPlus = DATA.validation.filter(d => isPlus(d.cls)).length;
+  const nMinus = DATA.validation.filter(d => isMinus(d.cls)).length;
+  const box = (v, k) => `<div class="stat-box"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  const e1 = clear('how-stats');
+  if(e1) e1.innerHTML =
+    box('284', t['s-tf-smile']) + box('114', t['s-tf-mesmile']) +
+    box('48', t['s-models']) + box('43', t['s-psam']) + box('6 359', t['s-window']);
+  const e2 = clear('val-stats');
+  if(e2) e2.innerHTML =
+    box('+0,847', t['s-rho']) + box('1,000', t['s-auc']) +
+    box(nPlus + ' / ' + nMinus, t['s-split']) + box('0', t['s-errors']);
+}
+
+/* ----------------------------------------------------- validation chart --- */
+function renderValidation(t){
+  const host = clear('val-chart'); if(!host) return;
+  const rows = ['methyl plus', 'weak methyl plus', 'little effect', 'no CG',
+                'weak methyl minus', 'methyl minus'];
+  const W = 860, padL = 150, padR = 24, padT = 16, rowH = 42,
+        H = padT + rows.length * rowH + 44;
+  const vals = DATA.validation.map(d => d.log2fc);
+  const lo = Math.min(-0.2, Math.min.apply(null, vals)) * 1.08;
+  const hi = Math.max(0.2, Math.max.apply(null, vals)) * 1.08;
+  const x = v => padL + (v - lo) / (hi - lo) * (W - padL - padR);
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+
+  rows.forEach((r, i) => {
+    const y = padT + i * rowH + rowH / 2;
+    svg.appendChild(svgEl('line', {x1: padL, x2: W - padR, y1: y, y2: y,
+      stroke: C_LINE, 'stroke-width': 1}));
+    const lab = svgEl('text', {x: padL - 12, y: y + 4, 'text-anchor': 'end',
+      fill: isPlus(r) ? C_ORANGE : (isMinus(r) ? C_BLUE : C_FAINT),
+      'font-size': 12.5, 'font-weight': 600});
+    lab.textContent = t['cls-' + r.replace(/ /g, '-')] || r;
+    svg.appendChild(lab);
+  });
+  svg.appendChild(svgEl('line', {x1: x(0), x2: x(0), y1: padT - 4,
+    y2: padT + rows.length * rowH + 6, stroke: C_DIM, 'stroke-width': 1.4,
+    'stroke-dasharray': '4 4'}));
+  const zl = svgEl('text', {x: x(0), y: padT + rows.length * rowH + 22,
+    'text-anchor': 'middle', fill: C_DIM, 'font-size': 11.5});
+  zl.textContent = t['val-zero']; svg.appendChild(zl);
+
+  [lo, hi].forEach(v => {
+    const tx = svgEl('text', {x: x(v), y: padT + rows.length * rowH + 22,
+      'text-anchor': v === lo ? 'start' : 'end', fill: C_FAINT, 'font-size': 11});
+    tx.textContent = fmt(v, 1); svg.appendChild(tx);
+  });
+  const ax = svgEl('text', {x: (padL + W - padR) / 2, y: H - 6, 'text-anchor': 'middle',
+    fill: C_FAINT, 'font-size': 11.5});
+  ax.textContent = t['val-axis']; svg.appendChild(ax);
+
+  const byRow = {};
+  DATA.validation.forEach(d => { (byRow[d.cls] = byRow[d.cls] || []).push(d); });
+  rows.forEach((r, i) => {
+    const y0 = padT + i * rowH + rowH / 2;
+    (byRow[r] || []).sort((a, b) => a.log2fc - b.log2fc).forEach((d, j) => {
+      const col = isPlus(d.cls) ? C_ORANGE : (isMinus(d.cls) ? C_BLUE : C_FAINT);
+      const y = y0 + ((j % 2) ? 8 : -8) * ((byRow[r].length > 4) ? 1 : 0);
+      const node = isPlus(d.cls)
+        ? tri(x(d.log2fc), y, 5.4, col, {opacity: 0.95})
+        : svgEl('circle', {cx: x(d.log2fc), cy: y, r: 4.6, fill: col,
+            opacity: isMinus(d.cls) ? 0.95 : 0.55});
+      const ti = svgEl('title');
+      ti.textContent = `${d.tf} — ${d.cls}, log2FC = ${fmt(d.log2fc, 3)}`;
+      node.appendChild(ti);
+      svg.appendChild(node);
+      if(['MBD1', 'CXXC4', 'TIGD5', 'ZHX2', 'POU5F1', 'RFX5', 'TET2', 'USF3'].indexOf(d.tf) >= 0){
+        const nm = svgEl('text', {x: x(d.log2fc), y: y - 9, 'text-anchor': 'middle',
+          fill: C_INK, 'font-size': 10.5, 'font-weight': 600});
+        nm.textContent = d.tf; svg.appendChild(nm);
+      }
+    });
+  });
+  host.appendChild(svg);
+
+  const lg = clear('val-legend');
+  if(lg) lg.innerHTML =
+    `<span style="color:${C_ORANGE}"><span class="sw tri"></span>${t['lg-plus']}</span>` +
+    `<span style="color:${C_BLUE}"><span class="sw" style="background:${C_BLUE}"></span>${t['lg-minus']}</span>` +
+    `<span style="color:${C_FAINT}"><span class="sw" style="background:${C_FAINT}"></span>${t['lg-neutral']}</span>`;
+}
+
+/* ------------------------------------------------------- CD55 bar chart --- */
+function renderCd55(t){
+  const host = clear('cd55-chart'); if(!host) return;
+  const d = DATA.candidates.slice().sort((a, b) => a.log2fc_hl - b.log2fc_hl);
+  const W = 860, padL = 112, padR = 170, padT = 10, barH = 15, gap = 4;
+  const H = padT + d.length * (barH + gap) + 34;
+  const m = Math.max.apply(null, d.map(v => Math.abs(v.log2fc_hl))) * 1.1;
+  const x = v => padL + (v + m) / (2 * m) * (W - padL - padR);
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+  svg.appendChild(svgEl('line', {x1: x(0), x2: x(0), y1: padT - 2,
+    y2: padT + d.length * (barH + gap), stroke: C_DIM, 'stroke-width': 1.2}));
+
+  d.forEach((v, i) => {
+    const y = padT + i * (barH + gap);
+    const neg = v.log2fc_hl < 0;
+    const col = neg ? C_BLUE : C_ORANGE;
+    const bar = svgEl('rect', {x: Math.min(x(0), x(v.log2fc_hl)), y: y,
+      width: Math.max(1.2, Math.abs(x(v.log2fc_hl) - x(0))), height: barH,
+      fill: col, opacity: 0.88, rx: 2});
+    const ti = svgEl('title');
+    ti.textContent = `${v.tf} (${v.cls}) — log2FC = ${fmt(v.log2fc_hl, 3)}, ` +
+      `${t['tt-site']} ${v.tss >= 0 ? '+' : ''}${v.tss} ${t['tt-bp']}, ${v.seq}`;
+    bar.appendChild(ti); svg.appendChild(bar);
+
+    const nm = svgEl('text', {x: padL - 10, y: y + barH - 3, 'text-anchor': 'end',
+      fill: C_INK, 'font-size': 11.4, 'font-weight': 600});
+    nm.textContent = v.tf; svg.appendChild(nm);
+    const cl = svgEl('text', {x: W - padR + 10, y: y + barH - 3, 'text-anchor': 'start',
+      fill: isPlus(v.cls) ? C_ORANGE : (isMinus(v.cls) ? C_BLUE : C_FAINT),
+      'font-size': 10.6});
+    cl.textContent = t['cls-' + String(v.cls).replace(/ /g, '-')] || v.cls;
+    svg.appendChild(cl);
+  });
+  [-m, 0, m].forEach(v => {
+    const tx = svgEl('text', {x: x(v), y: H - 14, 'text-anchor': 'middle',
+      fill: C_FAINT, 'font-size': 11});
+    tx.textContent = v === 0 ? '0' : fmt(v, 2); svg.appendChild(tx);
+  });
+  const ax = svgEl('text', {x: (padL + W - padR) / 2, y: H - 1, 'text-anchor': 'middle',
+    fill: C_FAINT, 'font-size': 11.5});
+  ax.textContent = t['cd55-axis']; svg.appendChild(ax);
+  host.appendChild(svg);
+
+  const lg = clear('cd55-legend');
+  if(lg) lg.innerHTML =
+    `<span style="color:${C_BLUE}"><span class="sw" style="background:${C_BLUE}"></span>${t['lg-lost']}</span>` +
+    `<span style="color:${C_ORANGE}"><span class="sw" style="background:${C_ORANGE}"></span>${t['lg-gained']}</span>`;
+}
+
+/* ------------------------------------------------------------ CD55 table -- */
+function renderCd55Table(t){
+  const tb = clear('cd55-table'); if(!tb) return;
+  const d = DATA.candidates.slice().sort((a, b) => a.log2fc_hl - b.log2fc_hl);
+  const head = ['th-tf', 'th-cls', 'th-l2-hl', 'th-l2-full', 'th-tss', 'th-strand',
+                'th-seq', 'th-cons', 'th-p', 'th-cluster'];
+  let html = '<thead><tr>' + head.map((k, i) =>
+    `<th class="${i === 6 ? 'mono' : ''}">${t[k]}</th>`).join('') + '</tr></thead><tbody>';
+  d.forEach(v => {
+    html += '<tr>' +
+      `<td>${v.tf}</td>` +
+      `<td style="color:${isPlus(v.cls) ? C_ORANGE : (isMinus(v.cls) ? C_BLUE : C_FAINT)}">` +
+        `${t['cls-' + String(v.cls).replace(/ /g, '-')] || v.cls}</td>` +
+      `<td style="color:${v.log2fc_hl < 0 ? C_BLUE : C_ORANGE}">${fmt(v.log2fc_hl, 3)}</td>` +
+      `<td>${fmt(v.log2fc_full, 2)}</td>` +
+      `<td>${v.tss >= 0 ? '+' : ''}${v.tss.toLocaleString('ru-RU')}</td>` +
+      `<td>${v.strand}</td>` +
+      `<td class="mono">${v.seq}</td>` +
+      `<td>${v.cons.toFixed(2)}</td>` +
+      `<td${v.p < 0.05 ? ` style="color:${C_ORANGE};font-weight:600"` : ''}>${v.p.toFixed(3)}</td>` +
+      `<td>${v.in_cluster ? t['yes'] : '—'}</td>` +
+      '</tr>';
+  });
+  tb.innerHTML = html + '</tbody>';
+}
+
+/* ----------------------------------------------------------- CpG track ---- */
+function renderPerCpg(t){
+  const host = clear('pc-chart'); if(!host) return;
+  const R = DATA.region, W = 860, padL = 54, padR = 16;
+  const topH = 96, midGap = 26, botH = 116, padT = 12;
+  const H = padT + topH + midGap + botH + 34;
+  const x = p => padL + (p - R.start) / (R.end - R.start) * (W - padL - padR);
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+
+  // cluster band
+  svg.appendChild(svgEl('rect', {x: x(R.cluster.start), y: padT,
+    width: x(R.cluster.end) - x(R.cluster.start), height: topH + midGap + botH,
+    fill: C_ORANGE, opacity: 0.07}));
+
+  // --- top: delta methylation ---
+  const y0 = padT + topH / 2;
+  const maxD = Math.max.apply(null, DATA.per_cpg.map(c => Math.abs(c.d))) || 1;
+  svg.appendChild(svgEl('line', {x1: padL, x2: W - padR, y1: y0, y2: y0,
+    stroke: C_LINE, 'stroke-width': 1}));
+  DATA.per_cpg.forEach(c => {
+    const h = (c.d / maxD) * (topH / 2 - 6);
+    const r = svgEl('rect', {x: x(c.pos) - 1.6, y: h >= 0 ? y0 - h : y0,
+      width: 3.2, height: Math.max(0.8, Math.abs(h)),
+      fill: c.d >= 0 ? C_ORANGE : C_BLUE, opacity: c.sig ? 0.92 : 0.3});
+    const ti = svgEl('title');
+    ti.textContent = `CpG #${c.i} · ${c.tss >= 0 ? '+' : ''}${c.tss} ${t['tt-bp']} · ` +
+      `LOW ${(c.low * 100).toFixed(1)}% → HIGH ${(c.high * 100).toFixed(1)}%`;
+    r.appendChild(ti); svg.appendChild(r);
+  });
+  const l1 = svgEl('text', {x: padL - 8, y: y0 - topH / 2 + 10, 'text-anchor': 'end',
+    fill: C_DIM, 'font-size': 10.5});
+  l1.textContent = fmt(maxD, 1); svg.appendChild(l1);
+  const l1b = svgEl('text', {x: padL - 8, y: y0 + 4, 'text-anchor': 'end',
+    fill: C_FAINT, 'font-size': 10.5});
+  l1b.textContent = '0'; svg.appendChild(l1b);
+  const t1 = svgEl('text', {x: padL, y: padT - 1, fill: C_DIM, 'font-size': 11.5,
+    'font-weight': 600});
+  t1.textContent = t['track-1']; svg.appendChild(t1);
+
+  // --- bottom: per-CpG ddG contributions ---
+  const yb = padT + topH + midGap;
+  const y1 = yb + botH / 2;
+  svg.appendChild(svgEl('line', {x1: padL, x2: W - padR, y1: y1, y2: y1,
+    stroke: C_LINE, 'stroke-width': 1}));
+  const byPos = {};
+  DATA.per_cpg.forEach(c => { byPos[c.i] = c; });
+  const maxC = Math.max.apply(null, DATA.per_cpg_tf.map(v => Math.abs(v.contrib))) || 1;
+  DATA.per_cpg_tf.forEach(v => {
+    const c = byPos[v.i]; if(!c) return;
+    const h = (v.contrib / maxC) * (botH / 2 - 14);
+    const yy = y1 - h;
+    const col = v.contrib >= 0 ? C_ORANGE : C_BLUE;
+    svg.appendChild(svgEl('line', {x1: x(c.pos), x2: x(c.pos), y1: y1, y2: yy,
+      stroke: col, 'stroke-width': 1, opacity: 0.45}));
+    const node = v.contrib >= 0 ? tri(x(c.pos), yy, 5, col, {opacity: 0.95})
+      : svgEl('circle', {cx: x(c.pos), cy: yy, r: 4.3, fill: col, opacity: 0.95});
+    const ti = svgEl('title');
+    ti.textContent = `${v.tf} · CpG #${v.i} (${v.tss >= 0 ? '+' : ''}${v.tss} ${t['tt-bp']}) · ` +
+      `ΔΔG = ${fmt(v.ddg, 2)} · ${t['tt-contrib']} ${fmt(v.contrib, 3)}`;
+    node.appendChild(ti); svg.appendChild(node);
+    if(Math.abs(v.contrib) > maxC * 0.45){
+      const nm = svgEl('text', {x: x(c.pos), y: v.contrib >= 0 ? yy - 9 : yy + 15,
+        'text-anchor': 'middle', fill: C_INK, 'font-size': 10.2, 'font-weight': 600});
+      nm.textContent = v.tf; svg.appendChild(nm);
+    }
+  });
+  const t2 = svgEl('text', {x: padL, y: yb - 5, fill: C_DIM, 'font-size': 11.5,
+    'font-weight': 600});
+  t2.textContent = t['track-2']; svg.appendChild(t2);
+
+  // TSS line
+  svg.appendChild(svgEl('line', {x1: x(R.tss), x2: x(R.tss), y1: padT,
+    y2: padT + topH + midGap + botH, stroke: C_INK, 'stroke-width': 1.3,
+    'stroke-dasharray': '3 3', opacity: 0.75}));
+  const ts = svgEl('text', {x: x(R.tss) + 5, y: H - 20, fill: C_INK, 'font-size': 11,
+    'font-weight': 600});
+  ts.textContent = 'TSS'; svg.appendChild(ts);
+
+  // axis
+  [R.start, R.tss, R.end].forEach((p, i) => {
+    if(i === 1) return;
+    const tx = svgEl('text', {x: x(p), y: H - 4, 'text-anchor': i === 0 ? 'start' : 'end',
+      fill: C_FAINT, 'font-size': 10.5});
+    tx.textContent = p.toLocaleString('ru-RU'); svg.appendChild(tx);
+  });
+  host.appendChild(svg);
+
+  const lg = clear('pc-legend');
+  if(lg) lg.innerHTML =
+    `<span style="color:${C_ORANGE}"><span class="sw" style="background:${C_ORANGE}"></span>${t['lg-hyper']}</span>` +
+    `<span style="color:${C_FAINT}"><span class="sw" style="background:${C_FAINT};opacity:.4"></span>${t['lg-ns']}</span>` +
+    `<span style="color:${C_BLUE}"><span class="sw" style="background:${C_BLUE}"></span>${t['lg-lost']}</span>` +
+    `<span style="color:${C_ORANGE}"><span class="sw tri"></span>${t['lg-gained']}</span>` +
+    `<span style="color:${C_ORANGE}"><span class="sw" style="background:${C_ORANGE};opacity:.25"></span>${t['lg-cluster']}</span>`;
+}
+
+function renderPerCpgTable(t){
+  const tb = clear('pc-table'); if(!tb) return;
+  const d = DATA.per_cpg_tf.slice()
+    .sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib)).slice(0, 14);
+  const byPos = {}; DATA.per_cpg.forEach(c => { byPos[c.i] = c; });
+  let html = '<thead><tr>' +
+    ['th-tf', 'th-cpg', 'th-tss', 'th-low', 'th-high', 'th-delta', 'th-ddg', 'th-contrib']
+      .map(k => `<th>${t[k]}</th>`).join('') + '</tr></thead><tbody>';
+  d.forEach(v => {
+    const c = byPos[v.i] || {low: 0, high: 0, d: 0};
+    html += '<tr>' +
+      `<td>${v.tf}</td><td>#${v.i}</td>` +
+      `<td>${v.tss >= 0 ? '+' : ''}${v.tss.toLocaleString('ru-RU')}</td>` +
+      `<td>${(c.low * 100).toFixed(1)} %</td><td>${(c.high * 100).toFixed(1)} %</td>` +
+      `<td style="color:${C_ORANGE}">${fmt(c.d * 100, 1)} %</td>` +
+      `<td style="color:${v.ddg < 0 ? C_BLUE : C_ORANGE}">${fmt(v.ddg, 2)}</td>` +
+      `<td style="color:${v.contrib < 0 ? C_BLUE : C_ORANGE};font-weight:600">${fmt(v.contrib, 3)}</td>` +
+      '</tr>';
+  });
+  tb.innerHTML = html + '</tbody>';
+}
+
+/* ------------------------------------------------------------ crossref ---- */
+function renderCrossref(t){
+  const host = clear('cr-chart'); if(!host) return;
+  const left = DATA.encode.confirmed;
+  const right = DATA.candidates.slice()
+    .sort((a, b) => Math.abs(b.log2fc_hl) - Math.abs(a.log2fc_hl))
+    .slice(0, 12).map(v => v.tf);
+  const W = 860, colW = 300, padT = 34;
+  const rowsN = Math.max(left.length, right.length);
+  const H = padT + rowsN * 23 + 44;
+  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+  const cx = [40, W - colW - 40];
+  [[t['cr-left'], C_BLUE], [t['cr-right'], C_ORANGE]].forEach((h, i) => {
+    const tx = svgEl('text', {x: cx[i], y: 16, fill: h[1], 'font-size': 12.5,
+      'font-weight': 700});
+    tx.textContent = h[0]; svg.appendChild(tx);
+    svg.appendChild(svgEl('line', {x1: cx[i], x2: cx[i] + colW, y1: 23, y2: 23,
+      stroke: h[1], 'stroke-width': 1.4, opacity: 0.5}));
+  });
+  [left, right].forEach((list, i) => {
+    list.forEach((nm, j) => {
+      const tx = svgEl('text', {x: cx[i] + 2, y: padT + j * 23 + 12, fill: C_DIM,
+        'font-size': 12.2, 'font-family': "'IBM Plex Mono',monospace"});
+      tx.textContent = nm; svg.appendChild(tx);
+    });
+  });
+  const mx = W / 2;
+  svg.appendChild(svgEl('line', {x1: mx, x2: mx, y1: 8, y2: H - 34, stroke: C_LINE,
+    'stroke-width': 1, 'stroke-dasharray': '4 5'}));
+  const z = svgEl('text', {x: mx, y: H - 14, 'text-anchor': 'middle', fill: C_FAINT,
+    'font-size': 12, 'font-weight': 600});
+  z.textContent = t['cr-zero']; svg.appendChild(z);
+  host.appendChild(svg);
+}
+
+/* ------------------------------------------------------------- refs ------- */
+const REFS = [
+  ['Gralak A. J. et al. Identification of methylation-sensitive human transcription factors using meSMiLE-seq. <em>Nature Communications</em> 17, 7771 (2026)',
+   'https://www.nature.com/articles/s41467-026-71387-y'],
+  ['PMC13444138 — тот же текст в открытом доступе (CC BY)',
+   'https://pmc.ncbi.nlm.nih.gov/articles/PMC13444138/'],
+  ['DeplanckeLab/meSMiLEseq — опубликованные PSAM-матрицы',
+   'https://github.com/DeplanckeLab/meSMiLEseq'],
+  ['Zenodo 10.5281/zenodo.19097460 — архив кода к статье',
+   'https://zenodo.org/records/19097460'],
+  ['Rube H. T. et al. Prediction of protein–ligand binding affinity from sequencing data with interpretable machine learning (ProBound). <em>Nature Biotechnology</em> 40, 1520–1527 (2022)',
+   'https://www.nature.com/articles/s41587-022-01307-0'],
+  ['Yin Y. et al. Impact of cytosine methylation on DNA binding specificities of human transcription factors. <em>Science</em> 356, eaaj2239 (2017)',
+   'https://www.science.org/doi/10.1126/science.aaj2239'],
+  ['Domcke S. et al. Competition between DNA methylation and transcription factors determines binding of NRF1. <em>Nature</em> 528, 575–579 (2015)',
+   'https://www.nature.com/articles/nature16462'],
+  ['Altschul S. F., Erikson B. W. Significance of nucleotide sequence alignments: a method for random sequence permutation that preserves dinucleotide and codon usage. <em>Molecular Biology and Evolution</em> 2, 526–538 (1985)',
+   'https://doi.org/10.1093/oxfordjournals.molbev.a040370'],
+  ['ArrayExpress E-MTAB-14597 / E-MTAB-14598 — сырые данные meSMiLE-seq и SMiLE-seq',
+   'https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-14597']
+];
+function renderRefs(){
+  const el = clear('ref-list'); if(!el) return;
+  REFS.forEach((r, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="n">${i + 1}</span><span>${r[0]}<br><a href="${r[1]}" target="_blank" rel="noopener">${r[1]}</a></span>`;
+    el.appendChild(li);
+  });
+}
+
+/* --------------------------------------------------------------- i18n ----- */
+const I18N = /*__I18N__*/;
+
+function applyLang(lang){
+  document.documentElement.setAttribute('lang', lang);
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    const dict = I18N[lang];
+    if(!dict || !(key in dict)) return;
+    if(el.tagName === 'TITLE'){ document.title = dict[key]; }
+    else { el.innerHTML = dict[key]; }
+  });
+  document.querySelectorAll('#lang-switch button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+  try{ localStorage.setItem('epicme_lang', lang); }catch(e){}
+  renderDynamic(lang);
+}
+document.querySelectorAll('#lang-switch button').forEach(btn => {
+  btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+});
+function renderDynamic(lang){
+  const t = I18N[lang];
+  renderStats(t); renderValidation(t); renderCd55(t); renderCd55Table(t);
+  renderPerCpg(t); renderPerCpgTable(t); renderCrossref(t); renderRefs();
+}
+const savedLang = (function(){ try{ return localStorage.getItem('epicme_lang'); }catch(e){ return null; } })();
+applyLang(savedLang === 'en' ? 'en' : 'ru');
+</script>
+</body>
+</html>

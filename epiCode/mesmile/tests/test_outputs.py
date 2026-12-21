@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Invariants of the published tables in results/ and data/.
+
+These are the claims the site page makes. If a change to the pipeline quietly
+breaks one of them, the page would still build and still look fine, so they are
+asserted here rather than left to be noticed by eye.
+"""
+import json
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+from scipy.stats import spearmanr, mannwhitneyu
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+R = os.path.join(HERE, "..", "results")
+D = os.path.join(HERE, "..", "data")
+PLUS = ["methyl plus", "weak methyl plus"]
+MINUS = ["methyl minus", "weak methyl minus"]
+
+failures = []
+
+
+def check(label, ok, detail=""):
+    print(f"{'PASS' if ok else 'FAIL'}  {label}" + (f"  — {detail}" if detail else ""))
+    if not ok:
+        failures.append(label)
+
+
+def main():
+    # ---- the control: matrices vs the paper's own classes ----
+    val = pd.read_csv(f"{R}/library_validation.tsv", sep="\t").dropna(subset=["classification"])
+    pos = val[val.classification.isin(PLUS)].log2fc_mLib_vs_uLib
+    neg = val[val.classification.isin(MINUS)].log2fc_mLib_vs_uLib
+    auc = mannwhitneyu(pos, neg, alternative="two-sided")[0] / (len(pos) * len(neg))
+    check("methyl-plus and methyl-minus are perfectly separated (AUC = 1)",
+          auc == 1.0, f"AUC = {auc:.3f}, n = {len(pos)}/{len(neg)}")
+    check("every methyl-plus matrix prefers methylated DNA", (pos > 0).all(),
+          f"min = {pos.min():+.3f}")
+    check("every methyl-minus matrix avoids methylated DNA", (neg < 0).all(),
+          f"max = {neg.max():+.3f}")
+    ordinal = {"methyl minus": -2, "weak methyl minus": -1, "little effect": 0,
+               "no CG": 0, "weak methyl plus": 1, "methyl plus": 2}
+    ok = val[val.classification.isin(ordinal)]
+    rho = spearmanr(ok.log2fc_mLib_vs_uLib, ok.classification.map(ordinal))[0]
+    check("rank agreement with the paper's classes stays high", rho > 0.80,
+          f"Spearman rho = {rho:+.3f}, n = {len(ok)}")
+    check("the controls land where the paper puts them",
+          float(val.loc[val.tf == "MBD1", "log2fc_mLib_vs_uLib"].iloc[0]) > 0 and
+          float(val.loc[val.tf == "CXXC4", "log2fc_mLib_vs_uLib"].iloc[0]) < 0,
+          "MBD1 > 0 and CXXC4 < 0")
+
+    # ---- the CD55 candidate table ----
+    cand = pd.read_csv(f"{R}/cd55_candidates.tsv", sep="\t")
+    check("every methylation-aware matrix is scored at CD55", len(cand) == 43,
+          f"{len(cand)} rows")
+    check("no missing predictions", cand.log2fc_HIGH_vs_LOW.notna().all())
+    check("every row carries a class label", cand.classification.notna().all())
+    gains = cand.nlargest(6, "log2fc_HIGH_vs_LOW")
+    check("the six largest predicted gains are all methylation-preferring",
+          gains.classification.isin(PLUS + ["putative Z-DNA binder (ZHX2)"]).all(),
+          ", ".join(gains.tf))
+    check("no predicted gain comes from a methyl-minus matrix",
+          not (cand[cand.classification.isin(MINUS)].log2fc_HIGH_vs_LOW > 0).any())
+    check("sites lie inside the scanned window",
+          bool((cand.start_hg38 >= 207318092).all() and (cand.end_hg38 <= 207324450).all()))
+    n_sig = int((cand.emp_p_vs_dinuc_shuffle < 0.05).sum())
+    check("the window holds no strong site for this panel, as reported", n_sig <= 2,
+          f"{n_sig}/43 beat the shuffled background at p < 0.05")
+
+    # ---- our methylation measurement ----
+    cpg = pd.read_csv(f"{R}/per_cpg_methylation.tsv", sep="\t")
+    check("all 137 padded CpG positions are present", len(cpg) == 137)
+    check("CD55-HIGH is hypermethylated relative to CD55-LOW",
+          cpg.frac_HIGH.mean() > cpg.frac_LOW.mean(),
+          f"{cpg.frac_HIGH.mean():.3f} vs {cpg.frac_LOW.mean():.3f}")
+    c78 = cpg[cpg.cpg_index == 78].iloc[0]
+    check("CpG #78 sits at +58 bp from the TSS", int(c78.dist_to_tss) == 58,
+          f"{int(c78.dist_to_tss)} bp")
+    # the page claims CpG #78 sits inside the measured peak, not that it is the
+    # single maximum: it ranks third of 137, behind #82 and #79 from the same cluster
+    rank78 = int((cpg.delta_HIGH_minus_LOW > c78.delta_HIGH_minus_LOW).sum()) + 1
+    check("CpG #78 is among the very largest LOW-vs-HIGH differences", rank78 <= 5,
+          f"rank {rank78} of {len(cpg)}, delta = {c78.delta_HIGH_minus_LOW:+.3f}")
+    peak = cpg[cpg.cpg_index.between(78, 83)]
+    check("the top differences all fall in the #78-83 cluster the K562 page found",
+          set(cpg.nlargest(5, "delta_HIGH_minus_LOW").cpg_index) <= set(peak.cpg_index),
+          ", ".join(f"#{i}" for i in cpg.nlargest(5, "delta_HIGH_minus_LOW").cpg_index))
+
+    # ---- per-CpG attribution ----
+    pc = pd.read_csv(f"{R}/per_cpg_tf_ddg.tsv", sep="\t")
+    top = pc.loc[pc.ddg_contrib_LOW_to_HIGH.abs().idxmax()]
+    check("the largest predicted per-CpG contribution falls on CpG #78",
+          int(top.cpg_index) == 78, f"{top.tf}, contribution {top.ddg_contrib_LOW_to_HIGH:+.3f}")
+    recomputed = pc.ddg_meth * pc.delta_HIGH_minus_LOW
+    check("contribution equals ddG times the measured methylation change",
+          bool(np.allclose(recomputed, pc.ddg_contrib_LOW_to_HIGH, atol=5e-4)))
+
+    # ---- the ENCODE cross-reference ----
+    cls = pd.read_csv(f"{D}/mesmile_classification.tsv", sep="\t")
+    enc = json.load(open(f"{D}/encode_cd55_window.json"))
+    encode_tfs = {t["factor"] for t in enc["confirmed_tfs"]} | \
+                 {t["factor"] if isinstance(t, dict) else t for t in enc["not_k562_tfs"]} | \
+                 {t if isinstance(t, str) else t["factor"] for t in enc["absent_tfs"]}
+    check("the panel and the ENCODE factors at this locus do not overlap",
+          not (set(cls.tf) & encode_tfs), str(sorted(set(cls.tf) & encode_tfs)))
+    check("the classification table holds all 48 factors with a binding model",
+          len(cls) == 48, f"{len(cls)} rows")
+    counts = cls.classification.value_counts()
+    check("the class counts reconcile the paper's 14 and 13",
+          counts.get("methyl plus", 0) + counts.get("weak methyl plus", 0) == 14 and
+          counts.get("methyl minus", 0) + counts.get("weak methyl minus", 0) == 13,
+          "6+8 = 14 plus, 7+6 = 13 minus")
+
+    # ---- the benchmark ----
+    bench = pd.read_csv(f"{D}/benchmark/probes.tsv", sep="\t")
+    fa, name = {}, None
+    for line in open(f"{D}/benchmark/probes.fa"):
+        line = line.strip()
+        if line.startswith(">"):
+            name = line[1:]
+        elif name:
+            fa[name] = fa.get(name, "") + line
+    check("every probe row has a sequence", set(bench.probe_id) == set(fa),
+          f"{len(bench)} rows, {len(fa)} sequences")
+    bad_len = [p for p in bench.itertuples() if len(fa[p.probe_id]) != p.probe_length]
+    check("declared probe lengths match the sequences", not bad_len)
+    bad_site = [p for p in bench.itertuples()
+                if fa[p.probe_id][p.site_offset:p.site_offset + len(p.site_seq)] != p.site_seq]
+    check("the site really sits at the declared offset", not bad_site)
+    bad_mask = []
+    for p in bench.itertuples():
+        s = fa[p.probe_id]
+        for off in map(int, str(p.methylated_c_offsets).split(",")):
+            if not (0 <= off < len(s) - 1) or s[off:off + 2] != "CG":
+                bad_mask.append((p.probe_id, off))
+    check("every methylated offset points at a real CpG", not bad_mask, str(bad_mask[:3]))
+    check("the expected sign matches the expected ddG",
+          bool((np.sign(bench.expected_ddg_meth_minus_unmeth) == bench.expected_sign).all()))
+    check("replicates of one matrix share one expected value",
+          bench.groupby("motif").expected_ddg_meth_minus_unmeth.nunique().max() == 1)
+
+    # ---- the page's own data bundle ----
+    site = json.load(open(f"{D}/mesmile_cd55_site.json"))
+    check("the page bundle carries every motif, CpG and contribution",
+          len(site["candidates"]) == len(cand) and len(site["per_cpg"]) == len(cpg) and
+          len(site["per_cpg_tf"]) == len(pc))
+    check("the page bundle uses the same window as the rest of the site",
+          site["region"]["start"] == 207318092 and site["region"]["end"] == 207324450 and
+          site["region"]["tss"] == 207321678)
+
+    print()
+    if failures:
+        print(f"{len(failures)} FAILED: {failures}")
+        return 1
+    print("all checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
