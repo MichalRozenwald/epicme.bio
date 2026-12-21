@@ -328,6 +328,47 @@ def main() -> None:
                                             for p, qq in zip(positions, q) if qq >= 0.05],
         }
 
+    # the assay reads one strand only, so compare against that strand as well
+    bystrand = {}
+    for cond, fname in (("control", "day35_NT_thr0.7_bystrand.bed"),
+                        ("CRISPRoff", "day35_CRISPRoff_thr0.7_bystrand.bed")):
+        path = OUT / fname
+        if not path.exists():
+            continue
+        d = {"+": {}, "-": {}}
+        for line in path.open():
+            f = line.split("\t")
+            d[f[5]][int(f[1]) + 1] = (int(f[11]), int(f[12]))
+        bystrand[cond] = d
+    if bystrand:
+        facts["strands"] = {"note": ("LEMONmethyl-seq amplifies one converted strand, so its "
+                                     "percentages are top-strand only; the nanopore pileup can be "
+                                     "split the same way")}
+        for cond in bystrand:
+            plus, minus, em = [], [], []
+            for p_ in positions:
+                c = cmap[p_]
+                t = int(c["t2t_start"])
+                pm = bystrand[cond]["+"].get(t)
+                mm = bystrand[cond]["-"].get(t + 1)      # the CpG's G, on the minus strand
+                if pm is None or mm is None or sum(pm) == 0 or sum(mm) == 0:
+                    continue
+                plus.append(100 * pm[0] / sum(pm))
+                minus.append(100 * mm[0] / sum(mm))
+                m, u = pooled[cond][p_]
+                em.append(100 * m / (m + u))
+            plus, minus, em = np.array(plus), np.array(minus), np.array(em)
+            facts["strands"][cond] = {
+                "n_cpgs_both_strands": len(plus),
+                "plus_vs_emseq_r": float(np.corrcoef(em, plus)[0, 1]),
+                "minus_vs_emseq_r": float(np.corrcoef(em, minus)[0, 1]),
+                "plus_vs_emseq_bias_pp": float(np.mean(plus - em)),
+                "minus_vs_emseq_bias_pp": float(np.mean(minus - em)),
+                "plus_minus_r": float(np.corrcoef(plus, minus)[0, 1]),
+                "median_abs_strand_difference_pp": float(np.median(np.abs(plus - minus))),
+                "n_cpgs_strand_difference_over_20pp": int((np.abs(plus - minus) > 20).sum()),
+            }
+
     # EM-seq against the nanopore pileup, both as counts
     ont = {}
     for cond, fname in (("control", "day35_NT_thr0.7.bed"),
@@ -383,6 +424,16 @@ def main() -> None:
         print(f"  {cond:10s} median difference {v['median_diff_pp']:+.1f} pp, "
               f"{v['n_within_10pp']}/{v['n_cpgs']} CpGs within 10 pp, depth "
               f"{v['emseq_median_depth']:.0f} vs {v['nanopore_median_depth']:.0f}")
+    if "strands" in facts:
+        print("\nby strand, at the matched CpGs (the assay reads the top strand only)")
+        for cond in ("control", "CRISPRoff"):
+            v = facts["strands"].get(cond)
+            if v:
+                print(f"  {cond:10s} top strand vs EM-seq r={v['plus_vs_emseq_r']:.3f} "
+                      f"bias={v['plus_vs_emseq_bias_pp']:+.1f} pp; bottom strand "
+                      f"r={v['minus_vs_emseq_r']:.3f} bias={v['minus_vs_emseq_bias_pp']:+.1f} pp; "
+                      f"the two strands differ by {v['median_abs_strand_difference_pp']:.1f} pp "
+                      f"(median), {v['n_cpgs_strand_difference_over_20pp']} CpGs over 20 pp")
     print(f"\nwrote {OUT}/facts_emseq_libraries.json and two CSVs")
 
 

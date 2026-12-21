@@ -408,6 +408,29 @@
    ]
   }
  },
+ "strands": {
+  "note": "LEMONmethyl-seq amplifies one converted strand, so its percentages are top-strand only; the nanopore pileup can be split the same way",
+  "control": {
+   "n_cpgs_both_strands": 91,
+   "plus_vs_emseq_r": 0.9118288552525475,
+   "minus_vs_emseq_r": 0.9571633647483506,
+   "plus_vs_emseq_bias_pp": 4.470271771526387,
+   "minus_vs_emseq_bias_pp": 2.782239789303432,
+   "plus_minus_r": 0.9304325139344971,
+   "median_abs_strand_difference_pp": 2.832512315270936,
+   "n_cpgs_strand_difference_over_20pp": 2
+  },
+  "CRISPRoff": {
+   "n_cpgs_both_strands": 91,
+   "plus_vs_emseq_r": 0.8761748127073024,
+   "minus_vs_emseq_r": 0.8872845954446574,
+   "plus_vs_emseq_bias_pp": 9.750555225014073,
+   "minus_vs_emseq_bias_pp": 8.603955789925308,
+   "plus_minus_r": 0.9407879862001249,
+   "median_abs_strand_difference_pp": 4.066508053709633,
+   "n_cpgs_strand_difference_over_20pp": 2
+  }
+ },
  "vs_nanopore": {
   "control": {
    "n_cpgs": 91,
