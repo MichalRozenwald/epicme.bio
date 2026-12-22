@@ -126,7 +126,7 @@ EM-seq on the same donor and day is the only outside standard available, so it d
 
 ***Figure 5.** Distance from EM-seq for the main processing variants, both Day 35 CRISPRoff libraries included.*
 
-> How to read it. Bars near zero agree with EM-seq. The recommended statistic is not the single closest bar in every row, but it is the only one that is close in both conditions, uses every read, and discards almost nothing. Variants that win in one condition lose badly in the other.
+> How to read it. Bars near zero agree with EM-seq. The recommended statistic is not the single closest bar in every row, but it is the only one that is close in both conditions, uses every read, and discards almost nothing. Variants that win in one condition lose badly in the other. Note that the table above uses the stored arrays as they are, while the figure uses the rebuild, whose pipeline-read rows keep about a tenth more reads; the two therefore differ by a point or two on the same row and agree on every ordering.
 
 ## 7. The recommendation in full
 

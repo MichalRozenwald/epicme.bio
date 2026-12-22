@@ -230,7 +230,10 @@ def content():
     a(("note", "How to read it. Bars near zero agree with EM-seq. The recommended statistic is not "
                "the single closest bar in every row, but it is the only one that is close in both "
                "conditions, uses every read, and discards almost nothing. Variants that win in one "
-               "condition lose badly in the other."))
+               "condition lose badly in the other. Note that the table above uses the stored "
+               "arrays as they are, while the figure uses the rebuild, whose pipeline-read rows "
+               "keep about a tenth more reads; the two therefore differ by a point or two on the "
+               "same row and agree on every ordering."))
 
     a(("h2", "7. The recommendation in full"))
     a(("task", "<b>Levels, differences, figures, anything compared with another assay:</b> modkit "

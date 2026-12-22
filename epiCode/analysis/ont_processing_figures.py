@@ -72,36 +72,55 @@ def fig_steps():
 
 
 def fig_vs_emseq():
-    rows = []
-    for sample, variants in F["vs_emseq"].items():
-        for name, v in variants.items():
-            rs, thr, kind = [p.strip() for p in name.split("|")]
-            rows.append({"sample": sample, "read_set": rs, "threshold": thr, "kind": kind,
-                         "bias": v["bias_pp"], "r": v["pearson_r"]})
-    keep = [r for r in rows if r["read_set"] in ("all reads", "filtered, NoFullyUnmeth")
-            and r["threshold"] in ("0.7", "0.995")]
-    fig, ax = plt.subplots(figsize=(7.6, 3.4))
-    labels, biases, cols, hatches = [], [], [], []
-    for sample, col in (("d35_control", BLUE), ("d35_croff_rep1", ORANGE),
-                        ("d35_croff_rep2b", ORANGE)):
-        for r in keep:
-            if r["sample"] != sample:
+    """Distance from EM-seq, grouped by sample, one line per variant."""
+    GROUPS = [("d35_control", "control", BLUE, ""),
+              ("d35_croff_rep1", "CRISPRoff, replicate 1", ORANGE, ""),
+              ("d35_croff_rep2b", "CRISPRoff, replicate 2B", ORANGE, "///")]
+    SHORT = {("all reads", "0.7", "counted"): "all reads, 0.7, counted",
+             ("all reads", "0.7", "floor"): "all reads, 0.7, floor",
+             ("all reads", "0.995", "counted"): "all reads, 0.995, counted",
+             ("all reads", "0.995", "floor"): "all reads, 0.995, floor",
+             ("filtered, NoFullyUnmeth", "0.7", "counted"): "pipeline reads, 0.7, counted",
+             ("filtered, NoFullyUnmeth", "0.7", "floor"): "pipeline reads, 0.7, floor",
+             ("filtered, NoFullyUnmeth", "0.995", "counted"): "pipeline reads, 0.995, counted",
+             ("filtered, NoFullyUnmeth", "0.995", "floor"): "pipeline reads, 0.995, floor"}
+    ORDER = list(SHORT)
+
+    fig, ax = plt.subplots(figsize=(7.4, 6.4))
+    y, labels, bars = 0.0, [], []
+    group_marks = []
+    for sample, title, col, hatch in GROUPS:
+        variants = F["vs_emseq"].get(sample, {})
+        group_marks.append((y, title))
+        y += 0.9
+        for key in ORDER:
+            rs, thr, kind = key
+            v = variants.get(f"{rs} | {thr} | {kind}")
+            if v is None:
                 continue
-            short = ("every read" if r["read_set"] == "all reads" else "pipeline reads")
-            labels.append(f"{sample.replace('d35_', '')}\n{short}, {r['threshold']}, {r['kind']}")
-            biases.append(r["bias"])
-            cols.append(col)
-            hatches.append("///" if sample.endswith("rep2b") else "")
-    y = np.arange(len(labels))
-    for i, (b, c, h) in enumerate(zip(biases, cols, hatches)):
-        ax.barh(i, b, 0.7, color="white" if h else c, edgecolor=c if h else INK,
-                linewidth=0.9 if h else 0.5, hatch=h)
+            bars.append((y, v["bias_pp"], col, hatch))
+            labels.append((y, SHORT[key]))
+            y += 1.0
+        y += 0.7
+
+    for yy, val, col, hatch in bars:
+        ax.barh(yy, val, 0.74, color="white" if hatch else col,
+                edgecolor=col if hatch else INK, linewidth=1.0 if hatch else 0.5, hatch=hatch)
+        ax.text(val + (0.6 if val >= 0 else -0.6), yy, f"{val:+.1f}", va="center",
+                ha="left" if val >= 0 else "right", fontsize=6.8, color=INK)
+    for yy, title in group_marks:
+        ax.text(0.0, yy, title, transform=ax.get_yaxis_transform(), ha="left", va="center",
+                fontsize=8.2, fontweight="bold", color=INK, clip_on=False,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
+
     ax.axvline(0, color=INK, lw=1.0)
-    ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=5.6)
-    ax.invert_yaxis()
+    ax.set_yticks([yy for yy, _ in labels])
+    ax.set_yticklabels([t for _, t in labels], fontsize=7.4)
+    ax.set_ylim(y - 0.5, -1.0)
+    ax.set_xlim(-37, 20)
     ax.set_xlabel("nanopore minus EM-seq, percentage points")
-    ax.set_title("Distance from EM-seq, by processing choice", fontsize=8.8)
+    ax.set_title("Distance from EM-seq, by processing choice", fontsize=9.4)
+    ax.grid(axis="y", visible=False)
     fig.tight_layout()
     save(fig, "op2_vs_emseq")
 
