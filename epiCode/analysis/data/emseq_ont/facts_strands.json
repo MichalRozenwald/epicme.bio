@@ -1,0 +1,564 @@
+{
+ "design_note": "every call in these files sits on the strand its read aligned to: forward reads report the top cytosine of the CpG, reverse reads the bottom one, with no exceptions, so strand and read orientation are one axis in nanopore data of this kind",
+ "threshold": 0.7,
+ "samples": {
+  "d6_control": {
+   "orientation_strand_pairs": [
+    "+/flag0",
+    "-/flag16"
+   ],
+   "n_cpgs_both_strands": 91,
+   "top_mean_pct": 11.232719036158505,
+   "bottom_mean_pct": 8.254341379178006,
+   "mean_difference_pp": -2.9783776569805007,
+   "median_abs_difference_pp": 3.7270852800844594,
+   "pearson_r": 0.8376699363759049,
+   "n_cpgs_significant_q05": 64,
+   "significant_cpgs": [
+    {
+     "cpg_index": 32,
+     "rel_to_TSS": -786,
+     "top_pct": 68.0,
+     "bottom_pct": 22.8,
+     "q": 5.969239374386234e-63
+    },
+    {
+     "cpg_index": 31,
+     "rel_to_TSS": -788,
+     "top_pct": 55.9,
+     "bottom_pct": 23.1,
+     "q": 2.5495068916108132e-42
+    },
+    {
+     "cpg_index": 40,
+     "rel_to_TSS": -477,
+     "top_pct": 2.1,
+     "bottom_pct": 20.1,
+     "q": 2.4642909116401738e-39
+    },
+    {
+     "cpg_index": 30,
+     "rel_to_TSS": -790,
+     "top_pct": 50.3,
+     "bottom_pct": 23.8,
+     "q": 2.7765654321159418e-36
+    },
+    {
+     "cpg_index": 53,
+     "rel_to_TSS": -318,
+     "top_pct": 15.5,
+     "bottom_pct": 1.8,
+     "q": 2.028635948838346e-33
+    },
+    {
+     "cpg_index": 89,
+     "rel_to_TSS": 108,
+     "top_pct": 1.8,
+     "bottom_pct": 13.5,
+     "q": 3.1328141270913962e-27
+    }
+   ],
+   "median_depth": {
+    "top": 1218.0,
+    "bottom": 1127.0
+   },
+   "reads": {
+    "forward": 1594,
+    "reverse": 1409,
+    "forward_mean_read_pct": 10.71007605490787,
+    "reverse_mean_read_pct": 7.832178202688899,
+    "ks_p": 1.2240386391205183e-33
+   },
+   "difference_vs_position_r": 0.3188236063807107,
+   "difference_vs_level_r": -0.35420246182861764,
+   "footprint": {
+    "cpgs": [
+     74,
+     75,
+     76,
+     77
+    ],
+    "top_pct": [
+     2.9,
+     3.4,
+     1.1,
+     8.8
+    ],
+    "bottom_pct": [
+     0.6,
+     3.6,
+     8.1,
+     2.0
+    ]
+   }
+  },
+  "d6_croff": {
+   "orientation_strand_pairs": [
+    "+/flag0",
+    "-/flag16"
+   ],
+   "n_cpgs_both_strands": 91,
+   "top_mean_pct": 66.46560820949146,
+   "bottom_mean_pct": 65.14766986553893,
+   "mean_difference_pp": -1.317938343952514,
+   "median_abs_difference_pp": 5.555696610623855,
+   "pearson_r": 0.9299988931711135,
+   "n_cpgs_significant_q05": 63,
+   "significant_cpgs": [
+    {
+     "cpg_index": 77,
+     "rel_to_TSS": 55,
+     "top_pct": 40.0,
+     "bottom_pct": 17.8,
+     "q": 4.2618579312371236e-62
+    },
+    {
+     "cpg_index": 109,
+     "rel_to_TSS": 337,
+     "top_pct": 43.2,
+     "bottom_pct": 66.7,
+     "q": 1.4743309245405552e-61
+    },
+    {
+     "cpg_index": 87,
+     "rel_to_TSS": 100,
+     "top_pct": 93.0,
+     "bottom_pct": 78.3,
+     "q": 2.3724058593292537e-58
+    },
+    {
+     "cpg_index": 74,
+     "rel_to_TSS": 39,
+     "top_pct": 29.9,
+     "bottom_pct": 11.2,
+     "q": 7.971233569724897e-57
+    },
+    {
+     "cpg_index": 58,
+     "rel_to_TSS": -204,
+     "top_pct": 60.6,
+     "bottom_pct": 38.9,
+     "q": 7.215366305141867e-51
+    },
+    {
+     "cpg_index": 32,
+     "rel_to_TSS": -786,
+     "top_pct": 92.1,
+     "bottom_pct": 76.7,
+     "q": 4.9587542615128744e-40
+    }
+   ],
+   "median_depth": {
+    "top": 3053.0,
+    "bottom": 2267.0
+   },
+   "reads": {
+    "forward": 4677,
+    "reverse": 3479,
+    "forward_mean_read_pct": 68.02883388009577,
+    "reverse_mean_read_pct": 67.34866289105229,
+    "ks_p": 0.09619031103325168
+   },
+   "difference_vs_position_r": 0.15705524460016326,
+   "difference_vs_level_r": 0.11707803861022954,
+   "footprint": {
+    "cpgs": [
+     74,
+     75,
+     76,
+     77
+    ],
+    "top_pct": [
+     29.9,
+     19.2,
+     25.3,
+     40.0
+    ],
+    "bottom_pct": [
+     11.2,
+     19.7,
+     35.6,
+     17.8
+    ]
+   }
+  },
+  "d28_control": {
+   "orientation_strand_pairs": [
+    "+/flag0",
+    "-/flag16"
+   ],
+   "n_cpgs_both_strands": 91,
+   "top_mean_pct": 9.236214461337937,
+   "bottom_mean_pct": 11.660198775583389,
+   "mean_difference_pp": 2.423984314245453,
+   "median_abs_difference_pp": 7.407407407407407,
+   "pearson_r": 0.5125509885861625,
+   "n_cpgs_significant_q05": 0,
+   "significant_cpgs": [],
+   "median_depth": {
+    "top": 23.0,
+    "bottom": 10.0
+   },
+   "reads": {
+    "forward": 29,
+    "reverse": 14,
+    "forward_mean_read_pct": 10.132203603633627,
+    "reverse_mean_read_pct": 11.146147080698515,
+    "ks_p": 0.6428009792626956
+   },
+   "difference_vs_position_r": -0.1156744944930287,
+   "difference_vs_level_r": 0.44013837082601126,
+   "footprint": {
+    "cpgs": [
+     74,
+     75,
+     76,
+     77
+    ],
+    "top_pct": [
+     3.8,
+     16.7,
+     8.7,
+     17.4
+    ],
+    "bottom_pct": [
+     0.0,
+     0.0,
+     16.7,
+     0.0
+    ]
+   }
+  },
+  "d28_croff": {
+   "orientation_strand_pairs": [
+    "+/flag0",
+    "-/flag16"
+   ],
+   "n_cpgs_both_strands": 91,
+   "top_mean_pct": 66.63935271078128,
+   "bottom_mean_pct": 72.51247531467313,
+   "mean_difference_pp": 5.873122603891835,
+   "median_abs_difference_pp": 12.5,
+   "pearson_r": 0.6060958820471312,
+   "n_cpgs_significant_q05": 0,
+   "significant_cpgs": [],
+   "median_depth": {
+    "top": 9.0,
+    "bottom": 9.0
+   },
+   "reads": {
+    "forward": 12,
+    "reverse": 13,
+    "forward_mean_read_pct": 67.63170652824135,
+    "reverse_mean_read_pct": 73.39541586885409,
+    "ks_p": 0.22865027017672054
+   },
+   "difference_vs_position_r": -0.09002970996226078,
+   "difference_vs_level_r": 0.03769510132650589,
+   "footprint": {
+    "cpgs": [
+     74,
+     75,
+     76,
+     77
+    ],
+    "top_pct": [
+     40.0,
+     11.1,
+     42.9,
+     42.9
+    ],
+    "bottom_pct": [
+     25.0,
+     0.0,
+     50.0,
+     25.0
+    ]
+   }
+  },
+  "d35_control": {
+   "orientation_strand_pairs": [
+    "+/flag0",
+    "-/flag16"
+   ],
+   "n_cpgs_both_strands": 91,
+   "top_mean_pct": 8.885448044246086,
+   "bottom_mean_pct": 7.19741606202313,
+   "mean_difference_pp": -1.6880319822229548,
+   "median_abs_difference_pp": 2.832512315270936,
+   "pearson_r": 0.9304325139344971,
+   "n_cpgs_significant_q05": 0,
+   "significant_cpgs": [],
+   "median_depth": {
+    "top": 125.0,
+    "bottom": 109.0
+   },
+   "reads": {
+    "forward": 146,
+    "reverse": 126,
+    "forward_mean_read_pct": 9.19498632936863,
+    "reverse_mean_read_pct": 6.962722297935805,
+    "ks_p": 0.4400794047020256
+   },
+   "difference_vs_position_r": 0.2987185304296221,
+   "difference_vs_level_r": -0.29194356876097793,
+   "footprint": {
+    "cpgs": [
+     74,
+     75,
+     76,
+     77
+    ],
+    "top_pct": [
+     1.5,
+     1.5,
+     0.0,
+     3.6
+    ],
+    "bottom_pct": [
+     0.9,
+     3.3,
+     4.0,
+     1.8
+    ]
+   },
+   "top_vs_emseq": {
+    "bias_pp": 4.470272220070262,
+    "pearson_r": 0.9118292229200298
+   },
+   "bottom_vs_emseq": {
+    "bias_pp": 2.782240237847307,
+    "pearson_r": 0.9571629045307659
+   }
+  },
+  "d35_croff_rep1": {
+   "orientation_strand_pairs": [
+    "+/flag0",
+    "-/flag16"
+   ],
+   "n_cpgs_both_strands": 91,
+   "top_mean_pct": 72.4624180525645,
+   "bottom_mean_pct": 71.31581861747574,
+   "mean_difference_pp": -1.1465994350887645,
+   "median_abs_difference_pp": 4.066508053709633,
+   "pearson_r": 0.9407879862001249,
+   "n_cpgs_significant_q05": 3,
+   "significant_cpgs": [
+    {
+     "cpg_index": 97,
+     "rel_to_TSS": 201,
+     "top_pct": 51.2,
+     "bottom_pct": 28.0,
+     "q": 0.0021578022075038786
+    },
+    {
+     "cpg_index": 87,
+     "rel_to_TSS": 100,
+     "top_pct": 94.6,
+     "bottom_pct": 80.7,
+     "q": 0.0021578022075038786
+    },
+    {
+     "cpg_index": 77,
+     "rel_to_TSS": 55,
+     "top_pct": 47.5,
+     "bottom_pct": 26.5,
+     "q": 0.009448791451416192
+    }
+   ],
+   "median_depth": {
+    "top": 239.0,
+    "bottom": 152.0
+   },
+   "reads": {
+    "forward": 292,
+    "reverse": 190,
+    "forward_mean_read_pct": 72.81069716042326,
+    "reverse_mean_read_pct": 72.60404407817039,
+    "ks_p": 0.3998061121124856
+   },
+   "difference_vs_position_r": -0.07979064808240366,
+   "difference_vs_level_r": 0.13434883942763629,
+   "footprint": {
+    "cpgs": [
+     74,
+     75,
+     76,
+     77
+    ],
+    "top_pct": [
+     29.2,
+     21.9,
+     37.9,
+     47.5
+    ],
+    "bottom_pct": [
+     18.5,
+     27.1,
+     40.9,
+     26.5
+    ]
+   },
+   "top_vs_emseq": {
+    "bias_pp": 9.750604865751324,
+    "pearson_r": 0.8761752825011466
+   },
+   "bottom_vs_emseq": {
+    "bias_pp": 8.60400543066256,
+    "pearson_r": 0.887284665812848
+   }
+  },
+  "d35_croff_rep2b": {
+   "orientation_strand_pairs": [
+    "+/flag0",
+    "-/flag16"
+   ],
+   "n_cpgs_both_strands": 91,
+   "top_mean_pct": 70.64356269917872,
+   "bottom_mean_pct": 69.20019501364949,
+   "mean_difference_pp": -1.4433676855292172,
+   "median_abs_difference_pp": 4.474465842675087,
+   "pearson_r": 0.9393596390455615,
+   "n_cpgs_significant_q05": 1,
+   "significant_cpgs": [
+    {
+     "cpg_index": 77,
+     "rel_to_TSS": 55,
+     "top_pct": 37.2,
+     "bottom_pct": 15.9,
+     "q": 0.03393269898731115
+    }
+   ],
+   "median_depth": {
+    "top": 211.0,
+    "bottom": 100.0
+   },
+   "reads": {
+    "forward": 258,
+    "reverse": 123,
+    "forward_mean_read_pct": 70.9499336515925,
+    "reverse_mean_read_pct": 70.37297584454132,
+    "ks_p": 0.3496859355447939
+   },
+   "difference_vs_position_r": 0.1635419864566922,
+   "difference_vs_level_r": 0.14026083796261182,
+   "footprint": {
+    "cpgs": [
+     74,
+     75,
+     76,
+     77
+    ],
+    "top_pct": [
+     23.9,
+     26.4,
+     38.9,
+     37.2
+    ],
+    "bottom_pct": [
+     21.8,
+     32.2,
+     36.5,
+     15.9
+    ]
+   },
+   "top_vs_emseq": {
+    "bias_pp": 7.9317495123655295,
+    "pearson_r": 0.8850135146538466
+   },
+   "bottom_vs_emseq": {
+    "bias_pp": 6.488381826836312,
+    "pearson_r": 0.9015781776214975
+   }
+  }
+ },
+ "difference_reproducibility": {
+  "note": "if the same CpGs show the same strand difference in independent samples, the difference is a property of the position rather than of the sample, which points at sequence context and the basecaller rather than at hemimethylation that varies with editing",
+  "pairs": {
+   "d6_control vs d6_croff": {
+    "pearson_r": 0.36207601288073377,
+    "n_cpgs": 91
+   },
+   "d6_control vs d28_control": {
+    "pearson_r": 0.314307556041092,
+    "n_cpgs": 91
+   },
+   "d6_control vs d28_croff": {
+    "pearson_r": -0.11473277494788563,
+    "n_cpgs": 91
+   },
+   "d6_control vs d35_control": {
+    "pearson_r": 0.8355344106264285,
+    "n_cpgs": 91
+   },
+   "d6_control vs d35_croff_rep1": {
+    "pearson_r": 0.09914699022433522,
+    "n_cpgs": 91
+   },
+   "d6_control vs d35_croff_rep2b": {
+    "pearson_r": 0.16770425924800636,
+    "n_cpgs": 91
+   },
+   "d6_croff vs d28_control": {
+    "pearson_r": 0.013274522111416623,
+    "n_cpgs": 91
+   },
+   "d6_croff vs d28_croff": {
+    "pearson_r": 0.22357299631177155,
+    "n_cpgs": 91
+   },
+   "d6_croff vs d35_control": {
+    "pearson_r": 0.3247128747341022,
+    "n_cpgs": 91
+   },
+   "d6_croff vs d35_croff_rep1": {
+    "pearson_r": 0.7397478656739803,
+    "n_cpgs": 91
+   },
+   "d6_croff vs d35_croff_rep2b": {
+    "pearson_r": 0.66213440868036,
+    "n_cpgs": 91
+   },
+   "d28_control vs d28_croff": {
+    "pearson_r": 0.12883845859548562,
+    "n_cpgs": 91
+   },
+   "d28_control vs d35_control": {
+    "pearson_r": 0.237167334531637,
+    "n_cpgs": 91
+   },
+   "d28_control vs d35_croff_rep1": {
+    "pearson_r": 0.1399186760486097,
+    "n_cpgs": 91
+   },
+   "d28_control vs d35_croff_rep2b": {
+    "pearson_r": -0.03282837491303677,
+    "n_cpgs": 91
+   },
+   "d28_croff vs d35_control": {
+    "pearson_r": -0.20190850122329165,
+    "n_cpgs": 91
+   },
+   "d28_croff vs d35_croff_rep1": {
+    "pearson_r": 0.20196366485879721,
+    "n_cpgs": 91
+   },
+   "d28_croff vs d35_croff_rep2b": {
+    "pearson_r": 0.15772326956104454,
+    "n_cpgs": 91
+   },
+   "d35_control vs d35_croff_rep1": {
+    "pearson_r": 0.1667489170334449,
+    "n_cpgs": 91
+   },
+   "d35_control vs d35_croff_rep2b": {
+    "pearson_r": 0.2312135280147411,
+    "n_cpgs": 91
+   },
+   "d35_croff_rep1 vs d35_croff_rep2b": {
+    "pearson_r": 0.5939118590600259,
+    "n_cpgs": 91
+   }
+  }
+ }
+}

@@ -1,0 +1,697 @@
+{
+ "variants": [
+  {
+   "t2t": 206586169,
+   "hg38": 207320873,
+   "ref": "C",
+   "alt": "A"
+  },
+  {
+   "t2t": 206586630,
+   "hg38": 207321334,
+   "ref": "A",
+   "alt": "G"
+  },
+  {
+   "t2t": 206587378,
+   "hg38": 207322082,
+   "ref": "G",
+   "alt": "T"
+  },
+  {
+   "t2t": 206588080,
+   "hg38": 207322784,
+   "ref": "C",
+   "alt": "T"
+  },
+  {
+   "t2t": 206588847,
+   "hg38": 207323551,
+   "ref": "G",
+   "alt": "T"
+  }
+ ],
+ "threshold": 0.7,
+ "samples": {
+  "d6_control": {
+   "reads_phased": 2826,
+   "reads_with_alleles": 3103,
+   "haplotype_1_reads": 1444,
+   "haplotype_2_reads": 1382,
+   "phasing": {
+    "variants_used": [
+     206588080,
+     206586630,
+     206588847
+    ],
+    "anchor": 206588080,
+    "linkage": {
+     "206588080": [
+      "C",
+      "T"
+     ],
+     "206586630": [
+      "A",
+      "G"
+     ],
+     "206588847": [
+      "G",
+      "T"
+     ]
+    },
+    "median_variants_per_read": 2.0
+   },
+   "n_cpgs_tested": 91,
+   "haplotype_1_mean_pct": 7.890468657273889,
+   "haplotype_2_mean_pct": 11.189626708206184,
+   "mean_difference_pp": 3.2991580509322955,
+   "median_abs_difference_pp": 0.980808759585738,
+   "pearson_r": 0.9127776688161802,
+   "n_cpgs_significant_q05": 17,
+   "significant_cpgs": [
+    {
+     "cpg_index": 28,
+     "rel_to_TSS": -794,
+     "hap1_pct": 16.9,
+     "hap2_pct": 42.9,
+     "q": 2.4223491272624183e-38
+    },
+    {
+     "cpg_index": 30,
+     "rel_to_TSS": -790,
+     "hap1_pct": 22.5,
+     "hap2_pct": 48.9,
+     "q": 1.474951479811652e-33
+    },
+    {
+     "cpg_index": 29,
+     "rel_to_TSS": -792,
+     "hap1_pct": 21.8,
+     "hap2_pct": 46.3,
+     "q": 7.685429885598911e-32
+    },
+    {
+     "cpg_index": 34,
+     "rel_to_TSS": -687,
+     "hap1_pct": 6.9,
+     "hap2_pct": 25.9,
+     "q": 4.7901553747603715e-29
+    },
+    {
+     "cpg_index": 27,
+     "rel_to_TSS": -796,
+     "hap1_pct": 15.3,
+     "hap2_pct": 36.9,
+     "q": 9.057305940007106e-28
+    },
+    {
+     "cpg_index": 31,
+     "rel_to_TSS": -788,
+     "hap1_pct": 26.5,
+     "hap2_pct": 51.0,
+     "q": 4.745552822880564e-22
+    },
+    {
+     "cpg_index": 22,
+     "rel_to_TSS": -853,
+     "hap1_pct": 12.6,
+     "hap2_pct": 28.4,
+     "q": 9.463482358936602e-19
+    },
+    {
+     "cpg_index": 26,
+     "rel_to_TSS": -798,
+     "hap1_pct": 15.4,
+     "hap2_pct": 34.1,
+     "q": 1.0348300378916279e-17
+    }
+   ]
+  },
+  "d6_croff": {
+   "reads_phased": 5650,
+   "reads_with_alleles": 7190,
+   "haplotype_1_reads": 3498,
+   "haplotype_2_reads": 2152,
+   "phasing": {
+    "variants_used": [
+     206588847,
+     206586169,
+     206586630,
+     206588080
+    ],
+    "anchor": 206588847,
+    "linkage": {
+     "206588847": [
+      "G",
+      "T"
+     ],
+     "206586169": [
+      "C",
+      "A"
+     ],
+     "206586630": [
+      "A",
+      "G"
+     ],
+     "206588080": [
+      "C",
+      "T"
+     ]
+    },
+    "median_variants_per_read": 2.0
+   },
+   "n_cpgs_tested": 91,
+   "haplotype_1_mean_pct": 65.36100166665929,
+   "haplotype_2_mean_pct": 66.19673325996047,
+   "mean_difference_pp": 0.8357315933011636,
+   "median_abs_difference_pp": 1.793103937717575,
+   "pearson_r": 0.9911580762841913,
+   "n_cpgs_significant_q05": 6,
+   "significant_cpgs": [
+    {
+     "cpg_index": 22,
+     "rel_to_TSS": -853,
+     "hap1_pct": 27.5,
+     "hap2_pct": 39.4,
+     "q": 1.6549349224018013e-11
+    },
+    {
+     "cpg_index": 23,
+     "rel_to_TSS": -810,
+     "hap1_pct": 70.9,
+     "hap2_pct": 81.2,
+     "q": 2.917222632921888e-09
+    },
+    {
+     "cpg_index": 36,
+     "rel_to_TSS": -646,
+     "hap1_pct": 68.8,
+     "hap2_pct": 59.5,
+     "q": 1.555982854698189e-06
+    },
+    {
+     "cpg_index": 37,
+     "rel_to_TSS": -551,
+     "hap1_pct": 51.5,
+     "hap2_pct": 59.2,
+     "q": 3.0494488471280758e-05
+    },
+    {
+     "cpg_index": 87,
+     "rel_to_TSS": 100,
+     "hap1_pct": 88.9,
+     "hap2_pct": 84.2,
+     "q": 0.00042190406336666957
+    },
+    {
+     "cpg_index": 25,
+     "rel_to_TSS": -800,
+     "hap1_pct": 77.5,
+     "hap2_pct": 85.0,
+     "q": 0.001461598915152738
+    }
+   ]
+  },
+  "d28_control": {
+   "reads_phased": 43,
+   "reads_with_alleles": 45,
+   "haplotype_1_reads": 14,
+   "haplotype_2_reads": 29,
+   "phasing": {
+    "variants_used": [
+     206588080,
+     206586630,
+     206588847
+    ],
+    "anchor": 206588080,
+    "linkage": {
+     "206588080": [
+      "C",
+      "T"
+     ],
+     "206586630": [
+      "A",
+      "G"
+     ],
+     "206588847": [
+      "G",
+      "T"
+     ]
+    },
+    "median_variants_per_read": 3.0
+   },
+   "n_cpgs_tested": 44,
+   "haplotype_1_mean_pct": 9.351027760118669,
+   "haplotype_2_mean_pct": 9.92683607382224,
+   "mean_difference_pp": 0.5758083137035706,
+   "median_abs_difference_pp": 5.916666666666666,
+   "pearson_r": 0.7932688865484281,
+   "n_cpgs_significant_q05": 0,
+   "significant_cpgs": []
+  },
+  "d35_control": {
+   "reads_phased": 259,
+   "reads_with_alleles": 272,
+   "haplotype_1_reads": 127,
+   "haplotype_2_reads": 132,
+   "phasing": {
+    "variants_used": [
+     206588847,
+     206586169,
+     206586630,
+     206587378,
+     206588080
+    ],
+    "anchor": 206588847,
+    "linkage": {
+     "206588847": [
+      "G",
+      "T"
+     ],
+     "206586169": [
+      "A",
+      "C"
+     ],
+     "206586630": [
+      "A",
+      "G"
+     ],
+     "206587378": [
+      "T",
+      "G"
+     ],
+     "206588080": [
+      "C",
+      "T"
+     ]
+    },
+    "median_variants_per_read": 4.0
+   },
+   "n_cpgs_tested": 90,
+   "haplotype_1_mean_pct": 7.232484818179001,
+   "haplotype_2_mean_pct": 7.991408082878111,
+   "mean_difference_pp": 0.7589232646991095,
+   "median_abs_difference_pp": 1.6895632400219558,
+   "pearson_r": 0.9683065297252137,
+   "n_cpgs_significant_q05": 0,
+   "significant_cpgs": []
+  },
+  "d35_croff_rep1": {
+   "reads_phased": 458,
+   "reads_with_alleles": 479,
+   "haplotype_1_reads": 217,
+   "haplotype_2_reads": 241,
+   "phasing": {
+    "variants_used": [
+     206588847,
+     206586169,
+     206586630,
+     206587378,
+     206588080
+    ],
+    "anchor": 206588847,
+    "linkage": {
+     "206588847": [
+      "G",
+      "T"
+     ],
+     "206586169": [
+      "A",
+      "C"
+     ],
+     "206586630": [
+      "A",
+      "G"
+     ],
+     "206587378": [
+      "T",
+      "G"
+     ],
+     "206588080": [
+      "C",
+      "T"
+     ]
+    },
+    "median_variants_per_read": 3.0
+   },
+   "n_cpgs_tested": 90,
+   "haplotype_1_mean_pct": 71.69588719658323,
+   "haplotype_2_mean_pct": 72.28515497698626,
+   "mean_difference_pp": 0.5892677804030301,
+   "median_abs_difference_pp": 2.8162085028627963,
+   "pearson_r": 0.9782501889417871,
+   "n_cpgs_significant_q05": 2,
+   "significant_cpgs": [
+    {
+     "cpg_index": 23,
+     "rel_to_TSS": -810,
+     "hap1_pct": 91.7,
+     "hap2_pct": 78.3,
+     "q": 0.03558901323920965
+    },
+    {
+     "cpg_index": 34,
+     "rel_to_TSS": -687,
+     "hap1_pct": 80.7,
+     "hap2_pct": 92.7,
+     "q": 0.0372405323725584
+    }
+   ]
+  },
+  "d35_croff_rep2b": {
+   "reads_phased": 373,
+   "reads_with_alleles": 385,
+   "haplotype_1_reads": 187,
+   "haplotype_2_reads": 186,
+   "phasing": {
+    "variants_used": [
+     206588080,
+     206586169,
+     206586630,
+     206587378,
+     206588847
+    ],
+    "anchor": 206588080,
+    "linkage": {
+     "206588080": [
+      "C",
+      "T"
+     ],
+     "206586169": [
+      "A",
+      "C"
+     ],
+     "206586630": [
+      "A",
+      "G"
+     ],
+     "206587378": [
+      "T",
+      "G"
+     ],
+     "206588847": [
+      "G",
+      "T"
+     ]
+    },
+    "median_variants_per_read": 4.0
+   },
+   "n_cpgs_tested": 90,
+   "haplotype_1_mean_pct": 68.82874779196885,
+   "haplotype_2_mean_pct": 70.8905680006892,
+   "mean_difference_pp": 2.061820208720339,
+   "median_abs_difference_pp": 3.1478276706415187,
+   "pearson_r": 0.9710619661166097,
+   "n_cpgs_significant_q05": 0,
+   "significant_cpgs": []
+  }
+ },
+ "difference_reproducibility": {
+  "d6_control vs d6_croff": {
+   "pearson_r": 0.35559701046985376,
+   "n_cpgs": 91
+  },
+  "d6_control vs d28_control": {
+   "pearson_r": -0.11931656061329998,
+   "n_cpgs": 44
+  },
+  "d6_control vs d35_control": {
+   "pearson_r": 0.64494774214118,
+   "n_cpgs": 90
+  },
+  "d6_control vs d35_croff_rep1": {
+   "pearson_r": -0.013944742175807219,
+   "n_cpgs": 90
+  },
+  "d6_control vs d35_croff_rep2b": {
+   "pearson_r": 0.2351308721427392,
+   "n_cpgs": 90
+  },
+  "d6_croff vs d28_control": {
+   "pearson_r": 0.014043726697846695,
+   "n_cpgs": 44
+  },
+  "d6_croff vs d35_control": {
+   "pearson_r": 0.14718876521624139,
+   "n_cpgs": 90
+  },
+  "d6_croff vs d35_croff_rep1": {
+   "pearson_r": -0.042631398421154855,
+   "n_cpgs": 90
+  },
+  "d6_croff vs d35_croff_rep2b": {
+   "pearson_r": 0.05021359519644197,
+   "n_cpgs": 90
+  },
+  "d28_control vs d35_control": {
+   "pearson_r": -0.07101858125190512,
+   "n_cpgs": 44
+  },
+  "d28_control vs d35_croff_rep1": {
+   "pearson_r": -0.11893358070774004,
+   "n_cpgs": 44
+  },
+  "d28_control vs d35_croff_rep2b": {
+   "pearson_r": 0.03737876962899565,
+   "n_cpgs": 44
+  },
+  "d35_control vs d35_croff_rep1": {
+   "pearson_r": 0.021252800275009278,
+   "n_cpgs": 90
+  },
+  "d35_control vs d35_croff_rep2b": {
+   "pearson_r": 0.07554337225998585,
+   "n_cpgs": 90
+  },
+  "d35_croff_rep1 vs d35_croff_rep2b": {
+   "pearson_r": 0.1627559815496062,
+   "n_cpgs": 90
+  }
+ },
+ "genotypes": {
+  "per_variant": {
+   "206586169": {
+    "d6_control": {
+     "alt_fraction": 0.005,
+     "n_reads": 1258,
+     "call": "homozygous reference"
+    },
+    "d6_croff": {
+     "alt_fraction": 0.01,
+     "n_reads": 2634,
+     "call": "homozygous reference"
+    },
+    "d28_control": {
+     "alt_fraction": 0.259,
+     "n_reads": 27,
+     "call": "heterozygous"
+    },
+    "d28_croff": {
+     "alt_fraction": 0.385,
+     "n_reads": 13,
+     "call": "heterozygous"
+    },
+    "d35_control": {
+     "alt_fraction": 0.45,
+     "n_reads": 151,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep1": {
+     "alt_fraction": 0.479,
+     "n_reads": 257,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep2b": {
+     "alt_fraction": 0.521,
+     "n_reads": 240,
+     "call": "heterozygous"
+    }
+   },
+   "206586630": {
+    "d6_control": {
+     "alt_fraction": 0.457,
+     "n_reads": 1921,
+     "call": "heterozygous"
+    },
+    "d6_croff": {
+     "alt_fraction": 0.44,
+     "n_reads": 3719,
+     "call": "heterozygous"
+    },
+    "d28_control": {
+     "alt_fraction": 0.686,
+     "n_reads": 35,
+     "call": "heterozygous"
+    },
+    "d28_croff": {
+     "alt_fraction": 0.4,
+     "n_reads": 15,
+     "call": "heterozygous"
+    },
+    "d35_control": {
+     "alt_fraction": 0.518,
+     "n_reads": 218,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep1": {
+     "alt_fraction": 0.465,
+     "n_reads": 316,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep2b": {
+     "alt_fraction": 0.492,
+     "n_reads": 244,
+     "call": "heterozygous"
+    }
+   },
+   "206587378": {
+    "d6_control": {
+     "alt_fraction": 0.001,
+     "n_reads": 1958,
+     "call": "homozygous reference"
+    },
+    "d6_croff": {
+     "alt_fraction": 0.001,
+     "n_reads": 3342,
+     "call": "homozygous reference"
+    },
+    "d28_control": {
+     "alt_fraction": 0.212,
+     "n_reads": 33,
+     "call": "heterozygous"
+    },
+    "d28_croff": {
+     "alt_fraction": 0.667,
+     "n_reads": 15,
+     "call": "heterozygous"
+    },
+    "d35_control": {
+     "alt_fraction": 0.407,
+     "n_reads": 182,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep1": {
+     "alt_fraction": 0.502,
+     "n_reads": 295,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep2b": {
+     "alt_fraction": 0.516,
+     "n_reads": 250,
+     "call": "heterozygous"
+    }
+   },
+   "206588080": {
+    "d6_control": {
+     "alt_fraction": 0.504,
+     "n_reads": 2185,
+     "call": "heterozygous"
+    },
+    "d6_croff": {
+     "alt_fraction": 0.504,
+     "n_reads": 4468,
+     "call": "heterozygous"
+    },
+    "d28_control": {
+     "alt_fraction": 0.703,
+     "n_reads": 37,
+     "call": "heterozygous"
+    },
+    "d28_croff": {
+     "alt_fraction": 0.444,
+     "n_reads": 18,
+     "call": "heterozygous"
+    },
+    "d35_control": {
+     "alt_fraction": 0.507,
+     "n_reads": 223,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep1": {
+     "alt_fraction": 0.524,
+     "n_reads": 382,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep2b": {
+     "alt_fraction": 0.5,
+     "n_reads": 310,
+     "call": "heterozygous"
+    }
+   },
+   "206588847": {
+    "d6_control": {
+     "alt_fraction": 0.471,
+     "n_reads": 2180,
+     "call": "heterozygous"
+    },
+    "d6_croff": {
+     "alt_fraction": 0.479,
+     "n_reads": 4704,
+     "call": "heterozygous"
+    },
+    "d28_control": {
+     "alt_fraction": 0.714,
+     "n_reads": 35,
+     "call": "heterozygous"
+    },
+    "d28_croff": {
+     "alt_fraction": 0.471,
+     "n_reads": 17,
+     "call": "heterozygous"
+    },
+    "d35_control": {
+     "alt_fraction": 0.502,
+     "n_reads": 233,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep1": {
+     "alt_fraction": 0.49,
+     "n_reads": 388,
+     "call": "heterozygous"
+    },
+    "d35_croff_rep2b": {
+     "alt_fraction": 0.456,
+     "n_reads": 287,
+     "call": "heterozygous"
+    }
+   }
+  },
+  "discordant_positions": [
+   {
+    "t2t": 206586169,
+    "hg38": 207320873,
+    "calls": {
+     "d6_control": "homozygous reference",
+     "d6_croff": "homozygous reference",
+     "d28_control": "heterozygous",
+     "d28_croff": "heterozygous",
+     "d35_control": "heterozygous",
+     "d35_croff_rep1": "heterozygous",
+     "d35_croff_rep2b": "heterozygous"
+    }
+   },
+   {
+    "t2t": 206587378,
+    "hg38": 207322082,
+    "calls": {
+     "d6_control": "homozygous reference",
+     "d6_croff": "homozygous reference",
+     "d28_control": "heterozygous",
+     "d28_croff": "heterozygous",
+     "d35_control": "heterozygous",
+     "d35_croff_rep1": "heterozygous",
+     "d35_croff_rep2b": "heterozygous"
+    }
+   }
+  ],
+  "reading": "a position called homozygous in one library at depth and heterozygous in another cannot come from the same genome; two such positions settle it"
+ },
+ "editor_site_variant": {
+  "protospacer_and_pam_t2t": [
+   206587009,
+   206587031
+  ],
+  "variants_inside": [],
+  "note": "a variant under the guide could make the editor prefer one allele"
+ }
+}
