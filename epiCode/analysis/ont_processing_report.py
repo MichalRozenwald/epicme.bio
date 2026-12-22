@@ -183,9 +183,18 @@ def content():
                      f"{v.get('control', {}).get('median_depth', 0)} / "
                      f"{v.get('CRISPRoff', {}).get('median_depth', 0)}"])
     a(("table", "<b>Table 3.</b> The three timepoints, every read at a 0.7 threshold, counted. "
-                "Reads and depth are control / CRISPRoff.",
-       ["timepoint", "control, %", "CRISPRoff, %", "gain, pp", "reads", "median depth"], rows))
-    a(("p", "<b>This changes the time course.</b> Read through the stored arrays the gain over "
+                "Reads and depth are control / CRISPRoff. Day 6 is one donor; Day 28 and Day 35 "
+                "are a second, confirmed from the lab record.",
+       ["timepoint", "donor", "control, %", "CRISPRoff, %", "gain, pp", "reads", "median depth"],
+       [[r[0], days[k].get("donor", "-")] + r[1:] for r, k in zip(rows, [d for d in
+        ("day6", "day28", "day35") if days.get(d)])]))
+    a(("p", "<b>The timepoints are not one time course.</b> Day 6 comes from one donor and Day 28 "
+           "and Day 35 from another. The genotypes in the window say so on their own, two "
+           "positions homozygous at Day 6 on thousands of reads and heterozygous afterwards, and "
+           "the lab record confirms it. Day 28 to Day 35 is a course within one person; Day 6 is "
+           "a second person seen once, early."))
+    a(("p", "<b>Even so, the processing still changes what the numbers say.</b> Read through the "
+           "stored arrays the gain over "
            "control grows from about 32 points at Day 6 to about 50 at Day 35, which reads as "
            "methylation accumulating steadily for five weeks. Counted from every read the gain is "
            f"{days['day6']['gain_pp']:+.0f} at Day 6, {days['day28']['gain_pp']:+.0f} at Day 28 "
@@ -281,8 +290,9 @@ def content():
                "than the stored arrays."))
     a(("task", "Day 28 rests on very few reads whichever way it is processed. The recommended "
                "statistic makes it comparable, not reliable."))
-    a(("task", "Day 6 is a December 2024 run and Day 35 a September and October 2025 pair, so the "
-               "day comparison crosses experiments. Whether they share a donor is not in the files."))
+    a(("task", "Day 6 is a different donor from Day 28 and Day 35, so the day comparison crosses "
+               "people as well as experiments. Within-donor change can only be read from Day 28 "
+               "to Day 35, and Day 28 has a few dozen reads."))
     a(("task", "EM-seq itself is one assay on one donor, and its own biological replicates differ "
                f"by {RD['ladder']['two cultures, one donor']['median_pp']:.1f} points per CpG. It "
                "is a standard, not the truth."))

@@ -52,6 +52,10 @@ CALLS = Path("/home/michalula/data/ont_roi_calls")
 EPICAUS = Path("/home/michalula/code/epiCausality/epiCode/analyze_ont_data/T2T_v2.0_mapped/"
                "T_cells")
 
+# Donor confirmed by Michal from the lab record on 2026-12-22, and independently
+# visible in the genotypes: Day 6 is one donor, Day 28 and Day 35 are a second.
+DONOR = {6: "donor 1", 28: "donor 2", 35: "donor 2"}
+
 SAMPLES = {
     "d6_control": {"day": 6, "condition": "control",
                    "qc": "day_6/unedited/analyze_single_reads",
@@ -177,6 +181,7 @@ def main() -> None:
         in_calls = set(per_read)
         facts["samples"][sample] = {
             "day": meta["day"], "condition": meta["condition"],
+            "donor": DONOR[meta["day"]],
             "reads_with_calls_in_window": len(in_calls),
             "reads_in_project_qc_table": len(qc),
             "reads_passing_qc": len(passing & in_calls),
@@ -277,6 +282,7 @@ def main() -> None:
                                       "median_depth": int(np.median(v["valid"]))}
         if "control" in got and "CRISPRoff" in got:
             got["gain_pp"] = got["CRISPRoff"]["counted_pct"] - got["control"]["counted_pct"]
+        got["donor"] = DONOR[day]
         facts["days_consistent"][f"day{day}"] = got
 
     with (OUT / "ont_processing_per_cpg.csv").open("w", newline="") as fh:

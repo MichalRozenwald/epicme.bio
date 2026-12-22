@@ -10,6 +10,7 @@
   "d6_control": {
    "day": 6,
    "condition": "control",
+   "donor": "donor 1",
    "reads_with_calls_in_window": 3110,
    "reads_in_project_qc_table": 3551,
    "reads_passing_qc": 2599,
@@ -33,6 +34,7 @@
   "d6_croff": {
    "day": 6,
    "condition": "CRISPRoff",
+   "donor": "donor 1",
    "reads_with_calls_in_window": 8789,
    "reads_in_project_qc_table": 10217,
    "reads_passing_qc": 5855,
@@ -56,6 +58,7 @@
   "d28_control": {
    "day": 28,
    "condition": "control",
+   "donor": "donor 2",
    "reads_with_calls_in_window": 46,
    "reads_in_project_qc_table": 54,
    "reads_passing_qc": 35,
@@ -79,6 +82,7 @@
   "d28_croff": {
    "day": 28,
    "condition": "CRISPRoff",
+   "donor": "donor 2",
    "reads_with_calls_in_window": 25,
    "reads_in_project_qc_table": 28,
    "reads_passing_qc": 19,
@@ -102,6 +106,7 @@
   "d35_control": {
    "day": 35,
    "condition": "control",
+   "donor": "donor 2",
    "reads_with_calls_in_window": 277,
    "reads_in_project_qc_table": 290,
    "reads_passing_qc": 221,
@@ -126,6 +131,7 @@
   "d35_croff_rep1": {
    "day": 35,
    "condition": "CRISPRoff",
+   "donor": "donor 2",
    "reads_with_calls_in_window": 492,
    "reads_in_project_qc_table": 512,
    "reads_passing_qc": 366,
@@ -150,6 +156,7 @@
   "d35_croff_rep2b": {
    "day": 35,
    "condition": "CRISPRoff (replicate 2B)",
+   "donor": "donor 2",
    "reads_with_calls_in_window": 393,
    "reads_in_project_qc_table": 448,
    "reads_passing_qc": 278,
@@ -492,7 +499,8 @@
     "n_reads": 8789,
     "median_depth": 5248
    },
-   "gain_pp": 57.85855612557401
+   "gain_pp": 57.85855612557401,
+   "donor": "donor 1"
   },
   "day28": {
    "control": {
@@ -505,7 +513,8 @@
     "n_reads": 25,
     "median_depth": 18
    },
-   "gain_pp": 60.72074229064955
+   "gain_pp": 60.72074229064955,
+   "donor": "donor 2"
   },
   "day35": {
    "control": {
@@ -523,7 +532,8 @@
     "n_reads": 393,
     "median_depth": 309
    },
-   "gain_pp": 64.94032615858931
+   "gain_pp": 64.94032615858931,
+   "donor": "donor 2"
   }
  }
 }

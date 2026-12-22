@@ -684,7 +684,13 @@
     }
    }
   ],
-  "reading": "a position called homozygous in one library at depth and heterozygous in another cannot come from the same genome; two such positions settle it"
+  "reading": "a position called homozygous in one library at depth and heterozygous in another cannot come from the same genome; two such positions settle it",
+  "donor_assignment": {
+   "day 6": "donor 1",
+   "day 28": "donor 2",
+   "day 35": "donor 2"
+  },
+  "confirmed_by": "Michal, from the lab record, 2026-12-22; the genotypes had already shown it"
  },
  "editor_site_variant": {
   "protospacer_and_pam_t2t": [

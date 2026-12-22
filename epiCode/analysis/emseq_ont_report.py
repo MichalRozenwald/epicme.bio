@@ -509,10 +509,14 @@ def content() -> list[tuple]:
                    "parallel to equality, shifted up, rather than scattering. Day 28 is omitted "
                    "from the profiles because it has 12 edited and 24 control molecules, enough "
                    "for a level and not for a per-CpG curve."))
-        a(("p", "Two cautions. Day 28's numbers rest on a dozen molecules. And Day 6 comes from a "
-               "December 2024 run while Day 35 comes from September and October 2025, so they are "
-               "different experiments; whether they share a donor is not something the files can "
-               "say."))
+        a(("p", "Two cautions, one of them now settled. Day 28's numbers rest on a dozen "
+               "molecules. And Day 6 is a different donor: the genotypes in the window say so, "
+               "two positions homozygous at Day 6 on thousands of reads and heterozygous in every "
+               "later library, and the lab record confirms that Day 6 is one donor while Day 28 "
+               "and Day 35 are a second. The Day 6 to Day 35 comparison therefore crosses people, "
+               "and the agreement between them is a reproducibility result rather than a time "
+               "course. Everything in this document that compares EM-seq with nanopore is "
+               "unaffected, because all of those libraries come from the Day 35 donor."))
 
     if LM:
         M2 = LM["mapping"]

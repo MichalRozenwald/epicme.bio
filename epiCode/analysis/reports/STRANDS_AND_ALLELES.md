@@ -9,7 +9,7 @@ Michal Rozenwald · UC Berkeley · Streets & Urnov labs · T cells, Day 6, Day 2
 - The two cytosines of a CpG can be read separately, and they mostly agree. Where they disagree, the same CpGs disagree in independent libraries, so the difference is a property of the position rather than noise.
 - In nanopore data of this kind the strand question and the read-orientation question are the same question. A forward read reports the top cytosine and a reverse read the bottom one, with no exceptions in any of these files, so hemimethylation and a strand-specific basecaller bias cannot be told apart from nanopore alone.
 - EM-seq breaks that tie, because it amplifies one converted strand. It agrees slightly better with the nanopore bottom strand than with the top, which argues for a small top-strand overcall by the basecaller rather than for real hemimethylation.
-- **Day 6 is a different donor from Day 28 and Day 35.** Two positions in the window are homozygous in the Day 6 libraries, at a depth of one to three thousand reads, and heterozygous in every later library. Two genotype mismatches at that depth cannot come from one genome. Anything that treats Day 6, Day 28 and Day 35 as one time course is comparing two people.
+- **Day 6 is a different donor from Day 28 and Day 35, and the lab record confirms it.** Two positions in the window are homozygous in the Day 6 libraries, at a depth of one to three thousand reads, and heterozygous in every later library. The genotypes said two genomes before anyone was asked; Michal then confirmed from the notebook that Day 6 is one donor and Day 28 and Day 35 are a second. Anything that treats the three as one time course is comparing two people.
 - Within the later donor the two alleles behave almost alike: the control carries a small allelic difference at a handful of CpGs, and the editor treats both alleles the same, which is the question reviewers ask of an epigenome editor.
 - One of the 137 CpGs, CpG_24, is destroyed by a variant on one allele. Its measured methylation comes from one chromosome only, and its depth is half that of its neighbours in every library of the later donor.
 
@@ -56,7 +56,7 @@ EM-seq settles the direction. It reads one converted strand, the top one, so if 
 
 Five positions in the window carry a second base in these libraries. They were found in the reads rather than taken from a database: a position qualifies if a second base reaches between a quarter and three quarters of calls, at depth, in more than one library.
 
-**The first thing they show is not methylation at all.** At two of the five, the Day 6 libraries are homozygous for the reference base while every Day 28 and Day 35 library is heterozygous. The Day 6 numbers rest on 1,258 to 3,342 reads with the alternative base at 0.1 to 1.0 per cent, so this is not a depth or a noise effect. Two discordant genotypes at that depth mean two genomes.
+**The first thing they show is not methylation at all.** This part was written before the donor assignment was known and is left as it was, because it is a worked example of reading the genotype out of methylation reads. The conclusion it reaches was afterwards confirmed from the lab record. At two of the five, the Day 6 libraries are homozygous for the reference base while every Day 28 and Day 35 library is heterozygous. The Day 6 numbers rest on 1,258 to 3,342 reads with the alternative base at 0.1 to 1.0 per cent, so this is not a depth or a noise effect. Two discordant genotypes at that depth mean two genomes.
 
 @@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/oa2_genotypes.png@@
 
@@ -64,7 +64,9 @@ Five positions in the window carry a second base in these libraries. They were f
 
 > How to read it. Read across each row: a library heterozygous everywhere shows five dark markers near 0.5. The two blue markers in the Day 6 rows are the mismatch. Day 28 agrees with Day 35 at all five positions, on few reads, so the later timepoints are one person and Day 6 is another.
 
-This changes how the timepoints may be used. Day 28 and Day 35 can be read as a course within one donor. Day 6 cannot be put beside them as the same experiment followed over time, and any figure that does so needs a line saying the earlier point is a different donor. It also softens a puzzle from the processing audit: part of the apparent change between Day 6 and Day 35 may be donor, not time.
+This changes how the timepoints may be used, and the change is now settled rather than suspected. Day 28 and Day 35 are one donor and can be read as a course within that person, with the caveat that Day 28 rests on a few dozen reads. Day 6 is a second donor at a single early timepoint. Put beside each other the two donors agree well, which is a result in itself: the gain over control is about 58 points in donor 1 at Day 6 and 61 and 65 points in donor 2 at Day 28 and Day 35. What cannot be said from these data alone is that methylation rose between Day 6 and Day 35, because the comparison crosses donors.
+
+Two consequences for figures. Any time-course panel must name the donor at each point. And the EM-seq comparison is unaffected, since those libraries come from the Day 35 donor, as do both nanopore replicates.
 
 | T2T position | hg38 position | change |
 | --- | --- | --- |

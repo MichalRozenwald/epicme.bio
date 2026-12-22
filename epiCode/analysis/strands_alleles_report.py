@@ -52,11 +52,13 @@ def content():
                "for a small top-strand overcall by the basecaller rather than for real "
                "hemimethylation."))
     if A:
-        a(("task", "<b>Day 6 is a different donor from Day 28 and Day 35.</b> Two positions in the "
-                   "window are homozygous in the Day 6 libraries, at a depth of one to three "
-                   "thousand reads, and heterozygous in every later library. Two genotype "
-                   "mismatches at that depth cannot come from one genome. Anything that treats "
-                   "Day 6, Day 28 and Day 35 as one time course is comparing two people."))
+        a(("task", "<b>Day 6 is a different donor from Day 28 and Day 35, and the lab record "
+                   "confirms it.</b> Two positions in the window are homozygous in the Day 6 "
+                   "libraries, at a depth of one to three thousand reads, and heterozygous in "
+                   "every later library. The genotypes said two genomes before anyone was asked; "
+                   "Michal then confirmed from the notebook that Day 6 is one donor and Day 28 "
+                   "and Day 35 are a second. Anything that treats the three as one time course is "
+                   "comparing two people."))
         a(("task", "Within the later donor the two alleles behave almost alike: the control "
                    "carries a small allelic difference at a handful of CpGs, and the editor "
                    "treats both alleles the same, which is the question reviewers ask of an "
@@ -125,7 +127,11 @@ def content():
                "found in the reads rather than taken from a database: a position qualifies if a "
                "second base reaches between a quarter and three quarters of calls, at depth, in "
                "more than one library."))
-        a(("p", "<b>The first thing they show is not methylation at all.</b> At two of the five, "
+        a(("p", "<b>The first thing they show is not methylation at all.</b> This part was "
+               "written before the donor assignment was known and is left as it was, because it "
+               "is a worked example of reading the genotype out of methylation reads. The "
+               "conclusion it reaches was afterwards confirmed from the lab record. At two of the "
+               "five, "
                "the Day 6 libraries are homozygous for the reference base while every Day 28 and "
                "Day 35 library is heterozygous. The Day 6 numbers rest on 1,258 to 3,342 reads "
                "with the alternative base at 0.1 to 1.0 per cent, so this is not a depth or a "
@@ -138,11 +144,17 @@ def content():
                    "five dark markers near 0.5. The two blue markers in the Day 6 rows are the "
                    "mismatch. Day 28 agrees with Day 35 at all five positions, on few reads, so "
                    "the later timepoints are one person and Day 6 is another."))
-        a(("p", "This changes how the timepoints may be used. Day 28 and Day 35 can be read as a "
-               "course within one donor. Day 6 cannot be put beside them as the same experiment "
-               "followed over time, and any figure that does so needs a line saying the earlier "
-               "point is a different donor. It also softens a puzzle from the processing audit: "
-               "part of the apparent change between Day 6 and Day 35 may be donor, not time."))
+        a(("p", "This changes how the timepoints may be used, and the change is now settled rather "
+               "than suspected. Day 28 and Day 35 are one donor and can be read as a course "
+               "within that person, with the caveat that Day 28 rests on a few dozen reads. Day 6 "
+               "is a second donor at a single early timepoint. Put beside each other the two "
+               "donors agree well, which is a result in itself: the gain over control is about 58 "
+               "points in donor 1 at Day 6 and 61 and 65 points in donor 2 at Day 28 and Day 35. "
+               "What cannot be said from these data alone is that methylation rose between Day 6 "
+               "and Day 35, because the comparison crosses donors."))
+        a(("p", "Two consequences for figures. Any time-course panel must name the donor at each "
+               "point. And the EM-seq comparison is unaffected, since those libraries come from "
+               "the Day 35 donor, as do both nanopore replicates."))
         a(("table", "<b>Table 3.</b> The variants used for phasing.",
            ["T2T position", "hg38 position", "change"],
            [[f"chr1:{v['t2t']:,}", f"chr1:{v['hg38']:,}", f"{v['ref']} to {v['alt']}"]

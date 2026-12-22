@@ -143,10 +143,11 @@ def fig_days():
         if np.isfinite(v):
             ax.text(xi, v + 1.5, f"{v:.0f}", ha="center", fontsize=7.0, color=INK)
     ax.set_xticks(x)
-    ax.set_xticklabels([k.replace("day", "Day ") for k in days])
+    ax.set_xticklabels([f"{k.replace('day', 'Day ')}\n{d[k].get('donor', '')}" for k in days],
+                       fontsize=7.4)
     ax.set_ylim(0, 100)
     ax.set_ylabel("% CpG methylation, every read at 0.7")
-    ax.set_title("A   One statistic, three timepoints", fontsize=8.8)
+    ax.set_title("A   One statistic, three timepoints, two donors", fontsize=8.8)
     ax.legend(fontsize=7.4, loc="upper left")
 
     reads = [[d[k].get(c, {}).get("n_reads", 0) for k in days] for c in ("control", "CRISPRoff")]
@@ -156,7 +157,8 @@ def fig_days():
         ax2.text(xi, v * 1.15 + 1, f"{v}", ha="center", fontsize=6.6, color=INK)
     ax2.set_yscale("log")
     ax2.set_xticks(x)
-    ax2.set_xticklabels([k.replace("day", "Day ") for k in days])
+    ax2.set_xticklabels([f"{k.replace('day', 'Day ')}\n{d[k].get('donor', '')}" for k in days],
+                        fontsize=7.4)
     ax2.set_ylabel("reads over the window")
     ax2.set_title("B   How much data each day has", fontsize=8.8)
     fig.tight_layout()
