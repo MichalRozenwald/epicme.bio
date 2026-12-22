@@ -1,0 +1,199 @@
+{
+ "design": {
+  "replicate_1": "20250908_nCATs_T_CRoff_Day_35, two libraries, MinION R9",
+  "replicate_2b": "20251028_D35_repl2B_CRoff_Tcel_1368ngDNA, two libraries, 1368 ng input",
+  "same_donor_same_day": "one donor, Day 35 after electroporation, parallel cultures",
+  "caveat": "the 2B label is read from the run folder name"
+ },
+ "reads": {
+  "rep1": {
+   "n_reads": 512,
+   "median_length_bp": 6762.0,
+   "median_fraction_of_roi_covered": 0.9786923076923078,
+   "pct_reads_covering_over_90pct_of_roi": 85.546875,
+   "median_mismatch_rate": 0.013256787450874752,
+   "median_insert_rate": 0.018961141810454097,
+   "median_mapq": 60.0,
+   "median_avg_base_quality": 21.716901953344475
+  },
+  "rep2": {
+   "n_reads": 448,
+   "median_length_bp": 6759.0,
+   "median_fraction_of_roi_covered": 0.9746153846153847,
+   "pct_reads_covering_over_90pct_of_roi": 71.65178571428571,
+   "median_mismatch_rate": 0.012606333231326785,
+   "median_insert_rate": 0.01969722803240489,
+   "median_mapq": 60.0,
+   "median_avg_base_quality": 22.107857128748385
+  }
+ },
+ "per_cpg": {
+  "0.7": {
+   "n": 91,
+   "pearson_r": 0.9852862397464405,
+   "spearman_rho": 0.972101338203828,
+   "mean_diff_pp": -1.7860063638518213,
+   "median_abs_diff_pp": 2.0858343337334873,
+   "loa_pp": [
+    -8.681576062608537,
+    5.109563334904895
+   ],
+   "n_cpgs_over_10pp": 0,
+   "rep1_mean_pct": 72.0372274804655,
+   "rep2_mean_pct": 70.25122111661369
+  },
+  "0.995": {
+   "n": 91,
+   "pearson_r": 0.9799883396761299,
+   "spearman_rho": 0.9685973315572659,
+   "mean_diff_pp": -3.7614254327360737,
+   "median_abs_diff_pp": 2.8604118993135046,
+   "loa_pp": [
+    -12.974117609005797,
+    5.451266743533649
+   ],
+   "n_cpgs_over_10pp": 6,
+   "rep1_mean_pct": 77.82167483428547,
+   "rep2_mean_pct": 74.06024940154938
+  },
+  "unfiltered": {
+   "n": 91,
+   "pearson_r": 0.9855463117827634,
+   "spearman_rho": 0.9704889313584966,
+   "mean_diff_pp": -1.5872862999541775,
+   "median_abs_diff_pp": 2.325105866522435,
+   "loa_pp": [
+    -8.112047205386562,
+    4.937474605478207
+   ],
+   "n_cpgs_over_10pp": 0,
+   "rep1_mean_pct": 70.90136965283499,
+   "rep2_mean_pct": 69.3140833528808
+  },
+  "array 0.7": {
+   "n": 91,
+   "pearson_r": 0.9766472198488522,
+   "spearman_rho": 0.9746594982388018,
+   "mean_diff_pp": -5.889529276282748,
+   "median_abs_diff_pp": 6.376611994491043,
+   "loa_pp": [
+    -14.329977449309062,
+    2.5509188967435668
+   ],
+   "n_cpgs_over_10pp": 14,
+   "rep1_mean_pct": 55.64956515876762,
+   "rep2_mean_pct": 49.76003588248487
+  },
+  "array 0.995": {
+   "n": 91,
+   "pearson_r": 0.9754706505050237,
+   "spearman_rho": 0.9736694343306402,
+   "mean_diff_pp": -2.1630436344305397,
+   "median_abs_diff_pp": 2.8110228301317512,
+   "loa_pp": [
+    -9.503309383839639,
+    5.17722211497856
+   ],
+   "n_cpgs_over_10pp": 1,
+   "rep1_mean_pct": 31.2478932110834,
+   "rep2_mean_pct": 29.084849576652857
+  }
+ },
+ "per_cpg_by_strand": {
+  "top": {
+   "n": 91,
+   "pearson_r": 0.9790872511538259,
+   "spearman_rho": 0.9740600500959126,
+   "mean_diff_pp": -1.818855353385796,
+   "median_abs_diff_pp": 2.6168418141592866,
+   "loa_pp": [
+    -10.004351817359522,
+    6.3666411105879295
+   ],
+   "n_cpgs_over_10pp": 6,
+   "rep1_mean_pct": 72.4624180525645,
+   "rep2_mean_pct": 70.64356269917872
+  },
+  "bottom": {
+   "n": 91,
+   "pearson_r": 0.9670483350292164,
+   "spearman_rho": 0.9555813916753313,
+   "mean_diff_pp": -2.115623603826249,
+   "median_abs_diff_pp": 3.8131284600610087,
+   "loa_pp": [
+    -12.888876528417658,
+    8.65762932076516
+   ],
+   "n_cpgs_over_10pp": 10,
+   "rep1_mean_pct": 71.31581861747574,
+   "rep2_mean_pct": 69.20019501364949
+  }
+ },
+ "fisher_rep1_vs_rep2": {
+  "threshold": 0.7,
+  "n_cpgs": 91,
+  "n_significant_q05": 0,
+  "significant_cpgs": [],
+  "note": "Fisher exact on the pileup counts, Benjamini-Hochberg over the 91 CpGs"
+ },
+ "structure": {
+  "difference_vs_position_r": 0.06272986194744455,
+  "difference_vs_methylation_level_r": 0.027073812732894692,
+  "difference_vs_rep2_depth_r": -0.07859889628533048,
+  "footprint_cpgs": [
+   74,
+   75,
+   76,
+   77
+  ],
+  "footprint_diff_pp": [
+   -2.0,
+   4.4,
+   -1.0,
+   -9.8
+  ],
+  "by_region": {
+   "Promoter": {
+    "n_cpgs": 90,
+    "mean_diff_pp": -1.8259900929895467,
+    "rep1_mean_pct": 71.85868859833461,
+    "rep2_mean_pct": 70.03269850534505
+   },
+   "Upstream Flank": {
+    "n_cpgs": 1,
+    "mean_diff_pp": 1.8125292585435062,
+    "rep1_mean_pct": 88.10572687224669,
+    "rep2_mean_pct": 89.9182561307902
+   }
+  }
+ },
+ "floor_loss": {
+  "rep1_array_over_pileup": 0.7725112015708577,
+  "rep2_array_over_pileup": 0.7083156006624507,
+  "reads_spanning_over_90pct_of_roi": {
+   "rep1": 85.546875,
+   "rep2": 71.65178571428571
+  },
+  "reading": "the floor convention counts an uncalled slot as unmethylated, so a library whose reads cover the window less completely loses more; replicate 2B keeps a smaller share of its pileup value, and fewer of its reads span the window"
+ },
+ "molecules": {
+  "rep1": {
+   "n": 326,
+   "mean_pct": 55.64956515876762,
+   "median_pct": 58.24175824175824,
+   "pct_over_50": 75.4601226993865,
+   "pct_over_90": 0.0,
+   "pct_under_10": 3.6809815950920246
+  },
+  "rep2": {
+   "n": 245,
+   "mean_pct": 49.760035882484864,
+   "median_pct": 57.142857142857146,
+   "pct_over_50": 69.79591836734694,
+   "pct_over_90": 0.0,
+   "pct_under_10": 12.244897959183673
+  },
+  "ks_statistic": 0.11309628145736822,
+  "ks_p": 0.050552794270026506
+ }
+}
