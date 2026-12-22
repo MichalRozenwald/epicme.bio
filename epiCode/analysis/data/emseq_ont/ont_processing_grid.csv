@@ -1,0 +1,64 @@
+sample,day,condition,read_set,threshold,n_reads,counted_pct,floor_pct,median_depth
+d6_control,6,control,all reads,none,3110,11.88,9.56,2563
+d6_control,6,control,quality filtered,none,2599,11.62,9.78,2242
+d6_control,6,control,"filtered, NoFullyUnmeth",none,2597,11.62,9.78,2240
+d6_control,6,control,all reads,0.7,3110,9.09,6.71,2341
+d6_control,6,control,quality filtered,0.7,2599,8.86,6.85,2047
+d6_control,6,control,"filtered, NoFullyUnmeth",0.7,2583,8.91,6.89,2033
+d6_control,6,control,all reads,0.995,3110,6.05,1.97,979
+d6_control,6,control,quality filtered,0.995,2599,5.84,2.01,860
+d6_control,6,control,"filtered, NoFullyUnmeth",0.995,1895,7.8,2.76,647
+d6_croff,6,CRISPRoff,all reads,none,8789,65.6,43.34,5860
+d6_croff,6,CRISPRoff,quality filtered,none,5855,65.06,48.98,4469
+d6_croff,6,CRISPRoff,"filtered, NoFullyUnmeth",none,5855,65.06,48.98,4469
+d6_croff,6,CRISPRoff,all reads,0.7,8789,66.95,39.41,5248
+d6_croff,6,CRISPRoff,quality filtered,0.7,5855,66.23,44.95,4039
+d6_croff,6,CRISPRoff,"filtered, NoFullyUnmeth",0.7,5855,66.23,44.95,4039
+d6_croff,6,CRISPRoff,all reads,0.995,8789,73.54,17.78,2062
+d6_croff,6,CRISPRoff,quality filtered,0.995,5855,72.79,21.59,1666
+d6_croff,6,CRISPRoff,"filtered, NoFullyUnmeth",0.995,5831,72.93,21.68,1662
+d28_control,28,control,all reads,none,46,13.58,10.68,37
+d28_control,28,control,quality filtered,none,35,12.99,11.33,31
+d28_control,28,control,"filtered, NoFullyUnmeth",none,35,12.99,11.33,31
+d28_control,28,control,all reads,0.7,46,9.48,6.59,32
+d28_control,28,control,quality filtered,0.7,35,8.96,6.94,28
+d28_control,28,control,"filtered, NoFullyUnmeth",0.7,35,8.96,6.94,28
+d28_control,28,control,all reads,0.995,46,3.35,0.91,12
+d28_control,28,control,quality filtered,0.995,35,3.45,1.07,10
+d28_control,28,control,"filtered, NoFullyUnmeth",0.995,22,4.68,1.7,8
+d28_croff,28,CRISPRoff,all reads,none,25,68.74,53.93,20
+d28_croff,28,CRISPRoff,quality filtered,none,19,69.81,58.3,16
+d28_croff,28,CRISPRoff,"filtered, NoFullyUnmeth",none,19,69.81,58.3,16
+d28_croff,28,CRISPRoff,all reads,0.7,25,70.2,48.88,18
+d28_croff,28,CRISPRoff,quality filtered,0.7,19,71.08,53.44,15
+d28_croff,28,CRISPRoff,"filtered, NoFullyUnmeth",0.7,19,71.08,53.44,15
+d28_croff,28,CRISPRoff,all reads,0.995,25,75.73,21.8,7
+d28_croff,28,CRISPRoff,quality filtered,0.995,19,76.26,24.52,6
+d28_croff,28,CRISPRoff,"filtered, NoFullyUnmeth",0.995,19,76.26,24.52,6
+d35_control,35,control,all reads,none,277,9.17,7.89,246
+d35_control,35,control,quality filtered,none,221,7.68,6.96,207
+d35_control,35,control,"filtered, NoFullyUnmeth",none,218,7.79,7.06,204
+d35_control,35,control,all reads,0.7,277,7.55,6.18,233
+d35_control,35,control,quality filtered,0.7,221,6.33,5.5,198
+d35_control,35,control,"filtered, NoFullyUnmeth",0.7,215,6.5,5.65,193
+d35_control,35,control,all reads,0.995,277,5.73,2.59,128
+d35_control,35,control,quality filtered,0.995,221,5.12,2.57,111
+d35_control,35,control,"filtered, NoFullyUnmeth",0.995,170,6.62,3.34,87
+d35_croff_rep1,35,CRISPRoff,all reads,none,492,71.1,58.9,421
+d35_croff_rep1,35,CRISPRoff,quality filtered,none,366,70.22,61.6,334
+d35_croff_rep1,35,CRISPRoff,"filtered, NoFullyUnmeth",none,366,70.22,61.6,334
+d35_croff_rep1,35,CRISPRoff,all reads,0.7,492,72.49,55.68,392
+d35_croff_rep1,35,CRISPRoff,quality filtered,0.7,366,71.48,58.54,309
+d35_croff_rep1,35,CRISPRoff,"filtered, NoFullyUnmeth",0.7,366,71.48,58.54,309
+d35_croff_rep1,35,CRISPRoff,all reads,0.995,492,81.7,31.42,186
+d35_croff_rep1,35,CRISPRoff,quality filtered,0.995,366,80.52,34.44,155
+d35_croff_rep1,35,CRISPRoff,"filtered, NoFullyUnmeth",0.995,366,80.52,34.44,155
+d35_croff_rep2b,35,CRISPRoff (replicate 2B),all reads,none,393,69.39,57.25,333
+d35_croff_rep2b,35,CRISPRoff (replicate 2B),quality filtered,none,278,68.83,60.79,251
+d35_croff_rep2b,35,CRISPRoff (replicate 2B),"filtered, NoFullyUnmeth",none,278,68.83,60.79,251
+d35_croff_rep2b,35,CRISPRoff (replicate 2B),all reads,0.7,393,70.53,54.1,309
+d35_croff_rep2b,35,CRISPRoff (replicate 2B),quality filtered,0.7,278,69.87,57.6,236
+d35_croff_rep2b,35,CRISPRoff (replicate 2B),"filtered, NoFullyUnmeth",0.7,278,69.87,57.6,236
+d35_croff_rep2b,35,CRISPRoff (replicate 2B),all reads,0.995,393,77.56,31.33,155
+d35_croff_rep2b,35,CRISPRoff (replicate 2B),quality filtered,0.995,278,76.88,34.34,121
+d35_croff_rep2b,35,CRISPRoff (replicate 2B),"filtered, NoFullyUnmeth",0.995,275,77.55,34.72,120
