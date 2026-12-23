@@ -96,11 +96,21 @@
     font-size:13px; color:var(--ink-dim); margin-bottom:5px;
   }
   .slider-head b{
-    font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600; color:var(--orange);
+    font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600; color:var(--ink);
   }
-  .slider-head b.b2{ color:var(--blue); }
-  input[type=range]{ width:100%; accent-color:var(--orange); cursor:pointer; }
-  input[type=range].second{ accent-color:var(--blue); }
+  .slider-head b.b2{ color:var(--ink); }
+  input[type=range]{ width:100%; accent-color:var(--ink-dim); cursor:pointer; }
+  input[type=range].second{ accent-color:var(--ink-dim); }
+
+  /* One rule holds this page together: COLOUR says which sample, LINE STYLE says
+     which threshold. So nothing that selects a threshold — slider, chip, tag — is
+     allowed to borrow the blue or the orange that belong to the samples. */
+  .rule{
+    display:inline-block; width:16px; height:0; vertical-align:3px; margin-right:6px;
+    border-top:2.5px solid currentColor;
+  }
+  .rule.dash{ border-top-style:dashed; }
+  .encode-hint{ font-size:12px; color:var(--ink-faint); margin:0 0 10px; line-height:1.5; }
 
   .chip-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
   .chip{
@@ -108,16 +118,18 @@
     border-radius:999px; padding:5px 11px; font-size:12.2px; font-weight:600; cursor:pointer;
     font-family:'Space Grotesk',sans-serif; transition:all .15s ease;
   }
-  .chip:hover{ border-color:var(--blue); color:var(--ink); }
+  .chip:hover{ border-color:var(--ink-faint); color:var(--ink); }
   .chip.on{ background:var(--blue); border-color:var(--blue); color:#06182A; }
   .chip.on.warm{ background:var(--orange); border-color:var(--orange); color:#1E1402; }
+  /* threshold chips: neutral, because a threshold is not a sample */
+  .chip.neutral.on{ background:var(--ink-dim); border-color:var(--ink-dim); color:var(--bg); }
 
   .seg{ display:inline-flex; border:1.5px solid var(--line); border-radius:999px; overflow:hidden; }
   .seg button{
     border:none; background:var(--surface-2); color:var(--ink-dim); cursor:pointer;
     font-family:'Space Grotesk',sans-serif; font-size:12.4px; font-weight:600; padding:7px 13px;
   }
-  .seg button.on{ background:var(--blue); color:#06182A; }
+  .seg button.on{ background:var(--ink-dim); color:var(--bg); }
   .ctrl-label{ font-size:12.4px; color:var(--ink-faint); margin:12px 0 5px; }
 
   .switch{
@@ -125,8 +137,8 @@
     background:var(--surface-2); border:1px solid var(--line); border-radius:10px;
     padding:9px 12px; margin-top:12px; cursor:pointer;
   }
-  .switch input{ width:16px; height:16px; accent-color:var(--blue); cursor:pointer; }
-  .switch.on{ border-color:var(--blue); }
+  .switch input{ width:16px; height:16px; accent-color:var(--ink-dim); cursor:pointer; }
+  .switch.on{ border-color:var(--ink-faint); }
   #thrB-box.hidden{ display:none; }
 
   /* ---------- results column ---------- */
@@ -143,8 +155,10 @@
     font-family:'IBM Plex Mono',monospace; font-size:11.6px; padding:2px 8px;
     border-radius:999px; margin-left:8px; vertical-align:1px;
   }
-  .tag-a{ background:var(--orange-dim); color:var(--orange); }
-  .tag-b{ background:var(--blue-dim); color:var(--blue); }
+  .tag-a, .tag-b{
+    background:var(--surface-2); border:1px solid var(--line); color:var(--ink-dim);
+  }
+  .tag-thr .rule{ width:13px; margin-right:5px; vertical-align:3px; border-top-width:2px; }
   .setline{
     font-family:'IBM Plex Mono',monospace; font-size:11.4px; color:var(--ink-faint); margin:0 0 7px;
   }
@@ -168,7 +182,17 @@
     font-family:'IBM Plex Mono',monospace; font-size:21px; font-weight:600; color:var(--ink);
     margin-top:4px; line-height:1.1;
   }
-  .stat .v2{ font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--blue); margin-top:3px; }
+  /* When two thresholds are compared, each number sits under the pen that drew
+     it, so the tile reads the same way as the chart. */
+  .stat .v2{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-dim);
+    margin-top:2px; white-space:nowrap;
+  }
+  .stat .vtag{
+    display:block; font-family:'IBM Plex Mono',monospace; font-size:13px;
+    color:var(--ink-faint); margin-top:3px; white-space:nowrap;
+  }
+  .stat .v2 .rule, .stat .vtag .rule{ width:13px; margin-right:5px; border-top-width:2px; vertical-align:3px; }
   .stat .s{ font-size:11.2px; color:var(--ink-faint); margin-top:3px; line-height:1.35; }
   .stat.nt .v{ color:var(--blue); }
   .stat.coff .v{ color:var(--orange); }
@@ -315,14 +339,15 @@
         </div>
 
         <h3 data-i18n="ctrl-call-h">Порог вызова 5mC</h3>
+        <p class="encode-hint" data-i18n="encode-hint">Цвет на графиках всегда означает образец: синий — контроль, оранжевый — CRISPRoff. Порог показан типом линии, а не цветом: сплошная — A, пунктир — B.</p>
         <div class="slider-head">
-          <span data-i18n="thrA-label">Порог A</span><b id="thrA-val">0.70</b>
+          <span><i class="rule"></i><span data-i18n="thrA-label">Порог A</span></span><b id="thrA-val">0.70</b>
         </div>
         <input type="range" id="thrA" min="0.50" max="0.999" step="0.005" value="0.70">
         <div class="chip-row">
-          <button class="chip warm" data-thra="0.5" data-i18n="thr-none">без порога</button>
-          <button class="chip warm on" data-thra="0.7">0.7</button>
-          <button class="chip warm" data-thra="0.995">0.995</button>
+          <button class="chip neutral" data-thra="0.5" data-i18n="thr-none">без порога</button>
+          <button class="chip neutral on" data-thra="0.7">0.7</button>
+          <button class="chip neutral" data-thra="0.995">0.995</button>
         </div>
 
         <label class="switch" id="cmp-switch">
@@ -332,13 +357,13 @@
 
         <div id="thrB-box" class="hidden">
           <div class="slider-head" style="margin-top:10px">
-            <span data-i18n="thrB-label">Порог B</span><b class="b2" id="thrB-val">0.995</b>
+            <span><i class="rule dash"></i><span data-i18n="thrB-label">Порог B</span></span><b class="b2" id="thrB-val">0.995</b>
           </div>
           <input type="range" class="second" id="thrB" min="0.50" max="0.999" step="0.005" value="0.995">
           <div class="chip-row">
-            <button class="chip" data-thrb="0.5" data-i18n="thr-none2">без порога</button>
-            <button class="chip" data-thrb="0.7">0.7</button>
-            <button class="chip on" data-thrb="0.995">0.995</button>
+            <button class="chip neutral" data-thrb="0.5" data-i18n="thr-none2">без порога</button>
+            <button class="chip neutral" data-thrb="0.7">0.7</button>
+            <button class="chip neutral on" data-thrb="0.995">0.995</button>
           </div>
         </div>
 
@@ -375,7 +400,7 @@
 
         <section>
           <h3 data-i18n="h2-freq">Профиль по каждому CpG</h3>
-          <p data-i18n="freq-lede">Доля метилирования в каждой позиции. Бледно-синяя полоса — участок, который покрывает ампликон EM-seq (CpG_20–CpG_110). Оранжевая полоска у нуля — четыре CpG под протоспейсером и PAM, те самые, которые редактор заслоняет собой. При включённом сравнении оба порога лежат на одном графике: сплошная линия — порог A, пунктир — порог B, закрашенная полоса между ними и есть цена порога. EM-seq от порога не зависит и рисуется один раз, точками.</p>
+          <p data-i18n="freq-lede">Доля метилирования в каждой позиции. Бледно-синяя полоса — участок, который покрывает ампликон EM-seq (CpG_20–CpG_110). Оранжевая полоска у нуля — четыре CpG под протоспейсером и PAM, те самые, которые редактор заслоняет собой. Цвет линии всегда означает образец, а не порог. При включённом сравнении оба порога лежат на одном графике одним и тем же цветом: сплошная линия — порог A, пунктир — порог B, закрашенная полоса между ними и есть цена порога. EM-seq от порога не зависит и рисуется один раз, точками.</p>
           <div id="freq-wrap"></div>
         </section>
 
@@ -389,7 +414,7 @@
 
         <section>
           <h3 data-i18n="h2-mol">Отдельные молекулы</h3>
-          <p data-i18n="mol-lede">Каждая строка — одна молекула ДНК, прочитанная целиком, каждый столбец — один CpG. Оранжевый — уверенно метилирован, синий — уверенно не метилирован, серый — вызов есть, но он не прошёл порог, пусто — вызова нет.</p>
+          <p data-i18n="mol-lede">Каждая строка — одна молекула ДНК, прочитанная целиком, каждый столбец — один CpG. Оранжевый — уверенно метилирован, синий — уверенно не метилирован, серый — вызов есть, но он не прошёл порог, пусто — вызова нет. Здесь цвет означает состояние вызова, а не образец, и с линиями выше это не спорит: контроль почти весь синий, CRISPRoff почти весь оранжевый.</p>
           <div class="mol-grid" id="mols"></div>
           <div class="legend" style="margin-top:10px">
             <span><i class="sq" style="background:#E69F00"></i><span data-i18n="leg-meth">метилирован</span></span>
@@ -656,7 +681,9 @@ function renderStats(packs){
   document.getElementById('stats').innerHTML = cards.map(c =>
     '<div class="stat ' + c.cls + '"><div class="k">' + c.k + '</div>' +
     '<div class="v">' + c.v + '</div>' +
-    (c.b ? '<div class="v2">' + thrText(S.thrB) + ': ' + c.b + '</div>' : '') +
+    (c.b ? '<span class="vtag"><i class="rule"></i>' + thrText(S.thrA) + '</span>' +
+           '<div class="v2"><i class="rule dash"></i>' + thrText(S.thrB) + ': ' +
+           c.b.replace(pp, '') + '</div>' : '') +
     '<div class="s">' + c.s + '</div></div>').join('');
 
   const head = ['<th>' + (en ? 'Sample' : 'Образец') + '</th>'];
@@ -790,9 +817,10 @@ function drawFreq(svgId, readId, legId, packs){
   const svg = document.getElementById(svgId);
   svg.innerHTML = g;
   const en = lang0();
+  const penStyle = d => !d ? 'solid' : (d === '1.5 3' ? 'dotted' : 'dashed');
   document.getElementById(legId).innerHTML = lines.map(s =>
     '<span><i style="border-top-color:' + s.col + ';border-top-style:' +
-    (s.dash ? 'dashed' : 'solid') + ';opacity:' + s.op + '"></i>' + s.name + '</span>').join('') +
+    penStyle(s.dash) + ';opacity:' + s.op + '"></i>' + s.name + '</span>').join('') +
     '<span><i class="sq" style="background:#56B4E9;opacity:.35"></i>' +
     (en ? 'EM-seq amplicon' : 'ампликон EM-seq') + '</span>' +
     '<span><i class="sq" style="background:#E69F00;opacity:.5"></i>' +
@@ -819,9 +847,9 @@ function renderFreq(packs){
   document.getElementById('freq-wrap').innerHTML =
     '<div class="chart-panel">' +
       '<h4>' + (en ? 'Methylation by position, 137 CpGs' : 'Метилирование по позициям, 137 CpG') +
-        (cmp ? '<span class="tag-thr tag-a">' + thrText(packs[0].thr) +
+        (cmp ? '<span class="tag-thr tag-a"><i class="rule"></i>' + thrText(packs[0].thr) +
                (en ? ' solid' : ' сплошная') + '</span>' +
-               '<span class="tag-thr tag-b">' + thrText(packs[1].thr) +
+               '<span class="tag-thr tag-b"><i class="rule dash"></i>' + thrText(packs[1].thr) +
                (en ? ' dashed' : ' пунктир') + '</span>' : '') +
       '</h4>' +
       '<div class="setline">' + settingsLine(cmp ? null : packs[0].thr) + '</div>' +
@@ -849,6 +877,7 @@ function renderMols(packs){
   document.getElementById('mols').innerHTML = cells.map(c =>
     '<div class="mol"><h4>' + label(c.k) +
       (S.compare ? ' <span class="tag-thr ' + (c.i ? 'tag-b' : 'tag-a') + '">' +
+                   '<i class="rule' + (c.i ? ' dash' : '') + '"></i>' +
                    thrText(c.thr) + '</span>' : '') + '</h4>' +
     '<div class="meta" id="meta-' + c.k + '-' + c.i + '"></div>' +
     '<canvas id="cv-' + c.k + '-' + c.i + '"></canvas>' +
@@ -935,8 +964,11 @@ function setThrB(v){
 
 function renderFunnelPicker(){
   const host = document.getElementById('funnel-pick');
+  // These chips name a sample, so each one wears that sample's own colour:
+  // control blue, CRISPRoff orange, exactly as on the charts.
   host.innerHTML = SAMPLE_KEYS.map(k =>
-    '<button class="chip' + (k === S.funnel ? ' on' : '') + '" data-funnel="' + k + '">' +
+    '<button class="chip' + (k === 'control' ? '' : ' warm') +
+    (k === S.funnel ? ' on' : '') + '" data-funnel="' + k + '">' +
     SHORTLBL[k][lang0()] + '</button>').join('');
   host.querySelectorAll('[data-funnel]').forEach(b =>
     b.addEventListener('click', () => {
@@ -1060,6 +1092,7 @@ const I18N = {
     'preset-all': 'Clear all', 'preset-pipeline': 'Our pipeline',
     'ctrl-call-h': '5mC call threshold',
     'thrA-label': 'Threshold A', 'thrB-label': 'Threshold B',
+    'encode-hint': 'Colour always names the sample on every chart: blue control, orange CRISPRoff. The threshold is shown by line style, never by colour: solid is A, dashed is B.',
     'thr-none': 'no threshold', 'thr-none2': 'no threshold',
     'cmp-label': 'Compare with a second threshold',
     'ctrl-sum-h': 'Summary',
@@ -1071,10 +1104,10 @@ const I18N = {
     's-emnt': 'EM-seq control', 's-emcoff': 'EM-seq CRISPRoff', 's-emzfp': 'EM-seq ZFPoff',
     'mol-sort': 'Molecule order', 'sort-meth': 'by methylation', 'sort-pos': 'by coordinate',
     'h2-freq': 'The per-CpG profile',
-    'freq-lede': 'Methylation at each position. The pale band is the stretch the EM-seq amplicon covers (CpG_20 to CpG_110). The orange sliver near zero marks the four CpGs under the protospacer and PAM, the ones the editor shields with its own body. With compare on, both thresholds share one chart: solid is threshold A, dashed is threshold B, and the shaded ribbon between them is what the threshold costs. EM-seq does not depend on the threshold and is drawn once, dotted.',
+    'freq-lede': 'Methylation at each position. The pale band is the stretch the EM-seq amplicon covers (CpG_20 to CpG_110). The orange sliver near zero marks the four CpGs under the protospacer and PAM, the ones the editor shields with its own body. Colour always means the sample, never the threshold. With compare on, both thresholds share one chart in the same colour: solid is threshold A, dashed is threshold B, and the shaded ribbon between them is what the threshold costs. EM-seq does not depend on the threshold and is drawn once, dotted.',
     'h2-numbers': 'What comes out, right now',
     'h2-mol': 'Single molecules',
-    'mol-lede': 'Each row is one DNA molecule read end to end, each column one CpG. Orange is confidently methylated, blue confidently unmethylated, grey a call that did not clear the threshold, blank no call at all.',
+    'mol-lede': 'Each row is one DNA molecule read end to end, each column one CpG. Orange is confidently methylated, blue confidently unmethylated, grey a call that did not clear the threshold, blank no call at all. Here colour names the call rather than the sample, which does not fight the lines above: the control is almost all blue, CRISPRoff almost all orange.',
     'leg-meth': 'methylated', 'leg-unmeth': 'unmethylated',
     'leg-drop': 'call below threshold', 'leg-none': 'no call',
     'h2-pipeline': 'The pipeline: how many reads reach the number',
