@@ -16,7 +16,7 @@ Gralak and colleagues published something that can be measured against instead. 
 
 **The strongest single contribution falls where our own data said it would.** Broken down CpG by CpG, the largest predicted effect is at CpG #78, +58 bp from the transcription start site, where methylation runs from 7.6% in CD55-LOW to 78.7% in CD55-HIGH. That is also the largest measured difference of all 137 CpGs, and it lies inside the #78&#8211;83 cluster our K562 page independently identified as the peak. The two maxima coincide although they were computed from different sources: the positions and the fractions come from our nanopore reads, the energies from someone else's published matrix.
 
-**Two honest negatives.** None of the 48 factors with a meSMiLE-seq model has an ENCODE peak over this window, so the assay cannot speak to CTCF or NRF1 at all. And only 1 of 43 motifs has a site here that beats a dinucleotide-preserving shuffle, which is about what that many tests yield by chance. These are shifts at ordinary sites, not the discovery of a strong binding site.
+**One factor lines up on every count.** Checked against the full K562 binding catalogue, seven of the 48 panel factors really do have a peak in this window, and **ZNF395** is measured methylation-averse, second of 43 by predicted loss, sited at +167 bp inside the significant cluster, and ChIP-ed there in two catalogues. That is the one to test at the bench. **One honest negative:** CTCF and NRF1 are not in the panel at all, so the assay cannot speak to them. And only 1 of 43 motifs has a site here that beats a dinucleotide-preserving shuffle, which is about what that many tests yield by chance. These are shifts at ordinary sites, not the discovery of a strong binding site.
 
 ## What the assay measures, and what we did with it
 
@@ -66,19 +66,25 @@ The largest contribution belongs to ZNF831 at CpG #78, where a ddG of -1.73 meet
 
 > How to read Figure 4: each mark is again one CpG inside one factor's best site. The horizontal axis is ours &#8212; how much that CpG's methylation changes between the sorted fractions. The vertical axis is theirs &#8212; the energy change from methylating it, below zero (blue circles) for weaker binding and above (orange triangles) for stronger. A contribution is the product of the two, so the grey curves join points of equal predicted effect and the labelled marks in the far corners are the ones that matter. A point can be extreme on one axis and irrelevant: a large energy at a CpG that does not change, or a large change at a CpG the protein does not care about, both sit near a low curve.
 
-## The overlap with what ENCODE already shows here
+## Which of these factors actually binds here
 
-The last question is whether any of this touches the factors our existing hypothesis names. It does not, and the reason is structural rather than accidental: the paper's panel was deliberately assembled from poorly characterised transcription factors, while ENCODE profiles mostly well-studied ones.
+A prediction from a matrix means something only for a factor that binds this stretch in these cells at all. The K562 binding catalogue assembled in the cd55-multiomics project &#8212; 770 ENCODE ChIP-seq experiments, ChIP-Atlas K-562 and ReMap 2022, 388 factors with a peak in this window &#8212; puts 7 of the 48 panel factors here.
 
-|  | How many | Who |
-| --- | --- | --- |
-| ENCODE peak confirmed in K562 over this window | 11 | POLR2A, POLR2AphosphoS5, POLR2G, CTCF, NRF1, EP300, ATF1, NR2C2, MAZ, GATA1, NFE2 |
-| Factors with a meSMiLE-seq binding model | 48 | 48 mostly uncharacterised factors, including the controls MBD1, CXXC4, POU5F1, RFX5 |
-| In both sets | 0 | &#8212; |
+| Factor | meSMiLE-seq class | Catalogues | Peaks | Our prediction, LOW to HIGH |
+| --- | --- | --- | --- | --- |
+| POU5F1 | methyl plus | ENCODE, ReMap | 2 | -0.003 |
+| PRDM10 | little effect | ENCODE, ReMap, ChIP-Atlas | 7 | -0.012 |
+| RFX5 | methyl plus | ENCODE, ReMap | 3 | +0.085 |
+| ZNF133 | weak methyl plus | ENCODE | 1 | +0.035 |
+| ZNF18 | weak methyl plus | ReMap | 2 | +0.054 |
+| ZNF263 | little effect | ReMap, ChIP-Atlas | 2 | -0.047 |
+| ZNF395 | methyl minus | ENCODE, ChIP-Atlas | 5 | -0.340 |
 
-*Table 1. The two sets of factors at the CD55 promoter window.*
+*Table 1. Panel factors with a real ChIP-seq peak in the CD55 window.*
 
-> How to read Table 1: the row that matters is the last one. Because it is zero, meSMiLE-seq can neither support nor contradict the CTCF and NRF1 hypothesis &#8212; there are no measurements for those two factors. What the assay contributes instead is a separate list of candidates whose methylation sensitivity is measured rather than assumed, and which nobody has yet tested at this locus by ChIP.
+> How to read Table 1: this is the intersection of two sets that were built for different reasons &#8212; the factors whose methylation sensitivity meSMiLE-seq measured, and the factors with a genuine K562 peak over our window. ZNF395 is the row that matters: measured methylation-averse, the second-largest predicted loss of the 43, its best site at +167 bp inside the significant cluster, and three ENCODE peaks there plus ChIP-Atlas confirmation. RFX5 is the mirror case on the methylation-preferring side. Note what the table cannot show: a peak is 200&#8211;600 bp wide, so it does not place the factor on the exact site the matrix found.
+
+> A correction to the first version of this note, which reported no overlap at all. That followed from the 19-factor list curated on our ChIP-seq page through the summarising UCSC API &#8212; a list that page itself flags as needing to be rechecked against the raw files. The full catalogue gives seven factors, not zero.
 
 ## What this does not show
 

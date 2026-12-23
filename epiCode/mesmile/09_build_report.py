@@ -41,6 +41,7 @@ def content():
     cls = pd.read_csv(HERE / "data" / "mesmile_classification.tsv", sep="\t")
     enc = json.loads((HERE / "data" / "encode_cd55_window.json").read_text())
     confirmed = [t["factor"] for t in enc["confirmed_tfs"]]
+    ov = json.loads((HERE / "data" / "encode_panel_overlap.json").read_text())
 
     C = []
     a = C.append
@@ -89,8 +90,12 @@ def content():
        "the positions and the fractions come from our nanopore reads, the energies from someone "
        "else's published matrix."))
     a(("p",
-       "<b>Two honest negatives.</b> None of the 48 factors with a meSMiLE-seq model has an "
-       "ENCODE peak over this window, so the assay cannot speak to CTCF or NRF1 at all. And "
+       "<b>One factor lines up on every count.</b> Checked against the full K562 binding "
+       "catalogue, seven of the 48 panel factors really do have a peak in this window, and "
+       "<b>ZNF395</b> is measured methylation-averse, second of 43 by predicted loss, sited at "
+       "+167 bp inside the significant cluster, and ChIP-ed there in two catalogues. That is "
+       "the one to test at the bench. <b>One honest negative:</b> CTCF and NRF1 are not in the "
+       "panel at all, so the assay cannot speak to them. And "
        f"only {f['n_sig_vs_background']} of {f['n_scored']} motifs has a site here that beats a "
        "dinucleotide-preserving shuffle, which is about what that many tests yield by chance. "
        "These are shifts at ordinary sites, not the discovery of a strong binding site."))
@@ -211,25 +216,34 @@ def content():
        "near a low curve."))
 
     # --------------------------------------------------------- cross-ref ----
-    a(("h2", "The overlap with what ENCODE already shows here"))
+    a(("h2", "Which of these factors actually binds here"))
     a(("p",
-       "The last question is whether any of this touches the factors our existing hypothesis "
-       "names. It does not, and the reason is structural rather than accidental: the paper's "
-       "panel was deliberately assembled from poorly characterised transcription factors, while "
-       "ENCODE profiles mostly well-studied ones."))
-    a(("table", "<b>Table 1.</b> The two sets of factors at the CD55 promoter window.",
-       ["", "How many", "Who"],
-       [["ENCODE peak confirmed in K562 over this window", str(len(confirmed)),
-         ", ".join(confirmed)],
-        ["Factors with a meSMiLE-seq binding model", str(len(cls)),
-         "48 mostly uncharacterised factors, including the controls MBD1, CXXC4, POU5F1, RFX5"],
-        ["In both sets", "0", "&#8212;"]]))
+       "A prediction from a matrix means something only for a factor that binds this stretch in "
+       "these cells at all. The K562 binding catalogue assembled in the cd55-multiomics project "
+       "&#8212; 770 ENCODE ChIP-seq experiments, ChIP-Atlas K-562 and ReMap 2022, "
+       f"{ov['counts']['factors_with_peak_in_window']} factors with a peak in this window "
+       f"&#8212; puts {ov['counts']['panel_factors_with_peak']} of the 48 panel factors here."))
+    a(("table", "<b>Table 1.</b> Panel factors with a real ChIP-seq peak in the CD55 window.",
+       ["Factor", "meSMiLE-seq class", "Catalogues", "Peaks", "Our prediction, LOW to HIGH"],
+       [[v["tf"], v["cls"], ", ".join(v["catalogues"]),
+         str(sum(x.get("peaks", 0) for x in v["detail"].values())),
+         (f"{float(cand.loc[cand.tf == v['tf'], 'log2fc_HIGH_vs_LOW'].iloc[0]):+.3f}"
+          if (cand.tf == v["tf"]).any() else "&#8212;")]
+        for v in ov["panel_factors_with_peaks"]]))
     a(("note",
-       "How to read Table 1: the row that matters is the last one. Because it is zero, "
-       "meSMiLE-seq can neither support nor contradict the CTCF and NRF1 hypothesis &#8212; "
-       "there are no measurements for those two factors. What the assay contributes instead is "
-       "a separate list of candidates whose methylation sensitivity is measured rather than "
-       "assumed, and which nobody has yet tested at this locus by ChIP."))
+       "How to read Table 1: this is the intersection of two sets that were built for different "
+       "reasons &#8212; the factors whose methylation sensitivity meSMiLE-seq measured, and the "
+       "factors with a genuine K562 peak over our window. ZNF395 is the row that matters: "
+       "measured methylation-averse, the second-largest predicted loss of the 43, its best site "
+       "at +167 bp inside the significant cluster, and three ENCODE peaks there plus ChIP-Atlas "
+       "confirmation. RFX5 is the mirror case on the methylation-preferring side. Note what the "
+       "table cannot show: a peak is 200&#8211;600 bp wide, so it does not place the factor on "
+       "the exact site the matrix found."))
+    a(("note",
+       "A correction to the first version of this note, which reported no overlap at all. That "
+       "followed from the 19-factor list curated on our ChIP-seq page through the summarising "
+       "UCSC API &#8212; a list that page itself flags as needing to be rechecked against the "
+       "raw files. The full catalogue gives seven factors, not zero."))
 
     # ---------------------------------------------------------- caveats -----
     a(("h2", "What this does not show"))
@@ -457,9 +471,10 @@ def build_deck(path):
 
     s = slide("Two honest negatives", "what this is not")
     textbox(s, [
-        "None of the 48 factors with a meSMiLE-seq model has an ENCODE peak over this window. "
-        "The assay cannot speak to CTCF or NRF1 at all; the panel was built from poorly "
-        "characterised factors on purpose.",
+        "Seven of the 48 panel factors have a real K562 peak in this window. ZNF395 lines up on "
+        "every count: measured methylation-averse, second of 43 by predicted loss, sited inside "
+        "the significant cluster, ChIP-ed there in two catalogues. CTCF and NRF1 are not in the "
+        "panel, so the assay still cannot speak to them.",
         f"Only {f['n_sig_vs_background']} of {f['n_scored']} motifs beats a dinucleotide-preserving "
         "shuffle here, about the chance expectation. These are shifts at ordinary sites, not a "
         "strong binding site.",
