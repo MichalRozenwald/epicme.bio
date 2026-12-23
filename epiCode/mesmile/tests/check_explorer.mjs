@@ -73,8 +73,8 @@ want('log occupancy matches Python to 1e-4 in every state and motif',
 // --- the UI renders ---------------------------------------------------------
 const rows = () => doc.querySelectorAll('#tf-list .tf-row');
 want('every motif gets a row', rows().length === 43, `${rows().length} rows`);
-want('the CpG track is drawn', doc.querySelectorAll('#cpg-track svg rect').length >= 136,
-     `${doc.querySelectorAll('#cpg-track svg rect').length} marks`);
+want('the CpG track is drawn', doc.querySelectorAll('#window-figure svg rect').length >= 136,
+     `${doc.querySelectorAll('#window-figure svg rect').length} marks`);
 want('the readout is filled', doc.querySelectorAll('#readout .stat-box').length === 4);
 want('a factor detail is shown', doc.getElementById('detail').textContent.length > 80);
 const raw = [...doc.querySelectorAll('[data-i18n]')].filter(e => e.innerHTML.trim() === e.getAttribute('data-i18n'));
@@ -101,8 +101,8 @@ want('a fully methylated window gives the largest spread', atFull !== atNone, `$
 click(doc.querySelector('#mode-seg button[data-mode="manual"]'));
 want('by-hand mode starts from nothing methylated',
      [...rows()].every(r => parseFloat(r.querySelector('.num').textContent) === 0));
-const bars = doc.querySelectorAll('#cpg-track svg rect');
-click(bars[bars.length - 1]);        // the last rect is a CpG tick
+const bars = doc.querySelectorAll('#window-figure svg rect[data-cpg]');
+click(bars[bars.length - 1]);
 const anyMoved = [...rows()].some(r => parseFloat(r.querySelector('.num').textContent) !== 0);
 want('clicking a single CpG moves at least one factor', anyMoved);
 
@@ -142,25 +142,26 @@ want('the language switch works', doc.querySelector('h1').textContent !== h1ru,
 want('nothing broke after switching language', errors.length === 0);
 
 // --- the two factor figures -------------------------------------------------
-const mapRows = () => [...doc.querySelectorAll('#site-map svg text')]
-  .filter(t => /^[A-Z0-9]+$/.test(t.textContent) && t.textContent !== 'TSS');
-want('the site map draws one row per listed factor',
+const mapRows = () => [...doc.querySelectorAll('#window-figure svg text[data-tf]')];
+want('the methylation track and the factor rows share one figure',
+     doc.querySelectorAll('#window-figure svg').length === 1 && !doc.getElementById('site-map'),
+     'one SVG, no separate map card');
+want('the factor rows follow the list exactly',
      mapRows().length === rows().length, `${mapRows().length} rows vs ${rows().length} in the list`);
 const peakTfs = new Set(M.overlap.panel_factors_with_peaks.map(v => v.tf));
 want('the map knows which factors have a measured peak', peakTfs.size === 7,
      [...peakTfs].join(','));
 // peaks must not be drawn in the two meaning colours
-const mapFills = [...doc.querySelectorAll('#site-map svg rect')]
+const mapFills = [...doc.querySelectorAll('#window-figure svg rect[data-peak]')]
   .map(r => (r.getAttribute('fill') || '').toLowerCase());
 const neutral = mapFills.filter(f => f === '#6e8079').length;
 const themed = fs.existsSync(themePath);
 want('measured peaks are drawn in a neutral colour, not blue or orange',
      !themed || neutral >= 7, `${neutral} neutral bands`);
 want('no peak band is drawn in a meaning colour',
-     !themed || !mapFills.some((f, i) => (f === '#56b4e9' || f === '#e69f00') &&
-       +doc.querySelectorAll('#site-map svg rect')[i].getAttribute('height') === 10));
+     !themed || !mapFills.some(f => f === '#56b4e9' || f === '#e69f00'));
 const before2 = doc.getElementById('detail-title').textContent;
-const hits = [...doc.querySelectorAll('#site-map svg rect')].filter(r => r.getAttribute('fill') === 'transparent');
+const hits = [...doc.querySelectorAll('#window-figure svg rect[data-row]')];
 want('every map row is clickable', hits.length === mapRows().length, `${hits.length} hit areas`);
 click(hits[hits.length - 1]);
 want('clicking a map row selects that factor',
@@ -180,6 +181,45 @@ const vbH = +card.getAttribute('viewBox').split(' ')[3];
 const spill = [...doc.querySelectorAll('#motif-card svg rect')]
   .filter(r => +r.getAttribute('y') < 0 || +r.getAttribute('y') + +r.getAttribute('height') > vbH);
 want('nothing in the motif card escapes its frame', spill.length === 0);
+
+// --- row ordering -----------------------------------------------------------
+const listNames = () => [...rows()].map(r => r.querySelector('.nm').textContent);
+const figNames = () => mapRows().map(t => t.getAttribute('data-tf'));
+want('the figure and the list are in the same order',
+     figNames().join(',') === listNames().join(','));
+
+const dirBtn = doc.getElementById('order-dir');
+const beforeDir = listNames().join(',');
+click(dirBtn);
+want('the direction button reverses the order',
+     listNames().join(',') === beforeDir.split(',').reverse().join(','));
+want('the figure follows the reversal', figNames().join(',') === listNames().join(','));
+click(dirBtn);
+want('pressing it again restores the order', listNames().join(',') === beforeDir);
+
+// drag the last row to the top
+const resetBtn = doc.getElementById('order-reset');
+want('the reset button is hidden until an order is dragged', resetBtn.hidden);
+const hitRects = [...doc.querySelectorAll('#window-figure svg rect[data-row]')];
+const svgEl2 = doc.querySelector('#window-figure svg');
+svgEl2.getBoundingClientRect = () => ({top: 0, left: 0, width: 980, height: 600});
+Object.defineProperty(svgEl2, 'viewBox', {value: {baseVal: {height: 600}}, configurable: true});
+const movedName = listNames()[listNames().length - 1];
+const down = new window.MouseEvent('pointerdown', {bubbles: true, cancelable: true});
+hitRects[hitRects.length - 1].dispatchEvent(down);
+const mv = new window.MouseEvent('pointermove', {bubbles: true});
+Object.defineProperty(mv, 'clientY', {value: 0});
+window.dispatchEvent(mv);
+window.dispatchEvent(new window.MouseEvent('pointerup', {bubbles: true}));
+want('dragging a row moves it to where it was dropped',
+     listNames()[0] === movedName, `${movedName} -> position ${listNames().indexOf(movedName) + 1}`);
+want('the dragged order keeps every factor',
+     listNames().length === 43 && new Set(listNames()).size === 43);
+want('the figure shows the dragged order too', figNames().join(',') === listNames().join(','));
+want('the reset button appears once an order is dragged', !resetBtn.hidden);
+click(resetBtn);
+want('resetting returns to the sorted order', listNames().join(',') === beforeDir);
+want('nothing broke while reordering', errors.length === 0);
 
 console.log();
 console.log(problems.length ? 'FAILED: ' + problems.join('; ') : 'explorer checks passed');

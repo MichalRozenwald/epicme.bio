@@ -16,13 +16,16 @@ sequence load from `data/mesmile_model.js` and the page scans both strands in
 JavaScript, so its `#model` section is live: the methylation state can be slid
 from CD55-LOW to CD55-HIGH or set CpG by CpG, and every factor's predicted
 occupancy, best site and per-CpG ddG update as you go. Two figures show the
-factors themselves rather than only their numbers: a genome-browser-style map with
-one row per factor, carrying the site the matrix finds and, in neutral grey, the
-ChIP-seq peak that was actually measured there; and a motif card for the selected
-factor with three aligned rows — the energy logo, the ddG of methylating a CpG at
-each position, and the genomic sequence of its best site with the currently
-methylated CpGs marked. Blue and orange stay reserved for the prediction, so a
-measured peak can never be read as a predicted gain. Because a second
+factors themselves rather than only their numbers. The window figure is a single
+SVG: the measured CpG methylation on top and, flush beneath it on the same axis,
+one row per factor carrying the site the matrix finds and, in neutral grey, the
+ChIP-seq peak measured there. One drawing rather than two means the alignment is
+structural instead of depending on two paddings staying in step. Rows follow the
+sort selector, can be reversed, and can be dragged into any order. The second
+figure is a motif card for the selected factor: the energy logo, the ddG of
+methylating a CpG at each position, and the genomic sequence of its best site with
+the currently methylated CpGs marked, on one grid. Blue and orange stay reserved
+for the prediction, so a measured peak can never be read as a predicted gain. Because a second
 implementation is how two implementations drift, the exported model also carries
 the occupancy the Python scan gets in four states; the page recomputes those at
 load and warns if it cannot reproduce them (it currently agrees to 2 × 10⁻⁶ in log

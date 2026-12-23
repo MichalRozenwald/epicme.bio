@@ -73,7 +73,11 @@
     "motif-row-energy": "предпочтение",
     "motif-row-meth": "метилирование",
     "motif-row-site": "геном",
-    "tt-pos": "позиция"
+    "tt-pos": "позиция",
+    "fig-cap-cpg": "метилирование",
+    "ob-dir-down": "сейчас по возрастанию, нажмите чтобы перевернуть",
+    "ob-dir-up": "сейчас по убыванию, нажмите чтобы перевернуть",
+    "ob-hint-manual": "порядок задан вручную перетаскиванием"
   },
   "en": {
     "s-tf-smile": "TFs in SMiLE-seq",
@@ -149,6 +153,10 @@
     "motif-row-energy": "preference",
     "motif-row-meth": "methylation",
     "motif-row-site": "genome",
-    "tt-pos": "position"
+    "tt-pos": "position",
+    "fig-cap-cpg": "methylation",
+    "ob-dir-down": "ascending now, click to reverse",
+    "ob-dir-up": "descending now, click to reverse",
+    "ob-hint-manual": "order set by hand, by dragging"
   }
 }

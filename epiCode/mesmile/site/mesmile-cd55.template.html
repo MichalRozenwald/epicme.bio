@@ -104,6 +104,15 @@
   table.mini th, table.mini td{ text-align:left; padding:5px 7px; border-bottom:1px solid var(--line); }
   table.mini th{ color:var(--ink-faint); font-size:10.4px; text-transform:uppercase; letter-spacing:0.03em; font-weight:600; }
   table.mini td{ color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+  .order-bar{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin:0 0 10px; }
+  .ob-label{ font-family:'Space Grotesk',sans-serif; font-size:11.2px; font-weight:700;
+             letter-spacing:0.05em; text-transform:uppercase; color:var(--orange); }
+  .ob-btn{ border:1px solid var(--line); background:var(--surface-2); color:var(--ink-dim);
+           border-radius:999px; padding:4px 11px; font-size:12.2px; cursor:pointer; font-family:inherit; }
+  .ob-btn:hover{ color:var(--ink); border-color:var(--blue); }
+  .ob-hint{ font-size:11.8px; color:var(--ink-faint); }
+  #window-figure svg{ cursor:default; }
+  #window-figure svg.dragging{ cursor:grabbing; }
   .warn{ background:var(--orange-dim); border:1.5px solid var(--orange); border-radius:11px;
          padding:12px 16px; margin:14px 0; font-size:13px; color:var(--ink); }
   .ok-note{ font-size:11.8px; color:var(--ink-faint); margin-top:10px; }
@@ -233,17 +242,16 @@
     </div>
 
     <div class="chart-card">
-      <h3 data-i18n="track-h">Дорожка CpG окна CD55</h3>
-      <p class="how" data-i18n="track-how">Как читать: каждый штрих — один из 136 CpG окна, на своём месте по координате; пунктир — точка старта транскрипции, светлая полоса — значимый кластер со страницы K562. Высота штриха — текущая доля метилирования в этом CpG, от нуля до единицы. Оранжевым отмечены CpG, попадающие внутрь лучшего сайта выбранного фактора. В ручном режиме штрих можно кликнуть.</p>
-      <div id="cpg-track"></div>
-      <div class="legend-row" id="track-legend"></div>
-    </div>
-
-    <div class="chart-card">
-      <h3 data-i18n="map-h">Где в окне сидит каждый фактор</h3>
-      <p class="how" data-i18n="map-how">Как читать: одна строка на фактор, по тем же координатам, что и дорожка CpG выше. Плотный прямоугольник — лучший сайт, который матрица находит в окне; его цвет и насыщенность показывают предсказанное изменение связывания при текущем метилировании (синий — вытесняется, оранжевый — привлекается). Широкая полупрозрачная полоса под ним — настоящий пик ChIP-seq в K562, если он есть: видно, совпадает ли предсказанное место с измеренным. Строки сортируются и фильтруются теми же настройками; клик выбирает фактор.</p>
-      <div id="site-map"></div>
-      <div class="legend-row" id="map-legend"></div>
+      <h3 data-i18n="track-h">Окно CD55: метилирование и факторы на одной оси</h3>
+      <p class="how" data-i18n="track-how">Как читать: единая картинка в координатах окна. Сверху — 136 CpG, высота штриха есть текущая доля метилирования от нуля до единицы; оранжевым отмечены те, что попадают внутрь лучшего сайта выбранного фактора, а в ручном режиме штрих можно кликнуть. Ниже, вплотную и по той же оси, по строке на фактор: плотный прямоугольник — лучший сайт, который матрица находит в окне, его цвет и насыщенность показывают предсказанное изменение связывания (синий — вытесняется, оранжевый — привлекается); широкая серая полоса — настоящий пик ChIP-seq в K562, если он есть, так что видно, совпадает ли предсказанное место с измеренным. Пунктир — точка старта транскрипции, светлая полоса — значимый кластер CpG со страницы K562.</p>
+      <div class="order-bar">
+        <span class="ob-label" data-i18n="ob-label">Порядок строк</span>
+        <button type="button" id="order-dir" class="ob-btn" title="">↓</button>
+        <button type="button" id="order-reset" class="ob-btn" data-i18n="ob-reset" hidden>Вернуть сортировку</button>
+        <span class="ob-hint" id="order-hint" data-i18n="ob-hint">задаётся селектором «Сортировка» выше; строку можно перетащить мышью и поставить куда нужно</span>
+      </div>
+      <div id="window-figure"></div>
+      <div class="legend-row" id="figure-legend"></div>
     </div>
 
     <div class="split">
@@ -481,6 +489,8 @@ let manual = new Float64Array(N);
 let selected = 0;
 let activeClasses = null;
 let sortBy = 'change';
+let sortDesc = false;          // the sort selector's direction
+let manualOrder = null;        // set once a row has been dragged; overrides the sort
 let baseUnmeth = null, lastEval = null, lastF = null;
 
 function currentF(){
@@ -615,7 +625,7 @@ function renderValidation(t){
 function recompute(){
   lastF = currentF();
   lastEval = evaluate(lastF);
-  renderReadout(); renderTrack(); renderList(); renderSiteMap();
+  renderReadout(); renderList(); renderWindowFigure();
   renderDetail(); renderCrossTable();
 }
 
@@ -634,18 +644,49 @@ function renderReadout(){
     box(gained, t['r-gain']) + box(lost, t['r-loss']);
 }
 
-function renderTrack(){
-  const host = clear('cpg-track'); if (!host) return;
-  const W = 980, padL = 34, padR = 12, padT = 12, H = 128, R = M.window;
-  const x = p => padL + (p - R.start) / (R.end - R.start) * (W - padL - padR);
+/* The window as one figure: the CpG methylation track and, immediately beneath it
+   on the same axis, one row per factor. They were two cards once; splitting them
+   meant the reader had to carry an x position across a heading, which is exactly
+   what a shared axis is for. One SVG also makes the alignment structural rather
+   than a matter of two paddings staying in step.
+
+   Rows can be dragged into any order; the order otherwise follows the sort
+   selector that drives the list. */
+const FIG = {W: 980, padL: 96, padR: 14, cpgH: 96, gapH: 10, rowH: 11, axisH: 22};
+let dragK = null, dragOverRow = null;
+
+function figX(p){
+  const R = M.window;
+  return FIG.padL + (p - R.start) / (R.end - R.start) * (FIG.W - FIG.padL - FIG.padR);
+}
+
+function renderWindowFigure(){
+  const host = clear('window-figure'); if (!host) return;
+  const t = I18N[LANG], idx = orderedIdx(), R = M.window;
   const BLUE = css('--blue'), ORANGE = css('--orange'), LINE = css('--line'),
-        FAINT = css('--ink-faint'), INK = css('--ink');
-  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-  const y0 = H - 30, maxH = y0 - padT;
+        FAINT = css('--ink-faint'), INK = css('--ink'), DIM = css('--ink-dim');
+  const topY = 20, baseY = topY + FIG.cpgH;              // zero line of the CpG track
+  const rowsY = baseY + FIG.gapH;
+  const H = rowsY + idx.length * FIG.rowH + FIG.axisH;
+  const svg = el('svg', {viewBox: `0 0 ${FIG.W} ${H}`, role: 'img'});
+  if (dragK !== null) svg.setAttribute('class', 'dragging');
+
+  // context that spans both halves, drawn once
   const cl = CPGS.filter(c => c.i >= 20 && c.i <= 132);
-  if (cl.length) svg.appendChild(el('rect', {x: x(cl[0].pos), y: padT-4,
-    width: x(cl[cl.length-1].pos) - x(cl[0].pos), height: maxH+8, fill: ORANGE, opacity: 0.07}));
-  svg.appendChild(el('line', {x1: padL, x2: W-padR, y1: y0, y2: y0, stroke: LINE, 'stroke-width': 1}));
+  if (cl.length) svg.appendChild(el('rect', {x: figX(cl[0].pos), y: topY - 4,
+    width: figX(cl[cl.length-1].pos) - figX(cl[0].pos),
+    height: H - topY - FIG.axisH + 2, fill: ORANGE, opacity: 0.07}));
+  svg.appendChild(el('line', {x1: figX(R.tss), x2: figX(R.tss), y1: topY - 4,
+    y2: H - FIG.axisH + 2, stroke: INK, 'stroke-width': 1.2,
+    'stroke-dasharray': '3 3', opacity: 0.8}));
+  const ts = el('text', {x: figX(R.tss) + 4, y: topY + 4, fill: INK,
+    'font-size': 10.5, 'font-weight': 600});
+  ts.textContent = 'TSS'; svg.appendChild(ts);
+
+  // ---- upper half: measured methylation at every CpG ----
+  const maxH = FIG.cpgH - 6;
+  svg.appendChild(el('line', {x1: FIG.padL, x2: FIG.W - FIG.padR, y1: baseY, y2: baseY,
+    stroke: LINE, 'stroke-width': 1}));
   const inSite = new Set();
   if (lastEval){
     const r = lastEval[selected], [a, b] = siteSpan(selected, r.bestStrand, r.bestOff);
@@ -653,8 +694,8 @@ function renderTrack(){
   }
   for (const c of CPGS){
     const v = lastF[c.off], h = Math.max(1, v * maxH), hot = inSite.has(c.i);
-    const bar = el('rect', {x: x(c.pos)-2.1, y: y0-h, width: 4.2, height: h,
-      fill: hot ? ORANGE : BLUE, opacity: hot ? 0.98 : 0.6, rx: 1});
+    const bar = el('rect', {'data-cpg': c.i, x: figX(c.pos) - 2.1, y: baseY - h,
+      width: 4.2, height: h, fill: hot ? ORANGE : BLUE, opacity: hot ? 0.98 : 0.6, rx: 1});
     if (mode === 'manual') bar.style.cursor = 'pointer';
     const ti = el('title');
     ti.textContent = `CpG #${c.i} · ${c.tss >= 0 ? '+' : ''}${c.tss} bp · ${(v*100).toFixed(1)} % · ` +
@@ -667,24 +708,116 @@ function renderTrack(){
     });
     svg.appendChild(bar);
   }
-  svg.appendChild(el('line', {x1: x(R.tss), x2: x(R.tss), y1: padT-4, y2: y0+6,
-    stroke: INK, 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0.8}));
-  const ts = el('text', {x: x(R.tss)+4, y: padT+6, fill: INK, 'font-size': 10.5, 'font-weight': 600});
-  ts.textContent = 'TSS'; svg.appendChild(ts);
   for (const [v, lab] of [[0, '0'], [1, '1']]){
-    const tx = el('text', {x: padL-7, y: y0 - v*maxH + 4, 'text-anchor': 'end', fill: FAINT, 'font-size': 10});
+    const tx = el('text', {x: FIG.padL - 7, y: baseY - v * maxH + 4, 'text-anchor': 'end',
+      fill: FAINT, 'font-size': 10});
     tx.textContent = lab; svg.appendChild(tx);
   }
+  // the caption sits above the axis maximum so it cannot collide with the '1'
+  const cap = el('text', {x: FIG.padL - 7, y: topY - 8, 'text-anchor': 'end', fill: FAINT,
+    'font-size': 9.4});
+  cap.textContent = t['fig-cap-cpg']; svg.appendChild(cap);
+
+  // ---- lower half: one row per factor ----
+  let maxAbs = 0.001;
+  for (const k of idx)
+    maxAbs = Math.max(maxAbs, Math.abs((lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2));
+
+  idx.forEach((k, row) => {
+    const mo = M.motifs[k], r = lastEval[k];
+    const y = rowsY + row * FIG.rowH;
+    const d = (r.logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+    const col = d < 0 ? BLUE : ORANGE;
+    if (k === selected) svg.appendChild(el('rect', {x: 2, y: y - 1, width: FIG.W - 4,
+      height: FIG.rowH, fill: BLUE, opacity: 0.14, rx: 2}));
+    if (dragK === k) svg.appendChild(el('rect', {x: 2, y: y - 1, width: FIG.W - 4,
+      height: FIG.rowH, fill: 'none', stroke: ORANGE, 'stroke-width': 1, rx: 2}));
+
+    const nm = el('text', {'data-tf': mo.tf, x: FIG.padL - 8, y: y + FIG.rowH - 3,
+      'text-anchor': 'end', fill: k === selected ? INK : DIM, 'font-size': 9.4,
+      'font-weight': k === selected ? 700 : 500});
+    nm.textContent = mo.tf; svg.appendChild(nm);
+    svg.appendChild(el('line', {x1: FIG.padL, x2: FIG.W - FIG.padR,
+      y1: y + FIG.rowH/2, y2: y + FIG.rowH/2, stroke: LINE, 'stroke-width': 0.6}));
+
+    // measured binding is drawn as a neutral band, never in the two meaning
+    // colours: blue and orange are reserved for the prediction, so a peak and a
+    // predicted gain can never be mistaken for one another
+    const peak = PEAK_BY_TF[mo.tf];
+    if (peak) for (const p of (peak.peaks || [])){
+      const w = Math.max(2, figX(p.end) - figX(p.start));
+      const bar = el('rect', {'data-peak': mo.tf, x: figX(p.start), y: y, width: w,
+        height: FIG.rowH - 1, fill: FAINT, opacity: 0.5, stroke: DIM, 'stroke-width': 0.5, rx: 2});
+      const ti = el('title');
+      ti.textContent = `${mo.tf} — ${t['tt-peak']} ${p.cat}: chr1:${p.start.toLocaleString('ru-RU')}–${p.end.toLocaleString('ru-RU')}`;
+      bar.appendChild(ti); svg.appendChild(bar);
+    }
+
+    const [a, b] = siteSpan(k, r.bestStrand, r.bestOff);
+    const sx = figX(R.start + a), ex = figX(R.start + b);
+    const w = Math.max(4.5, ex - sx);
+    const site = el('rect', {'data-site': mo.tf, x: sx - (w - (ex - sx)) / 2, y: y + 2.5, width: w,
+      height: FIG.rowH - 5, fill: col, opacity: 0.45 + 0.55 * Math.abs(d) / maxAbs, rx: 1});
+    const ti2 = el('title');
+    ti2.textContent = `${mo.tf} (${classLabel(mo.cls)}) — ${t['tt-site']} ` +
+      `chr1:${(R.start + a).toLocaleString('ru-RU')}–${(R.start + b).toLocaleString('ru-RU')} ` +
+      `(${r.bestStrand}), ${t['tt-change']} ${fmt(d, 3)}` +
+      (peak ? ` · ChIP: ${peak.catalogues.join(', ')}` : '');
+    site.appendChild(ti2); svg.appendChild(site);
+
+    const hit = el('rect', {'data-row': k, x: 0, y: y - 1, width: FIG.W,
+      height: FIG.rowH, fill: 'transparent'});
+    hit.style.cursor = 'grab';
+    hit.addEventListener('click', () => { if (dragK === null) { selected = k; recompute(); } });
+    hit.addEventListener('pointerdown', ev => startRowDrag(ev, k, idx, rowsY));
+    svg.appendChild(hit);
+  });
+
   for (const [p, anc] of [[R.start, 'start'], [R.end, 'end']]){
-    const tx = el('text', {x: x(p), y: H-10, 'text-anchor': anc, fill: FAINT, 'font-size': 10});
+    const tx = el('text', {x: figX(p), y: H - 6, 'text-anchor': anc, fill: FAINT, 'font-size': 10});
     tx.textContent = p.toLocaleString('ru-RU'); svg.appendChild(tx);
   }
   host.appendChild(svg);
-  const t = I18N[LANG];
-  document.getElementById('track-legend').innerHTML =
+
+  document.getElementById('figure-legend').innerHTML =
     `<span><span class="sw sq" style="background:${BLUE};opacity:.6"></span>${t['lg-cpg']}</span>` +
     `<span><span class="sw sq" style="background:${ORANGE}"></span>${t['lg-insite']}</span>` +
+    `<span><span class="sw sq" style="background:${BLUE}"></span>${t['lg-site-lost']}</span>` +
+    `<span><span class="sw sq" style="background:${ORANGE}"></span>${t['lg-site-gain']}</span>` +
+    `<span><span class="sw sq" style="background:${FAINT};opacity:.6;outline:0.5px solid ${DIM}"></span>${t['lg-peak']}</span>` +
     `<span><span class="sw sq" style="background:${ORANGE};opacity:.25"></span>${t['lg-cluster']}</span>`;
+}
+
+/* Dragging a row rewrites the order and nothing else: the drag never changes the
+   selection, so you can rearrange rows around the factor you are reading. */
+function startRowDrag(ev, k, idx, rowsY){
+  ev.preventDefault();
+  dragK = k;
+  manualOrder = idx.slice();
+  const svg = ev.target.ownerSVGElement;
+  const box = svg.getBoundingClientRect();
+  const scale = box.height / svg.viewBox.baseVal.height;
+  const move = e => {
+    const yLocal = (e.clientY - box.top) / scale;
+    let row = Math.floor((yLocal - rowsY) / FIG.rowH);
+    row = Math.max(0, Math.min(manualOrder.length - 1, row));
+    const from = manualOrder.indexOf(dragK);
+    if (row !== from && from >= 0){
+      manualOrder.splice(from, 1);
+      manualOrder.splice(row, 0, dragK);
+      renderWindowFigure(); renderList();
+    }
+  };
+  const up = () => {
+    dragK = null;
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up);
+    document.getElementById('order-reset').hidden = false;
+    document.getElementById('order-hint').textContent = I18N[LANG]['ob-hint-manual'];
+    renderWindowFigure();
+  };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
 }
 
 function visibleIdx(){
@@ -707,8 +840,21 @@ function visibleIdx(){
   return out;
 }
 
+/* The order both the list and the figure use: a dragged order if there is one,
+   otherwise the sort selector, optionally reversed. A dragged order still
+   respects the class filters, and any factor the filters bring back is appended
+   rather than silently dropped. */
+function orderedIdx(){
+  const vis = visibleIdx();
+  if (!manualOrder) return sortDesc ? vis.slice().reverse() : vis;
+  const allowed = new Set(vis);
+  const kept = manualOrder.filter(k => allowed.has(k));
+  const seen = new Set(kept);
+  return kept.concat(vis.filter(k => !seen.has(k)));
+}
+
 function renderList(){
-  const host = clear('tf-list'), idx = visibleIdx();
+  const host = clear('tf-list'), idx = orderedIdx();
   const BLUE = css('--blue'), ORANGE = css('--orange');
   let maxAbs = 0.001;
   for (let k = 0; k < M.motifs.length; k++)
@@ -730,91 +876,6 @@ function renderList(){
   const t = I18N[LANG];
   document.getElementById('list-foot').textContent =
     t['foot'].replace('{n}', idx.length).replace('{total}', M.motifs.length);
-}
-
-/* One row per factor, in window coordinates: the site the matrix finds, and the
-   ChIP-seq peak that was actually measured there. Seeing the two side by side is
-   the point — a prediction far from every peak means something different from one
-   sitting inside it. */
-function renderSiteMap(){
-  const host = clear('site-map'); if (!host) return;
-  const t = I18N[LANG], idx = visibleIdx();
-  const W = 980, padL = 96, padR = 14, headH = 16, rowH = 11;
-  const H = headH + idx.length * rowH + 26;
-  const R = M.window;
-  const x = p => padL + (p - R.start) / (R.end - R.start) * (W - padL - padR);
-  const BLUE = css('--blue'), ORANGE = css('--orange'), LINE = css('--line'),
-        FAINT = css('--ink-faint'), INK = css('--ink'), DIM = css('--ink-dim');
-  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-
-  const cl = CPGS.filter(c => c.i >= 20 && c.i <= 132);
-  if (cl.length) svg.appendChild(el('rect', {x: x(cl[0].pos), y: headH - 3,
-    width: x(cl[cl.length-1].pos) - x(cl[0].pos), height: idx.length * rowH + 6,
-    fill: ORANGE, opacity: 0.06}));
-  svg.appendChild(el('line', {x1: x(R.tss), x2: x(R.tss), y1: headH - 5,
-    y2: headH + idx.length * rowH + 4, stroke: INK, 'stroke-width': 1.1,
-    'stroke-dasharray': '3 3', opacity: 0.75}));
-
-  let maxAbs = 0.001;
-  for (const k of idx)
-    maxAbs = Math.max(maxAbs, Math.abs((lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2));
-
-  idx.forEach((k, row) => {
-    const mo = M.motifs[k], r = lastEval[k];
-    const y = headH + row * rowH;
-    const d = (r.logOcc - baseUnmeth[k].logOcc) / Math.LN2;
-    const col = d < 0 ? BLUE : ORANGE;
-    if (k === selected) svg.appendChild(el('rect', {x: 2, y: y - 1, width: W - 4,
-      height: rowH, fill: css('--blue'), opacity: 0.14, rx: 2}));
-
-    const nm = el('text', {x: padL - 8, y: y + rowH - 3, 'text-anchor': 'end',
-      fill: k === selected ? INK : DIM, 'font-size': 9.4,
-      'font-weight': k === selected ? 700 : 500});
-    nm.textContent = mo.tf; svg.appendChild(nm);
-    svg.appendChild(el('line', {x1: padL, x2: W - padR, y1: y + rowH/2, y2: y + rowH/2,
-      stroke: LINE, 'stroke-width': 0.6}));
-
-    // measured binding is drawn as a neutral band, never in the two meaning
-    // colours: blue and orange are reserved for the prediction, so a peak and a
-    // predicted gain can never be mistaken for one another
-    const peak = PEAK_BY_TF[mo.tf];
-    if (peak) for (const p of (peak.peaks || [])){
-      const w = Math.max(2, x(p.end) - x(p.start));
-      const bar = el('rect', {x: x(p.start), y: y, width: w, height: rowH - 1,
-        fill: FAINT, opacity: 0.5, stroke: DIM, 'stroke-width': 0.5, rx: 2});
-      const ti = el('title');
-      ti.textContent = `${mo.tf} — ${t['tt-peak']} ${p.cat}: chr1:${p.start.toLocaleString('ru-RU')}–${p.end.toLocaleString('ru-RU')}`;
-      bar.appendChild(ti); svg.appendChild(bar);
-    }
-
-    const [a, b] = siteSpan(k, r.bestStrand, r.bestOff);
-    const sx = x(R.start + a), ex = x(R.start + b);
-    const w = Math.max(4.5, ex - sx);
-    const site = el('rect', {x: sx - (w - (ex - sx)) / 2, y: y + 2.5, width: w,
-      height: rowH - 5, fill: col, opacity: 0.45 + 0.55 * Math.abs(d) / maxAbs, rx: 1});
-    const ti2 = el('title');
-    ti2.textContent = `${mo.tf} (${classLabel(mo.cls)}) — ${t['tt-site']} ` +
-      `chr1:${(R.start + a).toLocaleString('ru-RU')}–${(R.start + b).toLocaleString('ru-RU')} ` +
-      `(${r.bestStrand}), ${t['tt-change']} ${fmt(d, 3)}` + (peak ? ` · ChIP: ${peak.catalogues.join(', ')}` : '');
-    site.appendChild(ti2); svg.appendChild(site);
-
-    const hit = el('rect', {x: 0, y: y - 1, width: W, height: rowH, fill: 'transparent'});
-    hit.style.cursor = 'pointer';
-    hit.addEventListener('click', () => { selected = k; recompute(); });
-    svg.appendChild(hit);
-  });
-
-  const ts = el('text', {x: x(R.tss) + 4, y: headH - 5, fill: INK, 'font-size': 10, 'font-weight': 600});
-  ts.textContent = 'TSS'; svg.appendChild(ts);
-  for (const [p, anc] of [[R.start, 'start'], [R.end, 'end']]){
-    const tx = el('text', {x: x(p), y: H - 8, 'text-anchor': anc, fill: FAINT, 'font-size': 10});
-    tx.textContent = p.toLocaleString('ru-RU'); svg.appendChild(tx);
-  }
-  host.appendChild(svg);
-  document.getElementById('map-legend').innerHTML =
-    `<span><span class="sw sq" style="background:${BLUE}"></span>${t['lg-site-lost']}</span>` +
-    `<span><span class="sw sq" style="background:${ORANGE}"></span>${t['lg-site-gain']}</span>` +
-    `<span><span class="sw sq" style="background:${FAINT};opacity:.6;outline:0.5px solid ${DIM}"></span>${t['lg-peak']}</span>`;
 }
 
 /* The motif itself, as three aligned rows: what the matrix prefers at each
@@ -1022,6 +1083,10 @@ function applyLang(lang){
     b.classList.toggle('active', b.dataset.lang === lang));
   try { localStorage.setItem('epicme_lang', lang); } catch(e){}
   renderStats(I18N[lang]); renderValidation(I18N[lang]); renderChips(); updateAlphaLabel(); renderRefs();
+  const dir = document.getElementById('order-dir');
+  if (dir) dir.title = I18N[lang][sortDesc ? 'ob-dir-up' : 'ob-dir-down'];
+  const hint = document.getElementById('order-hint');
+  if (hint) hint.textContent = I18N[lang][manualOrder ? 'ob-hint-manual' : 'ob-hint'];
   if (lastEval) recompute();
 }
 document.querySelectorAll('#lang-switch button').forEach(b =>
@@ -1084,7 +1149,23 @@ document.getElementById('man-cluster').addEventListener('click', () => {
   manual = new Float64Array(N);
   for (const c of CPGS) if (c.i >= 78 && c.i <= 83) manual[c.off] = 1;
   recompute(); });
-document.getElementById('sort-sel').addEventListener('change', e => { sortBy = e.target.value; renderList(); });
+function clearManualOrder(){
+  manualOrder = null;
+  document.getElementById('order-reset').hidden = true;
+  document.getElementById('order-hint').textContent = I18N[LANG]['ob-hint'];
+}
+document.getElementById('sort-sel').addEventListener('change', e => {
+  sortBy = e.target.value; clearManualOrder(); renderList(); renderWindowFigure();
+});
+document.getElementById('order-dir').addEventListener('click', e => {
+  sortDesc = !sortDesc;
+  e.target.textContent = sortDesc ? '↑' : '↓';
+  e.target.title = I18N[LANG][sortDesc ? 'ob-dir-up' : 'ob-dir-down'];
+  clearManualOrder(); renderList(); renderWindowFigure();
+});
+document.getElementById('order-reset').addEventListener('click', () => {
+  clearManualOrder(); renderList(); renderWindowFigure();
+});
 
 /* ================================================================= boot === */
 const savedLang = (function(){ try { return localStorage.getItem('epicme_lang'); } catch(e){ return null; } })();

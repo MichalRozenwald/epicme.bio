@@ -43,7 +43,7 @@ async function dump(sel, name) {
 }
 
 await dump('#motif-card svg', 'viz_motif');
-await dump('#site-map svg', 'viz_map');
-await dump('#cpg-track svg', 'viz_track');
+await dump('#window-figure svg', 'viz_figure');
+
 await dump('#val-chart svg', 'viz_validation');
 console.log('done, errors:', errors.length);
