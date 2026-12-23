@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="title">epicme.bio — аллель-специфичное редактирование CD55</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  /* Page-specific styles only — palette, typography, nav, footer, cards and
+     disclaimers come from assets/theme.css. */
+  .hero{ padding:52px 0 20px; }
+  .eyebrow{
+    font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--blue); font-weight:600; margin-bottom:16px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:''; width:22px; height:1px; background:var(--blue-deep); }
+  h1.display{ font-size:clamp(30px,5vw,44px); font-weight:600; line-height:1.14;
+               letter-spacing:-0.01em; margin:0 0 18px; }
+  h1.display em{ font-style:normal; color:var(--blue); }
+  .hero-sub{ font-size:17px; color:var(--ink-dim); max-width:760px; margin:0 0 20px; }
+
+  .lang-switch{ display:inline-flex; background:var(--surface-2,#16221d); border:1px solid var(--line);
+    border-radius:999px; padding:4px; gap:3px; flex-shrink:0; }
+  .lang-switch button{ border:none; background:transparent; color:var(--ink-dim);
+    font-size:15px; font-weight:700; padding:9px 20px; border-radius:999px; cursor:pointer;
+    font-family:'Space Grotesk',sans-serif; letter-spacing:0.03em; transition:all .15s ease; }
+  .lang-switch button.active{ background:var(--blue); color:#06182A; }
+  .nav-inner{ flex-wrap:wrap; row-gap:10px; }
+  .nav-links{ display:flex; flex-wrap:wrap; gap:8px; }
+  .nav-links a{ display:inline-flex; align-items:center; padding:10px 18px; border-radius:999px;
+    border:1.5px solid var(--line); background:var(--surface-2,#16221d); color:var(--ink-dim);
+    font-size:14.5px; font-weight:600; text-decoration:none;
+    transition:border-color .15s ease,color .15s ease,background .15s ease,transform .15s ease; }
+  .nav-links a:hover,.nav-links a:focus-visible{ border-color:var(--blue); color:var(--ink);
+    background:var(--surface); transform:translateY(-1px); }
+  .nav-links a.active{ background:var(--blue); border-color:var(--blue); color:#06182A; }
+
+  section h2{ font-size:23px; margin:52px 0 10px; }
+  section p{ color:var(--ink-dim); max-width:800px; }
+  .sub-h{ font-size:17px; margin:30px 0 8px; color:var(--ink); }
+
+  .panel{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px 20px; margin:18px 0; }
+  .panel h3{ font-size:12.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--ink-faint); margin:0 0 14px; font-weight:600; }
+
+  .ctrl-grid{ display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:24px; }
+  @media (max-width:980px){ .ctrl-grid{ grid-template-columns:1fr; } }
+
+  .chip-row{ display:flex; flex-wrap:wrap; gap:7px; }
+  .chip{ border:1.5px solid var(--line); background:var(--surface-2,#16221d); color:var(--ink-dim);
+    border-radius:999px; padding:7px 14px; font-size:13.5px; font-weight:600; cursor:pointer;
+    font-family:inherit; transition:all .14s ease; }
+  .chip:hover{ border-color:var(--blue); color:var(--ink); }
+  .chip.on{ background:var(--blue); border-color:var(--blue); color:#06182A; }
+  .chip.on.cr{ background:var(--orange); border-color:var(--orange); color:#1d1402; }
+  .chip.thin{ padding:6px 11px; font-size:12.5px; }
+  .chip[disabled]{ opacity:.35; cursor:not-allowed; }
+
+  .slider-wrap{ margin:2px 0 14px; }
+  .slider-wrap input[type=range]{ width:100%; accent-color:var(--orange); cursor:pointer; }
+  .slider-head{ display:flex; justify-content:space-between; align-items:baseline;
+    font-size:14px; color:var(--ink-dim); margin-bottom:6px; }
+  .slider-head b{ font-family:'IBM Plex Mono',monospace; font-size:16px; color:var(--orange);
+    font-weight:600; }
+
+  .stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:12px;
+    margin:16px 0 4px; }
+  .stat{ background:var(--surface-2,#16221d); border:1px solid var(--line);
+    border-radius:10px; padding:13px 15px; }
+  .stat .k{ font-size:11.5px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink-faint); margin-bottom:7px; }
+  .stat .v{ font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:600; color:var(--ink); }
+  .stat .v.h1{ color:var(--blue); } .stat .v.h2{ color:var(--orange); }
+  .stat .s{ font-size:11.5px; color:var(--ink-faint); margin-top:5px; line-height:1.5;
+    font-family:'IBM Plex Mono',monospace; }
+
+  canvas{ display:block; width:100%; }
+  .cwrap{ position:relative; }
+  .tip{ position:absolute; pointer-events:none; background:#07100D; border:1px solid var(--line);
+    border-radius:8px; padding:8px 11px; font-size:12.5px; color:var(--ink);
+    font-family:'IBM Plex Mono',monospace; line-height:1.55; display:none; z-index:9;
+    box-shadow:0 6px 22px #0008; white-space:nowrap; }
+
+  .legend{ display:flex; flex-wrap:wrap; gap:16px; font-size:13px; color:var(--ink-dim);
+    margin:10px 0 2px; align-items:center; }
+  .legend i{ width:13px; height:13px; border-radius:3px; display:inline-block;
+    margin-right:6px; vertical-align:-2px; }
+  .legend .ln{ width:20px; height:0; border-top:2.5px solid; display:inline-block;
+    margin-right:6px; vertical-align:4px; }
+
+  table.tbl{ width:100%; border-collapse:collapse; font-size:13.5px; margin:14px 0 4px; }
+  table.tbl th,table.tbl td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  table.tbl th{ color:var(--ink-faint); font-size:11.5px; letter-spacing:.07em;
+    text-transform:uppercase; font-weight:600; }
+  table.tbl td{ color:var(--ink-dim); font-family:'IBM Plex Mono',monospace; font-size:12.5px; }
+  table.tbl td.name{ font-family:inherit; font-size:13.5px; color:var(--ink); }
+  table.tbl tr.het td{ color:var(--ink); }
+  .pill{ display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px;
+    font-weight:700; letter-spacing:.04em; }
+  .pill.het{ background:var(--blue-dim); color:var(--blue); }
+  .pill.hom{ background:#24352E; color:var(--ink-faint); }
+  .pill.d1{ background:var(--orange-dim); color:var(--orange); }
+  .pill.d2{ background:#CC79A733; color:var(--purple); }
+
+  .note{ background:var(--surface-2,#16221d); border-left:3px solid var(--blue);
+    border-radius:0 10px 10px 0; padding:13px 16px; margin:16px 0; font-size:14.5px;
+    color:var(--ink-dim); max-width:860px; }
+  .note.warn{ border-left-color:var(--orange); }
+  .note strong{ color:var(--ink); }
+
+  .verdict{ background:linear-gradient(135deg,#13241E,#111C18); border:1px solid var(--line);
+    border-left:3px solid var(--blue); border-radius:0 var(--radius) var(--radius) 0;
+    padding:22px 26px; margin:22px 0; }
+  .verdict .big{ font-size:21px; color:var(--ink); font-weight:600; margin:0 0 10px;
+    line-height:1.35; }
+  .verdict p{ margin:0; font-size:15px; }
+
+  #loading{ padding:60px 0; text-align:center; color:var(--ink-faint); font-size:15px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="lang-switch" id="lang-switch" role="group" aria-label="Language / Язык">
+      <button type="button" data-lang="ru" class="active">RU</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <a href="index.html" class="brand" style="text-decoration:none;">
+      <span class="brand-mark">epicme</span>
+      <span class="brand-sub" data-i18n="brand-sub">эпигеном · цитозин · метилирование</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" data-i18n="nav-home">Главная</a>
+      <a href="about.html" data-i18n="nav-about">О проекте</a>
+      <a href="about-cd55.html">CD55 explorer</a>
+      <a href="day6.html">Day 6</a>
+      <a href="day35.html">Day 35</a>
+      <a href="day35-emseq.html" data-i18n="nav-emseq">EM-seq · Day 35</a>
+      <a href="day35-explorer.html" data-i18n="nav-explorer">Обработка · интерактив</a>
+      <a href="allele-specific.html" class="active" data-i18n="nav-alleles">Аллели · интерактив</a>
+      <a href="day6VSday35.html">Day 35 vs Day 6</a>
+      <a href="k562.html" data-i18n="nav-k562">K562</a>
+      <a href="k562-chipseq.html" data-i18n="nav-chipseq">ChIP-seq</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow" data-i18n="eyebrow">Аллели · одиночные молекулы</div>
+    <h1 class="display" data-i18n="h1">CRISPRoff метилирует <em>обе аллели или только одну?</em></h1>
+    <p class="hero-sub" data-i18n="hero-sub">У клетки две копии CD55. Обычное измерение метилирования их складывает, и поэтому «70% метилирования» может означать и то, что обе копии метилированы на 70%, и то, что одна копия метилирована полностью, а вторая не тронута вовсе. Второе называется аллельной мозаикой, и для редактора эпигенома это совсем другая история. Длинные прочтения нанопоры позволяют не складывать: донор гетерозиготен в нескольких точках внутри окна, каждое прочтение — это одна молекула, то есть одна аллель одной клетки, и его можно приписать к своей копии. Ниже эти данные можно покрутить самому.</p>
+    <div class="note" data-i18n="hero-note"><strong>Данные настоящие.</strong> В браузер загружено 9&nbsp;935 фазированных прочтений нанопоры из шести библиотек (День 6, 28 и 35, контроль и CRISPRoff) с вероятностью метилирования в каждом из 137 CpG, плюс профиль EM-seq по тем же позициям. Ничего не предпосчитано: все проценты, разницы и тесты на этой странице считает ваш браузер из этих прочтений, по той же арифметике, что и наши скрипты.</div>
+  </section>
+
+  <div id="loading" data-i18n="loading">Загружаю молекулы…</div>
+
+  <div id="ui" style="display:none">
+
+  <section>
+    <h2 data-i18n="h2-verdict">Короткий ответ</h2>
+    <div class="verdict">
+      <p class="big" data-i18n="verdict-big">Обе аллели, одинаково, почти в каждой клетке. Мозаики нет.</p>
+      <p data-i18n="verdict-p">В День 6 на самой мишени CRISPRoff две аллели различаются на доли процентного пункта, а метилирование несут <b>99%</b> молекул. Если бы редактор трогал только одну копию в клетке, метилированных молекул не могло бы быть больше половины. К Дню 35 картина та же, уже на другом доноре. Единственная настоящая аллельная разница в локусе лежит не на мишени, а на повторе (GC)n за 460 п.н. выше — и она, скорее всего, артефакт выравнивания, о чём ниже.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h2-snp">1. Чем фазируем: гетерозиготные позиции</h2>
+    <p data-i18n="snp-p">Варианты не взяты из базы. Они найдены в самих прочтениях: позиции внутри окна, где второй вариант основания набирает от четверти до трёх четвертей вызовов, на глубине, в нескольких независимых библиотеках. Таких позиций пять. Прочтение приписывается гаплотипу большинством голосов по тем вариантам, которые оно покрывает, и отбрасывается, если противоречит само себе.</p>
+    <div class="panel">
+      <h3 data-i18n="snp-tbl-h">Пять позиций и генотипы по библиотекам</h3>
+      <div style="overflow-x:auto"><table class="tbl" id="var-tbl"></table></div>
+      <div class="note warn" data-i18n="snp-note"><strong>Двух доноров видно по генотипам.</strong> Две позиции гомозиготны в День 6 на глубине в тысячи прочтений и гетерозиготны в День 28 и 35. Один геном так себя вести не может. День 6 — это донор 1, Дни 28 и 35 — донор 2; это совпадает с лабораторным журналом. Поэтому «День 6 против Дня 35» — не продолжение одного эксперимента, а две независимые проверки одного вопроса.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h2-explore">2. Крутите сами</h2>
+    <p data-i18n="explore-p">Выберите библиотеку, порог уверенности вызова метилирования и участок, по которому считать молекулу. Все четыре панели ниже пересчитываются на лету из загруженных прочтений.</p>
+
+    <div class="panel">
+      <div class="ctrl-grid">
+        <div>
+          <h3 data-i18n="ctrl-lib">Библиотека</h3>
+          <div class="chip-row" id="sample-chips"></div>
+          <div style="margin-top:14px">
+            <h3 data-i18n="ctrl-overlay">Поверх профиля</h3>
+            <div class="chip-row" id="emseq-chips">
+              <button class="chip thin" data-em="control" data-i18n="em-ctl">EM-seq контроль</button>
+              <button class="chip thin" data-em="crisproff" data-i18n="em-cr">EM-seq CRISPRoff</button>
+              <button class="chip thin" data-em="zfpoff" data-i18n="em-z">EM-seq ZFPoff</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h3 data-i18n="ctrl-thr">Порог вызова</h3>
+          <div class="slider-wrap">
+            <div class="slider-head">
+              <span data-i18n="thr-label">оставляем вызовы увереннее</span><b id="thr-val">0.70</b>
+            </div>
+            <input type="range" id="thr" min="50" max="99.5" step="0.5" value="70">
+          </div>
+          <h3 data-i18n="ctrl-sort">Молекулы сортировать</h3>
+          <div class="chip-row" id="sort-chips">
+            <button class="chip thin on" data-sort="meth" data-i18n="sort-meth">по метилированию</button>
+            <button class="chip thin" data-sort="start" data-i18n="sort-start">по началу прочтения</button>
+            <button class="chip thin" data-sort="rpt" data-i18n="sort-rpt">по длине повтора</button>
+          </div>
+        </div>
+        <div>
+          <h3 data-i18n="ctrl-win">Участок для счёта молекулы</h3>
+          <div class="chip-row" id="win-chips">
+            <button class="chip thin on" data-win="peak" data-i18n="win-peak">мишень CpG 78-83</button>
+            <button class="chip thin" data-win="island" data-i18n="win-island">CpG-остров</button>
+            <button class="chip thin" data-win="amplicon" data-i18n="win-amp">ампликон EM-seq</button>
+            <button class="chip thin" data-win="all" data-i18n="win-all">все 137 CpG</button>
+          </div>
+          <div class="note" style="margin:14px 0 0;font-size:13.5px" data-i18n="win-note">Молекула учитывается, если в выбранном участке у неё есть хотя бы 3 уверенных вызова.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-grid" id="stats"></div>
+
+    <h3 class="sub-h" data-i18n="p-profile">Профиль по CpG, раздельно по гаплотипам</h3>
+    <div class="panel">
+      <div class="cwrap"><canvas id="c-profile" height="330"></canvas><div class="tip" id="tip-profile"></div></div>
+      <div class="legend">
+        <span><span class="ln" style="border-color:var(--blue)"></span><span data-i18n="lg-h1">гаплотип 1</span></span>
+        <span><span class="ln" style="border-color:var(--orange)"></span><span data-i18n="lg-h2">гаплотип 2</span></span>
+        <span><span class="ln" style="border-color:var(--green);border-top-style:dashed"></span><span data-i18n="lg-em">EM-seq</span></span>
+        <span><i style="background:#6E807955"></i><span data-i18n="lg-proto">протоспейсер + PAM</span></span>
+        <span><i style="background:#E69F0033"></i><span data-i18n="lg-peak">пик различий</span></span>
+        <span><i style="background:#CC79A733"></i><span data-i18n="lg-rpt">повтор (GC)n</span></span>
+      </div>
+    </div>
+
+    <h3 class="sub-h" data-i18n="p-diff">Разница между гаплотипами, по каждому CpG</h3>
+    <div class="panel">
+      <div class="cwrap"><canvas id="c-diff" height="210"></canvas><div class="tip" id="tip-diff"></div></div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i><span data-i18n="lg-sig">значимо, q &lt; 0.05</span></span>
+        <span><i style="background:#24352E"></i><span data-i18n="lg-ns">незначимо</span></span>
+      </div>
+    </div>
+
+    <h3 class="sub-h" data-i18n="p-mol">Отдельные молекулы</h3>
+    <div class="panel">
+      <div class="cwrap"><canvas id="c-mol" height="420"></canvas><div class="tip" id="tip-mol"></div></div>
+      <div class="legend">
+        <span><i style="background:#C0392B"></i><span data-i18n="lg-m">метилировано</span></span>
+        <span><i style="background:#2E6FA8"></i><span data-i18n="lg-u">не метилировано</span></span>
+        <span><i style="background:#2A3A33"></i><span data-i18n="lg-drop">вызов ниже порога</span></span>
+        <span><i style="background:#141E1A"></i><span data-i18n="lg-none">вызова нет</span></span>
+      </div>
+      <div class="note" style="font-size:13.5px" data-i18n="mol-note"><strong>Что искать.</strong> Каждая строка — одна молекула, то есть одна аллель одной клетки. Верхний блок — гаплотип 1, нижний — гаплотип 2, между ними белая линия. Если бы редактирование было мозаичным, в одном из блоков появилась бы широкая несметилированная полоса. Её нет ни в одном.</div>
+    </div>
+
+    <h3 class="sub-h" data-i18n="p-dist">Распределение молекул и потолок мозаики</h3>
+    <div class="panel">
+      <div class="ctrl-grid" style="grid-template-columns:1.4fr 1fr">
+        <div class="cwrap"><canvas id="c-dist" height="260"></canvas><div class="tip" id="tip-dist"></div></div>
+        <div class="cwrap"><canvas id="c-mosaic" height="260"></canvas></div>
+      </div>
+      <div class="note" style="font-size:13.5px" data-i18n="dist-note"><strong>Как это отвечает на вопрос.</strong> Каждое прочтение — одна аллель. Если бы в каждой клетке редактор метилировал ровно одну копию из двух, то среди всех молекул метилированных было бы не больше половины, какую бы копию клетка ни выбрала. Красная черта справа — этот потолок. Порог «молекула отредактирована» берётся как 95-й процентиль контрольной библиотеки того же дня.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h2-rpt">3. Повтор (GC)n: второй, независимый маркер</h2>
+    <p data-i18n="rpt-p">За 460 п.н. выше точки старта транскрипции лежит чередующийся пурин-пиримидиновый тракт — (GC)9 и следом (CA)n, тот самый, что в работе по структуре ДНК отмечен как склонный к Z-форме, и который в dbSNP записан как полиморфизм длины rs145228184. Два гаплотипа различаются по его длине. Это удобно двумя способами сразу и неудобно третьим.</p>
+    <div class="panel">
+      <div class="cwrap"><canvas id="c-rpt" height="250"></canvas><div class="tip" id="tip-rpt"></div></div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i><span data-i18n="lg-h1b">гаплотип 1</span></span>
+        <span><i style="background:var(--orange)"></i><span data-i18n="lg-h2b">гаплотип 2</span></span>
+        <span><span class="ln" style="border-color:var(--ink-faint);border-top-style:dotted"></span><span data-i18n="lg-ref">референс, 81 п.н.</span></span>
+      </div>
+      <div id="rpt-stat" class="stat-grid"></div>
+      <div class="note warn" data-i18n="rpt-note"><strong>И проверка, и подвох.</strong> Проверка: полиморфизм длины за сотни пар нуклеотидов от SNP делится между гаплотипами ровно так же, как SNP, и это воспроизводится в независимых библиотеках. Два независимых маркера, которые согласны друг с другом, означают, что фазирование настоящее, а не шум. Подвох: у одного гаплотипа повтор короче, значит в нём меньше CpG, и вызовы метилирования внутри повтора получаются выравниванием прочтений через сжатый микросателлит. Кажущееся аллель-специфичное метилирование внутри повтора неотделимо от артефакта выравнивания, поэтому мы подаём его как зацепку, а не как результат. Мишени редактора это не касается: она в 1,2 т.п.н. оттуда, в уникальной последовательности.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="h2-read">4. Как это читать</h2>
+    <p data-i18n="read-p1"><b>Гаплотип 1 и 2</b> — это просто две копии хромосомы у донора, различённые по набору вариантов, которые путешествуют вместе. Номера произвольны и между донорами не сопоставимы: гаплотип 1 Дня 6 и гаплотип 1 Дня 35 — это разные люди.</p>
+    <p data-i18n="read-p2"><b>Порог вызова</b> работает так же, как <code>modkit --filter-threshold</code>: вызов оставляется, если max(p, 1−p) не меньше порога, и считается метилированным, если p &gt; 0.5. Проценты на странице считаются среди оставленных вызовов, как в <code>modkit pileup</code>.</p>
+    <p data-i18n="read-p3"><b>Значимость</b> на панели разницы — двусторонний тест на равенство двух долей с поправкой Бенджамини-Хохберга по всем CpG, у которых хватает покрытия в обоих гаплотипах. Разница между средними по молекулам приводится с 95% интервалом по нормальному приближению; в отчёте те же величины посчитаны бутстрэпом и дают то же самое.</p>
+    <p data-i18n="read-p4"><b>EM-seq</b> — другая химия на том же локусе: ферментное превращение неметилированных цитозинов с последующим секвенированием ампликона. Она покрывает 91 из 137 CpG и служит независимой проверкой профиля. По аллелям она здесь не разбита: короткие прочтения ампликона почти не покрывают гетерозиготных позиций одновременно с CpG.</p>
+    <div class="note" data-i18n="read-note"><strong>Чего здесь нет.</strong> Пары аллелей одной клетки. Длинные прочтения одного локуса не говорят, какая вторая копия лежала в той же клетке, что и данная молекула. Поэтому вопрос мозаики решается через потолок в 50%, а не прямым наблюдением. Ещё здесь нет Дня 28 CRISPRoff: в этой библиотеке фазируемых прочтений не осталось.</div>
+    <p data-i18n="read-src">Данные для страницы пакует <code>epiCode/analysis/export_alleles_browser.py</code>, фазирование — <code>epiCode/analysis/allele_analysis.py</code>, анализ одиночных молекул Дня 6 и повтора — <code>epiCode/haplotype_phasing/allele_specific_editing/</code> в репозитории epiCausality.</p>
+  </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap" data-i18n="footer">
+    epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley. <a href="day35-explorer.html">← Обработка · интерактив</a> · <a href="index.html">← на главную</a>
+  </div>
+</footer>
+
+<script src="data/allele_molecules.js"></script>
+<script>
+/* ============================================================
+   Allele-resolved CD55 explorer.
+
+   Everything here is computed in the browser from data/allele_molecules.js:
+   one byte per read per CpG holding P(5mC) scaled to 0-254, 255 = no call,
+   plus each read's haplotype, geometry and (GC)n repeat length. The arithmetic
+   mirrors epiCode/analysis/allele_analysis.py, so the numbers on this page and
+   the numbers in the report are the same numbers.
+   ============================================================ */
+const D = window.ALLELES;
+const NO = 255;
+const COL = { h1:'#56B4E9', h2:'#E69F00', em:'#009E73', ink:'#E9EEEA',
+              dim:'#A9B8B0', faint:'#6E8079', line:'#24352E', rpt:'#CC79A7',
+              meth:'#C0392B', unmeth:'#2E6FA8', drop:'#2A3A33', none:'#141E1A' };
+const CALLS = {}, ORDER = Object.keys(D.samples).filter(k => D.samples[k].n_reads > 0);
+let N = D.cpgs.index.length;
+let S = { sample: ORDER.includes('d6_croff') ? 'd6_croff' : ORDER[0],
+          thr: 0.70, win: 'peak', sort: 'meth', em: new Set(['control']) };
+
+for(const k of ORDER){
+  const bin = atob(D.samples[k].calls);
+  const a = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  CALLS[k] = a;
+}
+
+/* ---------- windows ---------- */
+const IDX_OF = {}; D.cpgs.index.forEach((v,i) => IDX_OF[v] = i);
+function winSlots(w){
+  const t = D.cpgs.t2t, out = [];
+  for(let i = 0; i < N; i++){
+    const ci = D.cpgs.index[i];
+    if(w === 'peak'   && ci >= 78 && ci <= 83) out.push(i);
+    else if(w === 'island' && t[i] >= D.landmarks.island[0] && t[i] <= D.landmarks.island[1]) out.push(i);
+    else if(w === 'amplicon' && D.cpgs.in_amplicon[i]) out.push(i);
+    else if(w === 'all') out.push(i);
+  }
+  return out;
+}
+const CONTROL_OF = { d6_control:'d6_control', d6_croff:'d6_control',
+                     d28_control:'d28_control', d28_croff:'d28_control',
+                     d35_control:'d35_control', d35_croff_rep1:'d35_control',
+                     d35_croff_rep2b:'d35_control' };
+
+/* ---------- per-read score in a window ---------- */
+const MIN_CALLS = 3;
+function readScores(key, slots, thr){
+  const a = CALLS[key], s = D.samples[key], out = [];
+  for(let r = 0; r < s.n_reads; r++){
+    const base = r * N; let m = 0, n = 0;
+    for(const j of slots){
+      const b = a[base + j]; if(b === NO) continue;
+      const p = b / 254; if(Math.max(p, 1 - p) < thr) continue;
+      n++; if(p > 0.5) m++;
+    }
+    out.push(n >= MIN_CALLS ? { f:m/n, n, hap:s.hap[r], r } : null);
+  }
+  return out;
+}
+
+/* ---------- per-CpG percentages by haplotype ---------- */
+function perCpg(key, thr){
+  const a = CALLS[key], s = D.samples[key];
+  const m = [new Int32Array(N), new Int32Array(N)], t = [new Int32Array(N), new Int32Array(N)];
+  for(let r = 0; r < s.n_reads; r++){
+    const h = s.hap[r] - 1, base = r * N;
+    for(let j = 0; j < N; j++){
+      const b = a[base + j]; if(b === NO) continue;
+      const p = b / 254; if(Math.max(p, 1 - p) < thr) continue;
+      t[h][j]++; if(p > 0.5) m[h][j]++;
+    }
+  }
+  return { m, t };
+}
+
+/* ---------- statistics ---------- */
+function erf(x){ // Abramowitz & Stegun 7.1.26
+  const s = x < 0 ? -1 : 1; x = Math.abs(x);
+  const tt = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429*tt - 1.453152027)*tt) + 1.421413741)*tt - 0.284496736)*tt + 0.254829592)*tt*Math.exp(-x*x);
+  return s * y;
+}
+const normP = z => 1 - erf(Math.abs(z) / Math.SQRT2);        // two-sided
+function propTest(m1, n1, m2, n2){
+  if(n1 < 15 || n2 < 15) return 1;
+  const p = (m1 + m2) / (n1 + n2), q = 1 - p;
+  const se = Math.sqrt(p * q * (1/n1 + 1/n2));
+  if(se <= 0) return 1;
+  return normP((m1/n1 - m2/n2) / se);
+}
+function bh(ps){
+  const idx = ps.map((p,i) => [p,i]).sort((a,b) => a[0]-b[0]);
+  const n = idx.length, q = new Array(n); let run = 1;
+  for(let k = n - 1; k >= 0; k--){
+    run = Math.min(run, idx[k][0] * n / (k + 1));
+    q[idx[k][1]] = run;
+  }
+  return q;
+}
+function meanSd(v){
+  const n = v.length; if(!n) return [NaN, NaN, 0];
+  let s = 0; for(const x of v) s += x;
+  const mu = s / n; let ss = 0; for(const x of v) ss += (x - mu) * (x - mu);
+  return [mu, n > 1 ? Math.sqrt(ss / (n - 1)) : 0, n];
+}
+function quantile(sorted, p){
+  if(!sorted.length) return NaN;
+  const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+
+/* ---------- canvas helper ---------- */
+function fit(c, hCss){
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth || c.parentNode.clientWidth;
+  if(hCss) c.style.height = hCss + 'px';
+  const h = parseFloat(c.style.height) || c.height;
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, w, h);
+  return { x, w, h };
+}
+const fmt = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? '—' : v.toFixed(d);
+function pfmt(p){ return p < 1e-4 ? p.toExponential(1).replace('e-','e−') : p.toFixed(p < 0.01 ? 4 : 3); }
+
+/* ---------- shared x scale: distance from TSS ---------- */
+const REL = D.cpgs.rel;
+let XLO = Math.min(...REL) - 120, XHI = Math.max(...REL) + 120;
+const PADL = 52, PADR = 14, PADT = 14;
+const sx = (rel, w) => PADL + (rel - XLO) / (XHI - XLO) * (w - PADL - PADR);
+const relOf = t => t - D.window.tss_t2t;
+
+function bands(x, w, yTop, yBot){
+  const L = D.landmarks;
+  const band = (a, b, col) => {
+    const x1 = sx(relOf(a), w), x2 = sx(relOf(b), w);
+    x.fillStyle = col; x.fillRect(x1, yTop, Math.max(x2 - x1, 1.2), yBot - yTop);
+  };
+  band(L.repeat[0], L.repeat[1], '#CC79A747');
+  band(L.protospacer[0], L.pam[1], '#6E807955');
+  band(L.peak[0], L.peak[1], '#E69F0033');
+  // TSS and the main phasing SNP
+  x.strokeStyle = '#6E8079'; x.setLineDash([2,3]); x.lineWidth = 1;
+  x.beginPath(); x.moveTo(sx(0, w), yTop); x.lineTo(sx(0, w), yBot); x.stroke();
+  x.strokeStyle = '#D55E00'; x.setLineDash([5,4]);
+  const sr = relOf(D.landmarks.snp_main);
+  x.beginPath(); x.moveTo(sx(sr, w), yTop); x.lineTo(sx(sr, w), yBot); x.stroke();
+  x.setLineDash([]);
+}
+function xAxis(x, w, y){
+  x.strokeStyle = COL.line; x.lineWidth = 1;
+  x.beginPath(); x.moveTo(PADL, y); x.lineTo(w - PADR, y); x.stroke();
+  x.fillStyle = COL.faint; x.font = '11px IBM Plex Mono, monospace'; x.textAlign = 'center';
+  for(let t = -3000; t <= 3000; t += 1000){
+    if(t < XLO || t > XHI) continue;
+    const px = sx(t, w);
+    x.beginPath(); x.moveTo(px, y); x.lineTo(px, y + 4); x.stroke();
+    x.fillText(t === 0 ? 'TSS' : (t > 0 ? '+' : '−') + Math.abs(t/1000) + 'kb', px, y + 16);
+  }
+}
+
+/* ============================================================ panels */
+let CUR = {};   // everything the current state implies, for the tooltips
+
+function drawProfile(){
+  const c = document.getElementById('c-profile'), { x, w, h } = fit(c, 330);
+  const yB = h - 26, yT = PADT;
+  const sy = p => yB - p / 100 * (yB - yT);
+  bands(x, w, yT, yB);
+  x.strokeStyle = COL.line; x.lineWidth = 1; x.setLineDash([1,3]);
+  x.fillStyle = COL.faint; x.font = '11px IBM Plex Mono, monospace'; x.textAlign = 'right';
+  for(let p = 0; p <= 100; p += 25){
+    x.beginPath(); x.moveTo(PADL, sy(p)); x.lineTo(w - PADR, sy(p)); x.stroke();
+    x.fillText(p + '%', PADL - 7, sy(p) + 4);
+  }
+  x.setLineDash([]);
+  xAxis(x, w, yB);
+
+  // EM-seq overlays first, behind
+  for(const k of S.em){
+    const v = D.emseq[k];
+    x.strokeStyle = COL.em; x.lineWidth = 1.6; x.setLineDash(k === 'control' ? [] : (k === 'crisproff' ? [6,3] : [2,3]));
+    x.beginPath(); let started = false;
+    for(let i = 0; i < N; i++){
+      if(v[i] === null){ started = false; continue; }
+      const px = sx(REL[i], w), py = sy(v[i]);
+      started ? x.lineTo(px, py) : x.moveTo(px, py); started = true;
+    }
+    x.stroke(); x.setLineDash([]);
+  }
+  // haplotypes
+  const { m, t } = CUR.cpg;
+  for(const hi of [0,1]){
+    x.strokeStyle = hi ? COL.h2 : COL.h1; x.lineWidth = hi ? 1.5 : 3.0;
+    x.beginPath(); let started = false;
+    for(let i = 0; i < N; i++){
+      if(t[hi][i] < 5){ started = false; continue; }
+      const px = sx(REL[i], w), py = sy(100 * m[hi][i] / t[hi][i]);
+      started ? x.lineTo(px, py) : x.moveTo(px, py); started = true;
+    }
+    x.stroke();
+    x.fillStyle = hi ? COL.h2 : COL.h1;
+    for(let i = 0; i < N; i++){
+      if(t[hi][i] < 5) continue;
+      const px = sx(REL[i], w), py = sy(100 * m[hi][i] / t[hi][i]);
+      if(hi) x.fillRect(px - 2, py - 2, 4, 4);
+      else { x.beginPath(); x.arc(px, py, 2.3, 0, 7); x.fill(); }
+    }
+  }
+  CUR.profGeom = { w, h, yT, yB, sy };
+}
+
+function drawDiff(){
+  const c = document.getElementById('c-diff'), { x, w, h } = fit(c, 210);
+  const yB = h - 26, yT = PADT, mid = (yT + yB) / 2;
+  const { m, t } = CUR.cpg, lim = 40;
+  const sy = d => mid - d / lim * (mid - yT);
+  bands(x, w, yT, yB);
+  x.strokeStyle = COL.line; x.setLineDash([1,3]);
+  x.fillStyle = COL.faint; x.font = '11px IBM Plex Mono, monospace'; x.textAlign = 'right';
+  for(const d of [-40,-20,0,20,40]){
+    x.beginPath(); x.moveTo(PADL, sy(d)); x.lineTo(w - PADR, sy(d)); x.stroke();
+    x.fillText((d > 0 ? '+' : '') + d, PADL - 7, sy(d) + 4);
+  }
+  x.setLineDash([]); xAxis(x, w, yB);
+  x.strokeStyle = COL.dim; x.lineWidth = 1;
+  x.beginPath(); x.moveTo(PADL, sy(0)); x.lineTo(w - PADR, sy(0)); x.stroke();
+  const bw = Math.max(1.6, (w - PADL - PADR) / (XHI - XLO) * 26);
+  for(let i = 0; i < N; i++){
+    const d = CUR.diff[i]; if(d === null) continue;
+    const px = sx(REL[i], w), py = sy(Math.max(-lim, Math.min(lim, d)));
+    x.fillStyle = CUR.q[i] < 0.05 ? COL.h1 : '#32453D';
+    x.fillRect(px - bw/2, Math.min(py, sy(0)), bw, Math.abs(py - sy(0)) || 1);
+  }
+  x.fillStyle = COL.faint; x.font = '11px sans-serif'; x.textAlign = 'left';
+  x.fillText(T('pp'), PADL + 4, yT + 10);
+  CUR.diffGeom = { w, h, yT, yB, sy, mid };
+}
+
+const MAXROWS = 1100;
+function drawMolecules(){
+  const c = document.getElementById('c-mol'), { x, w, h } = fit(c, 420);
+  const s = D.samples[S.sample], a = CALLS[S.sample];
+  const rows = [[], []];
+  CUR.scores.forEach(o => { if(o) rows[o.hap - 1].push(o); });
+  const key = S.sort;
+  for(const g of rows){
+    g.sort((p, q) => key === 'meth' ? q.f - p.f
+                   : key === 'start' ? s.start[p.r] - s.start[q.r]
+                   : (s.rpt[q.r] - s.rpt[p.r]));
+  }
+  const total = rows[0].length + rows[1].length;
+  const stride = Math.max(1, Math.ceil(total / MAXROWS));
+  const show = rows.map(g => g.filter((_, i) => i % stride === 0));
+  const nShow = show[0].length + show[1].length;
+  if(!nShow){ x.fillStyle = COL.faint; x.font = '14px sans-serif'; x.textAlign = 'center';
+              x.fillText('—', w/2, h/2); return; }
+
+  const gap = 3, plotW = w - PADL - PADR, plotH = h - 26 - PADT - gap;
+  const rh = plotH / nShow;
+  const off = document.createElement('canvas');
+  off.width = N; off.height = nShow;
+  const ox = off.getContext('2d'), img = ox.createImageData(N, nShow);
+  const put = (row, j, col) => {
+    const o = (row * N + j) * 4;
+    img.data[o] = parseInt(col.slice(1,3),16); img.data[o+1] = parseInt(col.slice(3,5),16);
+    img.data[o+2] = parseInt(col.slice(5,7),16); img.data[o+3] = 255;
+  };
+  let row = 0;
+  for(const g of show) for(const o of g){
+    const base = o.r * N;
+    for(let j = 0; j < N; j++){
+      const b = a[base + j];
+      if(b === NO){ put(row, j, COL.none); continue; }
+      const p = b / 254;
+      if(Math.max(p, 1 - p) < S.thr){ put(row, j, COL.drop); continue; }
+      put(row, j, p > 0.5 ? COL.meth : COL.unmeth);
+    }
+    row++;
+  }
+  ox.putImageData(img, 0, 0);
+  x.imageSmoothingEnabled = false;
+  const h1h = show[0].length * rh;
+  x.drawImage(off, 0, 0, N, show[0].length, PADL, PADT, plotW, h1h);
+  x.drawImage(off, 0, show[0].length, N, show[1].length, PADL, PADT + h1h + gap, plotW, show[1].length * rh);
+  x.strokeStyle = '#0B1310'; x.lineWidth = gap;
+  x.beginPath(); x.moveTo(PADL, PADT + h1h + gap/2); x.lineTo(w - PADR, PADT + h1h + gap/2); x.stroke();
+
+  x.save(); x.translate(PADL - 10, PADT + h1h/2); x.rotate(-Math.PI/2);
+  x.fillStyle = COL.h1; x.font = '600 11px IBM Plex Mono, monospace'; x.textAlign = 'center';
+  x.fillText('hap 1 · ' + rows[0].length, 0, 0); x.restore();
+  x.save(); x.translate(PADL - 10, PADT + h1h + gap + show[1].length * rh / 2); x.rotate(-Math.PI/2);
+  x.fillStyle = COL.h2; x.textAlign = 'center';
+  x.fillText('hap 2 · ' + rows[1].length, 0, 0); x.restore();
+
+  // CpG axis along the bottom, in the same x units as the panels above is not
+  // possible here (columns are evenly spaced), so label CpG number instead
+  const yB = h - 26;
+  x.strokeStyle = COL.line; x.beginPath(); x.moveTo(PADL, yB); x.lineTo(w - PADR, yB); x.stroke();
+  x.fillStyle = COL.faint; x.font = '11px IBM Plex Mono, monospace'; x.textAlign = 'center';
+  for(const ci of [1, 20, 40, 60, 80, 100, 120]){
+    const j = IDX_OF[ci]; if(j === undefined) continue;
+    const px = PADL + (j + 0.5) / N * plotW;
+    x.beginPath(); x.moveTo(px, yB); x.lineTo(px, yB + 4); x.stroke();
+    x.fillText('CpG ' + ci, px, yB + 16);
+  }
+  for(const ci of [78, 83]){
+    const px = PADL + (IDX_OF[ci] + 0.5) / N * plotW;
+    x.strokeStyle = '#E69F00'; x.setLineDash([3,3]);
+    x.beginPath(); x.moveTo(px, PADT); x.lineTo(px, yB); x.stroke(); x.setLineDash([]);
+  }
+  CUR.molGeom = { w, h, plotW, rh, show, stride, nShow, h1h, gap, total };
+}
+
+function drawDist(){
+  const c = document.getElementById('c-dist'), { x, w, h } = fit(c, 260);
+  const yB = h - 42, yT = PADT;
+  const nCalls = CUR.scores.filter(Boolean).map(o => o.n).sort((a,b) => a - b);
+  const medCalls = nCalls.length ? nCalls[Math.floor(nCalls.length/2)] : 20;
+  const nb = Math.max(6, Math.min(25, medCalls));
+  const hist = [new Array(nb).fill(0), new Array(nb).fill(0)];
+  CUR.scores.forEach(o => { if(o) hist[o.hap - 1][Math.min(nb - 1, Math.floor(o.f * nb))]++; });
+  const tot = [hist[0].reduce((a,b)=>a+b,0) || 1, hist[1].reduce((a,b)=>a+b,0) || 1];
+  const dens = hist.map((g, i) => g.map(v => v / tot[i]));
+  const mx = Math.max(0.02, ...dens[0], ...dens[1]) * 1.12;
+  const px = i => PADL + i / nb * (w - PADL - PADR);
+  const py = v => yB - v / mx * (yB - yT);
+  x.strokeStyle = COL.line; x.setLineDash([1,3]);
+  for(let g = 0; g <= 4; g++){ const yy = yT + g/4*(yB-yT);
+    x.beginPath(); x.moveTo(PADL, yy); x.lineTo(w - PADR, yy); x.stroke(); }
+  x.setLineDash([]);
+  x.strokeStyle = COL.line; x.beginPath(); x.moveTo(PADL, yB); x.lineTo(w - PADR, yB); x.stroke();
+  x.fillStyle = COL.faint; x.font = '11px IBM Plex Mono, monospace'; x.textAlign = 'center';
+  for(let f = 0; f <= 1.0001; f += 0.25){
+    const xx = PADL + f * (w - PADL - PADR);
+    x.beginPath(); x.moveTo(xx, yB); x.lineTo(xx, yB + 4); x.stroke();
+    x.fillText(Math.round(f * 100) + '%', xx, yB + 16);
+  }
+  // edited threshold
+  if(CUR.editThr !== null){
+    const xx = PADL + CUR.editThr * (w - PADL - PADR);
+    x.strokeStyle = COL.faint; x.setLineDash([5,4]);
+    x.beginPath(); x.moveTo(xx, yT); x.lineTo(xx, yB); x.stroke(); x.setLineDash([]);
+  }
+  const slotW = (px(1) - px(0));
+  for(let i = 0; i < nb; i++){
+    for(const hi of [0,1]){
+      const v = dens[hi][i]; if(!v) continue;
+      const bx = px(i) + slotW * (0.12 + hi * 0.44), bw2 = slotW * 0.44;
+      x.fillStyle = (hi ? COL.h2 : COL.h1) + 'cc';
+      x.fillRect(bx, py(v), Math.max(bw2, 1), yB - py(v));
+    }
+  }
+  x.fillStyle = COL.faint; x.font = '11.5px sans-serif'; x.textAlign = 'center';
+  x.fillText(T('dist-x'), (PADL + w - PADR) / 2, h - 6);
+  CUR.distGeom = { w, h, yT, yB, nb, px, py, dens };
+}
+
+function drawMosaic(){
+  const c = document.getElementById('c-mosaic'), { x, w, h } = fit(c, 260);
+  const yB = h - 30, yT = 26;
+  const sy = p => yB - p * (yB - yT);
+  const vals = CUR.edited;
+  x.strokeStyle = COL.line; x.setLineDash([1,3]);
+  x.fillStyle = COL.faint; x.font = '11px IBM Plex Mono, monospace'; x.textAlign = 'right';
+  for(let p = 0; p <= 1.0001; p += 0.25){
+    x.beginPath(); x.moveTo(PADL, sy(p)); x.lineTo(w - 14, sy(p)); x.stroke();
+    x.fillText(Math.round(p*100) + '%', PADL - 7, sy(p) + 4);
+  }
+  x.setLineDash([]);
+  const bars = [['hap 1', vals.h1, COL.h1], ['hap 2', vals.h2, COL.h2], [T('both'), vals.all, '#8C6D1F']];
+  const bw = (w - PADL - 20) / bars.length;
+  bars.forEach((b, i) => {
+    const cx = PADL + bw * (i + 0.5), bwd = bw * 0.52;
+    if(b[1].n){
+      x.fillStyle = b[2];
+      x.fillRect(cx - bwd/2, sy(b[1].f), bwd, yB - sy(b[1].f));
+      x.strokeStyle = COL.ink; x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(cx, sy(b[1].lo)); x.lineTo(cx, sy(b[1].hi));
+      x.moveTo(cx - 5, sy(b[1].lo)); x.lineTo(cx + 5, sy(b[1].lo));
+      x.moveTo(cx - 5, sy(b[1].hi)); x.lineTo(cx + 5, sy(b[1].hi)); x.stroke();
+      x.fillStyle = COL.ink; x.font = '600 13px IBM Plex Mono, monospace'; x.textAlign = 'center';
+      x.fillText((b[1].f * 100).toFixed(1) + '%', cx, sy(b[1].hi) - 8);
+    }
+    x.fillStyle = COL.dim; x.font = '12px sans-serif'; x.textAlign = 'center';
+    x.fillText(b[0], cx, yB + 16);
+  });
+  x.strokeStyle = '#D55E00'; x.lineWidth = 1.8; x.setLineDash([6,4]);
+  x.beginPath(); x.moveTo(PADL, sy(0.5)); x.lineTo(w - 14, sy(0.5)); x.stroke(); x.setLineDash([]);
+  x.font = '10.5px sans-serif'; x.textAlign = 'right';
+  const cap = T('ceiling'), capW = x.measureText(cap).width;
+  x.fillStyle = '#0B1310ee';
+  x.fillRect(w - 18 - capW - 5, sy(0.5) - 18, capW + 10, 14);
+  x.fillStyle = '#D55E00'; x.fillText(cap, w - 20, sy(0.5) - 7);
+}
+
+function drawRepeat(){
+  const c = document.getElementById('c-rpt'), { x, w, h } = fit(c, 250);
+  const s = D.samples[S.sample], yB = h - 42, yT = PADT;
+  const LO = 45, HI = 105;
+  const hist = [new Array(HI-LO).fill(0), new Array(HI-LO).fill(0)];
+  const vals = [[], []];
+  for(let r = 0; r < s.n_reads; r++){
+    const L = s.rpt[r]; if(L < 0) continue;
+    const hi = s.hap[r] - 1; vals[hi].push(L);
+    if(L >= LO && L < HI) hist[hi][L - LO]++;
+  }
+  const mx = Math.max(1, ...hist[0], ...hist[1]) * 1.12;
+  const px = v => PADL + (v - LO) / (HI - LO) * (w - PADL - 14);
+  const sy = v => yB - v / mx * (yB - yT);
+  x.strokeStyle = COL.line; x.setLineDash([1,3]);
+  for(let g = 0; g <= 4; g++){ const yy = yT + g/4*(yB-yT);
+    x.beginPath(); x.moveTo(PADL, yy); x.lineTo(w - 14, yy); x.stroke(); }
+  x.setLineDash([]);
+  x.strokeStyle = COL.line; x.beginPath(); x.moveTo(PADL, yB); x.lineTo(w - 14, yB); x.stroke();
+  x.fillStyle = COL.faint; x.font = '11px IBM Plex Mono, monospace'; x.textAlign = 'center';
+  for(let v = 50; v <= 100; v += 10){
+    x.beginPath(); x.moveTo(px(v), yB); x.lineTo(px(v), yB + 4); x.stroke();
+    x.fillText(v, px(v), yB + 16);
+  }
+  const bw = (w - PADL - 14) / (HI - LO);
+  for(const hi of [0,1]){
+    x.fillStyle = (hi ? COL.h2 : COL.h1) + 'b0';
+    for(let i = 0; i < HI - LO; i++) if(hist[hi][i])
+      x.fillRect(px(LO + i), sy(hist[hi][i]), Math.max(bw - 0.4, 1), yB - sy(hist[hi][i]));
+  }
+  const rl = D.repeat_ref_len;
+  x.strokeStyle = COL.faint; x.setLineDash([3,3]); x.lineWidth = 1.3;
+  x.beginPath(); x.moveTo(px(rl), yT); x.lineTo(px(rl), yB); x.stroke(); x.setLineDash([]);
+  x.fillStyle = COL.faint; x.font = '11px sans-serif'; x.textAlign = 'left';
+  x.fillText(T('ref') + ' ' + rl, px(rl) + 5, yT + 11);
+  x.textAlign = 'center'; x.fillText(T('rpt-x'), (PADL + w - 14)/2, h - 6);
+
+  const med = v => { if(!v.length) return NaN; const q = v.slice().sort((a,b)=>a-b); return quantile(q, 0.5); };
+  const ctl = [[], []];
+  for(let r = 0; r < s.n_reads; r++){ if(s.rptctl[r] >= 0) ctl[s.hap[r]-1].push(s.rptctl[r]); }
+  const st = document.getElementById('rpt-stat');
+  const d1 = med(vals[0]), d2 = med(vals[1]), c1 = med(ctl[0]), c2 = med(ctl[1]);
+  st.innerHTML =
+    stat(T('st-rpt1'), fmt(d1, 0) + ' bp', 'h1', vals[0].length + ' ' + T('mol')) +
+    stat(T('st-rpt2'), fmt(d2, 0) + ' bp', 'h2', vals[1].length + ' ' + T('mol')) +
+    stat(T('st-rptd'), (d1 - d2 > 0 ? '+' : '') + fmt(d1 - d2, 1) + ' bp', '', T('st-rptd-s')) +
+    stat(T('st-rptc'), (c1 - c2 > 0 ? '+' : '') + fmt(c1 - c2, 1) + ' bp', '', T('st-rptc-s'));
+  CUR.rptGeom = { w, h, LO, HI, px, sy, hist, yB, yT, bw };
+}
+
+/* ---------- stats row ---------- */
+function stat(k, v, cls, s){
+  return `<div class="stat"><div class="k">${k}</div><div class="v ${cls||''}">${v}</div>` +
+         (s ? `<div class="s">${s}</div>` : '') + `</div>`;
+}
+function renderStats(){
+  const a = [], b = [];
+  CUR.scores.forEach(o => { if(o) (o.hap === 1 ? a : b).push(o.f); });
+  const [m1, s1, n1] = meanSd(a), [m2, s2, n2] = meanSd(b);
+  const se = Math.sqrt(s1*s1/n1 + s2*s2/n2);
+  const d = m1 - m2, lo = d - 1.96*se, hi = d + 1.96*se;
+  const p = (n1 > 1 && n2 > 1 && se > 0) ? normP(d / se) : NaN;
+  const sig = Math.max(...CUR.q.map((q,i) => CUR.diff[i] === null ? 0 : (q < 0.05 ? 1 : 0)));
+  const nsig = CUR.q.filter((q,i) => CUR.diff[i] !== null && q < 0.05).length;
+  const ntested = CUR.diff.filter(v => v !== null).length;
+  document.getElementById('stats').innerHTML =
+    stat(T('st-n'), (n1 + n2).toLocaleString('ru'), '', `hap1 ${n1.toLocaleString('ru')} · hap2 ${n2.toLocaleString('ru')}`) +
+    stat(T('st-h1'), fmt(m1 * 100) + '%', 'h1', T('st-win') + ': ' + T('win-' + S.win)) +
+    stat(T('st-h2'), fmt(m2 * 100) + '%', 'h2', T('st-win') + ': ' + T('win-' + S.win)) +
+    stat(T('st-diff'), (d >= 0 ? '+' : '') + fmt(d * 100, 2) + ' ' + T('pp'), '',
+         `95% CI ${(lo*100>=0?'+':'')}${fmt(lo*100,2)} … ${(hi*100>=0?'+':'')}${fmt(hi*100,2)}<br>p = ${pfmt(p)}`) +
+    stat(T('st-sig'), nsig + ' / ' + ntested, '', T('st-sig-s')) +
+    stat(T('st-ed'), fmt(CUR.edited.all.f * 100, 1) + '%', '',
+         T('st-ed-s') + ' ' + fmt((CUR.editThr||0) * 100, 0) + '%');
+}
+
+/* ---------- recompute everything ---------- */
+function refresh(){
+  const slots = winSlots(S.win);
+  CUR.cpg = perCpg(S.sample, S.thr);
+  const { m, t } = CUR.cpg;
+  const diff = new Array(N).fill(null), ps = [];
+  const keep = [];
+  for(let i = 0; i < N; i++){
+    if(t[0][i] >= 15 && t[1][i] >= 15){
+      diff[i] = 100 * (m[0][i]/t[0][i] - m[1][i]/t[1][i]);
+      ps.push(propTest(m[0][i], t[0][i], m[1][i], t[1][i])); keep.push(i);
+    }
+  }
+  const qq = bh(ps), q = new Array(N).fill(1);
+  keep.forEach((i, k) => q[i] = qq[k]);
+  CUR.diff = diff; CUR.q = q;
+  CUR.scores = readScores(S.sample, slots, S.thr);
+
+  // "edited molecule" threshold from the control library of the same donor/day
+  const ctlKey = CONTROL_OF[S.sample];
+  let thrv = null;
+  if(ctlKey && CALLS[ctlKey]){
+    const cs = readScores(ctlKey, slots, S.thr).filter(Boolean).map(o => o.f).sort((x,y) => x - y);
+    thrv = cs.length >= 20 ? quantile(cs, 0.95) : null;
+  }
+  CUR.editThr = thrv;
+  const ed = { h1:{k:0,n:0}, h2:{k:0,n:0}, all:{k:0,n:0} };
+  CUR.scores.forEach(o => {
+    if(!o) return;
+    const g = o.hap === 1 ? ed.h1 : ed.h2;
+    g.n++; ed.all.n++;
+    if(thrv !== null && o.f > thrv){ g.k++; ed.all.k++; }
+  });
+  for(const g of [ed.h1, ed.h2, ed.all]){
+    g.f = g.n ? g.k / g.n : 0;
+    const se = g.n ? Math.sqrt(Math.max(g.f * (1 - g.f), 1e-9) / g.n) : 0;
+    g.lo = Math.max(0, g.f - 1.96 * se); g.hi = Math.min(1, g.f + 1.96 * se);
+  }
+  CUR.edited = ed;
+
+  drawProfile(); drawDiff(); drawMolecules(); drawDist(); drawMosaic(); drawRepeat();
+  renderStats();
+}
+
+/* ---------- variant table ---------- */
+function renderVariants(){
+  const keys = ORDER;
+  let html = '<thead><tr><th data-i18n-th="v-pos">Позиция (T2T / hg38)</th>'
+           + '<th data-i18n-th="v-rel">от TSS</th><th data-i18n-th="v-all">Аллели</th>';
+  for(const k of keys) html += `<th>${D.samples[k].label.replace(' · ', '<br>')}</th>`;
+  html += '</tr></thead><tbody>';
+  for(const v of D.variants){
+    const het = keys.some(k => isHet(k, v.t2t));
+    html += `<tr class="${het ? 'het' : ''}"><td class="name">chr1:${v.t2t.toLocaleString('ru')}<br>`
+         +  `<span style="color:var(--ink-faint)">hg38 ${v.hg38.toLocaleString('ru')}</span></td>`
+         +  `<td>${v.rel >= 0 ? '+' : '−'}${Math.abs(v.rel).toLocaleString('ru')}</td>`
+         +  `<td>${v.ref} / ${v.alt}</td>`;
+    for(const k of keys){
+      const f = altFrac(k, v.t2t);
+      html += f === null ? '<td>—</td>'
+            : `<td><span class="pill ${isHet(k, v.t2t) ? 'het' : 'hom'}">${(f*100).toFixed(0)}%</span></td>`;
+    }
+    html += '</tr>';
+  }
+  html += `<tr><td class="name" data-i18n-td="v-donor">Донор</td><td></td><td></td>`;
+  for(const k of keys){
+    const d = D.samples[k].donor;
+    html += `<td><span class="pill d${d}">${T('donor')} ${d}</span></td>`;
+  }
+  html += '</tr></tbody>';
+  document.getElementById('var-tbl').innerHTML = html;
+}
+const VARFRAC = {};
+function buildVarFrac(){
+  const order = D.variants.map(v => v.t2t);
+  for(const k of ORDER){
+    const s = D.samples[k], cnt = order.map(() => ({}));
+    for(const code of s.vars) for(let i = 0; i < order.length; i++){
+      const b = code[i]; if(b === '.') continue;
+      cnt[i][b] = (cnt[i][b] || 0) + 1;
+    }
+    VARFRAC[k] = order.map((p, i) => {
+      const v = D.variants[i], tot = (cnt[i][v.ref] || 0) + (cnt[i][v.alt] || 0);
+      return tot < 10 ? null : (cnt[i][v.alt] || 0) / tot;
+    });
+  }
+}
+const VIDX = {}; D.variants.forEach((v, i) => VIDX[v.t2t] = i);
+const altFrac = (k, pos) => VARFRAC[k][VIDX[pos]];
+const isHet = (k, pos) => { const f = altFrac(k, pos); return f !== null && f >= 0.2 && f <= 0.8; };
+
+/* ---------- controls ---------- */
+function renderSampleChips(){
+  const box = document.getElementById('sample-chips');
+  box.innerHTML = ORDER.map(k => {
+    const s = D.samples[k];
+    const cls = 'chip' + (k === S.sample ? ' on' + (s.condition === 'CRISPRoff' ? ' cr' : '') : '');
+    return `<button class="${cls}" data-s="${k}">${s.label} <span style="opacity:.65">· ${s.n_reads.toLocaleString('ru')}</span></button>`;
+  }).join('');
+  box.querySelectorAll('button').forEach(b => b.onclick = () => {
+    S.sample = b.dataset.s; renderSampleChips(); refresh();
+  });
+}
+function wire(){
+  const thr = document.getElementById('thr');
+  thr.oninput = () => {
+    S.thr = +thr.value / 100;
+    document.getElementById('thr-val').textContent = S.thr.toFixed(3).replace(/0$/, '');
+    refresh();
+  };
+  const group = (sel, attr, set) => document.querySelectorAll(sel + ' button').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll(sel + ' button').forEach(o => o.classList.remove('on'));
+      b.classList.add('on'); set(b.dataset[attr]); refresh();
+    };
+  });
+  group('#win-chips', 'win', v => S.win = v);
+  group('#sort-chips', 'sort', v => S.sort = v);
+  document.querySelectorAll('#emseq-chips button').forEach(b => {
+    if(S.em.has(b.dataset.em)) b.classList.add('on');
+    b.onclick = () => {
+      const k = b.dataset.em;
+      S.em.has(k) ? S.em.delete(k) : S.em.add(k);
+      b.classList.toggle('on'); drawProfile();
+    };
+  });
+  let t = null;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(refresh, 160); });
+}
+
+/* ---------- tooltips ---------- */
+function nearestCpg(mx, w){
+  let best = -1, bd = 1e9;
+  for(let i = 0; i < N; i++){
+    const d = Math.abs(sx(REL[i], w) - mx);
+    if(d < bd){ bd = d; best = i; }
+  }
+  return bd <= 14 ? best : -1;
+}
+function hookTip(canvasId, tipId, handler){
+  const c = document.getElementById(canvasId), tip = document.getElementById(tipId);
+  c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect();
+    const html = handler(e.clientX - r.left, e.clientY - r.top, r.width);
+    if(!html){ tip.style.display = 'none'; return; }
+    tip.innerHTML = html; tip.style.display = 'block';
+    const tw = tip.offsetWidth, px = e.clientX - r.left;
+    tip.style.left = Math.max(2, Math.min(r.width - tw - 2, px + 14)) + 'px';
+    tip.style.top = Math.max(2, e.clientY - r.top - tip.offsetHeight - 10) + 'px';
+  });
+  c.addEventListener('mouseleave', () => tip.style.display = 'none');
+}
+function cpgLine(i){
+  const ci = D.cpgs.index[i], r = REL[i];
+  return `<b>CpG ${ci}</b> · ${r >= 0 ? '+' : '−'}${Math.abs(r)} ${T('bp-tss')}<br>`
+       + `chr1:${D.cpgs.hg38[i].toLocaleString('ru')} (hg38)`;
+}
+hookTip('c-profile', 'tip-profile', (mx, my, w) => {
+  const i = nearestCpg(mx, w); if(i < 0) return '';
+  const { m, t } = CUR.cpg;
+  let s = cpgLine(i) + '<br>';
+  for(const hi of [0,1]) s += t[hi][i] >= 5
+    ? `<span style="color:${hi?COL.h2:COL.h1}">hap ${hi+1}</span> ${fmt(100*m[hi][i]/t[hi][i])}% · n ${t[hi][i]}<br>`
+    : `<span style="color:${hi?COL.h2:COL.h1}">hap ${hi+1}</span> —<br>`;
+  for(const k of S.em) if(D.emseq[k][i] !== null)
+    s += `<span style="color:${COL.em}">EM-seq ${k}</span> ${fmt(D.emseq[k][i])}%<br>`;
+  return s;
+});
+hookTip('c-diff', 'tip-diff', (mx, my, w) => {
+  const i = nearestCpg(mx, w); if(i < 0 || CUR.diff[i] === null) return '';
+  return cpgLine(i) + `<br>hap1 − hap2 = <b>${CUR.diff[i] >= 0 ? '+' : ''}${fmt(CUR.diff[i], 1)}</b> ${T('pp')}<br>q = ${pfmt(CUR.q[i])}`;
+});
+hookTip('c-mol', 'tip-mol', (mx, my, w) => {
+  const g = CUR.molGeom; if(!g) return '';
+  const j = Math.floor((mx - PADL) / g.plotW * N);
+  if(j < 0 || j >= N) return '';
+  let yy = my - PADT, which = 0, k;
+  if(yy < 0) return '';
+  if(yy < g.h1h){ k = Math.floor(yy / g.rh); which = 0; }
+  else { yy -= g.h1h + g.gap; k = Math.floor(yy / g.rh); which = 1; }
+  const grp = g.show[which]; if(!grp || k < 0 || k >= grp.length) return '';
+  const o = grp[k], s = D.samples[S.sample], a = CALLS[S.sample];
+  const b = a[o.r * N + j];
+  const state = b === NO ? T('tt-none')
+    : (Math.max(b/254, 1 - b/254) < S.thr ? T('tt-drop')
+    : (b/254 > 0.5 ? T('tt-m') : T('tt-u')));
+  return `<b>${T('tt-mol')} ${o.r + 1}</b> · hap ${o.hap}<br>`
+       + cpgLine(j) + `<br>${state}` + (b === NO ? '' : ` · p = ${(b/254).toFixed(3)}`) + '<br>'
+       + `${T('tt-win')} ${fmt(o.f * 100)}% (${o.n} ${T('tt-calls')})<br>`
+       + `${T('tt-span')} ${s.start[o.r] >= 0 ? '+' : '−'}${Math.abs(s.start[o.r])} … ${s.end[o.r] >= 0 ? '+' : '−'}${Math.abs(s.end[o.r])}<br>`
+       + `${T('tt-vars')} ${s.vars[o.r]}` + (s.rpt[o.r] >= 0 ? ` · ${T('tt-rpt')} ${s.rpt[o.r]} bp` : '');
+});
+hookTip('c-dist', 'tip-dist', (mx, my, w) => {
+  const g = CUR.distGeom; if(!g) return '';
+  const i = Math.floor((mx - PADL) / (g.w - PADL - PADR) * g.nb);
+  if(i < 0 || i >= g.nb) return '';
+  const a = Math.round(i / g.nb * 100), b = Math.round((i + 1) / g.nb * 100);
+  return `${a}–${b}% ${T('dist-tt')}<br>`
+       + `<span style="color:${COL.h1}">hap 1</span> ${(g.dens[0][i]*100).toFixed(1)}%<br>`
+       + `<span style="color:${COL.h2}">hap 2</span> ${(g.dens[1][i]*100).toFixed(1)}%`;
+});
+hookTip('c-rpt', 'tip-rpt', (mx, my, w) => {
+  const g = CUR.rptGeom; if(!g) return '';
+  const v = Math.round(g.LO + (mx - PADL) / (g.w - PADL - 14) * (g.HI - g.LO));
+  const i = v - g.LO; if(i < 0 || i >= g.hist[0].length) return '';
+  if(!g.hist[0][i] && !g.hist[1][i]) return '';
+  return `<b>${v} bp</b> ${T('rpt-tt')}<br>`
+       + `<span style="color:${COL.h1}">hap 1</span> ${g.hist[0][i]}<br>`
+       + `<span style="color:${COL.h2}">hap 2</span> ${g.hist[1][i]}`;
+});
+
+/* ============================================================
+   Bilingual RU/EN toggle — same pattern as the rest of the site.
+   ============================================================ */
+const STR = {
+  ru: { both:'обе', ceiling:'потолок моноаллельного редактирования', ref:'референс',
+        'rpt-x':'пар нуклеотидов, выровненных на интервал повтора', mol:'молекул',
+        'dist-x':'доля CpG участка, метилированных в молекуле', 'bp-tss':'п.н. от TSS',
+        pp:'п.п.', donor:'донор',
+        'st-n':'Фазированных молекул', 'st-h1':'Гаплотип 1', 'st-h2':'Гаплотип 2',
+        'st-diff':'Разница hap1 − hap2', 'st-sig':'CpG с разницей', 'st-sig-s':'q < 0.05, поправка БХ',
+        'st-ed':'Молекул «отредактировано»', 'st-ed-s':'порог от контроля:',
+        'st-win':'участок', 'st-rpt1':'Повтор, гаплотип 1', 'st-rpt2':'Повтор, гаплотип 2',
+        'st-rptd':'Разница медиан', 'st-rptd-s':'на повторе (GC)n',
+        'st-rptc':'Контрольный интервал', 'st-rptc-s':'уникальная последовательность, та же длина',
+        'win-peak':'мишень CpG 78-83', 'win-island':'CpG-остров', 'win-amplicon':'ампликон EM-seq',
+        'win-all':'все 137 CpG',
+        'tt-mol':'молекула', 'tt-none':'вызова нет', 'tt-drop':'вызов ниже порога',
+        'tt-m':'метилировано', 'tt-u':'не метилировано', 'tt-win':'по участку:',
+        'tt-calls':'вызовов', 'tt-span':'прочтение:', 'tt-vars':'варианты:', 'tt-rpt':'повтор',
+        'dist-tt':'метилирования', 'rpt-tt':'на повторе' },
+  en: { both:'both', ceiling:'ceiling for monoallelic editing', ref:'reference',
+        'rpt-x':'bases aligned to the repeat interval', mol:'molecules',
+        'dist-x':'fraction of window CpGs methylated, per molecule', 'bp-tss':'bp from TSS',
+        pp:'pp', donor:'donor',
+        'st-n':'Phased molecules', 'st-h1':'Haplotype 1', 'st-h2':'Haplotype 2',
+        'st-diff':'Difference hap1 − hap2', 'st-sig':'CpGs that differ', 'st-sig-s':'q < 0.05, BH corrected',
+        'st-ed':'Molecules "edited"', 'st-ed-s':'threshold from control:',
+        'st-win':'window', 'st-rpt1':'Repeat, haplotype 1', 'st-rpt2':'Repeat, haplotype 2',
+        'st-rptd':'Difference of medians', 'st-rptd-s':'at the (GC)n repeat',
+        'st-rptc':'Control interval', 'st-rptc-s':'unique sequence, same length',
+        'win-peak':'target CpG 78-83', 'win-island':'CpG island', 'win-amplicon':'EM-seq amplicon',
+        'win-all':'all 137 CpGs',
+        'tt-mol':'molecule', 'tt-none':'no call', 'tt-drop':'call below threshold',
+        'tt-m':'methylated', 'tt-u':'unmethylated', 'tt-win':'over the window:',
+        'tt-calls':'calls', 'tt-span':'read spans:', 'tt-vars':'variants:', 'tt-rpt':'repeat',
+        'dist-tt':'methylated', 'rpt-tt':'at the repeat' }
+};
+let LANG = 'ru';
+const T = k => (STR[LANG] && STR[LANG][k]) || STR.ru[k] || k;
+
+const I18N = {
+  ru: {},
+  en: {
+    title: 'epicme.bio — allele-specific editing at CD55',
+    'brand-sub': 'epigenome · cytosine · methylation',
+    'nav-home':'Home', 'nav-about':'About', 'nav-emseq':'EM-seq · Day 35',
+    'nav-explorer':'Processing · interactive', 'nav-alleles':'Alleles · interactive',
+    'nav-k562':'K562', 'nav-chipseq':'ChIP-seq',
+    'nav-about':'About', 'nav-emseq':'EM-seq · Day 35', 'nav-alleles':'Alleles · interactive',
+    'nav-chipseq':'ChIP-seq',
+    'ctrl-overlay':'Overlay on the profile', 'em-cr':'EM-seq CRISPRoff', 'em-z':'EM-seq ZFPoff',
+    'thr-label':'keep calls more confident than',
+    'sort-meth':'by methylation', 'sort-start':'by read start',
+    'win-island':'CpG island', 'win-amp':'EM-seq amplicon',
+    'lg-h2':'haplotype 2', 'lg-em':'EM-seq', 'lg-peak':'differential peak', 'lg-rpt':'(GC)n repeat',
+    'lg-ns':'not significant', 'lg-u':'unmethylated', 'lg-drop':'call below threshold',
+    'lg-none':'no call', 'lg-h2b':'haplotype 2', 'lg-ref':'reference, 81 bp',
+    eyebrow: 'Alleles · single molecules',
+    h1: 'Does CRISPRoff methylate <em>both alleles, or only one?</em>',
+    'hero-sub': 'A cell carries two copies of CD55. An ordinary methylation measurement adds them together, so "70% methylated" can mean both copies are 70% methylated, or that one copy is fully methylated and the other untouched. The second is an allelic mosaic, and for an epigenome editor that is a different story altogether. Long nanopore reads do not have to add them up: the donor is heterozygous at several positions inside the window, each read is one molecule, that is one allele of one cell, and it can be assigned to its copy. Below you can turn the data over yourself.',
+    'hero-note': '<strong>The data is real.</strong> 9,935 phased nanopore reads from six libraries (Day 6, 28 and 35, control and CRISPRoff) are loaded into your browser with the methylation probability at each of 137 CpGs, plus the EM-seq profile over the same positions. Nothing is precomputed: every percentage, difference and test on this page is worked out by your browser from those reads, by the same arithmetic as our scripts.',
+    loading: 'Loading molecules…',
+    'h2-verdict': 'The short answer',
+    'verdict-big': 'Both alleles, equally, in almost every cell. There is no mosaic.',
+    'verdict-p': 'At Day 6, on the CRISPRoff target itself, the two alleles differ by a fraction of a percentage point, and <b>99%</b> of molecules carry methylation. If the editor touched only one copy per cell, no more than half the molecules could be methylated. By Day 35 the picture is the same, now in a different donor. The one real allelic difference in the locus is not at the target but at the (GC)n repeat 460 bp upstream, and it is most likely an alignment artifact, as set out below.',
+    'h2-snp': '1. What the phasing runs on: the heterozygous positions',
+    'snp-p': 'The variants are not taken from a database. They are found in the reads themselves: positions inside the window where a second base reaches between a quarter and three quarters of the calls, at depth, in several independent libraries. Five such positions survive. A read is assigned to a haplotype by majority vote over the variants it covers, and dropped if it disagrees with itself.',
+    'snp-tbl-h': 'Five positions and the genotypes per library',
+    'snp-note': '<strong>Two donors are visible in the genotypes.</strong> Two positions are homozygous at Day 6, at a depth of thousands of reads, and heterozygous at Day 28 and 35. One genome cannot do that. Day 6 is donor 1, Days 28 and 35 are donor 2, which matches the lab record. So "Day 6 against Day 35" is not one experiment continued but two independent tests of the same question.',
+    'h2-explore': '2. Turn it over yourself',
+    'explore-p': 'Pick a library, the confidence threshold for a methylation call, and the window over which a molecule is scored. All four panels below are recomputed on the fly from the loaded reads.',
+    'ctrl-lib':'Library', 'ctrl-overlay':'Overlay on the profile',
+    'em-ctl':'EM-seq control', 'em-cr':'EM-seq CRISPRoff', 'em-z':'EM-seq ZFPoff',
+    'ctrl-thr':'Call threshold', 'thr-label':'keep calls more confident than',
+    'ctrl-sort':'Sort molecules', 'sort-meth':'by methylation', 'sort-start':'by read start',
+    'sort-rpt':'by repeat length',
+    'ctrl-win':'Window for scoring a molecule',
+    'win-peak':'target CpG 78-83', 'win-island':'CpG island', 'win-amp':'EM-seq amplicon',
+    'win-all':'all 137 CpGs',
+    'win-note':'A molecule counts if it has at least 3 confident calls inside the chosen window.',
+    'p-profile':'Methylation per CpG, split by haplotype',
+    'lg-h1':'haplotype 1', 'lg-h2':'haplotype 2', 'lg-em':'EM-seq',
+    'lg-proto':'protospacer + PAM', 'lg-peak':'differential peak', 'lg-rpt':'(GC)n repeat',
+    'p-diff':'Difference between haplotypes, per CpG',
+    'lg-sig':'significant, q &lt; 0.05', 'lg-ns':'not significant',
+    'p-mol':'Single molecules',
+    'lg-m':'methylated', 'lg-u':'unmethylated', 'lg-drop':'call below threshold', 'lg-none':'no call',
+    'mol-note':'<strong>What to look for.</strong> Each row is one molecule, that is one allele of one cell. The upper block is haplotype 1, the lower haplotype 2, with a gap between them. Had editing been mosaic, one of the blocks would carry a broad unmethylated band. Neither does.',
+    'p-dist':'Distribution of molecules, and the mosaic ceiling',
+    'dist-note':'<strong>How this answers the question.</strong> Every read is one allele. If each cell had exactly one of its two copies methylated by the editor, then across all molecules no more than half could be methylated, whichever copy the cell chose. The red line on the right is that ceiling. The "molecule is edited" threshold is the 95th percentile of the control library from the same day.',
+    'h2-rpt':'3. The (GC)n repeat: a second, independent marker',
+    'rpt-p':'460 bp upstream of the transcription start site lies an alternating purine-pyrimidine tract, (GC)9 followed by (CA)n, the one the DNA structure work flagged as Z-form-prone and that dbSNP records as the length polymorphism rs145228184. The two haplotypes differ in its length. That is convenient in two ways at once, and inconvenient in a third.',
+    'lg-h1b':'haplotype 1', 'lg-h2b':'haplotype 2', 'lg-ref':'reference, 81 bp',
+    'rpt-note':'<strong>Both a check and a catch.</strong> The check: a length polymorphism hundreds of bases from the SNP splits between the haplotypes exactly as the SNP does, and this reproduces across independent libraries. Two independent markers that agree mean the phasing is real rather than noise. The catch: one haplotype has a shorter repeat, so it has fewer CpGs there, and methylation calls inside the repeat come from aligning reads across a contracted microsatellite. Apparent allele-specific methylation inside the repeat cannot be separated from an alignment artifact, so we report it as a lead rather than a finding. It does not touch the editor target, which is 1.2 kb away in unique sequence.',
+    'h2-read':'4. How to read this',
+    'read-p1':'<b>Haplotype 1 and 2</b> are simply the donor\u2019s two chromosome copies, told apart by the set of variants that travel together. The numbers are arbitrary and not comparable between donors: haplotype 1 at Day 6 and haplotype 1 at Day 35 are different people.',
+    'read-p2':'<b>The call threshold</b> works as <code>modkit --filter-threshold</code> does: a call is kept if max(p, 1−p) is at least the threshold, and counted methylated if p &gt; 0.5. Percentages on the page are taken among kept calls, as in <code>modkit pileup</code>.',
+    'read-p3':'<b>Significance</b> on the difference panel is a two-sided test for equality of two proportions with a Benjamini-Hochberg correction across every CpG with enough coverage in both haplotypes. The difference between per-molecule means carries a 95% interval from the normal approximation; in the report the same quantities are bootstrapped and give the same answer.',
+    'read-p4':'<b>EM-seq</b> is a different chemistry over the same locus: enzymatic conversion of unmethylated cytosines followed by amplicon sequencing. It covers 91 of the 137 CpGs and serves as an independent check on the profile. It is not split by allele here, because short amplicon reads rarely cover a heterozygous position and a CpG at the same time.',
+    'read-note':'<strong>What is not here.</strong> The pairing of two alleles within one cell. Long reads over a single locus do not say which second copy sat in the same cell as a given molecule. That is why the mosaic question is settled through the 50% ceiling rather than by direct observation. Day 28 CRISPRoff is also absent: no phaseable reads survived in that library.',
+    'read-src':'The data for this page is packed by <code>epiCode/analysis/export_alleles_browser.py</code>, the phasing is <code>epiCode/analysis/allele_analysis.py</code>, and the Day 6 single-molecule and repeat analysis is <code>epiCode/haplotype_phasing/allele_specific_editing/</code> in the epiCausality repository.',
+    footer: 'epicme.bio — an open science project and the PhD work of Michal (Misha) Rozenwald, Aaron Streets &amp; Fyodor Urnov labs, UC Berkeley. <a href="day35-explorer.html">← Processing · interactive</a> · <a href="index.html">← home</a>',
+  }
+};
+(function(){
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    I18N.ru[k] = (el.tagName === 'TITLE') ? document.title : el.innerHTML;
+  });
+})();
+function applyLang(lang){
+  LANG = lang;
+  document.documentElement.setAttribute('lang', lang);
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n'), dict = I18N[lang];
+    if(!dict || !(key in dict)) return;
+    if(el.tagName === 'TITLE') document.title = dict[key];
+    else el.innerHTML = dict[key];
+  });
+  document.querySelectorAll('#lang-switch button').forEach(b =>
+    b.classList.toggle('active', b.dataset.lang === lang));
+  try{ localStorage.setItem('epicme_lang', lang); }catch(e){}
+  if(CUR.cpg){ renderVariants(); refresh(); }
+}
+document.querySelectorAll('#lang-switch button').forEach(b =>
+  b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+/* ---------- boot ---------- */
+// ?sample=, ?win= and ?thr= make a particular view linkable
+(function(){
+  const q = new URLSearchParams(location.search);
+  const sm = q.get('sample'); if(sm && ORDER.includes(sm)) S.sample = sm;
+  const wn = q.get('win'); if(['peak','island','amplicon','all'].includes(wn)) S.win = wn;
+  const th = parseFloat(q.get('thr'));
+  if(th >= 0.5 && th <= 0.995) S.thr = th;
+  document.getElementById('thr').value = (S.thr * 100).toFixed(1);
+  document.getElementById('thr-val').textContent = S.thr.toFixed(3).replace(/0$/, '');
+  document.querySelectorAll('#win-chips button').forEach(b =>
+    b.classList.toggle('on', b.dataset.win === S.win));
+})();
+buildVarFrac();
+renderVariants();
+renderSampleChips();
+wire();
+document.getElementById('loading').style.display = 'none';
+document.getElementById('ui').style.display = '';
+refresh();
+(function(){
+  // ?lang=en wins over the stored choice, so a link can carry the language
+  const q = new URLSearchParams(location.search).get('lang');
+  if(q === 'en' || q === 'ru'){ applyLang(q); return; }
+  let saved = null;
+  try{ saved = localStorage.getItem('epicme_lang'); }catch(e){}
+  if(saved === 'en') applyLang('en');
+})();
+</script>
+
+</body>
+</html>

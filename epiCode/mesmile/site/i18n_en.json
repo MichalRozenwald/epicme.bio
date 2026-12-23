@@ -85,5 +85,8 @@
   "ref-h2": "References",
   "repro": "Reproducibility: the analysis code lives in the project repository under <code class=\"inline\">epiCode/mesmile/</code> — four scripts (per-CpG methylation, matrix scan, classification check, ENCODE cross-reference) plus a shared library and the benchmark probe set. The matrices are taken straight from the authors' repository, the classification from Supplementary Data 5.",
   "footer": "epicme.bio — an open science project and the PhD work of Michal (Misha) Rozenwald, Aaron Streets &amp; Fyodor Urnov labs, UC Berkeley.",
-  "pc-key-p2": "We checked how far this survives the other methylation-call cutoff: at the strict <code class=\"inline\">mC0.995</code> instead of <code class=\"inline\">mC0.7</code> the absolute percentages roughly halve, but the per-CpG profile is the same (correlation 0.95) and #78 stays among the top three. The numbers move; the conclusion does not."
+  "pc-key-p2": "We checked how far this survives the other methylation-call cutoff: at the strict <code class=\"inline\">mC0.995</code> instead of <code class=\"inline\">mC0.7</code> the absolute percentages roughly halve, but the per-CpG profile is the same (correlation 0.95) and #78 stays among the top three. The numbers move; the conclusion does not.",
+  "nav-explorer": "meSMiLE · interactive",
+  "explorer-h": "You can poke at it instead of reading",
+  "explorer-p": "All the matrices and the window sequence are loaded into an <a href=\"mesmile-explorer.html\"><strong>interactive version</strong></a>, where binding is recomputed in your browser: you can move the methylation state yourself, switch individual CpGs on and off, and watch who responds. This page explains what came out; that one lets you check it by hand."
 }

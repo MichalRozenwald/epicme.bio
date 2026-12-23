@@ -6,8 +6,21 @@ against methylated and unmethylated DNA competing in the same tube
 open access as [PMC13444138](https://pmc.ncbi.nlm.nih.gov/articles/PMC13444138/),
 matrices in [DeplanckeLab/meSMiLEseq](https://github.com/DeplanckeLab/meSMiLEseq)).
 
-This directory re-uses those matrices on our own locus. The site page built from it
-is [`docs/mesmile-cd55.html`](../../docs/mesmile-cd55.html).
+This directory re-uses those matrices on our own locus. It builds two pages, and
+publishes both to `tellmemore/docs` (the live site, tellmemore.bio) and to this
+repository's `docs/` (its backup), so neither copy is ever the stale one:
+
+- [`mesmile-cd55.html`](../../docs/mesmile-cd55.html) — the finished result, with
+  the four figures and the caveats.
+- [`mesmile-explorer.html`](../../docs/mesmile-explorer.html) — the model itself,
+  recomputed in the browser. The matrices and the window sequence are loaded from
+  `data/mesmile_model.js`; the page scans both strands in JavaScript, so the
+  methylation state can be moved from CD55-LOW to CD55-HIGH, or set CpG by CpG,
+  and every factor's predicted occupancy updates live. Because a second
+  implementation is how two implementations drift, the exported model carries the
+  occupancy the Python scan gets in four states, and the page recomputes those at
+  load and shows a warning if it cannot reproduce them (it currently agrees to
+  2 × 10⁻⁶ in log occupancy).
 
 The question it answers: our [K562 page](../../docs/k562.html) found that CD55-HIGH
 cells are hypermethylated relative to CD55-LOW at this promoter, and the
@@ -95,6 +108,7 @@ Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
 | `07_report_figures.py` | the four report figures, plus `facts_report.json` so no number is typed twice |
 | `08_check_figures_cvd.py` | simulates deuteranopia, protanopia, tritanopia and greyscale on the figures |
 | `09_build_report.py` | the report as PDF, DOCX and PPTX, Red Hat Text, from one content tree |
+| `10_export_explorer.py` | the model itself — sequence, 43 PSAMs, measured methylation — for the explorer to recompute from |
 | `report/` | the built report and its figures |
 | `site/` | page template and the RU/EN translation files |
 | `psam/` | the 101 released matrices, vendored (MIT) so the analysis runs offline |

@@ -71,7 +71,8 @@ class I18nExtractor(HTMLParser):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", required=True)
-    ap.add_argument("--data", required=True)
+    ap.add_argument("--data", help="analysis JSON to inline; omit for a page that "
+                                   "loads its data from a separate file at runtime")
     ap.add_argument("--en", required=True)
     ap.add_argument("--ui", required=True)
     ap.add_argument("--out", required=True)
@@ -104,18 +105,25 @@ def main():
         sys.exit(1)
 
     i18n = {"ru": {**ru, **ui["ru"]}, "en": {**en, **ui["en"]}}
-    data = json.load(open(a.data, encoding="utf-8"))
-
-    # every class the data actually uses must have a label in both languages
-    classes = {c["cls"] for c in data["candidates"]} | {v["cls"] for v in data["validation"]}
-    missing = [c for c in classes
-               if f"cls-{str(c).replace(' ', '-')}" not in i18n["ru"]]
-    if missing:
-        print(f"BUILD ERROR: no label for class(es) {missing}", file=sys.stderr)
+    html = template
+    data = None
+    if a.data:
+        data = json.load(open(a.data, encoding="utf-8"))
+        # every class the data actually uses must have a label in both languages
+        classes = ({c["cls"] for c in data["candidates"]} |
+                   {v["cls"] for v in data["validation"]})
+        missing = [c for c in classes
+                   if f"cls-{str(c).replace(' ', '-')}" not in i18n["ru"]]
+        if missing:
+            print(f"BUILD ERROR: no label for class(es) {missing}", file=sys.stderr)
+            sys.exit(1)
+        html = html.replace("/*__DATA__*/", json.dumps(data, ensure_ascii=False,
+                                                       separators=(",", ":")))
+    elif "__DATA__" in html:
+        print("BUILD ERROR: the template expects --data but none was given",
+              file=sys.stderr)
         sys.exit(1)
 
-    html = template.replace("/*__DATA__*/", json.dumps(data, ensure_ascii=False,
-                                                       separators=(",", ":")))
     html = html.replace("/*__I18N__*/", json.dumps(i18n, ensure_ascii=False,
                                                    separators=(",", ":")))
     if "__DATA__" in html or "__I18N__" in html:
@@ -126,8 +134,9 @@ def main():
     print(f"wrote {a.out}", file=sys.stderr)
     print(f"  {len(ru)} translated prose keys + {len(ui['ru'])} chart/table keys",
           file=sys.stderr)
-    print(f"  data: {len(data['candidates'])} motifs, {len(data['per_cpg'])} CpGs, "
-          f"{len(data['per_cpg_tf'])} per-CpG contributions", file=sys.stderr)
+    if data:
+        print(f"  data: {len(data['candidates'])} motifs, {len(data['per_cpg'])} CpGs, "
+              f"{len(data['per_cpg_tf'])} per-CpG contributions", file=sys.stderr)
     print(f"  page size: {len(html):,} bytes", file=sys.stderr)
 
 

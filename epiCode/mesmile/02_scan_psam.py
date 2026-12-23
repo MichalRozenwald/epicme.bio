@@ -241,8 +241,11 @@ def main():
         .to_csv(f"{a.out_dir}/window_hits.tsv", sep="\t", index=False, float_format="%.5g")
     pd.DataFrame(cpg_rows).to_csv(f"{a.out_dir}/per_cpg_tf_ddg.tsv", sep="\t",
                                   index=False, float_format="%.5g")
+    # more digits than the other tables: the explorer re-implements this scan in
+    # JavaScript and checks itself against these numbers, so 5 significant figures
+    # would put the rounding above the tolerance that a real error has to clear
     pd.DataFrame(occ_rows).sort_values("log2fc_HIGH_vs_LOW") \
-        .to_csv(f"{a.out_dir}/tf_occupancy.tsv", sep="\t", index=False, float_format="%.5g")
+        .to_csv(f"{a.out_dir}/tf_occupancy.tsv", sep="\t", index=False, float_format="%.10g")
     print(f"wrote 4 tables to {a.out_dir}", file=sys.stderr)
 
 

@@ -94,10 +94,32 @@ cp "$WORK/out"/*.tsv "$WORK/out/overlap_summary.txt" "$HERE/results/"
 cp "$WORK/per_cpg.tsv" "$HERE/results/per_cpg_methylation.tsv"
 cp "$WORK/cd55_window.fa" "$HERE/results/cd55_window_hg38.fa"
 
-echo "== 06 building docs/mesmile-cd55.html"
+echo "== 06 building the two site pages"
 "$PY" -I "$HERE/06_build_page.py" --template "$HERE/site/mesmile-cd55.template.html" \
   --data "$HERE/data/mesmile_cd55_site.json" --en "$HERE/site/i18n_en.json" \
-  --ui "$HERE/site/i18n_ui.json" --out "$HERE/../../docs/mesmile-cd55.html"
+  --ui "$HERE/site/i18n_ui.json" --out "$WORK/mesmile-cd55.html"
+
+echo "== 10 exporting the model the explorer recomputes from"
+"$PY" -I "$HERE/10_export_explorer.py" --psam-dir "$PSAM" \
+  --fasta "$WORK/cd55_window.fa" --win-start "$WIN_START" \
+  --per-cpg "$WORK/per_cpg.tsv" --results "$HERE/results" \
+  --classification "$HERE/data/mesmile_classification.tsv" \
+  --out "$HERE/site/data/mesmile_model.js"
+
+"$PY" -I "$HERE/06_build_page.py" --template "$HERE/site/mesmile-explorer.template.html" \
+  --en "$HERE/site/explorer_i18n_en.json" --ui "$HERE/site/explorer_i18n_ui.json" \
+  --out "$WORK/mesmile-explorer.html"
+
+# tellmemore is the live site (tellmemore.bio); epicme.bio is its backup. Both get
+# the same pages, so whichever is published is never the stale one.
+SITE_DIRS="${MESMILE_SITE_DIRS:-$HERE/../../docs /home/michalula/code/tellmemore/docs}"
+for d in $SITE_DIRS; do
+  if [ ! -d "$d" ]; then echo "   skipping missing site dir $d"; continue; fi
+  mkdir -p "$d/data"
+  cp "$WORK/mesmile-cd55.html" "$WORK/mesmile-explorer.html" "$d/"
+  cp "$HERE/site/data/mesmile_model.js" "$d/data/"
+  echo "   published to $d"
+done
 
 # ---------------------------------------------------------------- 3. report --
 echo "== 07 report figures"
