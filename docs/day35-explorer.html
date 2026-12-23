@@ -375,7 +375,7 @@
 
         <section>
           <h3 data-i18n="h2-freq">Профиль по каждому CpG</h3>
-          <p data-i18n="freq-lede">Доля метилирования в каждой позиции. Бледно-синяя полоса — участок, который покрывает ампликон EM-seq (CpG_20–CpG_110). Оранжевая полоска у нуля — четыре CpG под протоспейсером и PAM, те самые, которые редактор заслоняет собой. EM-seq от порога не зависит и на обоих графиках одинаков.</p>
+          <p data-i18n="freq-lede">Доля метилирования в каждой позиции. Бледно-синяя полоса — участок, который покрывает ампликон EM-seq (CpG_20–CpG_110). Оранжевая полоска у нуля — четыре CpG под протоспейсером и PAM, те самые, которые редактор заслоняет собой. При включённом сравнении оба порога лежат на одном графике: сплошная линия — порог A, пунктир — порог B, закрашенная полоса между ними и есть цена порога. EM-seq от порога не зависит и рисуется один раз, точками.</p>
           <div id="freq-wrap"></div>
         </section>
 
@@ -415,7 +415,7 @@
       <h2 data-i18n="h2-read">Как это читать</h2>
       <p data-i18n="read-p1"><b>counted</b> — метилированные вызовы, делённые на сумму метилированных и неметилированных, то есть доля среди реально измеренных позиций. Так считает <code>modkit pileup</code>. <b>floor</b> — метилированные вызовы, делённые на все клетки матрицы «прочтения × CpG», то есть каждая непрочитанная или отброшенная позиция засчитывается как неметилированная. Так устроены наши сохранённые массивы, и поэтому любой процент из них — оценка снизу.</p>
       <p data-i18n="read-p2">Отсюда главный вывод этой страницы: <b>counted почти не реагирует на фильтры, а floor реагирует сильно и в обратную сторону</b>. Выбросьте треть прочтений — counted на Day 35 сдвинется примерно на один процентный пункт, floor на пять. На Day 6, где фильтры убирают три четверти прочтений, floor сдвигается на шестнадцать. Поэтому в тексте статьи мы приводим counted при пороге 0.7, а массивы оставляем для вопросов про отдельные молекулы.</p>
-      <div class="note warm" data-i18n="cmp-note"><strong>Зачем сравнивать 0.7 и 0.995.</strong> Включите слева второй порог и поставьте его на 0.995 — появится вторая копия каждого графика и вторая строка в таблице. На способе <em>counted</em> строгий порог поднимает процент: отбрасываются в основном неуверенные «не метилировано». На способе <em>floor</em> он же обрушивает процент, потому что все отброшенные вызовы молча засчитываются как неметилированные. На картине отдельных молекул видно, откуда это берётся: поле заливается серым.</div>
+      <div class="note warm" data-i18n="cmp-note"><strong>Зачем сравнивать 0.7 и 0.995.</strong> Включите слева второй порог и поставьте его на 0.995 — обе кривые лягут на один график с закрашенной полосой между ними, а в таблице появится вторая строка на образец. На способе <em>counted</em> строгий порог поднимает процент: отбрасываются в основном неуверенные «не метилировано». На способе <em>floor</em> он же обрушивает процент, потому что все отброшенные вызовы молча засчитываются как неметилированные. На картине отдельных молекул видно, откуда это берётся: поле заливается серым.</div>
       <div class="note" data-i18n="dead-note"><strong>Про цену фильтров.</strong> Рядом с каждым фильтром написано, сколько прочтений он убирает <em>дополнительно</em> к остальным включённым. Если там ноль — фильтр ничего не делает: всё, что он убрал бы, уже убрано другими. В нашем пайплайне так ведут себя четыре фильтра из шести.</div>
       <div class="note" data-i18n="mol-emseq"><strong>Почему нет отдельных молекул EM-seq.</strong> На этой странице EM-seq лежит только как профиль по позициям: доля метилирования в каждом CpG, усреднённая по покрытию внутри условия. Отдельные молекулы EM-seq у нас тоже есть — это прочтения конвертированного ампликона, — но они пока не выложены сюда.</div>
       <div class="note" data-i18n="read-note"><strong>Чего здесь нет.</strong> Страница меняет только то, что происходит <em>после</em> выравнивания. Базовый вызов (dorado, модель <code>dna_r9.4.1_e8_sup@v3.3</code>) и выравнивание на CHM13v2.0 одни и те же для всех вариантов.</div>
@@ -566,8 +566,10 @@ function thrText(t){
 function settingsLine(thr){
   const en = lang0();
   const on = FILTERS.filter(f => S.filters[f]).length;
-  return [(en ? 'filters ' : 'фильтров ') + on + (en ? ' of 6' : ' из 6'),
-          (en ? 'threshold ' : 'порог ') + thrText(thr),
+  const th = (thr === null)
+    ? (en ? 'thresholds ' : 'пороги ') + thrText(S.thrA) + ' / ' + thrText(S.thrB)
+    : (en ? 'threshold ' : 'порог ') + thrText(thr);
+  return [(en ? 'filters ' : 'фильтров ') + on + (en ? ' of 6' : ' из 6'), th,
           S.summary === 'counted' ? 'counted' : 'floor',
           S.set === '91' ? (en ? '91 CpG of the amplicon' : '91 CpG ампликона')
                          : (en ? 'all 137 CpGs' : 'все 137 CpG')].join('  ·  ');
@@ -685,18 +687,38 @@ function renderStats(packs){
 /* ---------------------------------------------------------------- freq chart */
 const CH = { w:760, h:300, l:42, r:10, t:12, b:30 };
 
-function freqSeries(res){
-  const out = [];
-  if(S.series.control)    out.push({ name:'ONT · control', col:COL.blue,   dash:'',    w:2.0, vals:res.control.profile });
-  if(S.series.croff1)     out.push({ name:'ONT · CRISPRoff 1', col:COL.orange, dash:'', w:2.0, vals:res.croff1.profile });
-  if(S.series.croff2)     out.push({ name:'ONT · CRISPRoff 2B', col:COL.orange, dash:'5 3', w:1.7, vals:res.croff2.profile });
-  if(S.series.em_control) out.push({ name:'EM-seq · control', col:COL.blue, dash:'2 3', w:1.6, vals:D.emseq.control });
-  if(S.series.em_croff)   out.push({ name:'EM-seq · CRISPRoff', col:COL.orange, dash:'2 3', w:1.6, vals:D.emseq.crisproff });
-  if(S.series.em_zfp)     out.push({ name:'EM-seq · ZFPoff', col:COL.yellow, dash:'2 3', w:1.6, vals:D.emseq.zfpoff });
-  return out;
+/* Both thresholds live on one chart: same colour per condition, threshold A solid
+   and threshold B long-dashed, with the area between them shaded so the cost of the
+   threshold is a visible width rather than something to hold in your head. EM-seq
+   does not depend on the threshold, so it is drawn once, dotted. */
+const ONT_SERIES = [
+  { key:'control', col:() => COL.blue,   name:'ONT · control' },
+  { key:'croff1',  col:() => COL.orange, name:'ONT · CRISPRoff 1' },
+  { key:'croff2',  col:() => COL.orange, name:'ONT · CRISPRoff 2B', faded:true },
+];
+
+function freqSeries(packs){
+  const lines = [], bands = [];
+  for(const s of ONT_SERIES){
+    if(!S.series[s.key]) continue;
+    const a = packs[0].res[s.key].profile;
+    const b = packs[1] ? packs[1].res[s.key].profile : null;
+    const op = s.faded ? 0.62 : 1;
+    lines.push({ name: s.name + (b ? ' · ' + thrText(packs[0].thr) : ''),
+                 col: s.col(), dash: '', w: 2.0, op, vals: a });
+    if(b){
+      bands.push({ col: s.col(), a, b });
+      lines.push({ name: s.name + ' · ' + thrText(packs[1].thr),
+                   col: s.col(), dash: '7 4', w: 1.7, op, vals: b });
+    }
+  }
+  if(S.series.em_control) lines.push({ name:'EM-seq · control', col:COL.blue, dash:'1.5 3', w:1.7, op:1, vals:D.emseq.control });
+  if(S.series.em_croff)   lines.push({ name:'EM-seq · CRISPRoff', col:COL.orange, dash:'1.5 3', w:1.7, op:1, vals:D.emseq.crisproff });
+  if(S.series.em_zfp)     lines.push({ name:'EM-seq · ZFPoff', col:COL.yellow, dash:'1.5 3', w:1.7, op:1, vals:D.emseq.zfpoff });
+  return { lines, bands };
 }
 
-function drawFreq(svgId, readId, legId, res){
+function drawFreq(svgId, readId, legId, packs){
   const x = j => CH.l + (CH.w - CH.l - CH.r) * (j / (N - 1));
   const y = v => CH.t + (CH.h - CH.t - CH.b) * (1 - v / 100);
   let g = '';
@@ -725,8 +747,30 @@ function drawFreq(svgId, readId, legId, res){
          (r > 0 ? '+' : '') + r + '</text>';
   }
 
-  const series = freqSeries(res);
-  for(const s of series){
+  const { lines, bands } = freqSeries(packs);
+
+  // the band between the two thresholds, one filled run per stretch where both exist
+  for(const bd of bands){
+    let run = [];
+    const flush = () => {
+      if(run.length > 1){
+        let d = 'M' + run.map(j => x(j).toFixed(1) + ' ' + y(bd.a[j]).toFixed(1)).join(' L');
+        for(let i = run.length - 1; i >= 0; i--){
+          const j = run[i];
+          d += ' L' + x(j).toFixed(1) + ' ' + y(bd.b[j]).toFixed(1);
+        }
+        g += '<path d="' + d + ' Z" fill="' + bd.col + '" opacity="0.16" stroke="none"/>';
+      }
+      run = [];
+    };
+    for(let j = 0; j < N; j++){
+      const ok = bd.a[j] !== null && bd.b[j] !== null && !isNaN(bd.a[j]) && !isNaN(bd.b[j]);
+      if(ok) run.push(j); else flush();
+    }
+    flush();
+  }
+
+  for(const s of lines){
     let d = '', pen = false;
     for(let j = 0; j < N; j++){
       const v = s.vals[j];
@@ -735,7 +779,8 @@ function drawFreq(svgId, readId, legId, res){
       pen = true;
     }
     g += '<path d="' + d + '" fill="none" stroke="' + s.col + '" stroke-width="' + s.w +
-         '" stroke-dasharray="' + s.dash + '" stroke-linejoin="round"/>';
+         '" stroke-dasharray="' + s.dash + '" stroke-opacity="' + s.op +
+         '" stroke-linejoin="round"/>';
   }
   g += '<line class="cursor" x1="0" y1="' + CH.t + '" x2="0" y2="' + (CH.h-CH.b) +
        '" stroke="' + COL.dim + '" stroke-width="1" opacity="0"/>' +
@@ -745,9 +790,9 @@ function drawFreq(svgId, readId, legId, res){
   const svg = document.getElementById(svgId);
   svg.innerHTML = g;
   const en = lang0();
-  document.getElementById(legId).innerHTML = series.map(s =>
+  document.getElementById(legId).innerHTML = lines.map(s =>
     '<span><i style="border-top-color:' + s.col + ';border-top-style:' +
-    (s.dash ? 'dashed' : 'solid') + '"></i>' + s.name + '</span>').join('') +
+    (s.dash ? 'dashed' : 'solid') + ';opacity:' + s.op + '"></i>' + s.name + '</span>').join('') +
     '<span><i class="sq" style="background:#56B4E9;opacity:.35"></i>' +
     (en ? 'EM-seq amplicon' : 'ампликон EM-seq') + '</span>' +
     '<span><i class="sq" style="background:#E69F00;opacity:.5"></i>' +
@@ -763,27 +808,30 @@ function drawFreq(svgId, readId, legId, res){
     cur.setAttribute('x1', x(j)); cur.setAttribute('x2', x(j)); cur.setAttribute('opacity', '0.55');
     const rel = D.cpgs.rel[j];
     read.textContent = 'CpG_' + D.cpgs.index[j] + '  ' + (rel > 0 ? '+' : '') + rel + ' bp  ·  ' +
-      series.map(s => s.name + ' ' + fmt(s.vals[j]) + '%').join('  ·  ');
+      lines.map(s => s.name + ' ' + fmt(s.vals[j]) + '%').join('  ·  ');
   });
   hit.addEventListener('mouseleave', () => { cur.setAttribute('opacity', '0'); });
 }
 
 function renderFreq(packs){
   const en = lang0();
-  document.getElementById('freq-wrap').innerHTML = packs.map((pk, i) =>
+  const cmp = packs.length > 1;
+  document.getElementById('freq-wrap').innerHTML =
     '<div class="chart-panel">' +
       '<h4>' + (en ? 'Methylation by position, 137 CpGs' : 'Метилирование по позициям, 137 CpG') +
-        (S.compare ? '<span class="tag-thr ' + (i ? 'tag-b' : 'tag-a') + '">' +
-                     (en ? 'threshold ' : 'порог ') + thrText(pk.thr) + '</span>' : '') +
+        (cmp ? '<span class="tag-thr tag-a">' + thrText(packs[0].thr) +
+               (en ? ' solid' : ' сплошная') + '</span>' +
+               '<span class="tag-thr tag-b">' + thrText(packs[1].thr) +
+               (en ? ' dashed' : ' пунктир') + '</span>' : '') +
       '</h4>' +
-      '<div class="setline">' + settingsLine(pk.thr) + '</div>' +
-      '<svg id="freq-svg-' + i + '" viewBox="0 0 ' + CH.w + ' ' + CH.h + '"></svg>' +
-      '<div class="readout" id="freq-read-' + i + '">' +
+      '<div class="setline">' + settingsLine(cmp ? null : packs[0].thr) + '</div>' +
+      '<svg id="freq-svg" viewBox="0 0 ' + CH.w + ' ' + CH.h + '"></svg>' +
+      '<div class="readout" id="freq-read">' +
         (en ? 'Hover the chart to read the values at one CpG.'
             : 'Наведите курсор на график, чтобы увидеть значения в конкретном CpG.') + '</div>' +
-      '<div class="legend" id="freq-leg-' + i + '"></div>' +
-    '</div>').join('');
-  packs.forEach((pk, i) => drawFreq('freq-svg-' + i, 'freq-read-' + i, 'freq-leg-' + i, pk.res));
+      '<div class="legend" id="freq-leg"></div>' +
+    '</div>';
+  drawFreq('freq-svg', 'freq-read', 'freq-leg', packs);
 }
 
 /* ---------------------------------------------------------------- molecules */
@@ -1023,7 +1071,7 @@ const I18N = {
     's-emnt': 'EM-seq control', 's-emcoff': 'EM-seq CRISPRoff', 's-emzfp': 'EM-seq ZFPoff',
     'mol-sort': 'Molecule order', 'sort-meth': 'by methylation', 'sort-pos': 'by coordinate',
     'h2-freq': 'The per-CpG profile',
-    'freq-lede': 'Methylation at each position. The pale band is the stretch the EM-seq amplicon covers (CpG_20 to CpG_110). The orange sliver near zero marks the four CpGs under the protospacer and PAM, the ones the editor shields with its own body. EM-seq does not depend on the threshold and is identical on both charts.',
+    'freq-lede': 'Methylation at each position. The pale band is the stretch the EM-seq amplicon covers (CpG_20 to CpG_110). The orange sliver near zero marks the four CpGs under the protospacer and PAM, the ones the editor shields with its own body. With compare on, both thresholds share one chart: solid is threshold A, dashed is threshold B, and the shaded ribbon between them is what the threshold costs. EM-seq does not depend on the threshold and is drawn once, dotted.',
     'h2-numbers': 'What comes out, right now',
     'h2-mol': 'Single molecules',
     'mol-lede': 'Each row is one DNA molecule read end to end, each column one CpG. Orange is confidently methylated, blue confidently unmethylated, grey a call that did not clear the threshold, blank no call at all.',
@@ -1034,7 +1082,7 @@ const I18N = {
     'h2-read': 'How to read this',
     'read-p1': '<b>counted</b> is methylated calls divided by methylated plus unmethylated calls, that is, the fraction among the positions actually measured. This is what <code>modkit pileup</code> reports. <b>floor</b> is methylated calls divided by every cell of the read-by-CpG matrix, so each unread or discarded position counts as unmethylated. This is how our stored arrays are built, and it is why any percentage taken from them is a lower bound.',
     'read-p2': 'Hence the point of this page: <b>counted barely reacts to the filters, while floor reacts strongly and in the opposite direction</b>. Throw away a third of the reads and counted moves by about one percentage point at Day 35, floor by five. At Day 6, where the filters remove three quarters of the reads, floor moves by sixteen. That is why the manuscript quotes counted at a 0.7 threshold and keeps the arrays for single-molecule questions.',
-    'cmp-note': '<strong>Why compare 0.7 with 0.995.</strong> Switch the second threshold on at the left and set it to 0.995: a second copy of every chart appears, and a second row per sample in the table. On <em>counted</em> a strict threshold raises the percentage, because what it mostly discards are the unconfident “unmethylated” calls. On <em>floor</em> the same threshold collapses the percentage, because every discarded call is silently counted as unmethylated. The single-molecule panels show where that comes from: the field floods with grey.',
+    'cmp-note': '<strong>Why compare 0.7 with 0.995.</strong> Switch the second threshold on at the left and set it to 0.995: both curves land on one chart with the gap between them shaded, and the table gains a second row per sample. On <em>counted</em> a strict threshold raises the percentage, because what it mostly discards are the unconfident “unmethylated” calls. On <em>floor</em> the same threshold collapses the percentage, because every discarded call is silently counted as unmethylated. The single-molecule panels show where that comes from: the field floods with grey.',
     'dead-note': '<strong>About the filter costs.</strong> Beside each filter is the number of reads it removes <em>on top of</em> the others that are switched on. A zero means the filter does nothing: everything it would have removed is already gone. In our pipeline four of the six behave that way.',
     'mol-emseq': '<strong>Why there are no EM-seq single molecules.</strong> On this page EM-seq is present only as a per-position profile: the methylation fraction at each CpG, coverage-weighted within a condition. We do have EM-seq single molecules too, as reads of the converted amplicon, but they are not published here yet.',
     'read-note': '<strong>What is not here.</strong> This page changes only what happens <em>after</em> alignment. Basecalling (dorado, model <code>dna_r9.4.1_e8_sup@v3.3</code>) and alignment to CHM13v2.0 are the same for every variant.',
