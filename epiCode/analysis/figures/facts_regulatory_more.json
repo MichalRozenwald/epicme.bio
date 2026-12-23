@@ -1,0 +1,345 @@
+{
+ "exploratory": "written after the main results; corrected within this family only",
+ "untested_marks": {
+  "n_features": 101,
+  "by_mark": {
+   "ATAC": {
+    "n_features": 13,
+    "n_samples": 8,
+    "n_donors": 7,
+    "best_rho": -0.6904761904761906,
+    "best_region": "down_flank",
+    "best_q": 0.3194953231949532,
+    "n_clear": 0
+   },
+   "H2AFZ": {
+    "n_features": 13,
+    "n_samples": 9,
+    "n_donors": 8,
+    "best_rho": -0.65,
+    "best_region": "downstream50",
+    "best_q": 0.3194953231949532,
+    "n_clear": 0
+   },
+   "H3K4me2": {
+    "n_features": 13,
+    "n_samples": 9,
+    "n_donors": 8,
+    "best_rho": -0.7333333333333334,
+    "best_region": "promoter",
+    "best_q": 0.291088538205003,
+    "n_clear": 0
+   },
+   "H3K79me2": {
+    "n_features": 13,
+    "n_samples": 8,
+    "n_donors": 7,
+    "best_rho": 0.7619047619047621,
+    "best_region": "gene_body",
+    "best_q": 0.291088538205003,
+    "n_clear": 1
+   },
+   "H3K9ac": {
+    "n_features": 13,
+    "n_samples": 10,
+    "n_donors": 8,
+    "best_rho": 0.9272727272727272,
+    "best_region": "down_flank",
+    "best_q": 0.030296970302969704,
+    "n_clear": 4
+   },
+   "H4K20me1": {
+    "n_features": 13,
+    "n_samples": 8,
+    "n_donors": 7,
+    "best_rho": 0.9047619047619048,
+    "best_region": "intron1",
+    "best_q": 0.1615838416158384,
+    "n_clear": 2
+   },
+   "POLR2AphosphoS5": {
+    "n_features": 13,
+    "n_samples": 8,
+    "n_donors": 6,
+    "best_rho": 0.8333333333333335,
+    "best_region": "ctcf_promoter",
+    "best_q": 0.28565714857085717,
+    "n_clear": 2
+   },
+   "RAMPAGE": {
+    "n_features": 10,
+    "n_samples": 17,
+    "n_donors": 10,
+    "best_rho": 0.5759803921568628,
+    "best_region": "roi",
+    "best_q": 0.28565714857085717,
+    "n_clear": 0
+   }
+  },
+  "n_passing_fdr5": 2,
+  "top": [
+   {
+    "feature": "H3K9ac|down_flank",
+    "mark": "H3K9ac",
+    "region": "down_flank",
+    "n": 10,
+    "n_donors": 8,
+    "rho": 0.9272727272727272,
+    "rho_lo": 0.6779424149910518,
+    "rho_hi": 1.0,
+    "p_perm": 0.00039996000399960006,
+    "q_bh": 0.030296970302969704,
+    "clear": true
+   },
+   {
+    "feature": "H3K9ac|roi",
+    "mark": "H3K9ac",
+    "region": "roi",
+    "n": 10,
+    "n_donors": 8,
+    "rho": 0.9151515151515152,
+    "rho_lo": 0.42857142857142855,
+    "rho_hi": 1.0,
+    "p_perm": 0.0005999400059994001,
+    "q_bh": 0.030296970302969704,
+    "clear": true
+   },
+   {
+    "feature": "H4K20me1|intron1",
+    "mark": "H4K20me1",
+    "region": "intron1",
+    "n": 8,
+    "n_donors": 7,
+    "rho": 0.9047619047619048,
+    "rho_lo": 0.6536764705882353,
+    "rho_hi": 1.0,
+    "p_perm": 0.0047995200479952005,
+    "q_bh": 0.1615838416158384,
+    "clear": true
+   },
+   {
+    "feature": "RAMPAGE|roi",
+    "mark": "RAMPAGE",
+    "region": "roi",
+    "n": 17,
+    "n_donors": 10,
+    "rho": 0.5759803921568628,
+    "rho_lo": -0.2659079844206426,
+    "rho_hi": 0.9519411622859898,
+    "p_perm": 0.013798620137986202,
+    "q_bh": 0.28565714857085717,
+    "clear": false
+   },
+   {
+    "feature": "POLR2AphosphoS5|ctcf_promoter",
+    "mark": "POLR2AphosphoS5",
+    "region": "ctcf_promoter",
+    "n": 8,
+    "n_donors": 6,
+    "rho": 0.8333333333333335,
+    "rho_lo": 0.45235903337169164,
+    "rho_hi": 1.0,
+    "p_perm": 0.014798520147985201,
+    "q_bh": 0.28565714857085717,
+    "clear": true
+   },
+   {
+    "feature": "H3K9ac|ctcf_promoter",
+    "mark": "H3K9ac",
+    "region": "ctcf_promoter",
+    "n": 10,
+    "n_donors": 8,
+    "rho": 0.7575757575757575,
+    "rho_lo": 0.0806497849976111,
+    "rho_hi": 1.0,
+    "p_perm": 0.017298270172982702,
+    "q_bh": 0.28565714857085717,
+    "clear": true
+   },
+   {
+    "feature": "RAMPAGE|island",
+    "mark": "RAMPAGE",
+    "region": "island",
+    "n": 17,
+    "n_donors": 10,
+    "rho": 0.5588235294117647,
+    "rho_lo": -0.18290778525019946,
+    "rho_hi": 0.9381338831670962,
+    "p_perm": 0.0197980201979802,
+    "q_bh": 0.28565714857085717,
+    "clear": false
+   },
+   {
+    "feature": "RAMPAGE|promoter",
+    "mark": "RAMPAGE",
+    "region": "promoter",
+    "n": 17,
+    "n_donors": 10,
+    "rho": 0.5588235294117647,
+    "rho_lo": -0.17382895656435016,
+    "rho_hi": 0.9380707370049753,
+    "p_perm": 0.023797620237976203,
+    "q_bh": 0.291088538205003,
+    "clear": false
+   }
+  ]
+ },
+ "compartment": {
+  "n_samples": 12,
+  "n_donors": 8,
+  "samples": [
+   "GM12878",
+   "GM23248",
+   "HUES64",
+   "HepG2",
+   "K562",
+   "OCI-LY7",
+   "ectodermal cell",
+   "endodermal cell",
+   "esophagus squamous epithelium",
+   "mesodermal cell",
+   "prostate gland",
+   "transverse colon"
+  ],
+  "n_A_compartment_at_promoter": 8,
+  "promoter_eigenvector_min": -0.0018966548377647996,
+  "promoter_eigenvector_max": 0.010320913046598434,
+  "tests": [
+   {
+    "region": "window",
+    "n": 12,
+    "n_donors": 8,
+    "rho": 0.10489510489510491,
+    "rho_lo": -0.5946082949308755,
+    "rho_hi": 0.6410256410256409,
+    "p_perm": 0.7528247175282472,
+    "mean_eigenvector": 5.683720883098431e-05,
+    "n_positive": 6
+   },
+   {
+    "region": "gene",
+    "n": 12,
+    "n_donors": 8,
+    "rho": 0.37762237762237766,
+    "rho_lo": -0.5191078963230863,
+    "rho_hi": 0.8156911581569114,
+    "p_perm": 0.22707729227077292,
+    "mean_eigenvector": 0.0006715462659485638,
+    "n_positive": 8
+   },
+   {
+    "region": "promoter_20kb",
+    "n": 12,
+    "n_donors": 8,
+    "rho": 0.2517482517482518,
+    "rho_lo": -0.6156542056074766,
+    "rho_hi": 0.7080027813502814,
+    "p_perm": 0.42585741425857415,
+    "mean_eigenvector": 0.001310490071773529,
+    "n_positive": 8
+   }
+  ]
+ },
+ "accessibility": {
+  "DNase_promoter": {
+   "n": 22,
+   "n_donors": 18,
+   "rho": 0.5527950310559007
+  },
+  "DNase_roi": {
+   "n": 22,
+   "n_donors": 18,
+   "rho": 0.43647656691134956
+  },
+  "ATAC_promoter": {
+   "n": 8,
+   "n_donors": 7,
+   "rho": -0.3333333333333334
+  },
+  "ATAC_roi": {
+   "n": 8,
+   "n_donors": 7,
+   "rho": -0.4523809523809524
+  },
+  "ACC_promoter": {
+   "n": 23,
+   "n_donors": 18,
+   "rho": 0.5049407114624506
+  },
+  "ACC_roi": {
+   "n": 23,
+   "n_donors": 18,
+   "rho": 0.4505928853754941
+  },
+  "dnase_vs_atac": {
+   "n": 7,
+   "rho_calibrated": -0.7857142857142859,
+   "rho_raw": 0.10714285714285716,
+   "dnase_range": [
+    1.051681557529098,
+    3.21241217119838
+   ],
+   "atac_range": [
+    1.2288723019981787,
+    1.6835291520500228
+   ],
+   "dnase_fold_spread": 3.0545483546805454,
+   "atac_fold_spread": 1.3699789223929615,
+   "samples": [
+    "GM12878",
+    "HepG2",
+    "K562",
+    "right lobe of liver",
+    "testis",
+    "thyroid gland",
+    "transverse colon"
+   ],
+   "reading": "ATAC has little between-sample spread at this promoter, so the pooled accessibility feature is carried by DNase"
+  },
+  "samples_without_accessibility": [
+   "HUES64",
+   "adipose tissue",
+   "adrenal gland",
+   "aorta",
+   "ectodermal cell",
+   "endodermal cell",
+   "esophagus",
+   "esophagus muscularis mucosa",
+   "esophagus squamous epithelium",
+   "gastroesophageal sphincter",
+   "heart left ventricle",
+   "heart right ventricle",
+   "liver",
+   "lung",
+   "mesodermal cell",
+   "psoas muscle",
+   "right cardiac atrium",
+   "sigmoid colon",
+   "small intestine",
+   "spleen",
+   "suprapubic skin",
+   "thymus",
+   "urinary bladder"
+  ],
+  "n_without_accessibility": 23
+ },
+ "cleavage_rescue": {
+  "n_samples": 7,
+  "samples": [
+   "GM12878",
+   "HepG2",
+   "K562",
+   "OCI-LY7",
+   "esophagus squamous epithelium",
+   "prostate gland",
+   "transverse colon"
+  ],
+  "n_would_rescue": 1,
+  "would_rescue": [
+   "esophagus squamous epithelium"
+  ],
+  "rho_promoter_vs_expression": 0.10714285714285716,
+  "n_for_rho": 7,
+  "rho_vs_dnase": -0.2571428571428572
+ }
+}

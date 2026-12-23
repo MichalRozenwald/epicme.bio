@@ -33,6 +33,7 @@ EMONT = HERE.parent / "epiCode/analysis/data/emseq_ont"
 DAYSJSON = EMONT / "facts_days_thresholds.json"
 EMSEQJSON = EMONT / "facts_emseq_libraries.json"
 TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupancy source over the same CpGs
+REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used              # every public K562 occupancy source over the same CpGs
 STEM = "epicme_cd55_manuscript"
 DOC_FONT = "Red Hat Text"    # PDF and DOCX
 DECK_FONT = "Red Hat Text"   # PPTX too - one font across every document we produce
@@ -55,6 +56,15 @@ def content(cm: dict) -> list[tuple]:
     rcs = f'{FACTS["fig4E_cross_system_r"]:.3f}'   # cross-system Pearson r, never typed
     PT = TK["protection"]["tests_HIGH_0.7"]
     EF = TK["protection"]["editor_footprint"]
+    RM = json.loads(REGMORE.read_text(encoding="utf-8"))
+    DA = RM["accessibility"]["dnase_vs_atac"]
+    CP = {r["region"]: r for r in RM["compartment"]["tests"]}
+    BM = RM["untested_marks"]["by_mark"]
+    RLAB = {"roi": "the region", "promoter": "the promoter", "down_flank": "the downstream flank",
+            "up_flank": "the upstream flank", "intron1": "the first intron", "gene_body": "the gene body",
+            "gene_3p": "the gene end", "island": "the CpG island", "window31": "the 31 bp window",
+            "ctcf_promoter": "the promoter CTCF site", "ctcf_distal": "the distal CTCF site",
+            "upstream50": "the upstream 50 kb", "downstream50": "the downstream 50 kb"}
     DT = json.loads(DAYSJSON.read_text(encoding="utf-8"))
     EM = json.loads(EMSEQJSON.read_text(encoding="utf-8"))
     amp_bp = f'{EM["amplicon"]["length_bp"]:,}'                       # verified against the genome, not the old 1,341
@@ -600,6 +610,22 @@ def content(cm: dict) -> list[tuple]:
             f'carrying {NE["n_above_natural_max"]} of {NE["n_cpg"]} CpGs past the maximum of the natural '
             "range. The silencing we characterise above is, in that precise sense, not a natural mode "
             "of <i>CD55</i> regulation being reactivated but a new state being written."))
+    a(("note", "Exploratory extension, written after the analysis above and corrected only within its "
+               "own family of tests, so it is reported separately. The same-donor catalogue holds "
+               "assays the models never used. Two give nothing: the Hi-C A/B compartment over the "
+               f'locus ({RM["compartment"]["n_samples"]} samples, {RM["compartment"]["n_donors"]} donors) '
+               f'is unrelated to expression (rho = {CP["promoter_20kb"]["rho"]:+.2f} at the promoter, '
+               "interval spanning zero, and the locus sits at the A/B boundary rather than firmly in "
+               f'either), and RAMPAGE ({BM["RAMPAGE"]["n_samples"]} samples) reaches '
+               f'rho = {BM["RAMPAGE"]["best_rho"]:+.2f} over {RLAB[BM["RAMPAGE"]["best_region"]]} but does not survive correction. '
+               f'Two leads do stand out, both on ten samples or fewer: H3K9ac over '
+               f'{RLAB[BM["H3K9ac"]["best_region"]]} at rho = {BM["H3K9ac"]["best_rho"]:+.2f} and H4K20me1 over '
+               f'{RLAB[BM["H4K20me1"]["best_region"]]} at {BM["H4K20me1"]["best_rho"]:+.2f}. And one caution: in the {DA["n"]} samples with both '
+               "assays, ATAC-seq and DNase-seq rank this promoter oppositely "
+               f'(rho = {DA["rho_calibrated"]:+.2f}), because ATAC spans only '
+               f'{DA["atac_fold_spread"]:.1f}-fold here against DNase\'s {DA["dnase_fold_spread"]:.1f}-fold; '
+               "the accessibility layer of the companion analysis should therefore be read as a DNase "
+               "result, not a generic one."))
     a(("note", "Section 6 of the source draft points at a CS294 class project with Jeremy as the "
                "material for this figure. Those slides are kept in figures_experimental/ but are not "
                "used in the text, because they are built on synthetic data sampled from marginal "
