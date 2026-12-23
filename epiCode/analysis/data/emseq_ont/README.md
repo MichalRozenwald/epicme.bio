@@ -68,6 +68,40 @@ Both carry `filterMode10_NoFullyUnmeth_ovrlap0.9_mismat0.7_mapQ60`, so fully
 unmethylated molecules were dropped before the array was written. That is why every
 percentage taken from them is a floor estimate, and why the pileups above exist.
 
+### The six filters behind an array, and what each costs
+
+Found 2026-12-23 in the project's own notebook,
+`epiCausality/.../day_35/croff/replica_1/analyze_single_reads/20251109_exact_filtered_reads.ipynb`,
+with the metrics defined in `epiCode/utils/funcs_check_quality_bams.py` and applied in
+`funcs_extract_mC_profiles_from_BAMs.py`. Two of the six never appear in a file name,
+which is why the earlier audit could not account for every read:
+
+| test | threshold | parameter |
+|---|---|---|
+| mapping quality | at least 60 | `threshold_mapping_qualities` |
+| mode base quality | at least 10 | `threshold_mode_base_qualities` |
+| fraction of the window aligned | at least 0.9 | `threshold_fraction_overlap_aligned` |
+| fraction of the read mismatching | at most 0.7 | `threshold_fraction_mismatches` |
+| read spans the window end to end | yes | `keep_full_coverage_reads_only` |
+| read carries a methylated call | at least one | `NoFullyUnmeth` |
+
+`fraction_overlap_aligned` is `read.get_overlap(start, end) / (end - start)` over
+`chr1:206583354-206589854`; `fraction_mismatches` is mismatched aligned bases over the
+*whole read*, not over the window. Spanning is stricter than the 0.9 overlap beside it.
+
+Priced one at a time by `ont_filters_compare.py`: **four of the six remove nothing** the
+others have not already removed. Mode base quality and spanning do all the work, and
+mode base quality alone discards three quarters of the Day 6 CRISPRoff reads against a
+quarter of the Day 35 reads. On the counted convention this moves the answer by under
+1 pp; on the floor convention by up to 16 pp, in the opposite direction. Report:
+`../../reports/ONT_READ_FILTERS.pdf`.
+
+**Two stored arrays do not reproduce.** Rebuilt from the same reads with the full
+cascade, five of seven samples land within a few points of the saved `.npy`. Day 6
+CRISPRoff sits 12 pp below any rebuild and Day 35 replicate 2B 8 pp below; read
+selection cannot explain either. Treat numbers from those two as unverified until the
+arrays are regenerated.
+
 ## The amplicon, verified
 
 hg38 chr1:207,320,569-207,322,048, 1,480 bp. The reference file matches the genome at

@@ -12,3 +12,7 @@ __pycache__/
 # Unpublished primary data, kept out of this PUBLIC repo; the pooled, condition-level
 # table (emseq_conditions_cpg.csv) and the summaries in facts_emseq_libraries.json stay.
 epiCode/analysis/data/emseq_ont/emseq_per_library_cpg.csv
+
+# Per-read nanopore quality metrics, 15,100 rows, regenerated in seconds from the
+# aligned BAMs by epiCode/analysis/ont_read_qc.py. Derived intermediate, not a result.
+epiCode/analysis/data/emseq_ont/ont_read_qc.csv
