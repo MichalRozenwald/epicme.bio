@@ -61,7 +61,19 @@
     "th-peaks": "пиков",
     "th-near": "ближайший пик от TSS",
     "th-pred": "наше предсказание",
-    "d-peak": "Пик ChIP-seq"
+    "d-peak": "Пик ChIP-seq",
+    "lg-site-lost": "лучший сайт, фактор вытесняется",
+    "lg-site-gain": "лучший сайт, фактор привлекается",
+    "lg-peak": "реальный пик ChIP-seq в K562",
+    "tt-site": "лучший сайт",
+    "tt-peak": "пик",
+    "tt-change": "изменение",
+    "tt-methpos": "метилирование CpG в позициях",
+    "tt-realcpg": "в этом сайте там действительно CpG",
+    "motif-row-energy": "предпочтение",
+    "motif-row-meth": "метилирование",
+    "motif-row-site": "геном",
+    "tt-pos": "позиция"
   },
   "en": {
     "s-tf-smile": "TFs in SMiLE-seq",
@@ -125,6 +137,18 @@
     "th-peaks": "peaks",
     "th-near": "nearest peak to the TSS",
     "th-pred": "our prediction",
-    "d-peak": "ChIP-seq peak"
+    "d-peak": "ChIP-seq peak",
+    "lg-site-lost": "best site, factor displaced",
+    "lg-site-gain": "best site, factor recruited",
+    "lg-peak": "real ChIP-seq peak in K562",
+    "tt-site": "best site",
+    "tt-peak": "peak",
+    "tt-change": "change",
+    "tt-methpos": "methylating the CpG at positions",
+    "tt-realcpg": "this site really has a CpG there",
+    "motif-row-energy": "preference",
+    "motif-row-meth": "methylation",
+    "motif-row-site": "genome",
+    "tt-pos": "position"
   }
 }

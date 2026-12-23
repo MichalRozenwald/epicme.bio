@@ -93,6 +93,18 @@ cp "$WORK/out"/*.tsv "$WORK/out/overlap_summary.txt" "$HERE/results/"
 cp "$WORK/per_cpg.tsv" "$HERE/results/per_cpg_methylation.tsv"
 cp "$WORK/cd55_window.fa" "$HERE/results/cd55_window_hg38.fa"
 
+# The binding catalogue lives in the sibling project; when it is not checked out,
+# the committed overlap is used as is rather than silently going stale or empty.
+TFK562="${TFK562_DIR:-/home/michalula/code/cd55-multiomics/data/tfk562}"
+if [ -d "$TFK562" ]; then
+  echo "== 11 which panel factors actually have a ChIP-seq peak here"
+  "$PY" -I "$HERE/11_export_binding_overlap.py" --tfk562-dir "$TFK562" \
+    --classification "$HERE/data/mesmile_classification.tsv" \
+    --out "$HERE/data/encode_panel_overlap.json"
+else
+  echo "== 11 skipped: $TFK562 not found, keeping the committed overlap"
+fi
+
 echo "== 10 exporting the model the page recomputes from"
 "$PY" -I "$HERE/10_export_explorer.py" --psam-dir "$PSAM" \
   --fasta "$WORK/cd55_window.fa" --win-start "$WIN_START" \

@@ -14,6 +14,7 @@
  "panel_factors_with_peaks": [
   {
    "tf": "POU5F1",
+   "cls": "methyl plus",
    "catalogues": [
     "ENCODE",
     "ReMap"
@@ -31,10 +32,24 @@
      "nearest_tss_bp": 304
     }
    },
-   "cls": "methyl plus"
+   "peaks": [
+    {
+     "start": 207321127,
+     "end": 207321377,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321149,
+     "end": 207321374,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 2,
+   "nearest_tss_bp": 301
   },
   {
    "tf": "PRDM10",
+   "cls": "little effect",
    "catalogues": [
     "ENCODE",
     "ReMap",
@@ -57,10 +72,49 @@
      "nearest_tss_bp": 9
     }
    },
-   "cls": "little effect"
+   "peaks": [
+    {
+     "start": 207318741,
+     "end": 207318887,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318744,
+     "end": 207318870,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318836,
+     "end": 207319240,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320927,
+     "end": 207321801,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321348,
+     "end": 207321669,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321418,
+     "end": 207321660,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321424,
+     "end": 207321658,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 7,
+   "nearest_tss_bp": 9
   },
   {
    "tf": "RFX5",
+   "cls": "methyl plus",
    "catalogues": [
     "ENCODE",
     "ReMap"
@@ -78,10 +132,29 @@
      "nearest_tss_bp": 8
     }
    },
-   "cls": "methyl plus"
+   "peaks": [
+    {
+     "start": 207318092,
+     "end": 207318336,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321491,
+     "end": 207321847,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321510,
+     "end": 207321686,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 3,
+   "nearest_tss_bp": 8
   },
   {
    "tf": "ZNF133",
+   "cls": "weak methyl plus",
    "catalogues": [
     "ENCODE"
    ],
@@ -94,10 +167,19 @@
      ]
     }
    },
-   "cls": "weak methyl plus"
+   "peaks": [
+    {
+     "start": 207321810,
+     "end": 207322074,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 1,
+   "nearest_tss_bp": 396
   },
   {
    "tf": "ZNF18",
+   "cls": "weak methyl plus",
    "catalogues": [
     "ReMap"
    ],
@@ -107,10 +189,24 @@
      "nearest_tss_bp": 128
     }
    },
-   "cls": "weak methyl plus"
+   "peaks": [
+    {
+     "start": 207321146,
+     "end": 207321434,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321589,
+     "end": 207321806,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 2,
+   "nearest_tss_bp": 128
   },
   {
    "tf": "ZNF263",
+   "cls": "little effect",
    "catalogues": [
     "ReMap",
     "ChIP-Atlas"
@@ -125,10 +221,24 @@
      "nearest_tss_bp": 97
     }
    },
-   "cls": "little effect"
+   "peaks": [
+    {
+     "start": 207321280,
+     "end": 207321907,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321333,
+     "end": 207321581,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 2,
+   "nearest_tss_bp": 97
   },
   {
    "tf": "ZNF395",
+   "cls": "methyl minus",
    "catalogues": [
     "ENCODE",
     "ChIP-Atlas"
@@ -146,7 +256,35 @@
      "nearest_tss_bp": 18
     }
    },
-   "cls": "methyl minus"
+   "peaks": [
+    {
+     "start": 207320819,
+     "end": 207321599,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321022,
+     "end": 207321802,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321071,
+     "end": 207321828,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321135,
+     "end": 207321696,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321314,
+     "end": 207322094,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 5,
+   "nearest_tss_bp": 18
   }
  ]
 }

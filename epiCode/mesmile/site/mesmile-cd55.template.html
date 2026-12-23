@@ -239,6 +239,13 @@
       <div class="legend-row" id="track-legend"></div>
     </div>
 
+    <div class="chart-card">
+      <h3 data-i18n="map-h">Где в окне сидит каждый фактор</h3>
+      <p class="how" data-i18n="map-how">Как читать: одна строка на фактор, по тем же координатам, что и дорожка CpG выше. Плотный прямоугольник — лучший сайт, который матрица находит в окне; его цвет и насыщенность показывают предсказанное изменение связывания при текущем метилировании (синий — вытесняется, оранжевый — привлекается). Широкая полупрозрачная полоса под ним — настоящий пик ChIP-seq в K562, если он есть: видно, совпадает ли предсказанное место с измеренным. Строки сортируются и фильтруются теми же настройками; клик выбирает фактор.</p>
+      <div id="site-map"></div>
+      <div class="legend-row" id="map-legend"></div>
+    </div>
+
     <div class="split">
       <div class="chart-card" style="margin-top:0;">
         <h3 data-i18n="list-h">Факторы и предсказанное изменение связывания</h3>
@@ -608,7 +615,8 @@ function renderValidation(t){
 function recompute(){
   lastF = currentF();
   lastEval = evaluate(lastF);
-  renderReadout(); renderTrack(); renderList(); renderDetail(); renderCrossTable();
+  renderReadout(); renderTrack(); renderList(); renderSiteMap();
+  renderDetail(); renderCrossTable();
 }
 
 function renderReadout(){
@@ -724,6 +732,191 @@ function renderList(){
     t['foot'].replace('{n}', idx.length).replace('{total}', M.motifs.length);
 }
 
+/* One row per factor, in window coordinates: the site the matrix finds, and the
+   ChIP-seq peak that was actually measured there. Seeing the two side by side is
+   the point — a prediction far from every peak means something different from one
+   sitting inside it. */
+function renderSiteMap(){
+  const host = clear('site-map'); if (!host) return;
+  const t = I18N[LANG], idx = visibleIdx();
+  const W = 980, padL = 96, padR = 14, headH = 16, rowH = 11;
+  const H = headH + idx.length * rowH + 26;
+  const R = M.window;
+  const x = p => padL + (p - R.start) / (R.end - R.start) * (W - padL - padR);
+  const BLUE = css('--blue'), ORANGE = css('--orange'), LINE = css('--line'),
+        FAINT = css('--ink-faint'), INK = css('--ink'), DIM = css('--ink-dim');
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+
+  const cl = CPGS.filter(c => c.i >= 20 && c.i <= 132);
+  if (cl.length) svg.appendChild(el('rect', {x: x(cl[0].pos), y: headH - 3,
+    width: x(cl[cl.length-1].pos) - x(cl[0].pos), height: idx.length * rowH + 6,
+    fill: ORANGE, opacity: 0.06}));
+  svg.appendChild(el('line', {x1: x(R.tss), x2: x(R.tss), y1: headH - 5,
+    y2: headH + idx.length * rowH + 4, stroke: INK, 'stroke-width': 1.1,
+    'stroke-dasharray': '3 3', opacity: 0.75}));
+
+  let maxAbs = 0.001;
+  for (const k of idx)
+    maxAbs = Math.max(maxAbs, Math.abs((lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2));
+
+  idx.forEach((k, row) => {
+    const mo = M.motifs[k], r = lastEval[k];
+    const y = headH + row * rowH;
+    const d = (r.logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+    const col = d < 0 ? BLUE : ORANGE;
+    if (k === selected) svg.appendChild(el('rect', {x: 2, y: y - 1, width: W - 4,
+      height: rowH, fill: css('--blue'), opacity: 0.14, rx: 2}));
+
+    const nm = el('text', {x: padL - 8, y: y + rowH - 3, 'text-anchor': 'end',
+      fill: k === selected ? INK : DIM, 'font-size': 9.4,
+      'font-weight': k === selected ? 700 : 500});
+    nm.textContent = mo.tf; svg.appendChild(nm);
+    svg.appendChild(el('line', {x1: padL, x2: W - padR, y1: y + rowH/2, y2: y + rowH/2,
+      stroke: LINE, 'stroke-width': 0.6}));
+
+    // measured binding is drawn as a neutral band, never in the two meaning
+    // colours: blue and orange are reserved for the prediction, so a peak and a
+    // predicted gain can never be mistaken for one another
+    const peak = PEAK_BY_TF[mo.tf];
+    if (peak) for (const p of (peak.peaks || [])){
+      const w = Math.max(2, x(p.end) - x(p.start));
+      const bar = el('rect', {x: x(p.start), y: y, width: w, height: rowH - 1,
+        fill: FAINT, opacity: 0.5, stroke: DIM, 'stroke-width': 0.5, rx: 2});
+      const ti = el('title');
+      ti.textContent = `${mo.tf} — ${t['tt-peak']} ${p.cat}: chr1:${p.start.toLocaleString('ru-RU')}–${p.end.toLocaleString('ru-RU')}`;
+      bar.appendChild(ti); svg.appendChild(bar);
+    }
+
+    const [a, b] = siteSpan(k, r.bestStrand, r.bestOff);
+    const sx = x(R.start + a), ex = x(R.start + b);
+    const w = Math.max(4.5, ex - sx);
+    const site = el('rect', {x: sx - (w - (ex - sx)) / 2, y: y + 2.5, width: w,
+      height: rowH - 5, fill: col, opacity: 0.45 + 0.55 * Math.abs(d) / maxAbs, rx: 1});
+    const ti2 = el('title');
+    ti2.textContent = `${mo.tf} (${classLabel(mo.cls)}) — ${t['tt-site']} ` +
+      `chr1:${(R.start + a).toLocaleString('ru-RU')}–${(R.start + b).toLocaleString('ru-RU')} ` +
+      `(${r.bestStrand}), ${t['tt-change']} ${fmt(d, 3)}` + (peak ? ` · ChIP: ${peak.catalogues.join(', ')}` : '');
+    site.appendChild(ti2); svg.appendChild(site);
+
+    const hit = el('rect', {x: 0, y: y - 1, width: W, height: rowH, fill: 'transparent'});
+    hit.style.cursor = 'pointer';
+    hit.addEventListener('click', () => { selected = k; recompute(); });
+    svg.appendChild(hit);
+  });
+
+  const ts = el('text', {x: x(R.tss) + 4, y: headH - 5, fill: INK, 'font-size': 10, 'font-weight': 600});
+  ts.textContent = 'TSS'; svg.appendChild(ts);
+  for (const [p, anc] of [[R.start, 'start'], [R.end, 'end']]){
+    const tx = el('text', {x: x(p), y: H - 8, 'text-anchor': anc, fill: FAINT, 'font-size': 10});
+    tx.textContent = p.toLocaleString('ru-RU'); svg.appendChild(tx);
+  }
+  host.appendChild(svg);
+  document.getElementById('map-legend').innerHTML =
+    `<span><span class="sw sq" style="background:${BLUE}"></span>${t['lg-site-lost']}</span>` +
+    `<span><span class="sw sq" style="background:${ORANGE}"></span>${t['lg-site-gain']}</span>` +
+    `<span><span class="sw sq" style="background:${FAINT};opacity:.6;outline:0.5px solid ${DIM}"></span>${t['lg-peak']}</span>`;
+}
+
+/* The motif itself, as three aligned rows: what the matrix prefers at each
+   position, what methylating a CpG there would cost or gain, and the genomic
+   sequence the site actually has. Letters carry the base, colour carries only the
+   sign, so the figure still reads in greyscale. */
+function renderMotif(k){
+  const host = clear('motif-card'); if (!host) return;
+  const t = I18N[LANG], mo = M.motifs[k], P = mo.psam, L = P.length, r = lastEval[k];
+  const BLUE = css('--blue'), ORANGE = css('--orange'), FAINT = css('--ink-faint'),
+        INK = css('--ink'), LINE = css('--line');
+  const padL = 78, padR = 10, W = 440, colW = (W - padL - padR) / L;
+  const logoH = 58, methH = 20, seqH = 17, gap = 7;
+  const H = logoH + gap + methH + gap + seqH + 6;
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+  const axisY = 6 + logoH / 2;
+
+  // row 1: energy logo. Each base's deviation from the position's mean, stacked
+  // above the axis when it is preferred and below when it is disfavoured. The
+  // scale comes from the tallest STACK, not the tallest letter, so a column with
+  // several favoured bases cannot overflow into the row beneath.
+  let maxStack = 0.001;
+  const dev = [];
+  for (let j = 0; j < L; j++){
+    const m4 = (P[j][0] + P[j][1] + P[j][2] + P[j][3]) / 4;
+    const row = [0,1,2,3].map(b => ({b: 'ACGT'[b], v: P[j][b] - m4}));
+    dev.push(row);
+    const up = row.filter(e => e.v > 0).reduce((s, e) => s + e.v, 0);
+    const dn = row.filter(e => e.v < 0).reduce((s, e) => s - e.v, 0);
+    maxStack = Math.max(maxStack, up, dn);
+  }
+  const scale = (logoH / 2 - 3) / maxStack;
+  const xScale = Math.max(0.55, Math.min(1.35, colW / 11));
+  for (let j = 0; j < L; j++){
+    const cx = padL + (j + 0.5) * colW;
+    let up = axisY, dn = axisY;
+    dev[j].slice().sort((p, q) => Math.abs(p.v) - Math.abs(q.v)).forEach(e => {
+      const h = Math.abs(e.v) * scale;
+      if (h < 0.8) return;
+      const pos = e.v > 0;
+      const baseY = pos ? up : dn + h;        // text baseline sits at the glyph's foot
+      const g = el('g', {transform: `translate(${cx}, ${baseY}) scale(${xScale}, ${h / 11.5})`});
+      const tx = el('text', {x: 0, y: 0, 'text-anchor': 'middle',
+        fill: pos ? ORANGE : BLUE, 'font-size': 16,
+        'font-family': "'IBM Plex Mono',monospace", 'font-weight': 700});
+      tx.textContent = e.b;
+      const ti = el('title');
+      ti.textContent = `${t['tt-pos']} ${j + 1}, ${e.b}: ${fmt(e.v, 2)}`;
+      tx.appendChild(ti);
+      g.appendChild(tx); svg.appendChild(g);
+      if (pos) up -= h; else dn += h;
+    });
+  }
+  svg.appendChild(el('line', {x1: padL, x2: W - padR, y1: axisY, y2: axisY,
+    stroke: LINE, 'stroke-width': 0.8}));
+  const l1 = el('text', {x: padL - 6, y: axisY - 2, 'text-anchor': 'end', fill: FAINT, 'font-size': 8.6});
+  l1.textContent = t['motif-row-energy']; svg.appendChild(l1);
+
+  // row 2: what methylating a CpG at each position pair would do
+  const mTop = 6 + logoH + gap, mMid = mTop + methH / 2;
+  const dC = j => P[j][4] - P[j][1], dG = j => P[j][5] - P[j][2];
+  let maxM = 0.001;
+  const pair = [];
+  for (let j = 0; j < L - 1; j++){ const v = dC(j) + dG(j+1); pair.push(v); maxM = Math.max(maxM, Math.abs(v)); }
+  const site = (r.bestStrand === '+') ? SEQ : RC;
+  for (let j = 0; j < L - 1; j++){
+    const p0 = r.bestOff + j;
+    const real = site[p0] === 'C' && site[p0+1] === 'G';
+    const h = Math.abs(pair[j]) / maxM * (methH / 2 - 1.5);
+    const cx = padL + (j + 1) * colW;
+    const rect = el('rect', {x: cx - colW * 0.34, y: pair[j] > 0 ? mMid - h : mMid,
+      width: colW * 0.68, height: Math.max(0.8, h),
+      fill: pair[j] > 0 ? ORANGE : BLUE, opacity: real ? 0.95 : 0.22, rx: 1});
+    const ti = el('title');
+    ti.textContent = `${t['tt-methpos']} ${j+1}–${j+2}: ΔΔG = ${fmt(pair[j], 2)}` +
+      (real ? ` · ${t['tt-realcpg']}` : '');
+    rect.appendChild(ti); svg.appendChild(rect);
+  }
+  svg.appendChild(el('line', {x1: padL, x2: W - padR, y1: mMid, y2: mMid, stroke: LINE, 'stroke-width': 0.8}));
+  const l2 = el('text', {x: padL - 6, y: mMid + 3, 'text-anchor': 'end', fill: FAINT, 'font-size': 8.6});
+  l2.textContent = t['motif-row-meth']; svg.appendChild(l2);
+
+  // row 3: the genomic site, with the CpGs that are methylated right now in orange
+  const sY = mTop + methH + gap + seqH - 4;
+  const isc = IS[r.bestStrand].c, isg = IS[r.bestStrand].g;
+  for (let j = 0; j < L; j++){
+    const p = r.bestOff + j;
+    let cOff = -1;
+    if (isc[p]) cOff = (r.bestStrand === '+') ? p : (N - 2 - p);
+    else if (isg[p]) cOff = (r.bestStrand === '+') ? (p - 1) : (N - 1 - p);
+    const meth = cOff >= 0 && lastF[cOff] > 0.5;
+    const tx = el('text', {x: padL + (j + 0.5) * colW, y: sY, 'text-anchor': 'middle',
+      fill: meth ? ORANGE : (cOff >= 0 ? BLUE : INK), 'font-size': Math.min(13, colW * 0.95),
+      'font-family': "'IBM Plex Mono',monospace", 'font-weight': meth ? 700 : 400});
+    tx.textContent = site[p]; svg.appendChild(tx);
+  }
+  const l3 = el('text', {x: padL - 6, y: sY, 'text-anchor': 'end', fill: FAINT, 'font-size': 8.6});
+  l3.textContent = t['motif-row-site']; svg.appendChild(l3);
+
+  host.appendChild(svg);
+}
+
 function renderDetail(){
   const t = I18N[LANG], k = selected, mo = M.motifs[k], r = lastEval[k];
   const [a, b] = siteSpan(k, r.bestStrand, r.bestOff);
@@ -749,7 +942,7 @@ function renderDetail(){
   const pk = PEAK_BY_TF[mo.tf];
   const pkLine = pk ? `<dt>${t['d-peak']}</dt><dd style="color:${css('--orange')}">${pk.catalogues.join(', ')}</dd>` : '';
   document.getElementById('detail').innerHTML = `
-    <div class="seqbox">${siteText(k, r.bestStrand, r.bestOff, lastF)}</div>
+    <div id="motif-card"></div>
     <dl class="kv">
       <dt>${t['d-change']}</dt><dd style="color:${d < 0 ? css('--blue') : css('--orange')}">${fmt(d, 3)} log₂</dd>
       <dt>${t['d-site']}</dt><dd>chr1:${gStart.toLocaleString('ru-RU')}–${gEnd.toLocaleString('ru-RU')} (${r.bestStrand})</dd>
@@ -760,6 +953,7 @@ function renderDetail(){
       <dt>${t['d-p']}</dt><dd>${isNaN(mo.p) ? '—' : mo.p.toFixed(3)}</dd>${pkLine}
     </dl>${tbl}
     <p class="hint">${t['d-hint']}</p>`;
+  renderMotif(k);          // the container above has just been created
 }
 
 function renderCrossTable(){

@@ -1,0 +1,230 @@
+{
+ "amplicon_control_mean": 8.031214555758034,
+ "amplicon_edited_mean": 72.0372274804655,
+ "amplicon_natural_max_of_sample_means": 13.712352977965683,
+ "gain_rest": 51.59690175617356,
+ "gain_sig": 30.75249025212429,
+ "gain_sig_vs_rest_p": 0.21212030587010564,
+ "island_control_mean": 3.0050043383621077,
+ "island_edited_mean": 70.56773926170631,
+ "island_natural_max_of_sample_means": 2.780337941628264,
+ "island_natural_mean_of_means": 0.6254153797372217,
+ "island_natural_min_of_sample_means": 0.0,
+ "island_natural_top_samples": {
+  "esophagus muscularis mucosa": 2.2,
+  "esophagus squamous epithelium": 2.8,
+  "large intestine": 1.7,
+  "thyroid gland": 1.9
+ },
+ "least_variable": [
+  {
+   "cpg": 62,
+   "mean": 0.0,
+   "rel": -144,
+   "sd": 0.2
+  },
+  {
+   "cpg": 77,
+   "mean": 0.1,
+   "rel": 55,
+   "sd": 0.4
+  },
+  {
+   "cpg": 89,
+   "mean": 0.2,
+   "rel": 108,
+   "sd": 0.5
+  },
+  {
+   "cpg": 87,
+   "mean": 0.1,
+   "rel": 100,
+   "sd": 0.6
+  },
+  {
+   "cpg": 79,
+   "mean": 0.2,
+   "rel": 61,
+   "sd": 0.6
+  }
+ ],
+ "mean_amplicon": 5.0359992306729175,
+ "mean_by_region": {
+  "Gene Body / Downstream": 73.4,
+  "Promoter": 4.44,
+  "Upstream Flank": 84.39
+ },
+ "mean_footprint": 0.41330599435416704,
+ "mean_island": 0.6254153797372217,
+ "mean_outside_island": 43.87349879881054,
+ "mean_window": 21.229729383200276,
+ "median_above_natural_max": 40.072698693388354,
+ "median_rho_donor_of_sig": -0.49024382652140797,
+ "most_variable": [
+  {
+   "cpg": 132,
+   "mean": 76.6,
+   "rel": 1935,
+   "sd": 27.4
+  },
+  {
+   "cpg": 126,
+   "mean": 32.7,
+   "rel": 889,
+   "sd": 27.3
+  },
+  {
+   "cpg": 128,
+   "mean": 49.1,
+   "rel": 1022,
+   "sd": 26.4
+  },
+  {
+   "cpg": 133,
+   "mean": 72.9,
+   "rel": 2017,
+   "sd": 25.8
+  },
+  {
+   "cpg": 19,
+   "mean": 60.2,
+   "rel": -1176,
+   "sd": 24.8
+  }
+ ],
+ "n_above_natural_max": 97,
+ "n_above_natural_max_amplicon": 82,
+ "n_amplicon": 91,
+ "n_cpg": 137,
+ "n_cpg_tested": 137,
+ "n_footprint": 6,
+ "n_gainfrac": 127,
+ "n_island": 72,
+ "n_outside_island": 65,
+ "n_samples_median": 45,
+ "n_sig": 4,
+ "n_sig_negative": 4,
+ "n_window": 10,
+ "p_gain_vs_mean": 4.4665704781794127e-13,
+ "p_gain_vs_sd": 1.6416540119612806e-07,
+ "rho_gain_vs_control": -0.5792769510090356,
+ "rho_gain_vs_mean": -0.5681249649971064,
+ "rho_gain_vs_rho": 0.18341049526760878,
+ "rho_gain_vs_sd": -0.4294014971904343,
+ "rho_gainfrac_vs_sd": -0.09157644356955379,
+ "rho_median": -0.13760328721007503,
+ "rho_min": -0.5307612296722405,
+ "rho_sd_vs_distance": 0.7213593320561884,
+ "rho_vs_rho_donor": 0.8465122048404525,
+ "sd_amplicon": 5.102724501781812,
+ "sd_by_region": {
+  "Gene Body / Downstream": 21.5,
+  "Promoter": 5.37,
+  "Upstream Flank": 15.52
+ },
+ "sd_footprint": 1.39320337130199,
+ "sd_island": 2.1823099564965838,
+ "sd_island_vs_outside_p": 1.855968512766887e-17,
+ "sd_outside_island": 14.503612130963768,
+ "sd_rest": 7.725571335767076,
+ "sd_sig": 18.090029430844474,
+ "sd_window": 20.333732815923792,
+ "sig_in_amplicon": 1,
+ "sig_in_island": 0,
+ "sig_in_window": 0,
+ "sig_rel_range": [
+  -2669,
+  2463
+ ],
+ "strongest": [
+  {
+   "cpg": 12,
+   "gain": -1.5,
+   "q": 0.017634979767720448,
+   "rel": -2669,
+   "rho": -0.531,
+   "rho_donor": -0.495,
+   "sd": 19.0
+  },
+  {
+   "cpg": 136,
+   "gain": -0.5,
+   "q": 0.017634979767720448,
+   "rel": 2463,
+   "rho": -0.511,
+   "rho_donor": -0.456,
+   "sd": 17.3
+  },
+  {
+   "cpg": 33,
+   "gain": 58.5,
+   "q": 0.017634979767720448,
+   "rel": -746,
+   "rho": -0.506,
+   "rho_donor": -0.614,
+   "sd": 24.4
+  },
+  {
+   "cpg": 122,
+   "gain": 66.5,
+   "q": 0.022489369983321923,
+   "rel": 757,
+   "rho": -0.484,
+   "rho_donor": -0.486,
+   "sd": 11.7
+  },
+  {
+   "cpg": 6,
+   "gain": 0.5,
+   "q": 0.059675953409879676,
+   "rel": -2822,
+   "rho": -0.441,
+   "rho_donor": -0.36,
+   "sd": 22.6
+  },
+  {
+   "cpg": 130,
+   "gain": 24.0,
+   "q": 0.060794978456943365,
+   "rel": 1200,
+   "rho": -0.436,
+   "rho_donor": -0.586,
+   "sd": 23.9
+  },
+  {
+   "cpg": 4,
+   "gain": 1.3,
+   "q": 0.060794978456943365,
+   "rel": -2869,
+   "rho": -0.432,
+   "rho_donor": -0.363,
+   "sd": 23.9
+  },
+  {
+   "cpg": 123,
+   "gain": 38.0,
+   "q": 0.07115689150276244,
+   "rel": 771,
+   "rho": -0.415,
+   "rho_donor": -0.351,
+   "sd": 8.5
+  }
+ ],
+ "window_cpgs": [
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32
+ ],
+ "window_gain": 61.26625313298722,
+ "window_mean": 21.229729383200276,
+ "window_n_sig": 0,
+ "window_rho_mean": -0.11396878042961758,
+ "window_sd": 20.333732815923792
+}

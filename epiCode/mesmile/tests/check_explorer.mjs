@@ -14,6 +14,15 @@ const data = fs.readFileSync(dataPath, 'utf8');
 const tag = '<script src="data/mesmile_model.js"></script>';
 if (!html.includes(tag)) { console.log('FAILED: page does not load data/mesmile_model.js'); process.exit(1); }
 html = html.replace(tag, '<script>' + data + '</script>');
+// jsdom does not fetch assets/theme.css, and without it every CSS variable
+// resolves to an empty string, so any colour the page reads comes out blank.
+// The real stylesheet is injected here, which is also what makes the colour
+// assertions below meaningful rather than vacuous.
+const themePath = path.join(path.dirname(htmlPath), 'assets', 'theme.css');
+if (fs.existsSync(themePath))
+  html = html.replace('</head>', `<style>${fs.readFileSync(themePath, 'utf8')}</style></head>`);
+else
+  console.log(`note: ${themePath} not found, colour checks will be skipped`);
 
 const errors = [];
 const vc = new VirtualConsole()
@@ -131,6 +140,46 @@ click(doc.querySelector('#lang-switch button[data-lang="en"]'));
 want('the language switch works', doc.querySelector('h1').textContent !== h1ru,
      JSON.stringify(doc.querySelector('h1').textContent.slice(0, 48)));
 want('nothing broke after switching language', errors.length === 0);
+
+// --- the two factor figures -------------------------------------------------
+const mapRows = () => [...doc.querySelectorAll('#site-map svg text')]
+  .filter(t => /^[A-Z0-9]+$/.test(t.textContent) && t.textContent !== 'TSS');
+want('the site map draws one row per listed factor',
+     mapRows().length === rows().length, `${mapRows().length} rows vs ${rows().length} in the list`);
+const peakTfs = new Set(M.overlap.panel_factors_with_peaks.map(v => v.tf));
+want('the map knows which factors have a measured peak', peakTfs.size === 7,
+     [...peakTfs].join(','));
+// peaks must not be drawn in the two meaning colours
+const mapFills = [...doc.querySelectorAll('#site-map svg rect')]
+  .map(r => (r.getAttribute('fill') || '').toLowerCase());
+const neutral = mapFills.filter(f => f === '#6e8079').length;
+const themed = fs.existsSync(themePath);
+want('measured peaks are drawn in a neutral colour, not blue or orange',
+     !themed || neutral >= 7, `${neutral} neutral bands`);
+want('no peak band is drawn in a meaning colour',
+     !themed || !mapFills.some((f, i) => (f === '#56b4e9' || f === '#e69f00') &&
+       +doc.querySelectorAll('#site-map svg rect')[i].getAttribute('height') === 10));
+const before2 = doc.getElementById('detail-title').textContent;
+const hits = [...doc.querySelectorAll('#site-map svg rect')].filter(r => r.getAttribute('fill') === 'transparent');
+want('every map row is clickable', hits.length === mapRows().length, `${hits.length} hit areas`);
+click(hits[hits.length - 1]);
+want('clicking a map row selects that factor',
+     doc.getElementById('detail-title').textContent !== before2,
+     doc.getElementById('detail-title').textContent);
+
+const letters = () => doc.querySelectorAll('#motif-card svg g text');
+want('the motif logo is drawn', letters().length > 10, `${letters().length} letters`);
+const labels = [...doc.querySelectorAll('#motif-card svg > text')];
+want('the motif card has its three rows labelled', labels.length >= 3);
+const selIdx = +doc.querySelector('.tf-row.sel').dataset.k;
+const motifLen = M.motifs[selIdx].psam.length;
+want('the genomic sequence row has one letter per motif position',
+     labels.length === 3 + motifLen, `${labels.length - 3} letters for a ${motifLen}-position motif`);
+const card = doc.querySelector('#motif-card svg');
+const vbH = +card.getAttribute('viewBox').split(' ')[3];
+const spill = [...doc.querySelectorAll('#motif-card svg rect')]
+  .filter(r => +r.getAttribute('y') < 0 || +r.getAttribute('y') + +r.getAttribute('height') > vbH);
+want('nothing in the motif card escapes its frame', spill.length === 0);
 
 console.log();
 console.log(problems.length ? 'FAILED: ' + problems.join('; ') : 'explorer checks passed');

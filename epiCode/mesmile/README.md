@@ -15,7 +15,14 @@ The page carries both the write-up and the model. The matrices and the window
 sequence load from `data/mesmile_model.js` and the page scans both strands in
 JavaScript, so its `#model` section is live: the methylation state can be slid
 from CD55-LOW to CD55-HIGH or set CpG by CpG, and every factor's predicted
-occupancy, best site and per-CpG ddG update as you go. Because a second
+occupancy, best site and per-CpG ddG update as you go. Two figures show the
+factors themselves rather than only their numbers: a genome-browser-style map with
+one row per factor, carrying the site the matrix finds and, in neutral grey, the
+ChIP-seq peak that was actually measured there; and a motif card for the selected
+factor with three aligned rows — the energy logo, the ddG of methylating a CpG at
+each position, and the genomic sequence of its best site with the currently
+methylated CpGs marked. Blue and orange stay reserved for the prediction, so a
+measured peak can never be read as a predicted gain. Because a second
 implementation is how two implementations drift, the exported model also carries
 the occupancy the Python scan gets in four states; the page recomputes those at
 load and warns if it cannot reproduce them (it currently agrees to 2 × 10⁻⁶ in log
@@ -123,12 +130,13 @@ Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
 | `08_check_figures_cvd.py` | simulates deuteranopia, protanopia, tritanopia and greyscale on the figures |
 | `09_build_report.py` | the report as PDF, DOCX and PPTX, Red Hat Text, from one content tree |
 | `10_export_explorer.py` | the model itself — sequence, 43 PSAMs, measured methylation, the validation rows and the binding overlap — for the page to recompute from |
+| `11_export_binding_overlap.py` | which panel factors have a real K562 ChIP-seq peak here, with the peak intervals, from `cd55-multiomics/data/tfk562` |
 | `report/` | the built report and its figures |
 | `site/` | page template, the RU/EN translation files, `data/mesmile_model.js` and the redirect stub for the old explorer URL |
 | `psam/` | the 101 released matrices, vendored (MIT) so the analysis runs offline |
 | `results/` | the output tables (see below) |
 | `data/benchmark/` | probe set for a methylation-conditioned sequence model |
-| `tests/` | correctness checks for the scoring core, the tables and the built page |
+| `tests/` | correctness checks for the scoring core, the tables and the built page; `preview_figures.mjs` rasterises the page's own SVG so the figures can be looked at |
 
 ### results/
 

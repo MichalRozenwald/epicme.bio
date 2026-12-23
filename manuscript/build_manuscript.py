@@ -28,6 +28,11 @@ def F(name): return str(FIGDIR / name)
 def E(name): return str(EXPDIR / name)
 COMETH = FIGDIR / "facts_comethylation.json"
 FACTSJSON = FIGDIR / "facts_manuscript_figures.json"
+NATEDIT = FIGDIR / "facts_natural_vs_edited.json"   # 46 ENCODE samples joined to the 137 edited CpGs
+EMONT = HERE.parent / "epiCode/analysis/data/emseq_ont"
+DAYSJSON = EMONT / "facts_days_thresholds.json"
+EMSEQJSON = EMONT / "facts_emseq_libraries.json"
+TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupancy source over the same CpGs
 STEM = "epicme_cd55_manuscript"
 DOC_FONT = "Red Hat Text"    # PDF and DOCX
 DECK_FONT = "Red Hat Text"   # PPTX too - one font across every document we produce
@@ -45,7 +50,19 @@ def content(cm: dict) -> list[tuple]:
     g = cm["groups"]
     sub = cm["common_cpg_subset"]["n_cpgs"]
     FACTS = json.loads(FACTSJSON.read_text(encoding="utf-8"))
+    NE = json.loads(NATEDIT.read_text(encoding="utf-8"))     # natural variation against the written mark
+    TK = json.loads(TFK562.read_text(encoding="utf-8"))      # K562 occupancy against the single molecules
     rcs = f'{FACTS["fig4E_cross_system_r"]:.3f}'   # cross-system Pearson r, never typed
+    PT = TK["protection"]["tests_HIGH_0.7"]
+    EF = TK["protection"]["editor_footprint"]
+    DT = json.loads(DAYSJSON.read_text(encoding="utf-8"))
+    EM = json.loads(EMSEQJSON.read_text(encoding="utf-8"))
+    amp_bp = f'{EM["amplicon"]["length_bp"]:,}'                       # verified against the genome, not the old 1,341
+    dip6 = DT["days"]["day6"]["gain 0.7"]["footprint_dip_fold"]
+    dip35 = DT["days"]["day35"]["gain 0.7"]["footprint_dip_fold"]
+    _sig = sorted(int(s["rel"]) for s in NE["strongest"] if s["q"] < 0.05)
+    sig_up = " and ".join(f"{abs(r):,}" for r in _sig if r < 0)
+    sig_down = " and ".join(f"{r:,}" for r in _sig if r > 0)
 
     def ex0(name):
         return g[name]["common_cpg_subset"]["excess_over_null_B_per_bin"][0]
@@ -83,8 +100,8 @@ def content(cm: dict) -> list[tuple]:
             f"difference (Pearson r = {rcs})."))
     a(("p", "Two results follow from reading single molecules rather than averages. First, the "
             f"differential signal is positional: it peaks 58–84 bp downstream of the transcription "
-            "start site, immediately beyond a measured protection footprint in which the four CpGs "
-            "under the protospacer and PAM gain about elevenfold less methylation than their neighbours. "
+            "start site, immediately beyond a measured protection footprint in which the CpGs "
+            f"under the protospacer and PAM gain about {dip6:.0f}-fold less methylation than their neighbours. "
             "Second, methylation state is coupled along one molecule only at short range — the "
             "distance-dependent correlation halves within "
             f"{min(halfs):.0f}–{max(halfs):.0f} bp and is gone by about 1 kb — while correlation "
@@ -438,9 +455,11 @@ def content(cm: dict) -> list[tuple]:
             "their own error profile. We therefore set out to determine whether the methylation "
             "gain is reproduced by a chemistry that shares none of that machinery. To that end, we "
             "took the same donor at the same Day 35 timepoint and performed enzymatic methyl "
-            "sequencing (EM-seq), which uses enzymatic rather than bisulfite conversion and gives "
-            "deep short-read coverage of a 1,341 bp amplicon containing 91 CpG positions, a subset "
-            "of the nanopore window (Fig 5J). The design covered three conditions on one donor with "
+            "sequencing (EM-seq), which uses enzymatic rather than bisulfite conversion and reads "
+            f"a {amp_bp} bp amplicon containing 91 CpG positions, a subset "
+            "of the nanopore window (Fig 5J). Conversion makes methylation a sequence difference, so "
+            "the readout does not depend on the 5mC basecalling model or its threshold; the converted "
+            "amplicon was itself sequenced on nanopore, so it is not independent of the platform. The design covered three conditions on one donor with "
             "biological and technical replicates: non-targeting control, CRISPRoff and ZFPoff, ten "
             "libraries in all."))
     a(("p", "As shown in Fig 5K, the two editors raised CpG methylation and the control did not. "
@@ -513,6 +532,48 @@ def content(cm: dict) -> list[tuple]:
             "of interest (+0.68) and H3K36me3 over the gene body (+0.67), with methylation over the "
             "region at −0.53 (Fig 6C). An unbiased positional scan placed the most informative "
             "interval at −0.5 to −1.5 kb from the transcription start site."))
+    a(("p", "Having established that regional methylation ranks below H3K27ac as a correlate of "
+            "expression, we next set out to determine which individual CpGs carry that correlation, "
+            "and whether they are the CpGs an editor writes. The two datasets permit a direct "
+            "comparison, because the ENCODE samples and our nanopore libraries measure the same "
+            f'{NE["n_cpg"]} cytosines: we therefore joined them on the hg38 coordinate of each CpG and '
+            "computed, position by position, the between-sample mean and standard deviation of "
+            "natural methylation, its Spearman correlation with relative <i>CD55</i> expression, and "
+            "the methylation the editor added in Day 35 T cells (Fig 6G)."))
+    a(("p", "Natural methylation is not distributed evenly over the region. Across the samples that "
+            f'cover it, a median of {NE["n_samples_median"]} per CpG, the {NE["n_island"]} CpGs of the '
+            f'promoter island average {NE["mean_island"]:.1f}% methylation with a between-sample standard '
+            f'deviation of {NE["sd_island"]:.1f} percentage points, against {NE["mean_outside_island"]:.0f}% '
+            f'and {NE["sd_outside_island"]:.1f} points for the {NE["n_outside_island"]} CpGs outside it '
+            f'(Mann-Whitney p = {NE["sd_island_vs_outside_p"]:.0e}). Variability rises with distance from '
+            f'the transcription start site (Spearman rho = {NE["rho_sd_vs_distance"]:+.2f} between a CpG\'s '
+            "standard deviation and its distance), and the quietest positions of all are the six under "
+            f'the editor\'s own footprint, at {NE["mean_footprint"]:.1f}% methylation with a standard '
+            f'deviation of {NE["sd_footprint"]:.1f} points. The island of this promoter is, in every human '
+            "sample measured, unmethylated."))
+    a(("p", f'Consistent with that, only {NE["n_sig"]} of the {NE["n_cpg"]} CpGs show a correlation between '
+            f'their own natural methylation and expression at a 5% false discovery rate, all '
+            f'{NE["n_sig_negative"]} of them negative, the strongest at rho = {NE["rho_min"]:.2f}. None lies '
+            f'inside the island and none inside the 31 bp window; they sit {sig_up} bp upstream and '
+            f'{sig_down} bp downstream of the start site '
+            "(Fig 6H). Because the 46 samples come from 19 donors and are therefore not independent, we "
+            "recomputed every correlation on one randomly chosen sample per donor, 200 times; the "
+            f'per-CpG values track the full-sample ones at rho = {NE["rho_vs_rho_donor"]:.2f} and the four '
+            f'significant CpGs keep a median rho of {NE["median_rho_donor_of_sig"]:.2f}. The regional '
+            "correlation reported above is thus carried by the flanks of the region, not by the island."))
+    a(("p", "The comparison also places the edited state on the natural scale. Over the island, the Day 35 "
+            f'CRISPRoff T cells reach {NE["island_edited_mean"]:.1f}% methylation against '
+            f'{NE["island_control_mean"]:.1f}% in the matched unedited control, while the most methylated of '
+            f'the human samples reaches {NE["island_natural_max_of_sample_means"]:.1f}%. Taken CpG by CpG, '
+            f'{NE["n_above_natural_max"]} of the {NE["n_cpg"]} positions end up above the highest value any '
+            f'unedited sample shows at that position, by a median of {NE["median_above_natural_max"]:.0f} '
+            f'percentage points, and {NE["n_above_natural_max_amplicon"]} of the 91 CpGs of the enzymatic '
+            "amplicon do. One caveat limits how far this can be read as targeting: the editor adds most "
+            f'where natural methylation is lowest (rho = {NE["rho_gain_vs_mean"]:.2f} against the natural mean, '
+            f'{NE["rho_gain_vs_sd"]:.2f} against the natural standard deviation), but that is largely headroom '
+            "— a CpG at 90% cannot gain 50 points. Expressed as a fraction of the room available, the "
+            f'relation to natural variability falls to rho = {NE["rho_gainfrac_vs_sd"]:.2f}. The editor does not '
+            "seek out invariant CpGs; it fills the space the island leaves empty."))
     a(("fig", F("fig6_expression.png"),
        "Figure 6. In unedited human samples, methylation over this region tracks CD55 expression "
        "within a donor and is outranked by H3K27ac. Panels are the same-donor analyses from the "
@@ -521,11 +582,24 @@ def content(cm: dict) -> list[tuple]:
        "false-discovery threshold marked, (D) the unbiased positional scan, (E) predicted against "
        "measured expression with the donor held out, and (F) where the edited cells fall relative "
        "to the natural range."))
+    a(("fig", F("fig6gh_natural_vs_edited.png"),
+       "Figure 6G-I. Natural variation and the written mark on the same CpGs. The ENCODE samples and "
+       f'the Day 35 nanopore libraries measure the same {NE["n_cpg"]} cytosines, so they can be compared '
+       "position by position. (G) Per-CpG methylation in the unedited human samples, as a mean with its "
+       "between-sample standard deviation, against the same CpGs in unedited and CRISPRoff-treated T "
+       "cells; the shaded block is the UCSC CpG island and the narrow band the 31 bp window. Coverage "
+       f'varies by position, with a median of {NE["n_samples_median"]} samples per CpG. (H) Per-CpG '
+       "Spearman correlation between natural methylation and relative CD55 expression; diamonds pass a "
+       "5% false discovery rate. (I) Mean methylation over the island, one point per human sample, "
+       "against the unedited and edited T-cell values."))
     a(("p", "Taken together, these data demonstrate that methylation over the <i>CD55</i> region is "
-            "a genuine but secondary correlate of expression in unedited human cells, that it is "
-            "best read as a regional mean rather than per CpG at this sample size, and that the "
-            "edited cells characterised above sit outside the range spanned by any unedited "
-            "sample — which is why their expression cannot be predicted by extrapolation."))
+            "a genuine but secondary correlate of expression in unedited human cells; that the "
+            "correlation is carried by CpGs on the flanks rather than by the promoter island, which "
+            "is unmethylated in every sample measured and therefore cannot vary with expression; and "
+            "that epigenome editing does not reproduce a state found in human tissue but creates one, "
+            f'carrying {NE["n_above_natural_max"]} of {NE["n_cpg"]} CpGs past the maximum of the natural '
+            "range. The silencing we characterise above is, in that precise sense, not a natural mode "
+            "of <i>CD55</i> regulation being reactivated but a new state being written."))
     a(("note", "Section 6 of the source draft points at a CS294 class project with Jeremy as the "
                "material for this figure. Those slides are kept in figures_experimental/ but are not "
                "used in the text, because they are built on synthetic data sampled from marginal "
@@ -549,9 +623,13 @@ def content(cm: dict) -> list[tuple]:
             "directly from the reference, so the occupied footprint spans +35 to +57."))
     a(("p", "Four CpGs fall inside that footprint — CpG_74, CpG_75, CpG_76 and CpG_77, at +39, +44, "
             "+47 and +55, the last being the PAM's own cytosine. Measured on the Day 6 T-cell "
-            "comparison at the strict threshold, these four gained 1.5 to 3.0 percentage points of "
-            "methylation, against a median of 23.3 percentage points across their neighbours in the "
-            "surrounding 240 bp — about an elevenfold difference (Fig 7C). The peak resumes at +58, "
+            "comparison, these four gained far less methylation than their neighbours in the "
+            "surrounding 240 bp. On the statistic used throughout this work — every aligned read, "
+            "counted calls at a 0.7 modification threshold — the gap is "
+            f"{dip6:.1f}-fold at Day 6 and has narrowed to {dip35:.1f}-fold by Day 35, the editor's "
+            "shadow filling in once the editor is gone (Fig 7C). Filtered floor arrays at the strict "
+            "threshold make the same gap look about elevenfold, which is why the statistic has to be "
+            "stated with the number. The peak resumes at +58, "
             "one base pair after the PAM ends. This is the "
             "signature predicted for dCas9–DNMT3A fusions: the 20–30 bp held by dCas9 and its "
             "R-loop stay comparatively unmethylated, while the tethered catalytic module acts on "
@@ -577,12 +655,38 @@ def content(cm: dict) -> list[tuple]:
             "and NRF1 — and both sit inside the significant block, CTCF over CpG #43–86 and NRF1 "
             "over CpG #13–43 (Domcke et al., 2015). RNA polymerase II, including its initiating "
             "Ser5-phosphorylated form, EP300 and ATF1 also map within the window, confirming that "
-            "the region is a transcriptionally engaged promoter module rather than inert sequence. "
-            "In contrast, no ENCODE track we queried placed KLF4, TFCP2 or NF-κB subunits in this "
-            "window, although KLF4 is the principal activator described for this promoter by "
-            "reporter and ChIP work in other cell types (An et al., 2024) — an absence of evidence "
-            "that reflects which factors have been profiled in which cells, not an absence of "
-            "binding."))
+            "the region is a transcriptionally engaged promoter module rather than inert sequence."))
+    a(("p", "A first pass over summarised ChIP-seq calls had suggested that several factors named in "
+            "the CD55 literature are absent from this window. Re-deriving the calls from the primary "
+            "interval files of four catalogues — ENCODE, ReMap, ChIP-Atlas and UniBind — overturned "
+            f'that. In K562 the region is bound by {TK["catalogue"]["tfs_bound_any_source"]} distinct '
+            f'factors; its {TK["hot"]["bin_bp"]} bp bin holds {TK["hot"]["cd55_tss_bin_tfs"]} distinct '
+            "ENCODE factors, more than any other bin in the surrounding 200 kb. SP1, CREB1 and TFCP2, "
+            "reported absent in that first pass, all have peaks here. The exception is instructive: "
+            "KLF4, the principal activator described for this promoter by reporter and ChIP work in "
+            "other cell types (An et al., 2024), is expressed at "
+            f'{TK["literature"][0]["k562_tpm"]:.2f} TPM in K562 and has never been assayed there, so '
+            "this cell line cannot test that mechanism either way. Occupancy at a promoter of this "
+            "density is therefore not evidence that any particular factor matters; the region is the "
+            "kind of hyper-occupied element where presence is close to uninformative."))
+    a(("p", "Having established that the region is densely occupied, we next set out to determine "
+            "whether occupancy explains which CpGs resist the editor. Single molecules allow a test "
+            "that bulk data do not: for every CpG on every partially methylated read we scored its own "
+            "call against the mean of the CpGs within 200 bp on that same molecule, so that differences "
+            "in how much methylation each molecule received cancel out, and a CpG that the deposited "
+            "mark keeps missing scores negative. Over the "
+            f'{TK["protection"]["n_evaluable_cpgs"]} evaluable CpGs, no occupancy catalogue predicted '
+            f'protection: UniBind sites p = {PT["unibind_site_vs_not"]["p"]:.2f}, consensus DNase '
+            f'footprints p = {PT["footprint_vs_not"]["p"]:.2f}, and the number of ENCODE factors over a '
+            f'CpG rho = {PT["rho_vs_n_encode_tfs"]["rho"]:+.2f} (p = {PT["rho_vs_n_encode_tfs"]["p"]:.2f}). '
+            "A pre-specified test asking whether CpGs inside the core motif of a methylation-sensitive "
+            f'factor are protected returned p = {PT["core_methyl_minus_motif_vs_not"]["p"]:.3f} in the '
+            "opposite direction and does not survive correction over the ten tests performed; we report "
+            "it as failed. NRF1 in particular did not resist at the (GC)9 cluster, the site where in "
+            "vitro methyl-SELEX data predict it most strongly. The one structure the score does find is "
+            f'the editor\'s own footprint: {sum(EF["protected_flags"])} of the {len(EF["cpg_idx"])} CpGs '
+            f'spanning the protospacer and PAM (CpG_{min(EF["cpg_idx"])}-CpG_{max(EF["cpg_idx"])}) score as protected, the deepest at {min(EF["scores_HIGH_0.7"]):.2f}. '
+            "That doubles as the positive control showing the method can see a protein on DNA."))
     a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "
             "pyrimidine immediately 3' of its target CpG, which predicts that CpGs with C or T at "
             "position +2 should gain more methylation than those with A or G. Annotating all 137 "
@@ -609,23 +713,30 @@ def content(cm: dict) -> list[tuple]:
        "target; the four CpGs under the protospacer and PAM are marked in blue. (D) The same "
        "quantity re-plotted against distance from the 3' end of the PAM rather than from the "
        "transcription start site. (E) Per-CpG significance between the sorted K562 fractions, with "
-       "the ENCODE K562 CTCF and NRF1 intervals drawn over it; these occupancy data come from an "
-       "unsorted, unedited population and are provisional pending re-derivation from the primary "
-       "track files. (F) Methylation gained grouped by the base immediately 3' of each CpG, testing "
+       "the ENCODE K562 CTCF and NRF1 intervals drawn over it, re-derived from the primary interval "
+       "files; these occupancy data come from an unsorted, unedited population. "
+       "(F) Methylation gained grouped by the base immediately 3' of each CpG, testing "
        "the reported DNMT3A flanking preference."))
-    a(("p", "Taken together, these data demonstrate that the shape of the written methylation "
-            "profile is predictable from two things known before the experiment: the physical "
-            "footprint of the editor, and which proteins occupy the DNA. They support a testable "
-            "hypothesis — that methylation gained in the high-methylation fraction displaces CTCF "
-            "and/or NRF1 — but do not establish it, since the occupancy data come from an unsorted, "
-            "unedited ENCODE population rather than from our own fractions."))
+    a(("p", "Taken together, these data demonstrate that one of the two determinants we tested "
+            "predicts the shape of the written profile and the other does not. The physical footprint "
+            "of the editor is written into the data at single-CpG resolution and reproduces across "
+            "timepoints, editors and chemistries. Protein occupancy, measured by every public K562 "
+            "catalogue we could obtain, does not predict which CpGs escape methylation, and no single "
+            f'bound factor accounts for <i>CD55</i> expression in that cell line either: across '
+            f'{TK["knockdown"]["experiments"]} ENCODE knockdown experiments covering '
+            f'{TK["knockdown"]["targets"]} targets, none of the factors bound here changes <i>CD55</i> '
+            "appreciably. The hypothesis these results leave standing is displacement rather than "
+            "blocking — that methylation is written past bound factors and evicts them, rather than "
+            "being excluded by them — and it is not testable with occupancy data from an unsorted, "
+            "unedited population."))
 
     a(("h2", "Discussion"))
     a(("p", "The result we consider most useful is not that targeted methylation works, which was "
             "established when CRISPRoff was described, but that reading it per molecule turns a "
             "silencing experiment into a measurement of where a tool acts and how far its mark "
-            "travels on one chromosome. The four CpGs under the dCas9 footprint gain about elevenfold less "
-            "methylation than their neighbours, and the peak resumes one base pair past the PAM. "
+            "travels on one chromosome. The four CpGs under the dCas9 footprint gain several-fold less "
+            f"methylation than their neighbours — {dip6:.1f}-fold at Day 6, {dip35:.1f}-fold by Day 35 — "
+            "and the peak resumes one base pair past the PAM. "
             "Read this way, part of the unevenness that looks like locus biology is the shadow of "
             "the editor, and because ZFPoff presents a different footprint on a different "
             "recognition sequence, the two tools provide an internal control on that claim."))
@@ -651,11 +762,27 @@ def content(cm: dict) -> list[tuple]:
             "roughly 20% and shrinks the apparent effect from 58 to 39 percentage points. Anyone "
             "comparing nanopore floor estimates with bisulfite or enzymatic frequencies at a "
             "low-methylation locus will meet the same trap."))
+    a(("p", "The predictive and occupancy analyses converge on a point about what this locus is. "
+            "Its promoter island is unmethylated in every one of the human samples we could assemble, "
+            "it is among the most densely bound regions of the surrounding 200 kb, and neither the "
+            "identity nor the amount of the factors bound there explains how much <i>CD55</i> a cell "
+            "makes. Natural regulation of this gene appears to run through the flanks and through "
+            "chromatin state rather than through methylation of the island itself. Epigenome editing "
+            "is therefore not restoring a configuration the locus adopts in some tissue; it is "
+            "imposing one that none of them shows. That is a reason the approach is informative — the "
+            "perturbation is outside the natural range, so it is not confounded by whatever makes "
+            "tissues differ — and a reason to be careful: nothing in the natural data licenses a "
+            "prediction of how much silencing a given amount of written methylation will cause."))
     a(("p", "The mechanistic hypothesis that follows from the positional analysis is specific and "
             "testable: methylation gained under editing displaces CTCF and/or NRF1 from sites "
             "inside the differential block, and the silencing we read is in part the consequence of "
-            "that displacement rather than merely correlated with it. The occupancy data we have "
-            "cannot test it, because they come from an unsorted, unedited ENCODE population. "
+            "that displacement rather than merely correlated with it. Our single-molecule protection "
+            "score sharpens the alternative it must beat. If bound factors shielded their own sites "
+            "from the editor, those CpGs would resist methylation on the molecules that received it; "
+            "they do not, in any catalogue we tested, while the editor's own footprint does. Blocking "
+            "is therefore the less likely of the two, and displacement the hypothesis worth the "
+            "experiment. The occupancy data we have cannot test it, because they come from an "
+            "unsorted, unedited ENCODE population. "
             "CUT&RUN for CTCF and NRF1 in the sorted fractions would close that gap with reagents "
             "and cell numbers already in hand, and a joint single-molecule readout of methylation "
             "and protein occupancy — GpC methyltransferase footprinting ahead of nanopore library "
@@ -670,9 +797,13 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Finally, the predictive arm sets the ceiling honestly. In unedited human samples, "
             "regional methylation explains a real but modest share of <i>CD55</i> expression "
             "(held-out R² = +0.28), and it is outranked by H3K27ac over the same interval (+0.68). "
-            "Promoter methylation at this locus is one layer among several, and the edited cells we "
-            "characterise lie outside the range any unedited sample spans — which is precisely the "
-            "regime epigenome editing creates and public data cannot reach."))
+            "Per CpG the ceiling is lower still: only "
+            f'{NE["n_sig"]} of {NE["n_cpg"]} positions correlate with expression at a 5% false '
+            "discovery rate, none of them in the island. Promoter methylation at this locus is one "
+            f'layer among several, and the edited cells we characterise lie, at '
+            f'{NE["n_above_natural_max"]} of {NE["n_cpg"]} CpGs, above the highest value any unedited '
+            "sample reaches — which is precisely the regime epigenome editing creates and public "
+            "data cannot reach."))
 
     a(("h2", "Methods"))
     a(("note", "Items marked [fill] are wet-lab parameters not recorded in the analysis "
@@ -729,8 +860,12 @@ def content(cm: dict) -> list[tuple]:
             "CD55-HIGH 1,433, mock baseline 206; T-cell Day 6 unedited 1,127 and CRISPRoff 2,242; "
             "T-cell Day 35 unedited 201 and CRISPRoff 326."))
     a(("h3", "Enzymatic methyl sequencing"))
-    a(("p", "Ten EM-seq libraries were prepared from a single donor at Day 35, covering a 1,341 bp "
-            "<i>CD55</i> amplicon containing 91 CpG positions [fill: primers, kit, sequencer]. "
+    a(("p", "Ten EM-seq libraries were prepared from a single donor at Day 35, covering a "
+            f'{amp_bp} bp <i>CD55</i> amplicon containing 91 CpG positions. The amplicon was located '
+            "by matching the in-silico converted reference to the genome, giving hg38 "
+            f'chr1:{EM["amplicon"]["hg38_start"]:,}-{EM["amplicon"]["hg38_end"]:,}; earlier drafts and the '
+            f'project website quote {EM["amplicon"]["length_bp_claimed_elsewhere"]:,} bp, which is wrong. '
+            "[fill: kit lot, sequencer run]. "
             "Sample names follow TYPE_N[Letter].M, where N is the biological replicate, the letter "
             "is the tube split, and M the technical repeat. Per-position coverage was approximately "
             "800–840× for CRISPRoff, 1,800–3,300× for ZFPoff, and uneven for the control "
@@ -763,14 +898,30 @@ def content(cm: dict) -> list[tuple]:
             "without coverage is missing, not unmethylated. The expression target is log2(<i>CD55</i> "
             "TPM / median housekeeping TPM); ChIP, ATAC and DNase signal was calibrated per track."))
     a(("h3", "Public data"))
-    a(("p", "ENCODE transcription-factor ChIP-seq occupancy over the window was obtained from the "
-            "UCSC Genome Browser REST API, each factor verified by a separate narrow query. <b>This "
-            "is a provisional source: for submission these tracks must be re-derived from the "
-            "ENCODE bigBed files directly</b>, because the queries were routed through a "
-            "summarising fetch tool rather than raw JSON. Same-donor ENCODE experiments were "
-            "catalogued and read over the locus by HTTP range requests; per-CpG values take only "
+    a(("p", "Occupancy over the window was derived from the primary interval files of four "
+            "catalogues read by HTTP range request: ENCODE narrowPeak and bigBed, ReMap, ChIP-Atlas "
+            "hg38 K-562, and UniBind 2022 K562. An earlier version of this analysis queried the UCSC "
+            "REST API through a summarising fetch tool; that route under-reported binding by two "
+            "orders of magnitude and its results have been withdrawn. Same-donor ENCODE experiments "
+            "were catalogued and read over the locus by the same mechanism; per-CpG values take only "
             "each CpG's own two cytosine rows, because 29 of the 136 inter-CpG gaps in this region "
             "are under 4 bp and a wider window would pool CpGs in CGCG runs."))
+    a(("p", "The natural-variation comparison uses 46 ENCODE biosamples across 19 donors for which "
+            "whole-genome bisulfite sequencing and RNA-seq exist on the same donor. Chromatin and "
+            "accessibility signal was calibrated per track as (signal − background) ÷ (reference − "
+            "background), where background is the median 1 kb tile of that track in the window and "
+            "reference the same track at ten housekeeping genes, because raw fold change differs up "
+            "to 28-fold between experiments. Expression is log2 of CD55 TPM over the median "
+            "housekeeping TPM, because raw TPM tracks library type rather than biology. The per-CpG "
+            "join to the editing data is on the hg38 coordinate of each cytosine; correlations are "
+            "Spearman, corrected by Benjamini-Hochberg over the "
+            f'{NE["n_cpg"]} CpGs, and repeated on one randomly chosen sample per donor, 200 times, '
+            "because samples from one donor are not independent."))
+    a(("p", "The single-molecule protection score is defined per CpG per read, on reads whose own "
+            "methylation lies strictly between 10% and 90%, as that CpG's call minus the mean call "
+            "of the CpGs within 200 bp on the same read, with at least two such neighbours, "
+            "bootstrapped over reads. Scoring within a molecule removes the need to normalise "
+            "between molecules that received different amounts of methylation."))
     a(("h3", "Code and data availability"))
     a(("p", "Analysis code and the interactive data pages are at github.com/MichalRozenwald "
             "(epicme.bio, cd55-multiomics, ml_epiCD55_model). Raw sequencing data will be deposited "
@@ -819,12 +970,15 @@ def content(cm: dict) -> list[tuple]:
             "statistics panel (4E), the Day 35 replicate comparison (4F), and the editor "
             "size-comparison outline in Fig 5. A negative example for Fig 7 is also still a "
             "placeholder. Everything else in the plan now has a figure file behind it."))
-    a(("note", "Three numbers in this draft were recomputed rather than copied from the source "
-               "drafts and the project website, and they disagree with the older values: the "
-               "editor-footprint dip is about elevenfold rather than about threefold, classifier "
+    a(("note", "Four numbers in this draft were recomputed rather than copied from the source "
+               "drafts and the project website, and they disagree with the older values: classifier "
                "accuracy is 87-98% on 564 and 101 held-out molecules rather than 100% on about "
-               "270, and the DNMT3A +2 pyrimidine preference is absent rather than present. The "
-               "recomputed values are the ones used throughout."))
+               "270; the DNMT3A +2 pyrimidine preference is absent rather than present; the EM-seq "
+               f"amplicon is {amp_bp} bp, located against the genome, rather than "
+               f'{EM["amplicon"]["length_bp_claimed_elsewhere"]:,} bp; and the editor-footprint dip is '
+               f"quoted on one statistic throughout ({dip6:.1f}-fold at Day 6, {dip35:.1f}-fold at "
+               "Day 35, counted calls at threshold 0.7), replacing three incompatible definitions "
+               "that were in circulation. The recomputed values are the ones used throughout."))
 
     a(("h2", "Supplementary figures"))
     a(("p", "Each main figure carries its legend directly beneath it. The panels below exist as "

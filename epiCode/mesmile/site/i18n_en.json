@@ -108,5 +108,7 @@
   "cr-correction": "A correction to an earlier version of this page: it claimed there was no overlap at all. That followed from a narrow list of 19 factors obtained through the summarising UCSC API — a list the <a href=\"k562-chipseq.html\">ChIP-seq page</a> itself flags as needing to be rechecked against the raw files. The full catalogue gives seven factors, not zero.",
   "cav-8": "<strong>A discrepancy inside the paper itself.</strong> The abstract says 11 factors prefer methylated DNA; the results section says 14. By Supplementary Data 5 it comes to 6 \"methyl plus\" plus 8 \"weak methyl plus\" = 14; the 11, judging by the discussion, is the subset validated in cells. We use the table throughout, not the abstract.",
   "d8-t": "CD55-LOW / CD55-HIGH",
-  "d8-d": "K562 cells sorted on CD55 surface protein 16 days after ZFPoff editing. It is the only comparison in our K562 data matched for both day and procedure."
+  "d8-d": "K562 cells sorted on CD55 surface protein 16 days after ZFPoff editing. It is the only comparison in our K562 data matched for both day and procedure.",
+  "map-how": "How to read it: one row per factor, on the same coordinates as the CpG track above. The solid block is the best site the matrix finds in the window; its colour and strength show the predicted change in binding at the current methylation (blue displaced, orange recruited). The wide translucent bar beneath it is a real K562 ChIP-seq peak, where one exists, so you can see whether the predicted place matches the measured one. Rows follow the same sorting and filters; clicking one selects the factor.",
+  "map-h": "Where each factor sits in the window"
 }
