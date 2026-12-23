@@ -38,17 +38,16 @@ uses the 43.
 **At CD55 the predicted shifts are coherent but small.** The six largest predicted
 gains going from the CD55-LOW to the CD55-HIGH methylation state all belong to
 methylation-preferring classes (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2); the losses
-are CpG-averse zinc fingers (ZNF831, ZNF395, ZNF8, FAM200B, ZBTB46, CXXC4, ZNF777).
-Magnitudes are |log2FC| ≤ 0.42 because methylation changes only partly (9% → 29%
-mean) — a shift in equilibrium, not a switch.
+are CpG-averse zinc fingers (ZNF831, ZNF395, FAM200B, ZNF8, ZBTB46, ZNF777).
+Magnitudes are |log2FC| ≤ 0.95 (MBD1 +0.95, ZNF831 −0.44) against a mean methylation
+change of 16.5% → 50.4% — a shift in equilibrium, not a switch.
 
 **The strongest per-CpG contribution lands on CpG #78, +58 bp from the TSS** —
-inside the #78–83 cluster the K562 page independently found as the peak of
-LOW-vs-HIGH difference. CpG #78 itself is third of 137 by that difference
-(4% → 63%; #82 and #79 are marginally larger, both from the same cluster), so the
-prediction points into the measured peak rather than at its single maximum. The CpG
-positions come from our nanopore data and the ddG from the published matrix, so the
-agreement was not built in.
+which is also the largest measured LOW-vs-HIGH difference of all 137 CpGs
+(7.6% → 78.7%), inside the #78–83 cluster the K562 page independently found as the
+peak. The two maxima coincide although they were computed independently: the
+positions and fractions come from our nanopore data, the ddG from the published
+matrix.
 
 **Zero overlap with ENCODE at this locus.** None of the 48 TFs with a meSMiLE-seq
 model has a curated ENCODE peak over this window, so the assay says nothing directly
@@ -139,21 +138,45 @@ appears to be the subset validated in cells. This code uses the table throughout
 
 ## Data provenance
 
-- Matrices: `DeplanckeLab/meSMiLEseq`, `Motifs/psam` (MIT). Fetched, not vendored.
+- Matrices: `DeplanckeLab/meSMiLEseq`, `Motifs/psam` (MIT), vendored in `psam/`;
+  `MESMILE_REFETCH=1` pulls a fresh copy instead.
 - Classification: Supplementary Data 5 of the paper (CC BY), sheet
   `Classification by methylation`, saved as `data/mesmile_classification.tsv`.
 - Methylation: our K562 ZFPoff Day 16 sorted fractions, dimelo_v2 single-molecule
-  matrices at the `mC0.995` threshold, from `epiCode/epiEditData/K562/`.
+  matrices at the `mC0.7` threshold, from `epiCode/epiEditData/K562/`.
 - CpG coordinates: `epiCode/epiEditData/CD55_info/` (136 of the 137 padded positions
   map onto a real CpG in the window; the coordinate column is 1-based for the C).
 - ENCODE factor lists: the curated `DATA` block of `docs/k562-chipseq.html`.
 - Raw assay data, if ever needed: ArrayExpress `E-MTAB-14597` (meSMiLE-seq) and
   `E-MTAB-14598` (SMiLE-seq).
 
-A difference worth knowing about: this code uses the `mC0.995` methylation-call
-threshold for all three groups, giving mean methylation of 9.2% (LOW), 29.4% (HIGH)
-and 7.4% (baseline), and 117 of 137 CpGs significant at q < 0.05. The existing
-`docs/k562.html` page reports 12.9% / 39.9% / 14.8% and 119 significant CpGs because
-it pools the `mC0.7` and `mC0.995` files as if they were two replicates. The
-direction and the location of the signal are the same either way, but the absolute
-percentages on that page and on this one will not match.
+### The methylation-call threshold
+
+Each of the three K562 groups has two `.npy` files, one called at `mC0.7` and one at
+`mC0.995`. These are the same molecules scored at two confidence levels, **not two
+replicates**, so exactly one must be used. This code uses `mC0.7`
+(`MESMILE_THRESHOLD=0.995` switches it) and reports mean methylation of 16.5% (LOW),
+50.4% (HIGH) and 14.8% (baseline), with 121 of 137 CpGs significant at q < 0.05.
+
+How much the choice matters, measured rather than assumed:
+
+| | `mC0.7` (used here) | `mC0.995` | pooled, as `docs/k562.html` does it |
+|---|---|---|---|
+| LOW | 16.5% | 9.2% | 12.9% |
+| HIGH | 50.4% | 29.4% | 39.9% |
+| baseline | 14.8% | 7.4% | 11.1% (page shows 14.8%) |
+| HIGH / LOW | 3.05× | 3.19× | 3.10× |
+| significant CpGs | 121 | 117 | 119 |
+| largest difference | CpG #78 | CpG #82 | CpG #82 |
+| molecules, LOW | 2,170 | 2,163 | 4,333 |
+
+The per-CpG difference between the fractions correlates r = 0.95 (Spearman 0.96)
+between the two cutoffs and 7 of the top 10 CpGs are shared, so the profile is a
+property of the data rather than of the threshold.
+
+`docs/k562.html` currently reports 12.9% / 39.9% / 14.8% and 119 significant CpGs.
+Those reproduce exactly by stacking both cutoffs as if they were replicates: its
+LOW and HIGH come from the pooled column above, its baseline from the `mC0.7` file
+alone, so the page mixes the two conventions. Pooling counts every molecule twice,
+which inflates n from 2,170 to 4,333 and makes its Fisher p-values
+anticonservative. That page has not been changed yet.

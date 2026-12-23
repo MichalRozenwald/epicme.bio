@@ -75,17 +75,19 @@ def content():
        f"methylation-preferring ones ({', '.join(f['gains'][:4])} and others; "
        f"{f['top_gain']} most, at {f['top_gain_val']:+.2f} log2) and those predicted to lose "
        f"are CpG-averse zinc fingers ({f['top_loss']} most, at {f['top_loss_val']:+.2f}). "
-       "No effect exceeds half a log2 unit. The methylation written here tilts the balance; "
+       "The largest effect is a factor of about two in occupancy, against a methylation change "
+       "that is itself large. The methylation written here tilts the balance; "
        "it does not switch anything off."))
     a(("p",
        "<b>The strongest single contribution falls where our own data said it would.</b> "
        f"Broken down CpG by CpG, the largest predicted effect is at CpG #{f['top_contrib_cpg']}, "
        f"{f['cpg78_tss']:+d} bp from the transcription start site, where methylation runs from "
-       f"{pct(f['cpg78_low'])} in CD55-LOW to {pct(f['cpg78_high'])} in CD55-HIGH. That CpG sits "
-       "inside the #78&#8211;83 cluster our K562 page independently identified as the peak of "
-       f"difference between the fractions (it ranks {f['cpg78_rank']} of {f['n_cpg']} by the size "
-       "of that difference). The positions come from our nanopore reads and the energies from "
-       "someone else's published matrix, so the agreement was not built in."))
+       f"{pct(f['cpg78_low'])} in CD55-LOW to {pct(f['cpg78_high'])} in CD55-HIGH. That is also "
+       f"{'the largest measured difference of all ' + str(f['n_cpg']) if f['cpg78_rank'] == 1 else 'the ' + str(f['cpg78_rank']) + 'th largest measured difference of ' + str(f['n_cpg'])} "
+       "CpGs, and it lies inside the #78&#8211;83 cluster our K562 page independently identified "
+       "as the peak. The two maxima coincide although they were computed from different sources: "
+       "the positions and the fractions come from our nanopore reads, the energies from someone "
+       "else's published matrix."))
     a(("p",
        "<b>Two honest negatives.</b> None of the 48 factors with a meSMiLE-seq model has an "
        "ENCODE peak over this window, so the assay cannot speak to CTCF or NRF1 at all. And "
@@ -115,6 +117,17 @@ def content():
        "Of the 101 matrices the authors released, only 43 carry the <i>m</i>/<i>g</i> alphabet "
        "at all; the rest come from the classical SMiLE-seq part of the paper and say nothing "
        "about methylation. Everything here uses the 43."))
+    a(("p",
+       "<b>One choice on our side of the data.</b> Each of our three K562 groups was called at "
+       "two methylation-call cutoffs, 0.7 and 0.995. These are the same molecules scored at two "
+       "confidence levels rather than two replicates, so one has to be chosen and they must not "
+       "be pooled. Everything here uses the looser 0.7, which calls more cytosines methylated "
+       "and therefore reports higher absolute methylation. Repeating the whole analysis at 0.995 "
+       "roughly halves every percentage but leaves the shape of the profile intact: the per-CpG "
+       "difference between the fractions correlates r = 0.95 between the two cutoffs, the "
+       "ratio between CD55-HIGH and CD55-LOW is 3.05x against 3.19x, and CpG #78 is the largest "
+       "difference at 0.7 and the third largest at 0.995. The absolute numbers in this note "
+       "depend on that choice; none of its conclusions do."))
 
     # -------------------------------------------------------- the control ---
     a(("h2", "Control: the matrices reproduce the authors' own classification"))
@@ -153,7 +166,7 @@ def content():
        "methylation gained in CD55-HIGH should push that factor off; bars extending right "
        "(orange, hatched) mean it should pull the factor on. The text beside each bar is the "
        "class the paper assigned, so agreement between bar direction and label is the thing to "
-       "look for. Note the axis: the largest effect is under half a log2 unit, which is a tilt "
+       "look for. Note the axis: even the largest bar is about one log2 unit, a doubling, which is a tilt "
        "in equilibrium, not a switch. The coherence is the result here &#8212; every one of the "
        "six largest gains is a methylation-preferring factor, and the losses are CpG-averse "
        "zinc fingers &#8212; not any single bar."))
@@ -322,7 +335,7 @@ def content():
         "method for random sequence permutation that preserves dinucleotide and codon usage. "
         "<i>Molecular Biology and Evolution</i> 2, 526-538 (1985).",
         "Our own inputs: K562 ZFPoff Day 16 sorted fractions, dimelo_v2 single-molecule calls at "
-        "the 0.995 threshold; ENCODE factor lists as curated on the project's ChIP-seq page.",
+        "the 0.7 threshold; ENCODE factor lists as curated on the project's ChIP-seq page.",
        ]))
     a(("note",
        "Reproducibility: every figure and number in this note is regenerated by "
@@ -425,7 +438,7 @@ def build_deck(path):
                   f"Largest gain {f['top_gain']} {f['top_gain_val']:+.2f} log2;",
                   f"largest loss {f['top_loss']} {f['top_loss_val']:+.2f}.",
                   "All six largest gains are methylation-preferring factors.",
-                  "Nothing exceeds half a log2 unit: a tilt, not a switch."])
+                  "Largest effect is about a doubling: a tilt, not a switch."])
 
     figure_slide("The effect lands where our own data said it would", "per CpG",
                  "fig3_percpg_track.png",

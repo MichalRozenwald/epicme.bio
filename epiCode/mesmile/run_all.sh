@@ -14,6 +14,11 @@ WORK="${1:-$(mktemp -d)}"
 PY="${MESMILE_PYTHON:-/home/michalula/miniconda3/envs/cd55mo/bin/python}"
 REF="${HG38:-/home/michalula/data/ref_genomes/hg38.fa}"
 
+# Which methylation-call cutoff to read from the dimelo_v2 matrices, 0.7 or 0.995.
+# The two files per group are the same molecules scored at two confidence levels,
+# not replicates, so one is chosen and they are never pooled.
+THRESHOLD="${MESMILE_THRESHOLD:-0.7}"
+
 # CD55 promoter window, same on every K562 page of the site (GRCh38)
 CHROM=chr1; WIN_START=207318092; WIN_END=207324450
 
@@ -58,8 +63,8 @@ sed -n '/^const DATA = {/p' "$HERE/../../docs/k562-chipseq.html" \
 cp "$WORK/encode_window.json" "$HERE/data/encode_cd55_window.json"
 
 # ------------------------------------------------------------- 1. analysis --
-echo "== 01 per-CpG methylation, CD55-LOW vs CD55-HIGH"
-"$PY" -I "$HERE/01_per_cpg_methylation.py" "$WORK/per_cpg.tsv"
+echo "== 01 per-CpG methylation, CD55-LOW vs CD55-HIGH (threshold mC$THRESHOLD)"
+"$PY" -I "$HERE/01_per_cpg_methylation.py" "$WORK/per_cpg.tsv" "$THRESHOLD"
 
 echo "== 02 scanning the window with the ddG matrices"
 "$PY" -I "$HERE/02_scan_psam.py" --psam-dir "$PSAM" --fasta "$WORK/cd55_window.fa" \

@@ -5,14 +5,14 @@
  "n_minus": 11,
  "n_scored": 43,
  "n_sig_vs_background": 1,
- "mean_meth_low": 0.09220095751824817,
- "mean_meth_high": 0.2937434218978102,
- "n_cpg_sig": 117,
+ "mean_meth_low": 0.16516867956204379,
+ "mean_meth_high": 0.5039090459854014,
+ "n_cpg_sig": 121,
  "n_cpg": 137,
  "top_gain": "MBD1",
- "top_gain_val": 0.41639,
+ "top_gain_val": 0.9456,
  "top_loss": "ZNF831",
- "top_loss_val": -0.32438,
+ "top_loss_val": -0.44383,
  "gains": [
   "MBD1",
   "ZNF445",
@@ -24,17 +24,17 @@
  "losses": [
   "ZNF831",
   "ZNF395",
-  "ZNF8",
   "FAM200B",
+  "ZNF8",
   "ZBTB46",
-  "CXXC4"
+  "ZNF777"
  ],
- "cpg78_low": 0.0402219,
- "cpg78_high": 0.626657,
+ "cpg78_low": 0.0760369,
+ "cpg78_high": 0.78676,
  "cpg78_tss": 58,
- "cpg78_rank": 3,
+ "cpg78_rank": 1,
  "top_contrib_tf": "ZNF831",
  "top_contrib_cpg": 78,
  "top_contrib_ddg": -1.7279,
- "top_contrib": -1.0133
+ "top_contrib": -1.2281
 }

@@ -75,6 +75,14 @@ def main():
     check("CD55-HIGH is hypermethylated relative to CD55-LOW",
           cpg.frac_HIGH.mean() > cpg.frac_LOW.mean(),
           f"{cpg.frac_HIGH.mean():.3f} vs {cpg.frac_LOW.mean():.3f}")
+    # the published tables must come from one methylation-call cutoff, never from
+    # the two pooled: pooling counts every molecule twice. mC0.7 gives these means,
+    # mC0.995 gives 0.092 / 0.294, and pooling would give 0.129 / 0.399.
+    check("the tables are built from a single threshold, mC0.7",
+          abs(cpg.frac_LOW.mean() - 0.165) < 0.002 and
+          abs(cpg.frac_HIGH.mean() - 0.504) < 0.002,
+          f"LOW {cpg.frac_LOW.mean():.3f}, HIGH {cpg.frac_HIGH.mean():.3f} "
+          f"(pooled would be 0.129 / 0.399)")
     c78 = cpg[cpg.cpg_index == 78].iloc[0]
     check("CpG #78 sits at +58 bp from the TSS", int(c78.dist_to_tss) == 58,
           f"{int(c78.dist_to_tss)} bp")
