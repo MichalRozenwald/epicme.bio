@@ -94,5 +94,16 @@ echo "== 06 building docs/mesmile-cd55.html"
   --data "$HERE/data/mesmile_cd55_site.json" --en "$HERE/site/i18n_en.json" \
   --ui "$HERE/site/i18n_ui.json" --out "$HERE/../../docs/mesmile-cd55.html"
 
+# ---------------------------------------------------------------- 3. report --
+echo "== 07 report figures"
+"$PY" -I "$HERE/07_report_figures.py" --results "$HERE/results" --data "$HERE/data" \
+  --out-dir "$HERE/report/figures"
+
+echo "== 08 colourblind and greyscale check on the figures"
+"$PY" -I "$HERE/08_check_figures_cvd.py" "$HERE/report/figures"
+
+echo "== 09 report as PDF, DOCX and PPTX"
+"$PY" -I "$HERE/09_build_report.py"
+
 echo
-echo "done. results/ data/ and docs/mesmile-cd55.html are up to date."
+echo "done. results/, data/, report/ and docs/mesmile-cd55.html are up to date."

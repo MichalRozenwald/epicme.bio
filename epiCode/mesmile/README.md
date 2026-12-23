@@ -77,6 +77,11 @@ and a Python with numpy/pandas/scipy (`MESMILE_PYTHON` overrides the interpreter
 bash tests/test_all.sh      # correctness checks, no network needed
 ```
 
+The report — `report/epicme_mesmile_cd55_report.{pdf,docx,pptx,md}` — is built by the
+same run, in Red Hat Text, from one content tree, so the three formats cannot drift.
+Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
+`rho`; the figures use DejaVu and keep the symbols.
+
 ## Layout
 
 | path | what it is |
@@ -88,6 +93,10 @@ bash tests/test_all.sh      # correctness checks, no network needed
 | `04_crossref_encode.py` | overlap with the ENCODE factors curated for this window; ranked candidate table |
 | `05_export_site_and_benchmark.py` | the page's JSON, and the methylation benchmark probes |
 | `06_build_page.py` | assembles `docs/mesmile-cd55.html` from template + data + translations |
+| `07_report_figures.py` | the four report figures, plus `facts_report.json` so no number is typed twice |
+| `08_check_figures_cvd.py` | simulates deuteranopia, protanopia, tritanopia and greyscale on the figures |
+| `09_build_report.py` | the report as PDF, DOCX and PPTX, Red Hat Text, from one content tree |
+| `report/` | the built report and its figures |
 | `site/` | page template and the RU/EN translation files |
 | `psam/` | the 101 released matrices, vendored (MIT) so the analysis runs offline |
 | `results/` | the output tables (see below) |
