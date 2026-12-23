@@ -243,6 +243,7 @@
       <a href="day6.html">Day 6</a>
       <a href="day35.html">Day 35</a>
       <a href="day35-emseq.html" data-i18n="nav-emseq">EM-seq · Day 35</a>
+      <a href="day35-explorer.html" data-i18n="nav-explorer">Обработка · интерактив</a>
       <a href="day6VSday35.html">Day 35 vs Day 6</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html" data-i18n="nav-chipseq">ChIP-seq</a>
@@ -319,6 +320,12 @@
         <h3 data-i18n="emseq-h3">EM-seq — ортогональная проверка Day 35</h3>
         <p data-i18n="emseq-p">Тот же донор и тот же день, что на странице Day 35, но другая химия — EM-seq вместо Nanopore. Один донор на все условия и реплики: цифры и буквы в именах образцов (NT_1B, ZFP_3A и т.д.) — это биологические и технические реплики, не разные доноры.</p>
         <span class="go"><span data-i18n="emseq-go">Смотреть EM-seq</span> <span class="arrow">→</span></span>
+      </a>
+      <a class="page-card" href="day35-explorer.html">
+        <span class="tag blue" data-i18n="explorer-tag">Метод · интерактив</span>
+        <h3 data-i18n="explorer-h3">Обработка нанопоры — покрутить руками</h3>
+        <p data-i18n="explorer-p">Те же прочтения Day 35, но решения об обработке вынесены на панель: фильтры прочтений, порог вызова 5mC, способ подсчёта. Видно, как меняются общий процент, профиль по каждому CpG и картина отдельных молекул, и насколько далеко результат уходит от EM-seq.</p>
+        <span class="go"><span data-i18n="explorer-go">Открыть интерактив</span> <span class="arrow">→</span></span>
       </a>
       <a class="page-card" href="k562.html">
         <span class="tag amber" data-i18n="k562-tag">Данные · K562</span>
@@ -543,6 +550,11 @@
    ============================================================ */
 const I18N = {
   ru: {
+    'nav-explorer': 'Обработка · интерактив',
+    'explorer-tag': 'Метод · интерактив',
+    'explorer-h3': 'Обработка нанопоры — покрутить руками',
+    'explorer-p': 'Те же прочтения Day 35, но решения об обработке вынесены на панель: фильтры прочтений, порог вызова 5mC, способ подсчёта. Видно, как меняются общий процент, профиль по каждому CpG и картина отдельных молекул, и насколько далеко результат уходит от EM-seq.',
+    'explorer-go': 'Открыть интерактив',
     'nav-research': 'Research Ideas/Todos',
     'research-tag': 'Рабочие заметки',
     'research-h3': 'Как это провалидировать дальше',
@@ -679,6 +691,11 @@ const I18N = {
     'footer': 'epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley. Эта страница — точка входа: полная библиография — на страницах <a href="about.html">о проекте</a> и <a href="about-cd55.html">CD55 explorer</a>.'
   },
   en: {
+    'nav-explorer': 'Processing · interactive',
+    'explorer-tag': 'Method · interactive',
+    'explorer-h3': 'Nanopore processing, with the dials exposed',
+    'explorer-p': 'The same Day 35 reads, with the processing decisions moved onto a panel: read filters, the 5mC call threshold, the summary convention. Watch the overall percentage, the per-CpG profile and the single-molecule picture move together, and see how far the result drifts from EM-seq.',
+    'explorer-go': 'Open the explorer',
     'nav-research': 'Research Ideas/Todos',
     'research-tag': 'Working notes',
     'research-h3': 'Validating this further',
