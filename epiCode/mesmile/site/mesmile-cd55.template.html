@@ -6,28 +6,36 @@
 <title data-i18n="title">epicme.bio — meSMiLE-seq: метил-чувствительные факторы на промоторе CD55</title>
 <link rel="stylesheet" href="assets/theme.css">
 <style>
+  /* Page-specific styles only — palette, type, nav and footer come from theme.css */
   .page-hero{ padding:44px 0 8px; }
   .page-hero h1{ font-size:clamp(26px,4.2vw,38px); font-weight:600; line-height:1.14; letter-spacing:-0.01em; margin:0 0 16px; }
-  .page-hero .lede{ max-width:720px; }
+  .page-hero .lede{ max-width:740px; }
+  .nav-inner{ flex-wrap:wrap; row-gap:10px; }
+  .nav-links{ display:flex; flex-wrap:wrap; gap:8px; }
+
   .chart-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px 22px 18px; margin:18px 0; }
   .chart-card h3{ margin:0 0 4px; font-size:15.5px; color:var(--ink); }
-  .chart-card .how{ font-size:12.8px; color:var(--ink-faint); margin:0 0 14px; max-width:760px; }
+  .chart-card .how{ font-size:12.8px; color:var(--ink-faint); margin:0 0 14px; max-width:780px; }
   .chart-card svg{ width:100%; height:auto; display:block; overflow:visible; }
+
   table.data-table{ width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; }
   table.data-table th, table.data-table td{ text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); }
   table.data-table th{ color:var(--ink-faint); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.03em; }
   table.data-table td{ color:var(--ink-dim); font-variant-numeric:tabular-nums; }
   table.data-table td:first-child{ color:var(--ink); font-weight:600; }
-  table.data-table td.mono, table.data-table th.mono{ font-family:'IBM Plex Mono',monospace; font-size:11.6px; }
+  table.data-table td.mono{ font-family:'IBM Plex Mono',monospace; font-size:11.6px; }
+
   .legend-row{ display:flex; gap:18px; flex-wrap:wrap; margin:12px 0 4px; font-size:12px; color:var(--ink-dim); align-items:center; }
   .legend-row .sw{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .legend-row .sw.sq{ border-radius:2px; }
   .legend-row .sw.tri{ border-radius:0; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:10px solid currentColor; background:transparent !important; }
+
   .stat-strip{ display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 6px; }
-  .stat-box{ background:var(--surface-2); border:1px solid var(--line); border-radius:11px; padding:12px 16px; min-width:140px; }
+  .stat-box{ background:var(--surface-2); border:1px solid var(--line); border-radius:11px; padding:12px 16px; min-width:132px; }
   .stat-box .v{ font-size:21px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.2; }
-  .stat-box .k{ font-size:11.4px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.04em; margin-top:3px; }
+  .stat-box .k{ font-size:11.2px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.04em; margin-top:3px; }
+
   .callout{ background:var(--blue-dim); border:1.5px solid var(--blue-deep); border-radius:var(--radius); padding:18px 22px; margin:18px 0; }
-  .callout.warn{ background:var(--orange-dim); border-color:var(--orange); }
   .callout h3{ margin:0 0 8px; font-size:16px; color:var(--ink); }
   .callout p{ margin:0 0 8px; font-size:14.2px; color:var(--ink-dim); }
   .callout p:last-child{ margin-bottom:0; }
@@ -39,16 +47,67 @@
   .ref-list a{ color:var(--blue); word-break:break-all; }
   code.inline{ background:var(--surface-2); border:1px solid var(--line); padding:1px 6px; border-radius:5px;
                font-family:'IBM Plex Mono',monospace; color:var(--blue); font-size:12.4px; }
-  .nav-inner{ flex-wrap:wrap; row-gap:10px; }
-  .nav-links{ display:flex; flex-wrap:wrap; gap:8px; }
   .toc{ display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; }
   .toc a{ font-size:13.3px; font-weight:600; color:var(--ink-dim); border:1px solid var(--line);
           background:var(--surface-2); border-radius:999px; padding:7px 14px; text-decoration:none; }
   .toc a:hover{ color:var(--ink); border-color:var(--blue); }
-  .seq{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.02em; }
-  .seq .me{ color:var(--orange); font-weight:700; }
+  .toc a.hot{ border-color:var(--orange); color:var(--orange); }
   .defs dt{ font-weight:600; color:var(--ink); font-size:13.8px; margin-top:14px; }
   .defs dd{ margin:3px 0 0; font-size:13.4px; color:var(--ink-dim); }
+
+  /* ---- the live model ---- */
+  .ctl-label{ font-family:'Space Grotesk',sans-serif; font-size:11.4px; font-weight:700;
+              letter-spacing:0.05em; text-transform:uppercase; color:var(--orange); margin:0 0 8px; }
+  .ctl-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(248px,1fr)); gap:18px; align-items:start; }
+  .seg{ display:inline-flex; background:var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:3px; gap:3px; flex-wrap:wrap; }
+  .seg button{ border:none; background:transparent; color:var(--ink-dim); font-size:13px; font-weight:600;
+               padding:7px 14px; border-radius:999px; cursor:pointer; font-family:'Space Grotesk',sans-serif; }
+  .seg button.on{ background:var(--blue); color:#06182A; }
+  .seg button:hover:not(.on){ color:var(--ink); }
+  .slider-row{ display:flex; align-items:center; gap:12px; margin-top:10px; }
+  .slider-row input[type=range]{ flex:1; accent-color:var(--orange); cursor:pointer; }
+  .slider-val{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--orange); font-weight:600; min-width:118px; text-align:right; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{ border:1px solid var(--line); background:var(--surface-2); color:var(--ink-faint);
+         border-radius:999px; padding:5px 11px; font-size:12.2px; cursor:pointer; user-select:none; }
+  .chip.on{ color:var(--ink); border-color:var(--blue); background:var(--surface); }
+  .chip.on.plus{ border-color:var(--orange); color:var(--orange); }
+  .chip.on.minus{ border-color:var(--blue); color:var(--blue); }
+  select.sel{ background:var(--surface-2); color:var(--ink); border:1px solid var(--line);
+              border-radius:8px; padding:7px 10px; font-size:13px; font-family:inherit; }
+  .readout{ display:flex; flex-wrap:wrap; gap:9px; margin-top:4px; }
+  .split{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:16px; margin-top:16px; }
+  @media (max-width:900px){ .split{ grid-template-columns:1fr; } }
+  .tf-list{ max-height:540px; overflow-y:auto; border:1px solid var(--line); border-radius:11px; background:var(--surface-2); }
+  .tf-row{ display:grid; grid-template-columns:96px 1fr 68px; gap:9px; align-items:center;
+           padding:7px 11px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .tf-row:last-child{ border-bottom:none; }
+  .tf-row:hover{ background:var(--surface); }
+  .tf-row.sel{ background:var(--blue-dim); }
+  .tf-row .nm{ font-weight:600; font-size:12.9px; color:var(--ink); }
+  .tf-row .cl{ font-size:10.3px; color:var(--ink-faint); display:block; font-weight:400; }
+  .tf-row .num{ font-family:'IBM Plex Mono',monospace; font-size:12px; text-align:right; font-variant-numeric:tabular-nums; }
+  .tf-row .chip-peak{ font-size:9.4px; color:var(--orange); border:1px solid var(--orange);
+                      border-radius:4px; padding:0 3px; margin-left:5px; vertical-align:1px; }
+  .barwrap{ position:relative; height:14px; }
+  .barwrap .zero{ position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--line); }
+  .barwrap .b{ position:absolute; top:2px; height:10px; border-radius:2px; }
+  .seqbox{ font-family:'IBM Plex Mono',monospace; font-size:13.6px; letter-spacing:0.08em;
+           background:var(--surface-2); border:1px solid var(--line); border-radius:9px;
+           padding:10px 12px; overflow-x:auto; white-space:nowrap; }
+  .seqbox .me{ color:var(--orange); font-weight:700; }
+  .seqbox .cg{ color:var(--blue); }
+  .kv{ display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:12.8px; margin:12px 0 0; }
+  .kv dt{ color:var(--ink-faint); }
+  .kv dd{ margin:0; color:var(--ink); font-variant-numeric:tabular-nums; }
+  table.mini{ width:100%; border-collapse:collapse; font-size:12.1px; margin-top:10px; }
+  table.mini th, table.mini td{ text-align:left; padding:5px 7px; border-bottom:1px solid var(--line); }
+  table.mini th{ color:var(--ink-faint); font-size:10.4px; text-transform:uppercase; letter-spacing:0.03em; font-weight:600; }
+  table.mini td{ color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+  .warn{ background:var(--orange-dim); border:1.5px solid var(--orange); border-radius:11px;
+         padding:12px 16px; margin:14px 0; font-size:13px; color:var(--ink); }
+  .ok-note{ font-size:11.8px; color:var(--ink-faint); margin-top:10px; }
+  .hint{ font-size:12.4px; color:var(--ink-faint); margin:8px 0 0; }
 </style>
 </head>
 <body>
@@ -66,11 +125,9 @@
     <nav class="nav-links">
       <a href="index.html" data-i18n="nav-home">Главная</a>
       <a href="about.html" data-i18n="nav-about">О проекте</a>
-      <a href="about-cd55.html">CD55 explorer</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html">ChIP-seq</a>
       <a href="mesmile-cd55.html" class="active">meSMiLE-seq</a>
-      <a href="mesmile-explorer.html" data-i18n="nav-explorer">meSMiLE · интерактив</a>
     </nav>
   </div>
 </header>
@@ -80,17 +137,14 @@
   <section class="page-hero">
     <div class="kicker" data-i18n="hero-kicker">meSMiLE-seq · ddG-матрицы · перенос на CD55</div>
     <h1 data-i18n="h1">Измеренная, а не предполагаемая чувствительность к метилированию — на нашем локусе</h1>
-    <p class="lede" data-i18n="lede">На <a href="k562-chipseq.html">странице ChIP-seq</a> мы назвали CTCF и NRF1 кандидатами на механизм «метилирование мешает связыванию» — но это был аргумент <em>по литературе</em>. В августе 2026 вышла работа, которая измеряет такую чувствительность напрямую: <a href="https://www.nature.com/articles/s41467-026-71387-y" target="_blank" rel="noopener">meSMiLE-seq</a> заставляет транскрипционный фактор выбирать между метилированной и неметилированной ДНК в одной пробирке и выдаёт энергетическую матрицу связывания. Авторы опубликовали эти матрицы. Эта страница — перенос их на окно промотора CD55: сначала мы проверяем, что воспроизводим их собственную классификацию, затем спрашиваем, что эти матрицы говорят о переходе CD55-LOW → CD55-HIGH.</p>
-    <div class="callout" style="margin-top:18px;">
-      <h3 data-i18n="explorer-h">Можно не читать, а потрогать</h3>
-      <p data-i18n="explorer-p">Все матрицы и последовательность окна загружены в <a href="mesmile-explorer.html"><strong>интерактивную версию</strong></a>: там связывание пересчитывается в браузере, и можно самому двигать состояние метилирования, включать отдельные CpG и смотреть, кто на это реагирует. Эта страница объясняет, что получилось; та — позволяет проверить руками.</p>
-    </div>
+    <p class="lede" data-i18n="lede">На <a href="k562-chipseq.html">странице ChIP-seq</a> мы назвали CTCF и NRF1 кандидатами на механизм «метилирование мешает связыванию» — но это был аргумент <em>по литературе</em>. В августе 2026 вышла работа, которая измеряет такую чувствительность напрямую: <a href="https://www.nature.com/articles/s41467-026-71387-y" target="_blank" rel="noopener">meSMiLE-seq</a> заставляет транскрипционный фактор выбирать между метилированной и неметилированной ДНК в одной пробирке и выдаёт энергетическую матрицу связывания. Авторы опубликовали эти матрицы. Эта страница — перенос их на окно промотора CD55: сначала мы проверяем, что воспроизводим их собственную классификацию, затем спрашиваем, что эти матрицы говорят о переходе CD55-LOW → CD55-HIGH. Модель загружена прямо в браузер, так что в разделе «модель вживую» её можно покрутить самому.</p>
+    <div id="selfcheck"></div>
     <div class="toc">
       <a href="#how" data-i18n="toc-how">Как устроен метод</a>
       <a href="#validation" data-i18n="toc-val">Проверка машинерии</a>
-      <a href="#cd55" data-i18n="toc-cd55">Предсказание на CD55</a>
+      <a href="#model" class="hot" data-i18n="toc-model">Модель вживую</a>
       <a href="#percpg" data-i18n="toc-percpg">Разбор по CpG</a>
-      <a href="#crossref" data-i18n="toc-cross">Пересечение с ENCODE</a>
+      <a href="#crossref" data-i18n="toc-cross">Кто из них реально связывается</a>
       <a href="#caveats" data-i18n="toc-caveats">Оговорки</a>
       <a href="#next" data-i18n="toc-next">Что дальше</a>
       <a href="#defs" data-i18n="toc-defs">Определения</a>
@@ -124,56 +178,110 @@
     <p data-i18n="val-p2">Разделение оказалось полным: ни один фактор из «methyl plus» не попал в отрицательную область и ни один из «methyl minus» — в положительную. Контроли из статьи встали на свои места: MBD1, чей домен создан читать метилированный CpG, и CXXC4, читающий только неметилированный, оказались на противоположных концах шкалы. Это значит, что дальше можно считать: расхождения на CD55 будут свойством локуса, а не ошибкой нашего кода.</p>
   </section>
 
-  <section id="cd55">
-    <div class="kicker" data-i18n="cd55-kicker">Перенос</div>
-    <h2 data-i18n="cd55-h2">Что матрицы говорят о переходе CD55-LOW → CD55-HIGH</h2>
-    <p data-i18n="cd55-p1">То же окно, что на всех наших страницах по K562: <code class="inline">chr1:207 318 092–207 324 450</code> (GRCh38), точка старта транскрипции CD55 при <code class="inline">chr1:207 321 678</code>. Для каждого мотива мы просканировали обе цепи окна, посчитали суммарную аффинность в двух состояниях — при измеренном нами метилировании во фракции CD55-LOW и во фракции CD55-HIGH — и взяли логарифм отношения. Отрицательное значение означает: в гиперметилированных CD55-HIGH клетках этот фактор должен держаться за промотор слабее.</p>
+  <section id="model">
+    <div class="kicker" data-i18n="mod-kicker">Модель вживую</div>
+    <h2 data-i18n="mod-h2">Что матрицы говорят о переходе CD55-LOW → CD55-HIGH</h2>
+    <p data-i18n="mod-p1">То же окно, что на всех наших страницах по K562: <code class="inline">chr1:207 318 092–207 324 450</code> (GRCh38), точка старта транскрипции CD55 при <code class="inline">chr1:207 321 678</code>. Ниже не картинка результата, а сам расчёт: матрицы и последовательность окна загружены в браузер, и связывание пересчитывается здесь же. Можно двигать состояние метилирования от CD55-LOW к CD55-HIGH, уходить в нереальные, но полезные пределы (ничего не метилировано / всё метилировано) и включать отдельные CpG вручную.</p>
+
     <div class="chart-card">
-      <h3 data-i18n="cd55-chart-h">Предсказанное изменение занятости промотора, LOW → HIGH</h3>
-      <p class="how" data-i18n="cd55-chart-how">Как читать: по одной полосе на мотив, отсортированы от самой большой потери к самому большому приросту. Влево от нуля (синий) — метилирование, набранное в CD55-HIGH, вытесняет фактор; вправо (оранжевый) — привлекает. Подпись справа от полосы — класс, присвоенный авторами статьи. Важно: шкала небольшая, потому что сайтов в окне немного, а метилирование хоть и меняется сильно (в среднем с 16,5 % до 50,4 %), но частично — это сдвиг равновесия, а не включение-выключение.</p>
-      <div id="cd55-chart"></div>
-      <div class="legend-row" id="cd55-legend"></div>
+      <div class="ctl-label" data-i18n="ctl-state">Состояние метилирования</div>
+      <div class="ctl-grid">
+        <div>
+          <div class="seg" id="mode-seg">
+            <button type="button" data-mode="measured" class="on" data-i18n="mode-measured">Измеренное</button>
+            <button type="button" data-mode="manual" data-i18n="mode-manual">Вручную</button>
+          </div>
+          <div id="measured-ctl">
+            <div class="slider-row">
+              <input type="range" id="alpha" min="0" max="100" value="100" step="1">
+              <span class="slider-val" id="alpha-val">CD55-HIGH</span>
+            </div>
+            <div class="seg" style="margin-top:8px;" id="preset-seg">
+              <button type="button" data-preset="none" data-i18n="preset-none">0 %</button>
+              <button type="button" data-preset="low" data-i18n="preset-low">CD55-LOW</button>
+              <button type="button" data-preset="high" class="on" data-i18n="preset-high">CD55-HIGH</button>
+              <button type="button" data-preset="full" data-i18n="preset-full">100 %</button>
+            </div>
+            <p class="hint" data-i18n="hint-measured">Ползунок смешивает два измеренных профиля: 0 % — доли метилирования, какие мы видим во фракции CD55-LOW, 100 % — какие в CD55-HIGH.</p>
+          </div>
+          <div id="manual-ctl" style="display:none;">
+            <div class="seg" style="margin-top:8px;">
+              <button type="button" id="man-none" data-i18n="man-none">Снять все</button>
+              <button type="button" id="man-all" data-i18n="man-all">Метилировать все</button>
+              <button type="button" id="man-cluster" data-i18n="man-cluster">Только кластер #78–83</button>
+            </div>
+            <p class="hint" data-i18n="hint-manual">Кликайте по CpG на дорожке ниже, чтобы включать и выключать метилирование по одному. Так видно вклад каждого сайта отдельно — в измеренных данных CpG меняются группой, и разделить их там нельзя.</p>
+          </div>
+        </div>
+        <div>
+          <div class="ctl-label" data-i18n="ctl-filter">Фильтр по классу</div>
+          <div class="chips" id="class-chips"></div>
+          <div class="ctl-label" style="margin-top:14px;" data-i18n="ctl-sort">Сортировка</div>
+          <select class="sel" id="sort-sel">
+            <option value="change" data-i18n="sort-change">по изменению связывания</option>
+            <option value="abs" data-i18n="sort-abs">по модулю изменения</option>
+            <option value="score" data-i18n="sort-score">по качеству сайта</option>
+            <option value="tss" data-i18n="sort-tss">по расстоянию до TSS</option>
+            <option value="name" data-i18n="sort-name">по названию</option>
+          </select>
+        </div>
+        <div>
+          <div class="ctl-label" data-i18n="ctl-now">Сейчас в окне</div>
+          <div class="readout" id="readout"></div>
+        </div>
+      </div>
     </div>
-    <p data-i18n="cd55-p2">Картина получилась согласованной: все шесть факторов с наибольшим предсказанным приростом относятся к классам «предпочитает метилированную ДНК» (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2), а в хвосте потерь стоят CpG-избегающие цинковые пальцы. Отдельно стоит отметить TET2: это сама деметилаза, и то, что её матрица читает метилированный CpG как улучшение посадки, механистически ожидаемо — фермент должен находить свой субстрат.</p>
+
     <div class="chart-card">
-      <h3 data-i18n="cd55-tab-h">Лучшие сайты в окне</h3>
-      <p class="how" data-i18n="cd55-tab-how">Как читать: по одному лучшему сайту на мотив. «Доля консенсуса» — отношение скора сайта к скору идеальной последовательности этого мотива; «p против фона» — эмпирическая вероятность получить такой же сайт в перемешанной последовательности с сохранением динуклеотидного состава (200 перемешиваний). Колонка «в кластере» говорит, попадает ли сайт в значимый кластер CpG, найденный на странице K562.</p>
-      <div style="overflow-x:auto;"><table class="data-table" id="cd55-table"></table></div>
+      <h3 data-i18n="track-h">Дорожка CpG окна CD55</h3>
+      <p class="how" data-i18n="track-how">Как читать: каждый штрих — один из 136 CpG окна, на своём месте по координате; пунктир — точка старта транскрипции, светлая полоса — значимый кластер со страницы K562. Высота штриха — текущая доля метилирования в этом CpG, от нуля до единицы. Оранжевым отмечены CpG, попадающие внутрь лучшего сайта выбранного фактора. В ручном режиме штрих можно кликнуть.</p>
+      <div id="cpg-track"></div>
+      <div class="legend-row" id="track-legend"></div>
     </div>
+
+    <div class="split">
+      <div class="chart-card" style="margin-top:0;">
+        <h3 data-i18n="list-h">Факторы и предсказанное изменение связывания</h3>
+        <p class="how" data-i18n="list-how">Как читать: столбик у каждого фактора — log₂ изменения предсказанной занятости окна относительно полностью неметилированного состояния. Вправо (оранжевый) — текущее метилирование притягивает фактор, влево (синий) — вытесняет. Метка «ChIP» значит, что у фактора есть реальный пик в этом окне. Нажмите строку, чтобы разобрать фактор подробно.</p>
+        <div class="tf-list" id="tf-list"></div>
+        <p class="ok-note" id="list-foot"></p>
+      </div>
+      <div class="chart-card" style="margin-top:0;">
+        <h3 id="detail-title" data-i18n="detail-h">Выберите фактор слева</h3>
+        <div id="detail"></div>
+      </div>
+    </div>
+
+    <p data-i18n="mod-p2">Картина получается согласованной: все факторы с наибольшим предсказанным приростом относятся к классам «предпочитает метилированную ДНК» (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2), а в хвосте потерь стоят CpG-избегающие цинковые пальцы. Отдельно стоит отметить TET2: это сама деметилаза, и то, что её матрица читает метилированный CpG как улучшение посадки, механистически ожидаемо — фермент должен находить свой субстрат. Масштаб при этом скромный: метилирование меняется сильно (в среднем с 16,5 % до 50,4 %), но сайтов в окне немного — это сдвиг равновесия, а не включение-выключение.</p>
   </section>
 
   <section id="percpg">
     <div class="kicker" data-i18n="pc-kicker">Разрешение по CpG</div>
     <h2 data-i18n="pc-h2">Какие именно CpG несут предсказанный эффект</h2>
-    <p data-i18n="pc-p1">Суммарная занятость прячет главное — где конкретно это происходит. Поэтому для лучшего сайта каждого мотива мы разложили эффект на отдельные CpG: для каждого считаем его собственную ΔΔG и умножаем на измеренное изменение метилирования между LOW и HIGH. Получается вклад этого CpG в предсказанный сдвиг.</p>
-    <div class="chart-card">
-      <h3 data-i18n="pc-chart-h">Изменение метилирования и предсказанные вклады, в координатах окна</h3>
-      <p class="how" data-i18n="pc-chart-how">Как читать: верхняя дорожка — измеренная разница метилирования HIGH минус LOW по каждому из 137 CpG (оранжевые столбики вверх = в CD55-HIGH метилирование выше); закрашены столбики с q&lt;0,05. Нижняя дорожка — вклады отдельных CpG в предсказанный сдвиг связывания: кружок вниз (синий) = фактор теряет сайт, треугольник вверх (оранжевый) = приобретает. Вертикальная линия — точка старта транскрипции.</p>
-      <div id="pc-chart"></div>
-      <div class="legend-row" id="pc-legend"></div>
-    </div>
+    <p data-i18n="pc-p1">Суммарная занятость прячет главное — где конкретно это происходит. Выберите фактор в списке выше: в панели справа появится разбор его лучшего сайта по отдельным CpG. Для каждого показана его собственная ΔΔG (свойство матрицы) и вклад — та же величина, умноженная на текущую долю метилирования. На дорожке эти CpG подсвечиваются оранжевым.</p>
     <div class="callout">
       <h3 data-i18n="pc-key-h">Совпадение, которое стоит проверить экспериментально</h3>
       <p data-i18n="pc-key-p">Самый сильный предсказанный вклад приходится на <strong>CpG #78, +58 п.н. от точки старта транскрипции</strong> — и это же CpG с самой большой измеренной разницей между фракциями из всех 137 (метилирование 7,6 % в LOW против 78,7 % в HIGH), внутри кластера #78–83, найденного на <a href="k562.html">странице K562</a>. Два максимума совпали, хотя считались независимо: позиции и доли метилирования пришли из нашего нанопорового эксперимента, а ΔΔG — из чужой опубликованной матрицы. Смысл совпадения в том, что точка, где фракции сильнее всего расходятся по метилированию, оказалась и точкой, где это расхождение сильнее всего «видно» белку, а не только секвенатору.</p>
       <p data-i18n="pc-key-p2">Устойчивость этого вывода мы проверили на втором пороге вызова метилирования: при строгом <code class="inline">mC0.995</code> вместо <code class="inline">mC0.7</code> абсолютные проценты падают примерно вдвое, но профиль по CpG тот же (корреляция 0,95), а #78 остаётся в тройке максимумов. Меняются числа, не вывод.</p>
     </div>
-    <div class="chart-card">
-      <h3 data-i18n="pc-tab-h">Вклады по CpG</h3>
-      <p class="how" data-i18n="pc-tab-how">Как читать: строки отсортированы по модулю вклада. ΔΔG — свойство матрицы (насколько метилирование этого CpG меняет посадку), Δ метилирования — свойство наших клеток, вклад — их произведение.</p>
-      <div style="overflow-x:auto;"><table class="data-table" id="pc-table"></table></div>
-    </div>
   </section>
 
   <section id="crossref">
     <div class="kicker" data-i18n="cr-kicker">Пересечение</div>
-    <h2 data-i18n="cr-h2">Ноль общих факторов с тем, что уже видно в ENCODE</h2>
-    <p data-i18n="cr-p1">Прямой и несколько отрезвляющий результат: среди 48 факторов, для которых в статье есть модель связывания, нет ни одного из тех, у кого на нашем окне есть пик ChIP-seq в ENCODE. Это не случайность — панель статьи собрана намеренно из слабо охарактеризованных факторов, а ENCODE профилирует в основном хорошо изученные. Практическое следствие: meSMiLE-seq <em>не</em> подтверждает и не опровергает нашу гипотезу про CTCF и NRF1 — для них таких измерений просто нет.</p>
+    <h2 data-i18n="cr-h2">Кто из этих факторов действительно садится на промотор</h2>
+    <p data-i18n="cr-p1">Предсказание по матрице имеет смысл только для фактора, который в этих клетках вообще связывается с этим участком. Мы сверились с полным каталогом связывания в K562, собранным в проекте <code class="inline">cd55-multiomics</code>: 770 экспериментов ENCODE ChIP-seq, ChIP-Atlas K-562 и ReMap 2022 — всего 388 факторов имеют пик в нашем окне.</p>
+    <div class="stat-strip" id="cr-stats"></div>
     <div class="chart-card">
-      <h3 data-i18n="cr-chart-h">Два списка, которые не пересекаются</h3>
-      <p class="how" data-i18n="cr-chart-how">Как читать: слева — факторы с подтверждённым пиком ChIP-seq в K562 на нашем окне (данные ENCODE, со страницы ChIP-seq); справа — факторы с измеренной meSMiLE-seq чувствительностью к метилированию, у которых в окне есть сайт. Общая часть пуста. Это карта того, чего мы не знаем: ни один фактор не попал в обе категории сразу.</p>
-      <div id="cr-chart"></div>
+      <h3 data-i18n="cr-tab-h">Факторы панели с реальным пиком в окне</h3>
+      <p class="how" data-i18n="cr-tab-how">Как читать: это пересечение двух независимых наборов — 48 факторов, для которых meSMiLE-seq измерил чувствительность к метилированию, и факторов, у которых в нашем окне есть настоящий пик ChIP-seq в K562. «Ближайший пик» — расстояние от края пика до точки старта транскрипции. Последняя колонка — наше предсказание при переходе LOW → HIGH, оно меняется вместе с настройками выше.</p>
+      <div style="overflow-x:auto;"><table class="data-table" id="cr-table"></table></div>
     </div>
-    <p data-i18n="cr-p2">Ценность здесь не в подтверждении старой гипотезы, а в появлении новой, проверяемой: набор кандидатов, чья чувствительность к метилированию <em>измерена</em>, а не взята из обзора, и которых на этом локусе никто не проверял ChIP-seq. Это конкретный список для CUT&amp;RUN на отсортированных фракциях.</p>
+    <div class="callout">
+      <h3 data-i18n="cr-key-h">Один фактор сходится по всем трём признакам</h3>
+      <p data-i18n="cr-key-p"><strong>ZNF395</strong> классифицирован в статье как «methyl minus», то есть измеренно избегает метилированную ДНК; по нашей модели он <em>второй из 43</em> по предсказанной потере связывания; его лучший сайт лежит на +167 п.н. внутри значимого кластера; и у него есть реальные пики ChIP-seq прямо здесь — три в ENCODE (ENCSR462QZZ) плюс подтверждение в ChIP-Atlas. Измеренная чувствительность, предсказанная потеря и доказанное связывание сошлись на одном белке. Рядом стоит <strong>RFX5</strong> — «methyl plus», предсказан прирост, сайт на −76 п.н., пики в ENCODE и ReMap.</p>
+    </div>
+    <p data-i18n="cr-p2">Важно, чего это <em>не</em> даёт: CTCF и NRF1, на которых держится наша прежняя гипотеза, в панели meSMiLE-seq отсутствуют — она собрана намеренно из слабо охарактеризованных факторов. Про них эта страница по-прежнему не говорит ничего.</p>
+    <p class="hint" data-i18n="cr-correction">Поправка к более ранней версии этой страницы: там утверждалось, что пересечения нет вовсе. Это было следствием узкого списка из 19 факторов, полученного через сводный API UCSC — тот список и на <a href="k562-chipseq.html">странице ChIP-seq</a> помечен как требующий перепроверки по сырым файлам. Полный каталог даёт семь факторов, а не ноль.</p>
   </section>
 
   <section id="caveats">
@@ -182,11 +290,12 @@
     <ul class="note-list">
       <li data-i18n="cav-1"><strong>Это предсказание in vitro, перенесённое на геном.</strong> Матрицы получены на голой ДНК в пробирке. Сами авторы пишут, что чувствительность к метилированию не гарантирует такого же поведения в любом типе клеток: мешают хроматин, конкуренция с MBD-белками и кофакторы. Ни одного ChIP-эксперимента в K562 в статье нет — их клеточная проверка это HEK293/HEK293T.</li>
       <li data-i18n="cav-2"><strong>Ни один мотив панели не имеет убедительно сильного сайта в этом окне.</strong> Из 43 метил-aware мотивов только один (ZBTB5, p = 0,045, за 2,6 т.п.н. от TSS) обошёл перемешанный фон — при 43 проверках примерно столько и ожидается случайно. Правильное чтение страницы: это сдвиги на сайтах умеренного качества, а не открытие сильного сайта связывания.</li>
-      <li data-i18n="cav-3"><strong>Усреднение по молекулам.</strong> Мы подставляем в формулу долю метилированных молекул в популяции, хотя белок видит одну конкретную молекулу. Наши нанопоровые данные позволяют считать это честно, по каждой прочитанной молекуле отдельно — это следующий шаг, здесь он не сделан.</li>
-      <li data-i18n="cav-4"><strong>CpG считаются независимыми.</strong> Предсказанный скор линеен по метилированию каждого CpG; реальные взаимодействия между соседними CpG внутри сайта модель не учитывает.</li>
-      <li data-i18n="cav-5"><strong>Короткие мотивы насыщаются.</strong> CXXC4 (6 п.н.) и TET2 (6 п.н.) достигают 100 % консенсуса в окне тривиально — в 6 т.п.н. любая гексамерная последовательность встретится. Их строки в таблице нужно читать с этой поправкой.</li>
-      <li data-i18n="cav-6"><strong>Расхождение в самой статье.</strong> В аннотации сказано про 11 факторов, предпочитающих метилированную ДНК, в разделе результатов — про 14. По Supplementary Data 5 выходит 6 «methyl plus» плюс 8 «weak methyl plus» = 14; 11 — это, судя по обсуждению, подмножество, проверенное в клетках. Мы везде пользуемся таблицей, а не аннотацией.</li>
-      <li data-i18n="cav-7"><strong>Экспрессия не проверена.</strong> Мы не проверяли, экспрессируются ли эти факторы в K562 вообще. Фактор с идеальным сайтом и нулевой экспрессией к делу не относится — это обязательный фильтр перед любым экспериментом.</li>
+      <li data-i18n="cav-3"><strong>Пики — не позиции.</strong> Наличие пика ChIP-seq в окне не означает, что фактор сидит именно на том сайте, который нашла матрица: большинство пиков шириной 200–600 п.н. Совпадение фактора — это приглашение проверить, а не доказательство.</li>
+      <li data-i18n="cav-4"><strong>Усреднение по молекулам.</strong> В измеренном режиме мы подставляем долю метилированных молекул в популяции, хотя белок видит одну конкретную молекулу. Наши нанопоровые данные позволяют считать это честно, по каждой прочитанной молекуле отдельно — это следующий шаг, здесь он не сделан.</li>
+      <li data-i18n="cav-5"><strong>CpG считаются независимыми.</strong> Предсказанный скор линеен по метилированию каждого CpG; реальные взаимодействия между соседними CpG внутри сайта модель не учитывает.</li>
+      <li data-i18n="cav-6"><strong>Короткие мотивы насыщаются.</strong> CXXC4 (6 п.н.) и TET2 (6 п.н.) достигают 100 % консенсуса в окне тривиально — в 6 т.п.н. любая гексамерная последовательность встретится.</li>
+      <li data-i18n="cav-7"><strong>Разные клетки.</strong> Каталоги связывания собраны на невозмущённых K562, а наши молекулы — отсортированные отредактированные клетки на 16-й день.</li>
+      <li data-i18n="cav-8"><strong>Расхождение в самой статье.</strong> В аннотации сказано про 11 факторов, предпочитающих метилированную ДНК, в разделе результатов — про 14. По Supplementary Data 5 выходит 6 «methyl plus» плюс 8 «weak methyl plus» = 14; 11 — это, судя по обсуждению, подмножество, проверенное в клетках. Мы везде пользуемся таблицей, а не аннотацией.</li>
     </ul>
   </section>
 
@@ -195,9 +304,9 @@
     <h2 data-i18n="next-h2">Что из этого следует делать</h2>
     <ul class="note-list">
       <li data-i18n="next-1"><strong>Пересчитать по отдельным молекулам.</strong> Заменить усреднённую долю метилирования на реальные нанопоровые прочтения: для каждой молекулы — своё состояние CpG, своя предсказанная аффинность. Тогда получится распределение, а не одно число, и можно спросить, есть ли в CD55-HIGH субпопуляция молекул, где сайт действительно потерян.</li>
-      <li data-i18n="next-2"><strong>Проверить экспрессию в K562 и отфильтровать список.</strong> ENCODE RNA-seq по K562; всё, что не экспрессируется, из списка кандидатов убрать.</li>
-      <li data-i18n="next-3"><strong>CUT&amp;RUN на отсортированных фракциях.</strong> Для верхних кандидатов — прямая проверка на тех же клетках CD55-LOW и CD55-HIGH. Это то, чего не хватает и нашей старой гипотезе про CTCF и NRF1: каталог ENCODE сделан на смешанной популяции.</li>
-      <li data-i18n="next-4"><strong>Использовать как внешний тест для MethylSeqNet.</strong> meSMiLE-seq меряет ровно то, что модель, обусловленная метилированием, claims уметь предсказывать — знак и величину эффекта от метилирования CpG. Из опубликованных матриц мы собрали набор проб (78 пар последовательностей, различающихся только маской метилирования, с ожидаемым знаком из ΔΔG) — это независимый от обучающих данных тест.</li>
+      <li data-i18n="next-2"><strong>CUT&amp;RUN на отсортированных фракциях — начиная с ZNF395.</strong> Это единственный фактор, у которого сошлись измеренная чувствительность, предсказанная потеря и доказанное связывание. Проверка на тех же клетках CD55-LOW и CD55-HIGH отвечает на вопрос прямо.</li>
+      <li data-i18n="next-3"><strong>Проверить экспрессию в K562 и отфильтровать список.</strong> ENCODE RNA-seq по K562; всё, что не экспрессируется, из списка кандидатов убрать.</li>
+      <li data-i18n="next-4"><strong>Использовать как внешний тест для MethylSeqNet.</strong> meSMiLE-seq меряет ровно то, что модель, обусловленная метилированием, должна уметь предсказывать — знак и величину эффекта от метилирования CpG. Из опубликованных матриц мы собрали набор проб (78 пар последовательностей, различающихся только маской метилирования, с ожидаемым знаком из ΔΔG) — это независимый от обучающих данных тест.</li>
     </ul>
   </section>
 
@@ -219,6 +328,8 @@
       <dd data-i18n="d6-d">Последовательность окна перемешивается с сохранением частот всех динуклеотидов (алгоритм Altschul–Erikson), в каждой перемешанной версии ищется лучший сайт мотива; p — доля перемешиваний, где лучший сайт не хуже настоящего. Сохранение динуклеотидов важно: в CpG-богатом промоторе обычное перемешивание дало бы заниженный фон.</dd>
       <dt data-i18n="d7-t">Занятость (occupancy)</dt>
       <dd data-i18n="d7-d">Сумма относительных аффинностей по всем позициям окна, <code class="inline">Σ exp(score)</code>. Отражает, что фактор видит не один сайт, а весь участок, и слабые сайты тоже вносят вклад.</dd>
+      <dt data-i18n="d8-t">CD55-LOW / CD55-HIGH</dt>
+      <dd data-i18n="d8-d">Клетки K562, отсортированные по поверхностному белку CD55 на 16-й день после редактирования ZFPoff. Это единственное сравнение в наших данных K562, где совпадают и день, и процедура.</dd>
     </dl>
   </section>
 
@@ -226,7 +337,7 @@
     <div class="kicker" data-i18n="ref-kicker">Источники</div>
     <h2 data-i18n="ref-h2">Ссылки</h2>
     <ol class="ref-list" id="ref-list"></ol>
-    <p style="font-size:12.8px;color:var(--ink-faint);margin-top:16px;" data-i18n="repro">Воспроизводимость: код расчёта лежит в репозитории проекта, <code class="inline">epiCode/mesmile/</code> — четыре скрипта (метилирование по CpG, скан матриц, проверка классификации, кросс-реф с ENCODE) плюс общая библиотека и набор проб для бенчмарка. Матрицы берутся напрямую из репозитория авторов, классификация — из Supplementary Data 5.</p>
+    <p style="font-size:12.8px;color:var(--ink-faint);margin-top:16px;" data-i18n="repro">Воспроизводимость: код расчёта лежит в репозитории проекта, <code class="inline">epiCode/mesmile/</code> — скрипты от выгрузки метилирования до сборки этой страницы, плюс набор проб для бенчмарка. Матрицы берутся напрямую из репозитория авторов, классификация — из Supplementary Data 5, каталог связывания — из <code class="inline">cd55-multiomics</code>.</p>
   </section>
 
   <footer class="footer">
@@ -235,351 +346,450 @@
 
 </main>
 
+<script src="data/mesmile_model.js"></script>
 <script>
-const DATA = /*__DATA__*/;
+/* ============================================================== engine ===
+   The ddG model, recomputed in the browser.
 
-const C_BLUE = '#56B4E9', C_ORANGE = '#E69F00', C_INK = '#E9EEEA',
-      C_DIM = '#A9B8B0', C_FAINT = '#6E8079', C_LINE = '#24352E';
-const PLUS_CLASSES = ['methyl plus', 'weak methyl plus'];
-const MINUS_CLASSES = ['methyl minus', 'weak methyl minus'];
+   A PSAM entry is -ddG/RT: a site's score is the sum of its bases' entries and
+   its relative affinity is exp(score). A methylated CpG swaps the C for 'm' and
+   its partner G for 'g'; methylation is symmetric, so on the reverse strand the
+   two roles swap relative to forward coordinates, which is the one place this is
+   easy to get wrong. The page checks itself against the Python scan at load.   */
 
-function svgEl(tag, attrs){
-  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
+const A_IDX = {A:0, C:1, G:2, T:3, m:4, g:5};
+const COMP = {A:'T', C:'G', G:'C', T:'A', N:'N'};
+const M = window.MESMILE;
+const SEQ = M ? M.window.seq : '';
+const N = SEQ.length;
+
+function revcomp(s){ let o = ''; for (let i = s.length - 1; i >= 0; i--) o += (COMP[s[i]] || 'N'); return o; }
+function encode(s){
+  const e = new Int8Array(s.length);
+  for (let i = 0; i < s.length; i++){ const v = A_IDX[s[i]]; e[i] = (v === undefined ? -1 : v); }
   return e;
 }
-function clear(id){ const e = document.getElementById(id); if(e) e.innerHTML = ''; return e; }
-function isPlus(cls){ return PLUS_CLASSES.indexOf(cls) >= 0; }
-function isMinus(cls){ return MINUS_CLASSES.indexOf(cls) >= 0; }
-function tri(cx, cy, r, fill, extra){
-  const p = `${cx},${cy - r} ${cx - r * 0.92},${cy + r * 0.72} ${cx + r * 0.92},${cy + r * 0.72}`;
-  return svgEl('polygon', Object.assign({points: p, fill: fill}, extra || {}));
+function cpgC(s){
+  const out = [];
+  for (let i = 0; i < s.length - 1; i++) if (s[i] === 'C' && s[i+1] === 'G') out.push(i);
+  return out;
 }
-function fmt(v, n){ return (v >= 0 ? '+' : '') + v.toFixed(n === undefined ? 2 : n); }
 
-/* ---------------------------------------------------------------- stats --- */
+const RC = revcomp(SEQ);
+const ENC = {'+': encode(SEQ), '-': encode(RC)};
+const CPG_FWD = cpgC(SEQ);
+const IS = {'+': {c:new Uint8Array(N), g:new Uint8Array(N)},
+            '-': {c:new Uint8Array(N), g:new Uint8Array(N)}};
+CPG_FWD.forEach(o => { IS['+'].c[o] = 1; IS['+'].g[o+1] = 1; });
+cpgC(RC).forEach(o => { IS['-'].c[o] = 1; IS['-'].g[o+1] = 1; });
+
+const PRE = [];
+function precompute(){
+  for (const mo of M.motifs){
+    const P = mo.psam, L = P.length, strands = {};
+    for (const st of ['+', '-']){
+      const enc = ENC[st], isc = IS[st].c, isg = IS[st].g;
+      const nSites = N - L + 1;
+      const base = new Float64Array(nSites), ok = new Uint8Array(nSites);
+      const touch = new Map();
+      for (let o = 0; o < nSites; o++){
+        let s = 0, good = 1;
+        const per = new Map();
+        for (let j = 0; j < L; j++){
+          const b = enc[o+j];
+          if (b < 0){ good = 0; break; }
+          s += P[j][b];
+          if (isc[o+j]){
+            const cOff = (st === '+') ? (o+j) : (N - 2 - (o+j));
+            per.set(cOff, (per.get(cOff) || 0) + P[j][4] - P[j][1]);
+          }
+          if (isg[o+j]){
+            const cOff = (st === '+') ? (o+j-1) : (N - 1 - (o+j));
+            per.set(cOff, (per.get(cOff) || 0) + P[j][5] - P[j][2]);
+          }
+        }
+        base[o] = s; ok[o] = good;
+        if (good) for (const [cOff, d] of per){
+          if (d === 0) continue;
+          if (!touch.has(cOff)) touch.set(cOff, []);
+          touch.get(cOff).push(o, d);
+        }
+      }
+      strands[st] = {base, ok, touch, L, nSites, cur:new Float64Array(nSites)};
+    }
+    PRE.push(strands);
+  }
+}
+
+function evaluate(f){
+  const out = [];
+  for (let k = 0; k < M.motifs.length; k++){
+    let occ = 0, bestScore = -Infinity, bestOff = 0, bestStrand = '+';
+    for (const st of ['+', '-']){
+      const S = PRE[k][st], cur = S.cur;
+      cur.set(S.base);
+      for (const [cOff, list] of S.touch){
+        const fv = f[cOff];
+        if (fv === 0) continue;
+        for (let i = 0; i < list.length; i += 2) cur[list[i]] += fv * list[i+1];
+      }
+      for (let o = 0; o < S.nSites; o++){
+        if (!S.ok[o]) continue;
+        const v = cur[o];
+        occ += Math.exp(v);
+        if (v > bestScore){ bestScore = v; bestOff = o; bestStrand = st; }
+      }
+    }
+    out.push({occ, logOcc: Math.log(occ), bestScore, bestOff, bestStrand});
+  }
+  return out;
+}
+
+function siteSpan(k, st, o){
+  const L = PRE[k][st].L;
+  return (st === '+') ? [o, o + L - 1] : [N - o - L, N - o - 1];
+}
+function siteText(k, st, o, f){
+  const L = PRE[k][st].L, s = (st === '+') ? SEQ : RC;
+  const isc = IS[st].c, isg = IS[st].g;
+  let html = '';
+  for (let j = 0; j < L; j++){
+    const p = o + j;
+    let cOff = -1;
+    if (isc[p]) cOff = (st === '+') ? p : (N - 2 - p);
+    else if (isg[p]) cOff = (st === '+') ? (p - 1) : (N - 1 - p);
+    const meth = cOff >= 0 && f[cOff] > 0.5;
+    const cls = meth ? 'me' : (cOff >= 0 ? 'cg' : '');
+    html += cls ? `<span class="${cls}">${s[p]}</span>` : s[p];
+  }
+  return html;
+}
+
+/* ================================================================ state === */
+const CPGS = M ? M.cpgs : [];
+const PEAK_BY_TF = {};
+if (M && M.overlap) for (const v of M.overlap.panel_factors_with_peaks) PEAK_BY_TF[v.tf] = v;
+let mode = 'measured', alpha = 1.0;
+let manual = new Float64Array(N);
+let selected = 0;
+let activeClasses = null;
+let sortBy = 'change';
+let baseUnmeth = null, lastEval = null, lastF = null;
+
+function currentF(){
+  const f = new Float64Array(N);
+  if (mode === 'manual'){
+    for (const o of CPG_FWD) if (manual[o]) { f[o] = 1; f[o+1] = 1; }
+    return f;
+  }
+  if (alpha < 0) return f;
+  if (alpha > 1){ for (const o of CPG_FWD){ f[o] = 1; f[o+1] = 1; } return f; }
+  for (const c of CPGS){
+    const v = c.low + (c.high - c.low) * alpha;
+    f[c.off] = v; f[c.off + 1] = v;
+  }
+  return f;
+}
+function meanMeth(f){
+  if (!CPG_FWD.length) return 0;
+  let s = 0; for (const o of CPG_FWD) s += f[o];
+  return s / CPG_FWD.length;
+}
+
+function selfCheck(){
+  const states = {
+    unmeth: new Float64Array(N),
+    low: (() => { const f = new Float64Array(N); for (const c of CPGS){ f[c.off] = c.low; f[c.off+1] = c.low; } return f; })(),
+    high: (() => { const f = new Float64Array(N); for (const c of CPGS){ f[c.off] = c.high; f[c.off+1] = c.high; } return f; })(),
+    full: (() => { const f = new Float64Array(N); for (const o of CPG_FWD){ f[o] = 1; f[o+1] = 1; } return f; })(),
+  };
+  let worst = 0, worstName = '';
+  for (const [key, f] of Object.entries(states)){
+    const r = evaluate(f);
+    for (let k = 0; k < M.motifs.length; k++){
+      const d = Math.abs(r[k].logOcc - M.motifs[k].expect[key]);
+      if (d > worst){ worst = d; worstName = M.motifs[k].name + ' / ' + key; }
+    }
+  }
+  return {worst, worstName, ok: worst < 0.01};
+}
+
+/* ================================================================ render === */
+const svgNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs){ const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function clear(id){ const e = document.getElementById(id); if (e) e.innerHTML = ''; return e; }
+function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function fmt(v, n){ return (v >= 0 ? '+' : '') + v.toFixed(n === undefined ? 2 : n); }
+function tri(cx, cy, r, fill, extra){
+  const p = `${cx},${cy - r} ${cx - r*0.92},${cy + r*0.72} ${cx + r*0.92},${cy + r*0.72}`;
+  return el('polygon', Object.assign({points: p, fill: fill}, extra || {}));
+}
+const PLUS_CLASSES = ['methyl plus', 'weak methyl plus'];
+const MINUS_CLASSES = ['methyl minus', 'weak methyl minus'];
+function isPlus(c){ return PLUS_CLASSES.indexOf(c) >= 0 || String(c).indexOf('Z-DNA') >= 0; }
+function isMinus(c){ return MINUS_CLASSES.indexOf(c) >= 0; }
+function classLabel(c){ return I18N[LANG]['cls-' + String(c).replace(/ /g, '-')] || c; }
+
 function renderStats(t){
-  const nPlus = DATA.validation.filter(d => isPlus(d.cls)).length;
-  const nMinus = DATA.validation.filter(d => isMinus(d.cls)).length;
   const box = (v, k) => `<div class="stat-box"><div class="v">${v}</div><div class="k">${k}</div></div>`;
   const e1 = clear('how-stats');
-  if(e1) e1.innerHTML =
-    box('284', t['s-tf-smile']) + box('114', t['s-tf-mesmile']) +
+  if (e1) e1.innerHTML = box('284', t['s-tf-smile']) + box('114', t['s-tf-mesmile']) +
     box('48', t['s-models']) + box('43', t['s-psam']) + box('6 359', t['s-window']);
+  const nPlus = M.validation.filter(d => isPlus(d.cls)).length;
+  const nMinus = M.validation.filter(d => isMinus(d.cls)).length;
   const e2 = clear('val-stats');
-  if(e2) e2.innerHTML =
-    box('+0,847', t['s-rho']) + box('1,000', t['s-auc']) +
+  if (e2) e2.innerHTML = box('+0,847', t['s-rho']) + box('1,000', t['s-auc']) +
     box(nPlus + ' / ' + nMinus, t['s-split']) + box('0', t['s-errors']);
+  const e3 = clear('cr-stats');
+  if (e3 && M.overlap) e3.innerHTML =
+    box(M.overlap.counts.factors_with_peak_in_window, t['s-bound']) +
+    box(M.overlap.counts.mesmile_panel, t['s-panel']) +
+    box(M.overlap.counts.panel_factors_with_peak, t['s-both']);
 }
 
-/* ----------------------------------------------------- validation chart --- */
 function renderValidation(t){
-  const host = clear('val-chart'); if(!host) return;
+  const host = clear('val-chart'); if (!host) return;
   const rows = ['methyl plus', 'weak methyl plus', 'little effect', 'no CG',
                 'weak methyl minus', 'methyl minus'];
-  const W = 860, padL = 150, padR = 24, padT = 16, rowH = 42,
-        H = padT + rows.length * rowH + 44;
-  const vals = DATA.validation.map(d => d.log2fc);
+  const W = 860, padL = 150, padR = 24, padT = 16, rowH = 42, H = padT + rows.length*rowH + 44;
+  const vals = M.validation.map(d => d.log2fc);
   const lo = Math.min(-0.2, Math.min.apply(null, vals)) * 1.08;
   const hi = Math.max(0.2, Math.max.apply(null, vals)) * 1.08;
   const x = v => padL + (v - lo) / (hi - lo) * (W - padL - padR);
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-
+  const BLUE = css('--blue'), ORANGE = css('--orange'), FAINT = css('--ink-faint'),
+        DIM = css('--ink-dim'), INK = css('--ink'), LINE = css('--line');
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
   rows.forEach((r, i) => {
-    const y = padT + i * rowH + rowH / 2;
-    svg.appendChild(svgEl('line', {x1: padL, x2: W - padR, y1: y, y2: y,
-      stroke: C_LINE, 'stroke-width': 1}));
-    const lab = svgEl('text', {x: padL - 12, y: y + 4, 'text-anchor': 'end',
-      fill: isPlus(r) ? C_ORANGE : (isMinus(r) ? C_BLUE : C_FAINT),
-      'font-size': 12.5, 'font-weight': 600});
-    lab.textContent = t['cls-' + r.replace(/ /g, '-')] || r;
-    svg.appendChild(lab);
+    const y = padT + i*rowH + rowH/2;
+    svg.appendChild(el('line', {x1: padL, x2: W-padR, y1: y, y2: y, stroke: LINE, 'stroke-width': 1}));
+    const lab = el('text', {x: padL-12, y: y+4, 'text-anchor': 'end',
+      fill: isPlus(r) ? ORANGE : (isMinus(r) ? BLUE : FAINT), 'font-size': 12.5, 'font-weight': 600});
+    lab.textContent = classLabel(r); svg.appendChild(lab);
   });
-  svg.appendChild(svgEl('line', {x1: x(0), x2: x(0), y1: padT - 4,
-    y2: padT + rows.length * rowH + 6, stroke: C_DIM, 'stroke-width': 1.4,
-    'stroke-dasharray': '4 4'}));
-  const zl = svgEl('text', {x: x(0), y: padT + rows.length * rowH + 22,
-    'text-anchor': 'middle', fill: C_DIM, 'font-size': 11.5});
-  zl.textContent = t['val-zero']; svg.appendChild(zl);
-
+  svg.appendChild(el('line', {x1: x(0), x2: x(0), y1: padT-4, y2: padT+rows.length*rowH+6,
+    stroke: DIM, 'stroke-width': 1.4, 'stroke-dasharray': '4 4'}));
+  const zl = el('text', {x: x(0), y: padT+rows.length*rowH+22, 'text-anchor': 'middle',
+    fill: DIM, 'font-size': 11.5}); zl.textContent = t['val-zero']; svg.appendChild(zl);
   [lo, hi].forEach(v => {
-    const tx = svgEl('text', {x: x(v), y: padT + rows.length * rowH + 22,
-      'text-anchor': v === lo ? 'start' : 'end', fill: C_FAINT, 'font-size': 11});
+    const tx = el('text', {x: x(v), y: padT+rows.length*rowH+22,
+      'text-anchor': v === lo ? 'start' : 'end', fill: FAINT, 'font-size': 11});
     tx.textContent = fmt(v, 1); svg.appendChild(tx);
   });
-  const ax = svgEl('text', {x: (padL + W - padR) / 2, y: H - 6, 'text-anchor': 'middle',
-    fill: C_FAINT, 'font-size': 11.5});
+  const ax = el('text', {x: (padL+W-padR)/2, y: H-6, 'text-anchor': 'middle', fill: FAINT, 'font-size': 11.5});
   ax.textContent = t['val-axis']; svg.appendChild(ax);
-
   const byRow = {};
-  DATA.validation.forEach(d => { (byRow[d.cls] = byRow[d.cls] || []).push(d); });
+  M.validation.forEach(d => { const r = rows.indexOf(d.cls) >= 0 ? d.cls : 'methyl plus';
+                              (byRow[r] = byRow[r] || []).push(d); });
   rows.forEach((r, i) => {
-    const y0 = padT + i * rowH + rowH / 2;
+    const y0 = padT + i*rowH + rowH/2;
     (byRow[r] || []).sort((a, b) => a.log2fc - b.log2fc).forEach((d, j) => {
-      const col = isPlus(d.cls) ? C_ORANGE : (isMinus(d.cls) ? C_BLUE : C_FAINT);
+      const col = isPlus(d.cls) ? ORANGE : (isMinus(d.cls) ? BLUE : FAINT);
       const y = y0 + ((j % 2) ? 8 : -8) * ((byRow[r].length > 4) ? 1 : 0);
-      const node = isPlus(d.cls)
-        ? tri(x(d.log2fc), y, 5.4, col, {opacity: 0.95})
-        : svgEl('circle', {cx: x(d.log2fc), cy: y, r: 4.6, fill: col,
-            opacity: isMinus(d.cls) ? 0.95 : 0.55});
-      const ti = svgEl('title');
-      ti.textContent = `${d.tf} — ${d.cls}, log2FC = ${fmt(d.log2fc, 3)}`;
-      node.appendChild(ti);
-      svg.appendChild(node);
-      if(['MBD1', 'CXXC4', 'TIGD5', 'ZHX2', 'POU5F1', 'RFX5', 'TET2', 'USF3'].indexOf(d.tf) >= 0){
-        const nm = svgEl('text', {x: x(d.log2fc), y: y - 9, 'text-anchor': 'middle',
-          fill: C_INK, 'font-size': 10.5, 'font-weight': 600});
+      const node = isPlus(d.cls) ? tri(x(d.log2fc), y, 5.4, col, {opacity: 0.95})
+        : el('circle', {cx: x(d.log2fc), cy: y, r: 4.6, fill: col, opacity: isMinus(d.cls) ? 0.95 : 0.55});
+      const ti = el('title');
+      ti.textContent = `${d.tf} — ${classLabel(d.cls)}, log2FC = ${fmt(d.log2fc, 3)}`;
+      node.appendChild(ti); svg.appendChild(node);
+      if (['MBD1','CXXC4','TIGD5','ZHX2','POU5F1','RFX5','TET2','USF3'].indexOf(d.tf) >= 0){
+        const nm = el('text', {x: x(d.log2fc), y: y-9, 'text-anchor': 'middle', fill: INK,
+          'font-size': 10.5, 'font-weight': 600});
         nm.textContent = d.tf; svg.appendChild(nm);
       }
     });
   });
   host.appendChild(svg);
-
   const lg = clear('val-legend');
-  if(lg) lg.innerHTML =
-    `<span style="color:${C_ORANGE}"><span class="sw tri"></span>${t['lg-plus']}</span>` +
-    `<span style="color:${C_BLUE}"><span class="sw" style="background:${C_BLUE}"></span>${t['lg-minus']}</span>` +
-    `<span style="color:${C_FAINT}"><span class="sw" style="background:${C_FAINT}"></span>${t['lg-neutral']}</span>`;
+  if (lg) lg.innerHTML =
+    `<span style="color:${ORANGE}"><span class="sw tri"></span>${t['lg-plus']}</span>` +
+    `<span style="color:${BLUE}"><span class="sw" style="background:${BLUE}"></span>${t['lg-minus']}</span>` +
+    `<span style="color:${FAINT}"><span class="sw" style="background:${FAINT}"></span>${t['lg-neutral']}</span>`;
 }
 
-/* ------------------------------------------------------- CD55 bar chart --- */
-function renderCd55(t){
-  const host = clear('cd55-chart'); if(!host) return;
-  const d = DATA.candidates.slice().sort((a, b) => a.log2fc_hl - b.log2fc_hl);
-  const W = 860, padL = 112, padR = 170, padT = 10, barH = 15, gap = 4;
-  const H = padT + d.length * (barH + gap) + 34;
-  const m = Math.max.apply(null, d.map(v => Math.abs(v.log2fc_hl))) * 1.1;
-  const x = v => padL + (v + m) / (2 * m) * (W - padL - padR);
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-  svg.appendChild(svgEl('line', {x1: x(0), x2: x(0), y1: padT - 2,
-    y2: padT + d.length * (barH + gap), stroke: C_DIM, 'stroke-width': 1.2}));
-
-  d.forEach((v, i) => {
-    const y = padT + i * (barH + gap);
-    const neg = v.log2fc_hl < 0;
-    const col = neg ? C_BLUE : C_ORANGE;
-    const bar = svgEl('rect', {x: Math.min(x(0), x(v.log2fc_hl)), y: y,
-      width: Math.max(1.2, Math.abs(x(v.log2fc_hl) - x(0))), height: barH,
-      fill: col, opacity: 0.88, rx: 2});
-    const ti = svgEl('title');
-    ti.textContent = `${v.tf} (${v.cls}) — log2FC = ${fmt(v.log2fc_hl, 3)}, ` +
-      `${t['tt-site']} ${v.tss >= 0 ? '+' : ''}${v.tss} ${t['tt-bp']}, ${v.seq}`;
-    bar.appendChild(ti); svg.appendChild(bar);
-
-    const nm = svgEl('text', {x: padL - 10, y: y + barH - 3, 'text-anchor': 'end',
-      fill: C_INK, 'font-size': 11.4, 'font-weight': 600});
-    nm.textContent = v.tf; svg.appendChild(nm);
-    const cl = svgEl('text', {x: W - padR + 10, y: y + barH - 3, 'text-anchor': 'start',
-      fill: isPlus(v.cls) ? C_ORANGE : (isMinus(v.cls) ? C_BLUE : C_FAINT),
-      'font-size': 10.6});
-    cl.textContent = t['cls-' + String(v.cls).replace(/ /g, '-')] || v.cls;
-    svg.appendChild(cl);
-  });
-  [-m, 0, m].forEach(v => {
-    const tx = svgEl('text', {x: x(v), y: H - 14, 'text-anchor': 'middle',
-      fill: C_FAINT, 'font-size': 11});
-    tx.textContent = v === 0 ? '0' : fmt(v, 2); svg.appendChild(tx);
-  });
-  const ax = svgEl('text', {x: (padL + W - padR) / 2, y: H - 1, 'text-anchor': 'middle',
-    fill: C_FAINT, 'font-size': 11.5});
-  ax.textContent = t['cd55-axis']; svg.appendChild(ax);
-  host.appendChild(svg);
-
-  const lg = clear('cd55-legend');
-  if(lg) lg.innerHTML =
-    `<span style="color:${C_BLUE}"><span class="sw" style="background:${C_BLUE}"></span>${t['lg-lost']}</span>` +
-    `<span style="color:${C_ORANGE}"><span class="sw" style="background:${C_ORANGE}"></span>${t['lg-gained']}</span>`;
+function recompute(){
+  lastF = currentF();
+  lastEval = evaluate(lastF);
+  renderReadout(); renderTrack(); renderList(); renderDetail(); renderCrossTable();
 }
 
-/* ------------------------------------------------------------ CD55 table -- */
-function renderCd55Table(t){
-  const tb = clear('cd55-table'); if(!tb) return;
-  const d = DATA.candidates.slice().sort((a, b) => a.log2fc_hl - b.log2fc_hl);
-  const head = ['th-tf', 'th-cls', 'th-l2-hl', 'th-l2-full', 'th-tss', 'th-strand',
-                'th-seq', 'th-cons', 'th-p', 'th-cluster'];
-  let html = '<thead><tr>' + head.map((k, i) =>
-    `<th class="${i === 6 ? 'mono' : ''}">${t[k]}</th>`).join('') + '</tr></thead><tbody>';
-  d.forEach(v => {
-    html += '<tr>' +
-      `<td>${v.tf}</td>` +
-      `<td style="color:${isPlus(v.cls) ? C_ORANGE : (isMinus(v.cls) ? C_BLUE : C_FAINT)}">` +
-        `${t['cls-' + String(v.cls).replace(/ /g, '-')] || v.cls}</td>` +
-      `<td style="color:${v.log2fc_hl < 0 ? C_BLUE : C_ORANGE}">${fmt(v.log2fc_hl, 3)}</td>` +
-      `<td>${fmt(v.log2fc_full, 2)}</td>` +
-      `<td>${v.tss >= 0 ? '+' : ''}${v.tss.toLocaleString('ru-RU')}</td>` +
-      `<td>${v.strand}</td>` +
-      `<td class="mono">${v.seq}</td>` +
-      `<td>${v.cons.toFixed(2)}</td>` +
-      `<td${v.p < 0.05 ? ` style="color:${C_ORANGE};font-weight:600"` : ''}>${v.p.toFixed(3)}</td>` +
-      `<td>${v.in_cluster ? t['yes'] : '—'}</td>` +
-      '</tr>';
-  });
-  tb.innerHTML = html + '</tbody>';
+function renderReadout(){
+  const t = I18N[LANG], f = lastF;
+  let nMeth = 0; for (const o of CPG_FWD) if (f[o] > 0.5) nMeth++;
+  let gained = 0, lost = 0;
+  for (let k = 0; k < M.motifs.length; k++){
+    const d = (lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+    if (d > 0.05) gained++; else if (d < -0.05) lost++;
+  }
+  const box = (v, k) => `<div class="stat-box"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  document.getElementById('readout').innerHTML =
+    box((meanMeth(f)*100).toFixed(1) + ' %', t['r-mean']) +
+    box(nMeth + ' / ' + CPG_FWD.length, t['r-full']) +
+    box(gained, t['r-gain']) + box(lost, t['r-loss']);
 }
 
-/* ----------------------------------------------------------- CpG track ---- */
-function renderPerCpg(t){
-  const host = clear('pc-chart'); if(!host) return;
-  const R = DATA.region, W = 860, padL = 54, padR = 16;
-  const topH = 96, midGap = 26, botH = 116, padT = 12;
-  const H = padT + topH + midGap + botH + 34;
+function renderTrack(){
+  const host = clear('cpg-track'); if (!host) return;
+  const W = 980, padL = 34, padR = 12, padT = 12, H = 128, R = M.window;
   const x = p => padL + (p - R.start) / (R.end - R.start) * (W - padL - padR);
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-
-  // cluster band
-  svg.appendChild(svgEl('rect', {x: x(R.cluster.start), y: padT,
-    width: x(R.cluster.end) - x(R.cluster.start), height: topH + midGap + botH,
-    fill: C_ORANGE, opacity: 0.07}));
-
-  // --- top: delta methylation ---
-  const y0 = padT + topH / 2;
-  const maxD = Math.max.apply(null, DATA.per_cpg.map(c => Math.abs(c.d))) || 1;
-  svg.appendChild(svgEl('line', {x1: padL, x2: W - padR, y1: y0, y2: y0,
-    stroke: C_LINE, 'stroke-width': 1}));
-  DATA.per_cpg.forEach(c => {
-    const h = (c.d / maxD) * (topH / 2 - 6);
-    const r = svgEl('rect', {x: x(c.pos) - 1.6, y: h >= 0 ? y0 - h : y0,
-      width: 3.2, height: Math.max(0.8, Math.abs(h)),
-      fill: c.d >= 0 ? C_ORANGE : C_BLUE, opacity: c.sig ? 0.92 : 0.3});
-    const ti = svgEl('title');
-    ti.textContent = `CpG #${c.i} · ${c.tss >= 0 ? '+' : ''}${c.tss} ${t['tt-bp']} · ` +
-      `LOW ${(c.low * 100).toFixed(1)}% → HIGH ${(c.high * 100).toFixed(1)}%`;
-    r.appendChild(ti); svg.appendChild(r);
-  });
-  const l1 = svgEl('text', {x: padL - 8, y: y0 - topH / 2 + 10, 'text-anchor': 'end',
-    fill: C_DIM, 'font-size': 10.5});
-  l1.textContent = fmt(maxD, 1); svg.appendChild(l1);
-  const l1b = svgEl('text', {x: padL - 8, y: y0 + 4, 'text-anchor': 'end',
-    fill: C_FAINT, 'font-size': 10.5});
-  l1b.textContent = '0'; svg.appendChild(l1b);
-  const t1 = svgEl('text', {x: padL, y: padT - 1, fill: C_DIM, 'font-size': 11.5,
-    'font-weight': 600});
-  t1.textContent = t['track-1']; svg.appendChild(t1);
-
-  // --- bottom: per-CpG ddG contributions ---
-  const yb = padT + topH + midGap;
-  const y1 = yb + botH / 2;
-  svg.appendChild(svgEl('line', {x1: padL, x2: W - padR, y1: y1, y2: y1,
-    stroke: C_LINE, 'stroke-width': 1}));
-  const byPos = {};
-  DATA.per_cpg.forEach(c => { byPos[c.i] = c; });
-  const maxC = Math.max.apply(null, DATA.per_cpg_tf.map(v => Math.abs(v.contrib))) || 1;
-  DATA.per_cpg_tf.forEach(v => {
-    const c = byPos[v.i]; if(!c) return;
-    const h = (v.contrib / maxC) * (botH / 2 - 14);
-    const yy = y1 - h;
-    const col = v.contrib >= 0 ? C_ORANGE : C_BLUE;
-    svg.appendChild(svgEl('line', {x1: x(c.pos), x2: x(c.pos), y1: y1, y2: yy,
-      stroke: col, 'stroke-width': 1, opacity: 0.45}));
-    const node = v.contrib >= 0 ? tri(x(c.pos), yy, 5, col, {opacity: 0.95})
-      : svgEl('circle', {cx: x(c.pos), cy: yy, r: 4.3, fill: col, opacity: 0.95});
-    const ti = svgEl('title');
-    ti.textContent = `${v.tf} · CpG #${v.i} (${v.tss >= 0 ? '+' : ''}${v.tss} ${t['tt-bp']}) · ` +
-      `ΔΔG = ${fmt(v.ddg, 2)} · ${t['tt-contrib']} ${fmt(v.contrib, 3)}`;
-    node.appendChild(ti); svg.appendChild(node);
-    if(Math.abs(v.contrib) > maxC * 0.45){
-      const nm = svgEl('text', {x: x(c.pos), y: v.contrib >= 0 ? yy - 9 : yy + 15,
-        'text-anchor': 'middle', fill: C_INK, 'font-size': 10.2, 'font-weight': 600});
-      nm.textContent = v.tf; svg.appendChild(nm);
-    }
-  });
-  const t2 = svgEl('text', {x: padL, y: yb - 5, fill: C_DIM, 'font-size': 11.5,
-    'font-weight': 600});
-  t2.textContent = t['track-2']; svg.appendChild(t2);
-
-  // TSS line
-  svg.appendChild(svgEl('line', {x1: x(R.tss), x2: x(R.tss), y1: padT,
-    y2: padT + topH + midGap + botH, stroke: C_INK, 'stroke-width': 1.3,
-    'stroke-dasharray': '3 3', opacity: 0.75}));
-  const ts = svgEl('text', {x: x(R.tss) + 5, y: H - 20, fill: C_INK, 'font-size': 11,
-    'font-weight': 600});
+  const BLUE = css('--blue'), ORANGE = css('--orange'), LINE = css('--line'),
+        FAINT = css('--ink-faint'), INK = css('--ink');
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+  const y0 = H - 30, maxH = y0 - padT;
+  const cl = CPGS.filter(c => c.i >= 20 && c.i <= 132);
+  if (cl.length) svg.appendChild(el('rect', {x: x(cl[0].pos), y: padT-4,
+    width: x(cl[cl.length-1].pos) - x(cl[0].pos), height: maxH+8, fill: ORANGE, opacity: 0.07}));
+  svg.appendChild(el('line', {x1: padL, x2: W-padR, y1: y0, y2: y0, stroke: LINE, 'stroke-width': 1}));
+  const inSite = new Set();
+  if (lastEval){
+    const r = lastEval[selected], [a, b] = siteSpan(selected, r.bestStrand, r.bestOff);
+    for (const c of CPGS) if (c.off >= a && c.off <= b) inSite.add(c.i);
+  }
+  for (const c of CPGS){
+    const v = lastF[c.off], h = Math.max(1, v * maxH), hot = inSite.has(c.i);
+    const bar = el('rect', {x: x(c.pos)-2.1, y: y0-h, width: 4.2, height: h,
+      fill: hot ? ORANGE : BLUE, opacity: hot ? 0.98 : 0.6, rx: 1});
+    if (mode === 'manual') bar.style.cursor = 'pointer';
+    const ti = el('title');
+    ti.textContent = `CpG #${c.i} · ${c.tss >= 0 ? '+' : ''}${c.tss} bp · ${(v*100).toFixed(1)} % · ` +
+      `LOW ${(c.low*100).toFixed(1)} % → HIGH ${(c.high*100).toFixed(1)} %`;
+    bar.appendChild(ti);
+    bar.addEventListener('click', () => {
+      if (mode !== 'manual') return;
+      manual[c.off] = manual[c.off] ? 0 : 1;
+      recompute();
+    });
+    svg.appendChild(bar);
+  }
+  svg.appendChild(el('line', {x1: x(R.tss), x2: x(R.tss), y1: padT-4, y2: y0+6,
+    stroke: INK, 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0.8}));
+  const ts = el('text', {x: x(R.tss)+4, y: padT+6, fill: INK, 'font-size': 10.5, 'font-weight': 600});
   ts.textContent = 'TSS'; svg.appendChild(ts);
-
-  // axis
-  [R.start, R.tss, R.end].forEach((p, i) => {
-    if(i === 1) return;
-    const tx = svgEl('text', {x: x(p), y: H - 4, 'text-anchor': i === 0 ? 'start' : 'end',
-      fill: C_FAINT, 'font-size': 10.5});
+  for (const [v, lab] of [[0, '0'], [1, '1']]){
+    const tx = el('text', {x: padL-7, y: y0 - v*maxH + 4, 'text-anchor': 'end', fill: FAINT, 'font-size': 10});
+    tx.textContent = lab; svg.appendChild(tx);
+  }
+  for (const [p, anc] of [[R.start, 'start'], [R.end, 'end']]){
+    const tx = el('text', {x: x(p), y: H-10, 'text-anchor': anc, fill: FAINT, 'font-size': 10});
     tx.textContent = p.toLocaleString('ru-RU'); svg.appendChild(tx);
-  });
+  }
   host.appendChild(svg);
-
-  const lg = clear('pc-legend');
-  if(lg) lg.innerHTML =
-    `<span style="color:${C_ORANGE}"><span class="sw" style="background:${C_ORANGE}"></span>${t['lg-hyper']}</span>` +
-    `<span style="color:${C_FAINT}"><span class="sw" style="background:${C_FAINT};opacity:.4"></span>${t['lg-ns']}</span>` +
-    `<span style="color:${C_BLUE}"><span class="sw" style="background:${C_BLUE}"></span>${t['lg-lost']}</span>` +
-    `<span style="color:${C_ORANGE}"><span class="sw tri"></span>${t['lg-gained']}</span>` +
-    `<span style="color:${C_ORANGE}"><span class="sw" style="background:${C_ORANGE};opacity:.25"></span>${t['lg-cluster']}</span>`;
+  const t = I18N[LANG];
+  document.getElementById('track-legend').innerHTML =
+    `<span><span class="sw sq" style="background:${BLUE};opacity:.6"></span>${t['lg-cpg']}</span>` +
+    `<span><span class="sw sq" style="background:${ORANGE}"></span>${t['lg-insite']}</span>` +
+    `<span><span class="sw sq" style="background:${ORANGE};opacity:.25"></span>${t['lg-cluster']}</span>`;
 }
 
-function renderPerCpgTable(t){
-  const tb = clear('pc-table'); if(!tb) return;
-  const d = DATA.per_cpg_tf.slice()
-    .sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib)).slice(0, 14);
-  const byPos = {}; DATA.per_cpg.forEach(c => { byPos[c.i] = c; });
-  let html = '<thead><tr>' +
-    ['th-tf', 'th-cpg', 'th-tss', 'th-low', 'th-high', 'th-delta', 'th-ddg', 'th-contrib']
-      .map(k => `<th>${t[k]}</th>`).join('') + '</tr></thead><tbody>';
-  d.forEach(v => {
-    const c = byPos[v.i] || {low: 0, high: 0, d: 0};
-    html += '<tr>' +
-      `<td>${v.tf}</td><td>#${v.i}</td>` +
-      `<td>${v.tss >= 0 ? '+' : ''}${v.tss.toLocaleString('ru-RU')}</td>` +
-      `<td>${(c.low * 100).toFixed(1)} %</td><td>${(c.high * 100).toFixed(1)} %</td>` +
-      `<td style="color:${C_ORANGE}">${fmt(c.d * 100, 1)} %</td>` +
-      `<td style="color:${v.ddg < 0 ? C_BLUE : C_ORANGE}">${fmt(v.ddg, 2)}</td>` +
-      `<td style="color:${v.contrib < 0 ? C_BLUE : C_ORANGE};font-weight:600">${fmt(v.contrib, 3)}</td>` +
-      '</tr>';
-  });
+function visibleIdx(){
+  const out = [];
+  for (let k = 0; k < M.motifs.length; k++){
+    if (activeClasses && !activeClasses.has(M.motifs[k].cls)) continue;
+    out.push(k);
+  }
+  const d = k => (lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+  const tssOf = k => Math.abs(siteSpan(k, lastEval[k].bestStrand, lastEval[k].bestOff)[0]
+                              + M.window.start - M.window.tss);
+  const cmp = {
+    change: (p, q) => d(p) - d(q),
+    abs: (p, q) => Math.abs(d(q)) - Math.abs(d(p)),
+    score: (p, q) => lastEval[q].bestScore - lastEval[p].bestScore,
+    tss: (p, q) => tssOf(p) - tssOf(q),
+    name: (p, q) => M.motifs[p].tf.localeCompare(M.motifs[q].tf),
+  }[sortBy];
+  out.sort(cmp);
+  return out;
+}
+
+function renderList(){
+  const host = clear('tf-list'), idx = visibleIdx();
+  const BLUE = css('--blue'), ORANGE = css('--orange');
+  let maxAbs = 0.001;
+  for (let k = 0; k < M.motifs.length; k++)
+    maxAbs = Math.max(maxAbs, Math.abs((lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2));
+  host.innerHTML = idx.map(k => {
+    const mo = M.motifs[k];
+    const d = (lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+    const w = Math.abs(d) / maxAbs * 50, left = d < 0 ? (50 - w) : 50;
+    const peak = PEAK_BY_TF[mo.tf] ? '<span class="chip-peak">ChIP</span>' : '';
+    return `<div class="tf-row${k === selected ? ' sel' : ''}" data-k="${k}">
+      <div><span class="nm">${mo.tf}</span>${peak}<span class="cl">${classLabel(mo.cls)}</span></div>
+      <div class="barwrap"><div class="zero"></div>
+        <div class="b" style="left:${left}%;width:${Math.max(w, 0.4)}%;background:${d < 0 ? BLUE : ORANGE}"></div></div>
+      <div class="num" style="color:${d < 0 ? BLUE : ORANGE}">${fmt(d, 2)}</div>
+    </div>`;
+  }).join('');
+  host.querySelectorAll('.tf-row').forEach(row =>
+    row.addEventListener('click', () => { selected = +row.dataset.k; recompute(); }));
+  const t = I18N[LANG];
+  document.getElementById('list-foot').textContent =
+    t['foot'].replace('{n}', idx.length).replace('{total}', M.motifs.length);
+}
+
+function renderDetail(){
+  const t = I18N[LANG], k = selected, mo = M.motifs[k], r = lastEval[k];
+  const [a, b] = siteSpan(k, r.bestStrand, r.bestOff);
+  const gStart = M.window.start + a, gEnd = M.window.start + b;
+  const d = (r.logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+  document.getElementById('detail-title').textContent = `${mo.tf} — ${classLabel(mo.cls)}`;
+  const S = PRE[k][r.bestStrand], rows = [];
+  for (const [cOff, list] of S.touch)
+    for (let i = 0; i < list.length; i += 2){
+      if (list[i] !== r.bestOff) continue;
+      rows.push({cpg: CPGS.find(z => z.off === cOff), ddg: list[i+1], f: lastF[cOff]});
+    }
+  rows.sort((p, q) => Math.abs(q.ddg*q.f) - Math.abs(p.ddg*p.f));
+  const tbl = rows.length ? `<table class="mini"><thead><tr>
+      <th>${t['th-cpg']}</th><th>${t['th-tss']}</th><th>${t['th-f']}</th>
+      <th>${t['th-ddg']}</th><th>${t['th-contrib']}</th></tr></thead><tbody>` +
+    rows.map(x => `<tr><td>${x.cpg ? '#' + x.cpg.i : '—'}</td>
+      <td>${x.cpg ? (x.cpg.tss >= 0 ? '+' : '') + x.cpg.tss : '—'}</td>
+      <td>${(x.f*100).toFixed(0)} %</td>
+      <td style="color:${x.ddg < 0 ? css('--blue') : css('--orange')}">${fmt(x.ddg, 2)}</td>
+      <td>${fmt(x.ddg*x.f, 2)}</td></tr>`).join('') + '</tbody></table>'
+    : `<p class="hint">${t['no-cpg']}</p>`;
+  const pk = PEAK_BY_TF[mo.tf];
+  const pkLine = pk ? `<dt>${t['d-peak']}</dt><dd style="color:${css('--orange')}">${pk.catalogues.join(', ')}</dd>` : '';
+  document.getElementById('detail').innerHTML = `
+    <div class="seqbox">${siteText(k, r.bestStrand, r.bestOff, lastF)}</div>
+    <dl class="kv">
+      <dt>${t['d-change']}</dt><dd style="color:${d < 0 ? css('--blue') : css('--orange')}">${fmt(d, 3)} log₂</dd>
+      <dt>${t['d-site']}</dt><dd>chr1:${gStart.toLocaleString('ru-RU')}–${gEnd.toLocaleString('ru-RU')} (${r.bestStrand})</dd>
+      <dt>${t['d-tss']}</dt><dd>${gStart - M.window.tss >= 0 ? '+' : ''}${(gStart - M.window.tss).toLocaleString('ru-RU')} ${t['bp']}</dd>
+      <dt>${t['d-cons']}</dt><dd style="font-family:'IBM Plex Mono',monospace">${mo.cons}</dd>
+      <dt>${t['d-ext']}</dt><dd style="font-family:'IBM Plex Mono',monospace">${mo.ext}</dd>
+      <dt>${t['d-dbd']}</dt><dd>${mo.dbd || '—'}</dd>
+      <dt>${t['d-p']}</dt><dd>${isNaN(mo.p) ? '—' : mo.p.toFixed(3)}</dd>${pkLine}
+    </dl>${tbl}
+    <p class="hint">${t['d-hint']}</p>`;
+}
+
+function renderCrossTable(){
+  const tb = clear('cr-table'); if (!tb || !M.overlap) return;
+  const t = I18N[LANG];
+  const byTf = {};
+  for (let k = 0; k < M.motifs.length; k++) byTf[M.motifs[k].tf] = k;
+  const head = ['th-tf', 'th-cls', 'th-cats', 'th-peaks', 'th-near', 'th-pred'];
+  let html = '<thead><tr>' + head.map(h => `<th>${t[h]}</th>`).join('') + '</tr></thead><tbody>';
+  for (const v of M.overlap.panel_factors_with_peaks){
+    const k = byTf[v.tf];
+    const d = (k === undefined) ? null : (lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+    const peaks = Object.values(v.detail).reduce((s, x) => s + (x.peaks || 0), 0);
+    const near = Math.min.apply(null, Object.values(v.detail)
+      .filter(x => x.nearest_tss_bp !== undefined).map(x => x.nearest_tss_bp));
+    html += `<tr><td>${v.tf}</td>
+      <td style="color:${isPlus(v.cls) ? css('--orange') : (isMinus(v.cls) ? css('--blue') : css('--ink-faint'))}">${classLabel(v.cls)}</td>
+      <td>${v.catalogues.join(', ')}</td><td>${peaks}</td>
+      <td>${isFinite(near) ? near.toLocaleString('ru-RU') + ' ' + t['bp'] : '—'}</td>
+      <td style="color:${d === null ? '' : (d < 0 ? css('--blue') : css('--orange'))}">${d === null ? '—' : fmt(d, 3)}</td></tr>`;
+  }
   tb.innerHTML = html + '</tbody>';
 }
 
-/* ------------------------------------------------------------ crossref ---- */
-function renderCrossref(t){
-  const host = clear('cr-chart'); if(!host) return;
-  const left = DATA.encode.confirmed;
-  const right = DATA.candidates.slice()
-    .sort((a, b) => Math.abs(b.log2fc_hl) - Math.abs(a.log2fc_hl))
-    .slice(0, 12).map(v => v.tf);
-  const W = 860, colW = 300, padT = 34;
-  const rowsN = Math.max(left.length, right.length);
-  const H = padT + rowsN * 23 + 44;
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-  const cx = [40, W - colW - 40];
-  [[t['cr-left'], C_BLUE], [t['cr-right'], C_ORANGE]].forEach((h, i) => {
-    const tx = svgEl('text', {x: cx[i], y: 16, fill: h[1], 'font-size': 12.5,
-      'font-weight': 700});
-    tx.textContent = h[0]; svg.appendChild(tx);
-    svg.appendChild(svgEl('line', {x1: cx[i], x2: cx[i] + colW, y1: 23, y2: 23,
-      stroke: h[1], 'stroke-width': 1.4, opacity: 0.5}));
-  });
-  [left, right].forEach((list, i) => {
-    list.forEach((nm, j) => {
-      const tx = svgEl('text', {x: cx[i] + 2, y: padT + j * 23 + 12, fill: C_DIM,
-        'font-size': 12.2, 'font-family': "'IBM Plex Mono',monospace"});
-      tx.textContent = nm; svg.appendChild(tx);
-    });
-  });
-  const mx = W / 2;
-  svg.appendChild(svgEl('line', {x1: mx, x2: mx, y1: 8, y2: H - 34, stroke: C_LINE,
-    'stroke-width': 1, 'stroke-dasharray': '4 5'}));
-  const z = svgEl('text', {x: mx, y: H - 14, 'text-anchor': 'middle', fill: C_FAINT,
-    'font-size': 12, 'font-weight': 600});
-  z.textContent = t['cr-zero']; svg.appendChild(z);
-  host.appendChild(svg);
-}
-
-/* ------------------------------------------------------------- refs ------- */
 const REFS = [
   ['Gralak A. J. et al. Identification of methylation-sensitive human transcription factors using meSMiLE-seq. <em>Nature Communications</em> 17, 7771 (2026)',
    'https://www.nature.com/articles/s41467-026-71387-y'],
-  ['PMC13444138 — тот же текст в открытом доступе (CC BY)',
-   'https://pmc.ncbi.nlm.nih.gov/articles/PMC13444138/'],
-  ['DeplanckeLab/meSMiLEseq — опубликованные PSAM-матрицы',
-   'https://github.com/DeplanckeLab/meSMiLEseq'],
-  ['Zenodo 10.5281/zenodo.19097460 — архив кода к статье',
-   'https://zenodo.org/records/19097460'],
+  ['PMC13444138 — тот же текст в открытом доступе (CC BY)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13444138/'],
+  ['DeplanckeLab/meSMiLEseq — опубликованные PSAM-матрицы', 'https://github.com/DeplanckeLab/meSMiLEseq'],
+  ['Zenodo 10.5281/zenodo.19097460 — архив кода к статье', 'https://zenodo.org/records/19097460'],
   ['Rube H. T. et al. Prediction of protein–ligand binding affinity from sequencing data with interpretable machine learning (ProBound). <em>Nature Biotechnology</em> 40, 1520–1527 (2022)',
    'https://www.nature.com/articles/s41587-022-01307-0'],
   ['Yin Y. et al. Impact of cytosine methylation on DNA binding specificities of human transcription factors. <em>Science</em> 356, eaaj2239 (2017)',
@@ -589,45 +799,117 @@ const REFS = [
   ['Altschul S. F., Erikson B. W. Significance of nucleotide sequence alignments: a method for random sequence permutation that preserves dinucleotide and codon usage. <em>Molecular Biology and Evolution</em> 2, 526–538 (1985)',
    'https://doi.org/10.1093/oxfordjournals.molbev.a040370'],
   ['ArrayExpress E-MTAB-14597 / E-MTAB-14598 — сырые данные meSMiLE-seq и SMiLE-seq',
-   'https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-14597']
+   'https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-14597'],
+  ['ENCODE, ChIP-Atlas и ReMap 2022 — каталоги связывания в K562, сведённые в проекте cd55-multiomics',
+   'https://www.encodeproject.org/']
 ];
 function renderRefs(){
-  const el = clear('ref-list'); if(!el) return;
+  const e = clear('ref-list'); if (!e) return;
   REFS.forEach((r, i) => {
     const li = document.createElement('li');
-    li.innerHTML = `<span class="n">${i + 1}</span><span>${r[0]}<br><a href="${r[1]}" target="_blank" rel="noopener">${r[1]}</a></span>`;
-    el.appendChild(li);
+    li.innerHTML = `<span class="n">${i+1}</span><span>${r[0]}<br><a href="${r[1]}" target="_blank" rel="noopener">${r[1]}</a></span>`;
+    e.appendChild(li);
   });
 }
 
-/* --------------------------------------------------------------- i18n ----- */
+/* ================================================================= i18n === */
 const I18N = /*__I18N__*/;
+let LANG = 'ru';
 
 function applyLang(lang){
+  LANG = lang;
   document.documentElement.setAttribute('lang', lang);
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    const dict = I18N[lang];
-    if(!dict || !(key in dict)) return;
-    if(el.tagName === 'TITLE'){ document.title = dict[key]; }
-    else { el.innerHTML = dict[key]; }
+  document.querySelectorAll('[data-i18n]').forEach(e => {
+    const key = e.getAttribute('data-i18n'), dict = I18N[lang];
+    if (!dict || !(key in dict)) return;
+    if (e.tagName === 'TITLE') document.title = dict[key]; else e.innerHTML = dict[key];
   });
-  document.querySelectorAll('#lang-switch button').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.lang === lang);
-  });
-  try{ localStorage.setItem('epicme_lang', lang); }catch(e){}
-  renderDynamic(lang);
+  document.querySelectorAll('#lang-switch button').forEach(b =>
+    b.classList.toggle('active', b.dataset.lang === lang));
+  try { localStorage.setItem('epicme_lang', lang); } catch(e){}
+  renderStats(I18N[lang]); renderValidation(I18N[lang]); renderChips(); updateAlphaLabel(); renderRefs();
+  if (lastEval) recompute();
 }
-document.querySelectorAll('#lang-switch button').forEach(btn => {
-  btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+document.querySelectorAll('#lang-switch button').forEach(b =>
+  b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+/* =============================================================== controls = */
+const CLASS_ORDER = ['methyl plus', 'weak methyl plus', 'putative Z-DNA binder (ZHX2)',
+                     'little effect', 'no CG', 'weak methyl minus', 'methyl minus'];
+function renderChips(){
+  const host = document.getElementById('class-chips'); if (!host) return;
+  const present = CLASS_ORDER.filter(c => M.motifs.some(m => m.cls === c));
+  host.innerHTML = present.map(c => {
+    const on = !activeClasses || activeClasses.has(c);
+    const side = isPlus(c) ? 1 : (isMinus(c) ? -1 : 0);
+    return `<span class="chip${on ? ' on' : ''}${side > 0 ? ' plus' : (side < 0 ? ' minus' : '')}" data-c="${c}">${classLabel(c)}</span>`;
+  }).join('');
+  host.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+    const c = ch.dataset.c;
+    if (!activeClasses) activeClasses = new Set(present);
+    if (activeClasses.has(c)) activeClasses.delete(c); else activeClasses.add(c);
+    if (activeClasses.size === present.length || activeClasses.size === 0) activeClasses = null;
+    renderChips(); renderList();
+  }));
+}
+function updateAlphaLabel(){
+  const t = I18N[LANG], e = document.getElementById('alpha-val'); if (!e) return;
+  if (alpha < 0) e.textContent = t['preset-none-long'];
+  else if (alpha > 1) e.textContent = t['preset-full-long'];
+  else if (alpha === 0) e.textContent = 'CD55-LOW';
+  else if (alpha === 1) e.textContent = 'CD55-HIGH';
+  else e.textContent = `LOW → HIGH, ${Math.round(alpha*100)} %`;
+}
+function setPreset(p){
+  document.querySelectorAll('#preset-seg button').forEach(b => b.classList.toggle('on', b.dataset.preset === p));
+  if (p === 'none') alpha = -1;
+  else if (p === 'full') alpha = 2;
+  else { alpha = (p === 'low') ? 0 : 1; document.getElementById('alpha').value = alpha * 100; }
+  updateAlphaLabel(); recompute();
+}
+document.querySelectorAll('#preset-seg button').forEach(b =>
+  b.addEventListener('click', () => setPreset(b.dataset.preset)));
+document.getElementById('alpha').addEventListener('input', e => {
+  alpha = (+e.target.value) / 100;
+  document.querySelectorAll('#preset-seg button').forEach(b =>
+    b.classList.toggle('on', (alpha === 0 && b.dataset.preset === 'low') ||
+                            (alpha === 1 && b.dataset.preset === 'high')));
+  updateAlphaLabel(); recompute();
 });
-function renderDynamic(lang){
-  const t = I18N[lang];
-  renderStats(t); renderValidation(t); renderCd55(t); renderCd55Table(t);
-  renderPerCpg(t); renderPerCpgTable(t); renderCrossref(t); renderRefs();
+document.querySelectorAll('#mode-seg button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('#mode-seg button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('measured-ctl').style.display = mode === 'measured' ? '' : 'none';
+  document.getElementById('manual-ctl').style.display = mode === 'manual' ? '' : 'none';
+  recompute();
+}));
+document.getElementById('man-none').addEventListener('click', () => { manual = new Float64Array(N); recompute(); });
+document.getElementById('man-all').addEventListener('click', () => {
+  manual = new Float64Array(N); for (const o of CPG_FWD) manual[o] = 1; recompute(); });
+document.getElementById('man-cluster').addEventListener('click', () => {
+  manual = new Float64Array(N);
+  for (const c of CPGS) if (c.i >= 78 && c.i <= 83) manual[c.off] = 1;
+  recompute(); });
+document.getElementById('sort-sel').addEventListener('change', e => { sortBy = e.target.value; renderList(); });
+
+/* ================================================================= boot === */
+const savedLang = (function(){ try { return localStorage.getItem('epicme_lang'); } catch(e){ return null; } })();
+if (!M){
+  document.getElementById('selfcheck').innerHTML =
+    '<div class="warn">data/mesmile_model.js не загрузился — откройте страницу с сайта, а не из файла. / ' +
+    'data/mesmile_model.js did not load — open this page from the site, not from a file.</div>';
+} else {
+  precompute();
+  baseUnmeth = evaluate(new Float64Array(N));
+  const chk = selfCheck();
+  LANG = (savedLang === 'en') ? 'en' : 'ru';
+  applyLang(LANG);
+  recompute();
+  const t = I18N[LANG];
+  document.getElementById('selfcheck').innerHTML = chk.ok
+    ? `<p class="ok-note">${t['check-ok'].replace('{d}', chk.worst.toExponential(1))}</p>`
+    : `<div class="warn">${t['check-bad'].replace('{d}', chk.worst.toFixed(3)).replace('{m}', chk.worstName)}</div>`;
 }
-const savedLang = (function(){ try{ return localStorage.getItem('epicme_lang'); }catch(e){ return null; } })();
-applyLang(savedLang === 'en' ? 'en' : 'ru');
 </script>
 </body>
 </html>

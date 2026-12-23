@@ -88,7 +88,8 @@ def main():
     ap.add_argument("--out-dir", required=True, help="directory holding the 0x outputs")
     ap.add_argument("--per-cpg", required=True)
     ap.add_argument("--encode-json", required=True)
-    ap.add_argument("--site-json", required=True)
+    ap.add_argument("--site-json", help="optional dump of the result tables as one JSON; "
+                                       "the page itself is driven by the model export in 10")
     ap.add_argument("--bench-dir", required=True)
     a = ap.parse_args()
 
@@ -137,9 +138,10 @@ def main():
                     absent=[t if isinstance(t, str) else t["factor"]
                             for t in enc["absent_tfs"]]),
     )
-    with open(a.site_json, "w") as fh:
-        json.dump(site, fh, separators=(",", ":"))
-    print(f"wrote {a.site_json} ({os.path.getsize(a.site_json)} bytes)", file=sys.stderr)
+    if a.site_json:
+        with open(a.site_json, "w") as fh:
+            json.dump(site, fh, separators=(",", ":"))
+        print(f"wrote {a.site_json} ({os.path.getsize(a.site_json)} bytes)", file=sys.stderr)
 
     psams = load_psams(a.psam_dir)
     bench = build_benchmark(psams, a.bench_dir)

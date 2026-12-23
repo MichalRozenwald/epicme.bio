@@ -66,7 +66,7 @@ const rows = () => doc.querySelectorAll('#tf-list .tf-row');
 want('every motif gets a row', rows().length === 43, `${rows().length} rows`);
 want('the CpG track is drawn', doc.querySelectorAll('#cpg-track svg rect').length >= 136,
      `${doc.querySelectorAll('#cpg-track svg rect').length} marks`);
-want('the readout is filled', doc.querySelectorAll('#readout .rbox').length === 4);
+want('the readout is filled', doc.querySelectorAll('#readout .stat-box').length === 4);
 want('a factor detail is shown', doc.getElementById('detail').textContent.length > 80);
 const raw = [...doc.querySelectorAll('[data-i18n]')].filter(e => e.innerHTML.trim() === e.getAttribute('data-i18n'));
 want('no element shows its translation key', raw.length === 0,

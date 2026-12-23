@@ -149,14 +149,32 @@ def main():
     check("replicates of one matrix share one expected value",
           bench.groupby("motif").expected_ddg_meth_minus_unmeth.nunique().max() == 1)
 
-    # ---- the page's own data bundle ----
-    site = json.load(open(f"{D}/mesmile_cd55_site.json"))
-    check("the page bundle carries every motif, CpG and contribution",
-          len(site["candidates"]) == len(cand) and len(site["per_cpg"]) == len(cpg) and
-          len(site["per_cpg_tf"]) == len(pc))
-    check("the page bundle uses the same window as the rest of the site",
-          site["region"]["start"] == 207318092 and site["region"]["end"] == 207324450 and
-          site["region"]["tss"] == 207321678)
+    # ---- the model the page recomputes from ----
+    js = open(f"{HERE}/../site/data/mesmile_model.js", encoding="utf-8").read()
+    model = json.loads(js[js.index("{"):js.rstrip().rstrip(";").rindex("}") + 1])
+    check("the model export carries every motif and measured CpG",
+          len(model["motifs"]) == len(cand) and len(model["cpgs"]) == 136,
+          f'{len(model["motifs"])} motifs, {len(model["cpgs"])} CpGs')
+    check("it uses the same window as the rest of the site",
+          model["window"]["start"] == 207318092 and model["window"]["end"] == 207324450 and
+          model["window"]["tss"] == 207321678)
+    check("it carries the reference occupancies the page checks itself against",
+          all(set(m["expect"]) == {"unmeth", "low", "high", "full"} for m in model["motifs"]))
+    check("it carries the validation row for every motif",
+          len(model["validation"]) == len(cand))
+
+    # ---- the corrected ENCODE overlap ----
+    ov = json.load(open(f"{D}/encode_panel_overlap.json"))
+    names = [v["tf"] for v in ov["panel_factors_with_peaks"]]
+    check("seven panel factors have a real peak in the window",
+          len(names) == 7, ", ".join(names))
+    check("ZNF395 is among them, in more than one catalogue",
+          "ZNF395" in names and
+          len(next(v for v in ov["panel_factors_with_peaks"] if v["tf"] == "ZNF395")["catalogues"]) >= 2)
+    check("every factor with a peak is in the panel", set(names) <= set(cls.tf))
+    check("the overlap is reported against the full catalogue, not the narrow list",
+          ov["counts"]["factors_with_peak_in_window"] > 300,
+          f'{ov["counts"]["factors_with_peak_in_window"]} factors bind the window')
 
     print()
     if failures:

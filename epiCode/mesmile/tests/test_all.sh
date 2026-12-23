@@ -14,12 +14,13 @@ echo "== published outputs"
 
 echo
 if command -v node >/dev/null 2>&1 && [ -d "$HERE/node_modules/jsdom" ]; then
-  echo "== built page (jsdom)"
-  node "$HERE/check_page.mjs" "$HERE/../../../docs/mesmile-cd55.html" || fail=1
+  PAGE="$HERE/../../../docs/mesmile-cd55.html"
+  MODEL="$HERE/../site/data/mesmile_model.js"
+  echo "== the written page (jsdom)"
+  node "$HERE/check_page.mjs" "$PAGE" "$MODEL" || fail=1
   echo
-  echo "== interactive explorer (jsdom)"
-  node "$HERE/check_explorer.mjs" "$HERE/../../../docs/mesmile-explorer.html" \
-       "$HERE/../site/data/mesmile_model.js" || fail=1
+  echo "== the live model on the same page (jsdom)"
+  node "$HERE/check_explorer.mjs" "$PAGE" "$MODEL" || fail=1
 else
   echo "== built page: skipped (run 'npm install jsdom' in tests/ to enable)"
 fi

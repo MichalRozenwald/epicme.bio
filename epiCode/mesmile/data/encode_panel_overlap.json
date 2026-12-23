@@ -1,0 +1,152 @@
+{
+ "window": {
+  "chrom": "chr1",
+  "start": 207318092,
+  "end": 207324450,
+  "tss": 207321678
+ },
+ "source": "cd55-multiomics/data/tfk562: 770 ENCODE K562 TF ChIP-seq experiments, ChIP-Atlas K-562 and ReMap 2022 K-562, peaks intersected with the CD55 window; factor names harmonised to HGNC symbols",
+ "counts": {
+  "factors_with_peak_in_window": 388,
+  "mesmile_panel": 48,
+  "panel_factors_with_peak": 7
+ },
+ "panel_factors_with_peaks": [
+  {
+   "tf": "POU5F1",
+   "catalogues": [
+    "ENCODE",
+    "ReMap"
+   ],
+   "detail": {
+    "ENCODE": {
+     "peaks": 1,
+     "nearest_tss_bp": 301,
+     "experiments": [
+      "ENCSR364SNE"
+     ]
+    },
+    "ReMap": {
+     "peaks": 1,
+     "nearest_tss_bp": 304
+    }
+   },
+   "cls": "methyl plus"
+  },
+  {
+   "tf": "PRDM10",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "detail": {
+    "ENCODE": {
+     "peaks": 5,
+     "nearest_tss_bp": 18,
+     "experiments": [
+      "ENCSR120MPG"
+     ]
+    },
+    "ReMap": {
+     "peaks": 1,
+     "nearest_tss_bp": 123
+    },
+    "ChIP-Atlas": {
+     "peaks": 1,
+     "nearest_tss_bp": 9
+    }
+   },
+   "cls": "little effect"
+  },
+  {
+   "tf": "RFX5",
+   "catalogues": [
+    "ENCODE",
+    "ReMap"
+   ],
+   "detail": {
+    "ENCODE": {
+     "peaks": 2,
+     "nearest_tss_bp": 169,
+     "experiments": [
+      "ENCSR000EGO"
+     ]
+    },
+    "ReMap": {
+     "peaks": 1,
+     "nearest_tss_bp": 8
+    }
+   },
+   "cls": "methyl plus"
+  },
+  {
+   "tf": "ZNF133",
+   "catalogues": [
+    "ENCODE"
+   ],
+   "detail": {
+    "ENCODE": {
+     "peaks": 1,
+     "nearest_tss_bp": 396,
+     "experiments": [
+      "ENCSR619UPN"
+     ]
+    }
+   },
+   "cls": "weak methyl plus"
+  },
+  {
+   "tf": "ZNF18",
+   "catalogues": [
+    "ReMap"
+   ],
+   "detail": {
+    "ReMap": {
+     "peaks": 2,
+     "nearest_tss_bp": 128
+    }
+   },
+   "cls": "weak methyl plus"
+  },
+  {
+   "tf": "ZNF263",
+   "catalogues": [
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "detail": {
+    "ReMap": {
+     "peaks": 1,
+     "nearest_tss_bp": 229
+    },
+    "ChIP-Atlas": {
+     "peaks": 1,
+     "nearest_tss_bp": 97
+    }
+   },
+   "cls": "little effect"
+  },
+  {
+   "tf": "ZNF395",
+   "catalogues": [
+    "ENCODE",
+    "ChIP-Atlas"
+   ],
+   "detail": {
+    "ENCODE": {
+     "peaks": 3,
+     "nearest_tss_bp": 79,
+     "experiments": [
+      "ENCSR462QZZ"
+     ]
+    },
+    "ChIP-Atlas": {
+     "peaks": 2,
+     "nearest_tss_bp": 18
+    }
+   },
+   "cls": "methyl minus"
+  }
+ ]
+}

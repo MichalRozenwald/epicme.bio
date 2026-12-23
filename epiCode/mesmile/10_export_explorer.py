@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--per-cpg", required=True)
     ap.add_argument("--results", required=True)
     ap.add_argument("--classification", required=True)
+    ap.add_argument("--overlap", help="encode_panel_overlap.json")
     ap.add_argument("--out", required=True)
     ap.add_argument("--digits", type=int, default=6)
     a = ap.parse_args()
@@ -80,8 +81,20 @@ def main():
                         high=r(row.log_occ_HIGH), full=r(row.log_occ_full)),
         ))
 
+    # the control: our recomputed mLib/uLib preference next to the paper's class
+    val = pd.read_csv(f"{a.results}/library_validation.tsv", sep="\t").dropna(
+        subset=["classification"])
+    val["classification"] = val["classification"].replace({"*": ZDNA})
+    validation = [dict(tf=x.tf, cls=x.classification,
+                       log2fc=r(x.log2fc_mLib_vs_uLib)) for x in val.itertuples()]
+
+    # which panel factors are actually ChIP-ed here, from the K562 binding catalogues
+    overlap = json.load(open(a.overlap, encoding="utf-8")) if a.overlap else None
+
     data = dict(
         alphabet=ALPHA,
+        validation=validation,
+        overlap=overlap,
         window=dict(chrom="chr1", start=a.win_start, end=win_end, tss=207321678,
                     assembly="GRCh38/hg38", seq=seq),
         cpgs=[dict(i=int(x.cpg_index), off=int(x.off), pos=int(x.pos_hg38),
@@ -105,7 +118,9 @@ def main():
     with open(a.out, "w", encoding="utf-8") as fh:
         fh.write(js)
     print(f"wrote {a.out}: {len(motifs)} motifs, {len(data['cpgs'])} CpGs, "
-          f"{len(seq)} bp, {os.path.getsize(a.out):,} bytes", file=sys.stderr)
+          f"{len(seq)} bp, {len(validation)} validation rows, "
+          f"{len(overlap['panel_factors_with_peaks']) if overlap else 0} factors with a peak, "
+          f"{os.path.getsize(a.out):,} bytes", file=sys.stderr)
 
 
 if __name__ == "__main__":

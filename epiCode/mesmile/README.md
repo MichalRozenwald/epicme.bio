@@ -6,21 +6,24 @@ against methylated and unmethylated DNA competing in the same tube
 open access as [PMC13444138](https://pmc.ncbi.nlm.nih.gov/articles/PMC13444138/),
 matrices in [DeplanckeLab/meSMiLEseq](https://github.com/DeplanckeLab/meSMiLEseq)).
 
-This directory re-uses those matrices on our own locus. It builds two pages, and
-publishes both to `tellmemore/docs` (the live site, tellmemore.bio) and to this
-repository's `docs/` (its backup), so neither copy is ever the stale one:
+This directory re-uses those matrices on our own locus and builds
+[`mesmile-cd55.html`](../../docs/mesmile-cd55.html), published to `tellmemore/docs`
+(the live site, tellmemore.bio) and to this repository's `docs/` (its backup), so
+neither copy is ever the stale one.
 
-- [`mesmile-cd55.html`](../../docs/mesmile-cd55.html) — the finished result, with
-  the four figures and the caveats.
-- [`mesmile-explorer.html`](../../docs/mesmile-explorer.html) — the model itself,
-  recomputed in the browser. The matrices and the window sequence are loaded from
-  `data/mesmile_model.js`; the page scans both strands in JavaScript, so the
-  methylation state can be moved from CD55-LOW to CD55-HIGH, or set CpG by CpG,
-  and every factor's predicted occupancy updates live. Because a second
-  implementation is how two implementations drift, the exported model carries the
-  occupancy the Python scan gets in four states, and the page recomputes those at
-  load and shows a warning if it cannot reproduce them (it currently agrees to
-  2 × 10⁻⁶ in log occupancy).
+The page carries both the write-up and the model. The matrices and the window
+sequence load from `data/mesmile_model.js` and the page scans both strands in
+JavaScript, so its `#model` section is live: the methylation state can be slid
+from CD55-LOW to CD55-HIGH or set CpG by CpG, and every factor's predicted
+occupancy, best site and per-CpG ddG update as you go. Because a second
+implementation is how two implementations drift, the exported model also carries
+the occupancy the Python scan gets in four states; the page recomputes those at
+load and warns if it cannot reproduce them (it currently agrees to 2 × 10⁻⁶ in log
+occupancy).
+
+These were two pages until the write-up and the explorer were merged — they are
+one analysis of one dataset, and splitting them duplicated the caveats. The old
+`mesmile-explorer.html` URL stays as a redirect into `mesmile-cd55.html#model`.
 
 The question it answers: our [K562 page](../../docs/k562.html) found that CD55-HIGH
 cells are hypermethylated relative to CD55-LOW at this promoter, and the
@@ -62,10 +65,21 @@ peak. The two maxima coincide although they were computed independently: the
 positions and fractions come from our nanopore data, the ddG from the published
 matrix.
 
-**Zero overlap with ENCODE at this locus.** None of the 48 TFs with a meSMiLE-seq
-model has a curated ENCODE peak over this window, so the assay says nothing directly
-about CTCF or NRF1. What it adds is a disjoint candidate list whose methylation
-sensitivity is measured rather than assumed, and which nobody has ChIP-ed here.
+**Seven of the 48 panel factors really do bind here, and one lines up on every
+count.** Against the full K562 binding catalogue assembled in `cd55-multiomics`
+(770 ENCODE ChIP-seq experiments, ChIP-Atlas K-562, ReMap 2022; 388 factors with a
+peak in the window), the panel overlaps on POU5F1, PRDM10, RFX5, ZNF133, ZNF18,
+ZNF263 and ZNF395. **ZNF395** is the one to test: measured *methyl minus*, second
+of 43 by predicted loss, best site at +167 bp inside the significant cluster, and
+three ENCODE peaks here plus ChIP-Atlas confirmation. RFX5 is the mirror case —
+*methyl plus*, predicted gain, site at −76 bp, peaks in ENCODE and ReMap. CTCF and
+NRF1 are still absent from the panel, so the assay says nothing about them.
+
+An earlier version of this README and of the page claimed the overlap was zero.
+That came from the 19-factor list curated on the site's ChIP-seq page through the
+summarising UCSC API — a list that page itself flags as needing to be rechecked
+against raw bigBed. `data/encode_panel_overlap.json` now holds the real
+intersection, and a test asserts it is computed against the full catalogue.
 
 **What is not shown.** No motif in the panel has a convincingly strong site in this
 window: 1 of 43 beat a dinucleotide-preserving shuffle at p < 0.05 (ZBTB5,
@@ -108,9 +122,9 @@ Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
 | `07_report_figures.py` | the four report figures, plus `facts_report.json` so no number is typed twice |
 | `08_check_figures_cvd.py` | simulates deuteranopia, protanopia, tritanopia and greyscale on the figures |
 | `09_build_report.py` | the report as PDF, DOCX and PPTX, Red Hat Text, from one content tree |
-| `10_export_explorer.py` | the model itself — sequence, 43 PSAMs, measured methylation — for the explorer to recompute from |
+| `10_export_explorer.py` | the model itself — sequence, 43 PSAMs, measured methylation, the validation rows and the binding overlap — for the page to recompute from |
 | `report/` | the built report and its figures |
-| `site/` | page template and the RU/EN translation files |
+| `site/` | page template, the RU/EN translation files, `data/mesmile_model.js` and the redirect stub for the old explorer URL |
 | `psam/` | the 101 released matrices, vendored (MIT) so the analysis runs offline |
 | `results/` | the output tables (see below) |
 | `data/benchmark/` | probe set for a methylation-conditioned sequence model |
@@ -163,6 +177,8 @@ appears to be the subset validated in cells. This code uses the table throughout
 - ENCODE factor lists: the curated `DATA` block of `docs/k562-chipseq.html`.
 - Raw assay data, if ever needed: ArrayExpress `E-MTAB-14597` (meSMiLE-seq) and
   `E-MTAB-14598` (SMiLE-seq).
+- Binding catalogue: `cd55-multiomics/data/tfk562` (ENCODE K562, ChIP-Atlas K-562,
+  ReMap 2022), summarised for this directory into `data/encode_panel_overlap.json`.
 
 ### The methylation-call threshold
 

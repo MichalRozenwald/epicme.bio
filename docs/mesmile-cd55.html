@@ -6,28 +6,36 @@
 <title data-i18n="title">epicme.bio — meSMiLE-seq: метил-чувствительные факторы на промоторе CD55</title>
 <link rel="stylesheet" href="assets/theme.css">
 <style>
+  /* Page-specific styles only — palette, type, nav and footer come from theme.css */
   .page-hero{ padding:44px 0 8px; }
   .page-hero h1{ font-size:clamp(26px,4.2vw,38px); font-weight:600; line-height:1.14; letter-spacing:-0.01em; margin:0 0 16px; }
-  .page-hero .lede{ max-width:720px; }
+  .page-hero .lede{ max-width:740px; }
+  .nav-inner{ flex-wrap:wrap; row-gap:10px; }
+  .nav-links{ display:flex; flex-wrap:wrap; gap:8px; }
+
   .chart-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px 22px 18px; margin:18px 0; }
   .chart-card h3{ margin:0 0 4px; font-size:15.5px; color:var(--ink); }
-  .chart-card .how{ font-size:12.8px; color:var(--ink-faint); margin:0 0 14px; max-width:760px; }
+  .chart-card .how{ font-size:12.8px; color:var(--ink-faint); margin:0 0 14px; max-width:780px; }
   .chart-card svg{ width:100%; height:auto; display:block; overflow:visible; }
+
   table.data-table{ width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px; }
   table.data-table th, table.data-table td{ text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); }
   table.data-table th{ color:var(--ink-faint); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.03em; }
   table.data-table td{ color:var(--ink-dim); font-variant-numeric:tabular-nums; }
   table.data-table td:first-child{ color:var(--ink); font-weight:600; }
-  table.data-table td.mono, table.data-table th.mono{ font-family:'IBM Plex Mono',monospace; font-size:11.6px; }
+  table.data-table td.mono{ font-family:'IBM Plex Mono',monospace; font-size:11.6px; }
+
   .legend-row{ display:flex; gap:18px; flex-wrap:wrap; margin:12px 0 4px; font-size:12px; color:var(--ink-dim); align-items:center; }
   .legend-row .sw{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .legend-row .sw.sq{ border-radius:2px; }
   .legend-row .sw.tri{ border-radius:0; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-bottom:10px solid currentColor; background:transparent !important; }
+
   .stat-strip{ display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 6px; }
-  .stat-box{ background:var(--surface-2); border:1px solid var(--line); border-radius:11px; padding:12px 16px; min-width:140px; }
+  .stat-box{ background:var(--surface-2); border:1px solid var(--line); border-radius:11px; padding:12px 16px; min-width:132px; }
   .stat-box .v{ font-size:21px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.2; }
-  .stat-box .k{ font-size:11.4px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.04em; margin-top:3px; }
+  .stat-box .k{ font-size:11.2px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.04em; margin-top:3px; }
+
   .callout{ background:var(--blue-dim); border:1.5px solid var(--blue-deep); border-radius:var(--radius); padding:18px 22px; margin:18px 0; }
-  .callout.warn{ background:var(--orange-dim); border-color:var(--orange); }
   .callout h3{ margin:0 0 8px; font-size:16px; color:var(--ink); }
   .callout p{ margin:0 0 8px; font-size:14.2px; color:var(--ink-dim); }
   .callout p:last-child{ margin-bottom:0; }
@@ -39,16 +47,67 @@
   .ref-list a{ color:var(--blue); word-break:break-all; }
   code.inline{ background:var(--surface-2); border:1px solid var(--line); padding:1px 6px; border-radius:5px;
                font-family:'IBM Plex Mono',monospace; color:var(--blue); font-size:12.4px; }
-  .nav-inner{ flex-wrap:wrap; row-gap:10px; }
-  .nav-links{ display:flex; flex-wrap:wrap; gap:8px; }
   .toc{ display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 6px; }
   .toc a{ font-size:13.3px; font-weight:600; color:var(--ink-dim); border:1px solid var(--line);
           background:var(--surface-2); border-radius:999px; padding:7px 14px; text-decoration:none; }
   .toc a:hover{ color:var(--ink); border-color:var(--blue); }
-  .seq{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.02em; }
-  .seq .me{ color:var(--orange); font-weight:700; }
+  .toc a.hot{ border-color:var(--orange); color:var(--orange); }
   .defs dt{ font-weight:600; color:var(--ink); font-size:13.8px; margin-top:14px; }
   .defs dd{ margin:3px 0 0; font-size:13.4px; color:var(--ink-dim); }
+
+  /* ---- the live model ---- */
+  .ctl-label{ font-family:'Space Grotesk',sans-serif; font-size:11.4px; font-weight:700;
+              letter-spacing:0.05em; text-transform:uppercase; color:var(--orange); margin:0 0 8px; }
+  .ctl-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(248px,1fr)); gap:18px; align-items:start; }
+  .seg{ display:inline-flex; background:var(--surface-2); border:1px solid var(--line); border-radius:999px; padding:3px; gap:3px; flex-wrap:wrap; }
+  .seg button{ border:none; background:transparent; color:var(--ink-dim); font-size:13px; font-weight:600;
+               padding:7px 14px; border-radius:999px; cursor:pointer; font-family:'Space Grotesk',sans-serif; }
+  .seg button.on{ background:var(--blue); color:#06182A; }
+  .seg button:hover:not(.on){ color:var(--ink); }
+  .slider-row{ display:flex; align-items:center; gap:12px; margin-top:10px; }
+  .slider-row input[type=range]{ flex:1; accent-color:var(--orange); cursor:pointer; }
+  .slider-val{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--orange); font-weight:600; min-width:118px; text-align:right; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{ border:1px solid var(--line); background:var(--surface-2); color:var(--ink-faint);
+         border-radius:999px; padding:5px 11px; font-size:12.2px; cursor:pointer; user-select:none; }
+  .chip.on{ color:var(--ink); border-color:var(--blue); background:var(--surface); }
+  .chip.on.plus{ border-color:var(--orange); color:var(--orange); }
+  .chip.on.minus{ border-color:var(--blue); color:var(--blue); }
+  select.sel{ background:var(--surface-2); color:var(--ink); border:1px solid var(--line);
+              border-radius:8px; padding:7px 10px; font-size:13px; font-family:inherit; }
+  .readout{ display:flex; flex-wrap:wrap; gap:9px; margin-top:4px; }
+  .split{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:16px; margin-top:16px; }
+  @media (max-width:900px){ .split{ grid-template-columns:1fr; } }
+  .tf-list{ max-height:540px; overflow-y:auto; border:1px solid var(--line); border-radius:11px; background:var(--surface-2); }
+  .tf-row{ display:grid; grid-template-columns:96px 1fr 68px; gap:9px; align-items:center;
+           padding:7px 11px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .tf-row:last-child{ border-bottom:none; }
+  .tf-row:hover{ background:var(--surface); }
+  .tf-row.sel{ background:var(--blue-dim); }
+  .tf-row .nm{ font-weight:600; font-size:12.9px; color:var(--ink); }
+  .tf-row .cl{ font-size:10.3px; color:var(--ink-faint); display:block; font-weight:400; }
+  .tf-row .num{ font-family:'IBM Plex Mono',monospace; font-size:12px; text-align:right; font-variant-numeric:tabular-nums; }
+  .tf-row .chip-peak{ font-size:9.4px; color:var(--orange); border:1px solid var(--orange);
+                      border-radius:4px; padding:0 3px; margin-left:5px; vertical-align:1px; }
+  .barwrap{ position:relative; height:14px; }
+  .barwrap .zero{ position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--line); }
+  .barwrap .b{ position:absolute; top:2px; height:10px; border-radius:2px; }
+  .seqbox{ font-family:'IBM Plex Mono',monospace; font-size:13.6px; letter-spacing:0.08em;
+           background:var(--surface-2); border:1px solid var(--line); border-radius:9px;
+           padding:10px 12px; overflow-x:auto; white-space:nowrap; }
+  .seqbox .me{ color:var(--orange); font-weight:700; }
+  .seqbox .cg{ color:var(--blue); }
+  .kv{ display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:12.8px; margin:12px 0 0; }
+  .kv dt{ color:var(--ink-faint); }
+  .kv dd{ margin:0; color:var(--ink); font-variant-numeric:tabular-nums; }
+  table.mini{ width:100%; border-collapse:collapse; font-size:12.1px; margin-top:10px; }
+  table.mini th, table.mini td{ text-align:left; padding:5px 7px; border-bottom:1px solid var(--line); }
+  table.mini th{ color:var(--ink-faint); font-size:10.4px; text-transform:uppercase; letter-spacing:0.03em; font-weight:600; }
+  table.mini td{ color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+  .warn{ background:var(--orange-dim); border:1.5px solid var(--orange); border-radius:11px;
+         padding:12px 16px; margin:14px 0; font-size:13px; color:var(--ink); }
+  .ok-note{ font-size:11.8px; color:var(--ink-faint); margin-top:10px; }
+  .hint{ font-size:12.4px; color:var(--ink-faint); margin:8px 0 0; }
 </style>
 </head>
 <body>
@@ -66,12 +125,9 @@
     <nav class="nav-links">
       <a href="index.html" data-i18n="nav-home">Главная</a>
       <a href="about.html" data-i18n="nav-about">О проекте</a>
-      <a href="about-cd55.html">CD55 explorer</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html">ChIP-seq</a>
-      <a href="k562-tf-raw.html" data-i18n="nav-tfraw">ТФ: сырые данные</a>
       <a href="mesmile-cd55.html" class="active">meSMiLE-seq</a>
-      <a href="mesmile-explorer.html" data-i18n="nav-explorer">meSMiLE · интерактив</a>
     </nav>
   </div>
 </header>
@@ -81,17 +137,14 @@
   <section class="page-hero">
     <div class="kicker" data-i18n="hero-kicker">meSMiLE-seq · ddG-матрицы · перенос на CD55</div>
     <h1 data-i18n="h1">Измеренная, а не предполагаемая чувствительность к метилированию — на нашем локусе</h1>
-    <p class="lede" data-i18n="lede">На <a href="k562-chipseq.html">странице ChIP-seq</a> мы назвали CTCF и NRF1 кандидатами на механизм «метилирование мешает связыванию» — но это был аргумент <em>по литературе</em>. В августе 2026 вышла работа, которая измеряет такую чувствительность напрямую: <a href="https://www.nature.com/articles/s41467-026-71387-y" target="_blank" rel="noopener">meSMiLE-seq</a> заставляет транскрипционный фактор выбирать между метилированной и неметилированной ДНК в одной пробирке и выдаёт энергетическую матрицу связывания. Авторы опубликовали эти матрицы. Эта страница — перенос их на окно промотора CD55: сначала мы проверяем, что воспроизводим их собственную классификацию, затем спрашиваем, что эти матрицы говорят о переходе CD55-LOW → CD55-HIGH.</p>
-    <div class="callout" style="margin-top:18px;">
-      <h3 data-i18n="explorer-h">Можно не читать, а потрогать</h3>
-      <p data-i18n="explorer-p">Все матрицы и последовательность окна загружены в <a href="mesmile-explorer.html"><strong>интерактивную версию</strong></a>: там связывание пересчитывается в браузере, и можно самому двигать состояние метилирования, включать отдельные CpG и смотреть, кто на это реагирует. Эта страница объясняет, что получилось; та — позволяет проверить руками.</p>
-    </div>
+    <p class="lede" data-i18n="lede">На <a href="k562-chipseq.html">странице ChIP-seq</a> мы назвали CTCF и NRF1 кандидатами на механизм «метилирование мешает связыванию» — но это был аргумент <em>по литературе</em>. В августе 2026 вышла работа, которая измеряет такую чувствительность напрямую: <a href="https://www.nature.com/articles/s41467-026-71387-y" target="_blank" rel="noopener">meSMiLE-seq</a> заставляет транскрипционный фактор выбирать между метилированной и неметилированной ДНК в одной пробирке и выдаёт энергетическую матрицу связывания. Авторы опубликовали эти матрицы. Эта страница — перенос их на окно промотора CD55: сначала мы проверяем, что воспроизводим их собственную классификацию, затем спрашиваем, что эти матрицы говорят о переходе CD55-LOW → CD55-HIGH. Модель загружена прямо в браузер, так что в разделе «модель вживую» её можно покрутить самому.</p>
+    <div id="selfcheck"></div>
     <div class="toc">
       <a href="#how" data-i18n="toc-how">Как устроен метод</a>
       <a href="#validation" data-i18n="toc-val">Проверка машинерии</a>
-      <a href="#cd55" data-i18n="toc-cd55">Предсказание на CD55</a>
+      <a href="#model" class="hot" data-i18n="toc-model">Модель вживую</a>
       <a href="#percpg" data-i18n="toc-percpg">Разбор по CpG</a>
-      <a href="#crossref" data-i18n="toc-cross">Пересечение с ENCODE</a>
+      <a href="#crossref" data-i18n="toc-cross">Кто из них реально связывается</a>
       <a href="#caveats" data-i18n="toc-caveats">Оговорки</a>
       <a href="#next" data-i18n="toc-next">Что дальше</a>
       <a href="#defs" data-i18n="toc-defs">Определения</a>
@@ -125,56 +178,110 @@
     <p data-i18n="val-p2">Разделение оказалось полным: ни один фактор из «methyl plus» не попал в отрицательную область и ни один из «methyl minus» — в положительную. Контроли из статьи встали на свои места: MBD1, чей домен создан читать метилированный CpG, и CXXC4, читающий только неметилированный, оказались на противоположных концах шкалы. Это значит, что дальше можно считать: расхождения на CD55 будут свойством локуса, а не ошибкой нашего кода.</p>
   </section>
 
-  <section id="cd55">
-    <div class="kicker" data-i18n="cd55-kicker">Перенос</div>
-    <h2 data-i18n="cd55-h2">Что матрицы говорят о переходе CD55-LOW → CD55-HIGH</h2>
-    <p data-i18n="cd55-p1">То же окно, что на всех наших страницах по K562: <code class="inline">chr1:207 318 092–207 324 450</code> (GRCh38), точка старта транскрипции CD55 при <code class="inline">chr1:207 321 678</code>. Для каждого мотива мы просканировали обе цепи окна, посчитали суммарную аффинность в двух состояниях — при измеренном нами метилировании во фракции CD55-LOW и во фракции CD55-HIGH — и взяли логарифм отношения. Отрицательное значение означает: в гиперметилированных CD55-HIGH клетках этот фактор должен держаться за промотор слабее.</p>
+  <section id="model">
+    <div class="kicker" data-i18n="mod-kicker">Модель вживую</div>
+    <h2 data-i18n="mod-h2">Что матрицы говорят о переходе CD55-LOW → CD55-HIGH</h2>
+    <p data-i18n="mod-p1">То же окно, что на всех наших страницах по K562: <code class="inline">chr1:207 318 092–207 324 450</code> (GRCh38), точка старта транскрипции CD55 при <code class="inline">chr1:207 321 678</code>. Ниже не картинка результата, а сам расчёт: матрицы и последовательность окна загружены в браузер, и связывание пересчитывается здесь же. Можно двигать состояние метилирования от CD55-LOW к CD55-HIGH, уходить в нереальные, но полезные пределы (ничего не метилировано / всё метилировано) и включать отдельные CpG вручную.</p>
+
     <div class="chart-card">
-      <h3 data-i18n="cd55-chart-h">Предсказанное изменение занятости промотора, LOW → HIGH</h3>
-      <p class="how" data-i18n="cd55-chart-how">Как читать: по одной полосе на мотив, отсортированы от самой большой потери к самому большому приросту. Влево от нуля (синий) — метилирование, набранное в CD55-HIGH, вытесняет фактор; вправо (оранжевый) — привлекает. Подпись справа от полосы — класс, присвоенный авторами статьи. Важно: шкала небольшая, потому что сайтов в окне немного, а метилирование хоть и меняется сильно (в среднем с 16,5 % до 50,4 %), но частично — это сдвиг равновесия, а не включение-выключение.</p>
-      <div id="cd55-chart"></div>
-      <div class="legend-row" id="cd55-legend"></div>
+      <div class="ctl-label" data-i18n="ctl-state">Состояние метилирования</div>
+      <div class="ctl-grid">
+        <div>
+          <div class="seg" id="mode-seg">
+            <button type="button" data-mode="measured" class="on" data-i18n="mode-measured">Измеренное</button>
+            <button type="button" data-mode="manual" data-i18n="mode-manual">Вручную</button>
+          </div>
+          <div id="measured-ctl">
+            <div class="slider-row">
+              <input type="range" id="alpha" min="0" max="100" value="100" step="1">
+              <span class="slider-val" id="alpha-val">CD55-HIGH</span>
+            </div>
+            <div class="seg" style="margin-top:8px;" id="preset-seg">
+              <button type="button" data-preset="none" data-i18n="preset-none">0 %</button>
+              <button type="button" data-preset="low" data-i18n="preset-low">CD55-LOW</button>
+              <button type="button" data-preset="high" class="on" data-i18n="preset-high">CD55-HIGH</button>
+              <button type="button" data-preset="full" data-i18n="preset-full">100 %</button>
+            </div>
+            <p class="hint" data-i18n="hint-measured">Ползунок смешивает два измеренных профиля: 0 % — доли метилирования, какие мы видим во фракции CD55-LOW, 100 % — какие в CD55-HIGH.</p>
+          </div>
+          <div id="manual-ctl" style="display:none;">
+            <div class="seg" style="margin-top:8px;">
+              <button type="button" id="man-none" data-i18n="man-none">Снять все</button>
+              <button type="button" id="man-all" data-i18n="man-all">Метилировать все</button>
+              <button type="button" id="man-cluster" data-i18n="man-cluster">Только кластер #78–83</button>
+            </div>
+            <p class="hint" data-i18n="hint-manual">Кликайте по CpG на дорожке ниже, чтобы включать и выключать метилирование по одному. Так видно вклад каждого сайта отдельно — в измеренных данных CpG меняются группой, и разделить их там нельзя.</p>
+          </div>
+        </div>
+        <div>
+          <div class="ctl-label" data-i18n="ctl-filter">Фильтр по классу</div>
+          <div class="chips" id="class-chips"></div>
+          <div class="ctl-label" style="margin-top:14px;" data-i18n="ctl-sort">Сортировка</div>
+          <select class="sel" id="sort-sel">
+            <option value="change" data-i18n="sort-change">по изменению связывания</option>
+            <option value="abs" data-i18n="sort-abs">по модулю изменения</option>
+            <option value="score" data-i18n="sort-score">по качеству сайта</option>
+            <option value="tss" data-i18n="sort-tss">по расстоянию до TSS</option>
+            <option value="name" data-i18n="sort-name">по названию</option>
+          </select>
+        </div>
+        <div>
+          <div class="ctl-label" data-i18n="ctl-now">Сейчас в окне</div>
+          <div class="readout" id="readout"></div>
+        </div>
+      </div>
     </div>
-    <p data-i18n="cd55-p2">Картина получилась согласованной: все шесть факторов с наибольшим предсказанным приростом относятся к классам «предпочитает метилированную ДНК» (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2), а в хвосте потерь стоят CpG-избегающие цинковые пальцы. Отдельно стоит отметить TET2: это сама деметилаза, и то, что её матрица читает метилированный CpG как улучшение посадки, механистически ожидаемо — фермент должен находить свой субстрат.</p>
+
     <div class="chart-card">
-      <h3 data-i18n="cd55-tab-h">Лучшие сайты в окне</h3>
-      <p class="how" data-i18n="cd55-tab-how">Как читать: по одному лучшему сайту на мотив. «Доля консенсуса» — отношение скора сайта к скору идеальной последовательности этого мотива; «p против фона» — эмпирическая вероятность получить такой же сайт в перемешанной последовательности с сохранением динуклеотидного состава (200 перемешиваний). Колонка «в кластере» говорит, попадает ли сайт в значимый кластер CpG, найденный на странице K562.</p>
-      <div style="overflow-x:auto;"><table class="data-table" id="cd55-table"></table></div>
+      <h3 data-i18n="track-h">Дорожка CpG окна CD55</h3>
+      <p class="how" data-i18n="track-how">Как читать: каждый штрих — один из 136 CpG окна, на своём месте по координате; пунктир — точка старта транскрипции, светлая полоса — значимый кластер со страницы K562. Высота штриха — текущая доля метилирования в этом CpG, от нуля до единицы. Оранжевым отмечены CpG, попадающие внутрь лучшего сайта выбранного фактора. В ручном режиме штрих можно кликнуть.</p>
+      <div id="cpg-track"></div>
+      <div class="legend-row" id="track-legend"></div>
     </div>
+
+    <div class="split">
+      <div class="chart-card" style="margin-top:0;">
+        <h3 data-i18n="list-h">Факторы и предсказанное изменение связывания</h3>
+        <p class="how" data-i18n="list-how">Как читать: столбик у каждого фактора — log₂ изменения предсказанной занятости окна относительно полностью неметилированного состояния. Вправо (оранжевый) — текущее метилирование притягивает фактор, влево (синий) — вытесняет. Метка «ChIP» значит, что у фактора есть реальный пик в этом окне. Нажмите строку, чтобы разобрать фактор подробно.</p>
+        <div class="tf-list" id="tf-list"></div>
+        <p class="ok-note" id="list-foot"></p>
+      </div>
+      <div class="chart-card" style="margin-top:0;">
+        <h3 id="detail-title" data-i18n="detail-h">Выберите фактор слева</h3>
+        <div id="detail"></div>
+      </div>
+    </div>
+
+    <p data-i18n="mod-p2">Картина получается согласованной: все факторы с наибольшим предсказанным приростом относятся к классам «предпочитает метилированную ДНК» (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2), а в хвосте потерь стоят CpG-избегающие цинковые пальцы. Отдельно стоит отметить TET2: это сама деметилаза, и то, что её матрица читает метилированный CpG как улучшение посадки, механистически ожидаемо — фермент должен находить свой субстрат. Масштаб при этом скромный: метилирование меняется сильно (в среднем с 16,5 % до 50,4 %), но сайтов в окне немного — это сдвиг равновесия, а не включение-выключение.</p>
   </section>
 
   <section id="percpg">
     <div class="kicker" data-i18n="pc-kicker">Разрешение по CpG</div>
     <h2 data-i18n="pc-h2">Какие именно CpG несут предсказанный эффект</h2>
-    <p data-i18n="pc-p1">Суммарная занятость прячет главное — где конкретно это происходит. Поэтому для лучшего сайта каждого мотива мы разложили эффект на отдельные CpG: для каждого считаем его собственную ΔΔG и умножаем на измеренное изменение метилирования между LOW и HIGH. Получается вклад этого CpG в предсказанный сдвиг.</p>
-    <div class="chart-card">
-      <h3 data-i18n="pc-chart-h">Изменение метилирования и предсказанные вклады, в координатах окна</h3>
-      <p class="how" data-i18n="pc-chart-how">Как читать: верхняя дорожка — измеренная разница метилирования HIGH минус LOW по каждому из 137 CpG (оранжевые столбики вверх = в CD55-HIGH метилирование выше); закрашены столбики с q&lt;0,05. Нижняя дорожка — вклады отдельных CpG в предсказанный сдвиг связывания: кружок вниз (синий) = фактор теряет сайт, треугольник вверх (оранжевый) = приобретает. Вертикальная линия — точка старта транскрипции.</p>
-      <div id="pc-chart"></div>
-      <div class="legend-row" id="pc-legend"></div>
-    </div>
+    <p data-i18n="pc-p1">Суммарная занятость прячет главное — где конкретно это происходит. Выберите фактор в списке выше: в панели справа появится разбор его лучшего сайта по отдельным CpG. Для каждого показана его собственная ΔΔG (свойство матрицы) и вклад — та же величина, умноженная на текущую долю метилирования. На дорожке эти CpG подсвечиваются оранжевым.</p>
     <div class="callout">
       <h3 data-i18n="pc-key-h">Совпадение, которое стоит проверить экспериментально</h3>
       <p data-i18n="pc-key-p">Самый сильный предсказанный вклад приходится на <strong>CpG #78, +58 п.н. от точки старта транскрипции</strong> — и это же CpG с самой большой измеренной разницей между фракциями из всех 137 (метилирование 7,6 % в LOW против 78,7 % в HIGH), внутри кластера #78–83, найденного на <a href="k562.html">странице K562</a>. Два максимума совпали, хотя считались независимо: позиции и доли метилирования пришли из нашего нанопорового эксперимента, а ΔΔG — из чужой опубликованной матрицы. Смысл совпадения в том, что точка, где фракции сильнее всего расходятся по метилированию, оказалась и точкой, где это расхождение сильнее всего «видно» белку, а не только секвенатору.</p>
       <p data-i18n="pc-key-p2">Устойчивость этого вывода мы проверили на втором пороге вызова метилирования: при строгом <code class="inline">mC0.995</code> вместо <code class="inline">mC0.7</code> абсолютные проценты падают примерно вдвое, но профиль по CpG тот же (корреляция 0,95), а #78 остаётся в тройке максимумов. Меняются числа, не вывод.</p>
     </div>
-    <div class="chart-card">
-      <h3 data-i18n="pc-tab-h">Вклады по CpG</h3>
-      <p class="how" data-i18n="pc-tab-how">Как читать: строки отсортированы по модулю вклада. ΔΔG — свойство матрицы (насколько метилирование этого CpG меняет посадку), Δ метилирования — свойство наших клеток, вклад — их произведение.</p>
-      <div style="overflow-x:auto;"><table class="data-table" id="pc-table"></table></div>
-    </div>
   </section>
 
   <section id="crossref">
     <div class="kicker" data-i18n="cr-kicker">Пересечение</div>
-    <h2 data-i18n="cr-h2">Ноль общих факторов с тем, что уже видно в ENCODE</h2>
-    <p data-i18n="cr-p1">Прямой и несколько отрезвляющий результат: среди 48 факторов, для которых в статье есть модель связывания, нет ни одного из тех, у кого на нашем окне есть пик ChIP-seq в ENCODE. Это не случайность — панель статьи собрана намеренно из слабо охарактеризованных факторов, а ENCODE профилирует в основном хорошо изученные. Практическое следствие: meSMiLE-seq <em>не</em> подтверждает и не опровергает нашу гипотезу про CTCF и NRF1 — для них таких измерений просто нет.</p>
+    <h2 data-i18n="cr-h2">Кто из этих факторов действительно садится на промотор</h2>
+    <p data-i18n="cr-p1">Предсказание по матрице имеет смысл только для фактора, который в этих клетках вообще связывается с этим участком. Мы сверились с полным каталогом связывания в K562, собранным в проекте <code class="inline">cd55-multiomics</code>: 770 экспериментов ENCODE ChIP-seq, ChIP-Atlas K-562 и ReMap 2022 — всего 388 факторов имеют пик в нашем окне.</p>
+    <div class="stat-strip" id="cr-stats"></div>
     <div class="chart-card">
-      <h3 data-i18n="cr-chart-h">Два списка, которые не пересекаются</h3>
-      <p class="how" data-i18n="cr-chart-how">Как читать: слева — факторы с подтверждённым пиком ChIP-seq в K562 на нашем окне (данные ENCODE, со страницы ChIP-seq); справа — факторы с измеренной meSMiLE-seq чувствительностью к метилированию, у которых в окне есть сайт. Общая часть пуста. Это карта того, чего мы не знаем: ни один фактор не попал в обе категории сразу.</p>
-      <div id="cr-chart"></div>
+      <h3 data-i18n="cr-tab-h">Факторы панели с реальным пиком в окне</h3>
+      <p class="how" data-i18n="cr-tab-how">Как читать: это пересечение двух независимых наборов — 48 факторов, для которых meSMiLE-seq измерил чувствительность к метилированию, и факторов, у которых в нашем окне есть настоящий пик ChIP-seq в K562. «Ближайший пик» — расстояние от края пика до точки старта транскрипции. Последняя колонка — наше предсказание при переходе LOW → HIGH, оно меняется вместе с настройками выше.</p>
+      <div style="overflow-x:auto;"><table class="data-table" id="cr-table"></table></div>
     </div>
-    <p data-i18n="cr-p2">Ценность здесь не в подтверждении старой гипотезы, а в появлении новой, проверяемой: набор кандидатов, чья чувствительность к метилированию <em>измерена</em>, а не взята из обзора, и которых на этом локусе никто не проверял ChIP-seq. Это конкретный список для CUT&amp;RUN на отсортированных фракциях.</p>
+    <div class="callout">
+      <h3 data-i18n="cr-key-h">Один фактор сходится по всем трём признакам</h3>
+      <p data-i18n="cr-key-p"><strong>ZNF395</strong> классифицирован в статье как «methyl minus», то есть измеренно избегает метилированную ДНК; по нашей модели он <em>второй из 43</em> по предсказанной потере связывания; его лучший сайт лежит на +167 п.н. внутри значимого кластера; и у него есть реальные пики ChIP-seq прямо здесь — три в ENCODE (ENCSR462QZZ) плюс подтверждение в ChIP-Atlas. Измеренная чувствительность, предсказанная потеря и доказанное связывание сошлись на одном белке. Рядом стоит <strong>RFX5</strong> — «methyl plus», предсказан прирост, сайт на −76 п.н., пики в ENCODE и ReMap.</p>
+    </div>
+    <p data-i18n="cr-p2">Важно, чего это <em>не</em> даёт: CTCF и NRF1, на которых держится наша прежняя гипотеза, в панели meSMiLE-seq отсутствуют — она собрана намеренно из слабо охарактеризованных факторов. Про них эта страница по-прежнему не говорит ничего.</p>
+    <p class="hint" data-i18n="cr-correction">Поправка к более ранней версии этой страницы: там утверждалось, что пересечения нет вовсе. Это было следствием узкого списка из 19 факторов, полученного через сводный API UCSC — тот список и на <a href="k562-chipseq.html">странице ChIP-seq</a> помечен как требующий перепроверки по сырым файлам. Полный каталог даёт семь факторов, а не ноль.</p>
   </section>
 
   <section id="caveats">
@@ -183,11 +290,12 @@
     <ul class="note-list">
       <li data-i18n="cav-1"><strong>Это предсказание in vitro, перенесённое на геном.</strong> Матрицы получены на голой ДНК в пробирке. Сами авторы пишут, что чувствительность к метилированию не гарантирует такого же поведения в любом типе клеток: мешают хроматин, конкуренция с MBD-белками и кофакторы. Ни одного ChIP-эксперимента в K562 в статье нет — их клеточная проверка это HEK293/HEK293T.</li>
       <li data-i18n="cav-2"><strong>Ни один мотив панели не имеет убедительно сильного сайта в этом окне.</strong> Из 43 метил-aware мотивов только один (ZBTB5, p = 0,045, за 2,6 т.п.н. от TSS) обошёл перемешанный фон — при 43 проверках примерно столько и ожидается случайно. Правильное чтение страницы: это сдвиги на сайтах умеренного качества, а не открытие сильного сайта связывания.</li>
-      <li data-i18n="cav-3"><strong>Усреднение по молекулам.</strong> Мы подставляем в формулу долю метилированных молекул в популяции, хотя белок видит одну конкретную молекулу. Наши нанопоровые данные позволяют считать это честно, по каждой прочитанной молекуле отдельно — это следующий шаг, здесь он не сделан.</li>
-      <li data-i18n="cav-4"><strong>CpG считаются независимыми.</strong> Предсказанный скор линеен по метилированию каждого CpG; реальные взаимодействия между соседними CpG внутри сайта модель не учитывает.</li>
-      <li data-i18n="cav-5"><strong>Короткие мотивы насыщаются.</strong> CXXC4 (6 п.н.) и TET2 (6 п.н.) достигают 100 % консенсуса в окне тривиально — в 6 т.п.н. любая гексамерная последовательность встретится. Их строки в таблице нужно читать с этой поправкой.</li>
-      <li data-i18n="cav-6"><strong>Расхождение в самой статье.</strong> В аннотации сказано про 11 факторов, предпочитающих метилированную ДНК, в разделе результатов — про 14. По Supplementary Data 5 выходит 6 «methyl plus» плюс 8 «weak methyl plus» = 14; 11 — это, судя по обсуждению, подмножество, проверенное в клетках. Мы везде пользуемся таблицей, а не аннотацией.</li>
-      <li data-i18n="cav-7"><strong>Экспрессия не проверена.</strong> Мы не проверяли, экспрессируются ли эти факторы в K562 вообще. Фактор с идеальным сайтом и нулевой экспрессией к делу не относится — это обязательный фильтр перед любым экспериментом.</li>
+      <li data-i18n="cav-3"><strong>Пики — не позиции.</strong> Наличие пика ChIP-seq в окне не означает, что фактор сидит именно на том сайте, который нашла матрица: большинство пиков шириной 200–600 п.н. Совпадение фактора — это приглашение проверить, а не доказательство.</li>
+      <li data-i18n="cav-4"><strong>Усреднение по молекулам.</strong> В измеренном режиме мы подставляем долю метилированных молекул в популяции, хотя белок видит одну конкретную молекулу. Наши нанопоровые данные позволяют считать это честно, по каждой прочитанной молекуле отдельно — это следующий шаг, здесь он не сделан.</li>
+      <li data-i18n="cav-5"><strong>CpG считаются независимыми.</strong> Предсказанный скор линеен по метилированию каждого CpG; реальные взаимодействия между соседними CpG внутри сайта модель не учитывает.</li>
+      <li data-i18n="cav-6"><strong>Короткие мотивы насыщаются.</strong> CXXC4 (6 п.н.) и TET2 (6 п.н.) достигают 100 % консенсуса в окне тривиально — в 6 т.п.н. любая гексамерная последовательность встретится.</li>
+      <li data-i18n="cav-7"><strong>Разные клетки.</strong> Каталоги связывания собраны на невозмущённых K562, а наши молекулы — отсортированные отредактированные клетки на 16-й день.</li>
+      <li data-i18n="cav-8"><strong>Расхождение в самой статье.</strong> В аннотации сказано про 11 факторов, предпочитающих метилированную ДНК, в разделе результатов — про 14. По Supplementary Data 5 выходит 6 «methyl plus» плюс 8 «weak methyl plus» = 14; 11 — это, судя по обсуждению, подмножество, проверенное в клетках. Мы везде пользуемся таблицей, а не аннотацией.</li>
     </ul>
   </section>
 
@@ -196,9 +304,9 @@
     <h2 data-i18n="next-h2">Что из этого следует делать</h2>
     <ul class="note-list">
       <li data-i18n="next-1"><strong>Пересчитать по отдельным молекулам.</strong> Заменить усреднённую долю метилирования на реальные нанопоровые прочтения: для каждой молекулы — своё состояние CpG, своя предсказанная аффинность. Тогда получится распределение, а не одно число, и можно спросить, есть ли в CD55-HIGH субпопуляция молекул, где сайт действительно потерян.</li>
-      <li data-i18n="next-2"><strong>Проверить экспрессию в K562 и отфильтровать список.</strong> ENCODE RNA-seq по K562; всё, что не экспрессируется, из списка кандидатов убрать.</li>
-      <li data-i18n="next-3"><strong>CUT&amp;RUN на отсортированных фракциях.</strong> Для верхних кандидатов — прямая проверка на тех же клетках CD55-LOW и CD55-HIGH. Это то, чего не хватает и нашей старой гипотезе про CTCF и NRF1: каталог ENCODE сделан на смешанной популяции.</li>
-      <li data-i18n="next-4"><strong>Использовать как внешний тест для MethylSeqNet.</strong> meSMiLE-seq меряет ровно то, что модель, обусловленная метилированием, claims уметь предсказывать — знак и величину эффекта от метилирования CpG. Из опубликованных матриц мы собрали набор проб (78 пар последовательностей, различающихся только маской метилирования, с ожидаемым знаком из ΔΔG) — это независимый от обучающих данных тест.</li>
+      <li data-i18n="next-2"><strong>CUT&amp;RUN на отсортированных фракциях — начиная с ZNF395.</strong> Это единственный фактор, у которого сошлись измеренная чувствительность, предсказанная потеря и доказанное связывание. Проверка на тех же клетках CD55-LOW и CD55-HIGH отвечает на вопрос прямо.</li>
+      <li data-i18n="next-3"><strong>Проверить экспрессию в K562 и отфильтровать список.</strong> ENCODE RNA-seq по K562; всё, что не экспрессируется, из списка кандидатов убрать.</li>
+      <li data-i18n="next-4"><strong>Использовать как внешний тест для MethylSeqNet.</strong> meSMiLE-seq меряет ровно то, что модель, обусловленная метилированием, должна уметь предсказывать — знак и величину эффекта от метилирования CpG. Из опубликованных матриц мы собрали набор проб (78 пар последовательностей, различающихся только маской метилирования, с ожидаемым знаком из ΔΔG) — это независимый от обучающих данных тест.</li>
     </ul>
   </section>
 
@@ -220,6 +328,8 @@
       <dd data-i18n="d6-d">Последовательность окна перемешивается с сохранением частот всех динуклеотидов (алгоритм Altschul–Erikson), в каждой перемешанной версии ищется лучший сайт мотива; p — доля перемешиваний, где лучший сайт не хуже настоящего. Сохранение динуклеотидов важно: в CpG-богатом промоторе обычное перемешивание дало бы заниженный фон.</dd>
       <dt data-i18n="d7-t">Занятость (occupancy)</dt>
       <dd data-i18n="d7-d">Сумма относительных аффинностей по всем позициям окна, <code class="inline">Σ exp(score)</code>. Отражает, что фактор видит не один сайт, а весь участок, и слабые сайты тоже вносят вклад.</dd>
+      <dt data-i18n="d8-t">CD55-LOW / CD55-HIGH</dt>
+      <dd data-i18n="d8-d">Клетки K562, отсортированные по поверхностному белку CD55 на 16-й день после редактирования ZFPoff. Это единственное сравнение в наших данных K562, где совпадают и день, и процедура.</dd>
     </dl>
   </section>
 
@@ -227,7 +337,7 @@
     <div class="kicker" data-i18n="ref-kicker">Источники</div>
     <h2 data-i18n="ref-h2">Ссылки</h2>
     <ol class="ref-list" id="ref-list"></ol>
-    <p style="font-size:12.8px;color:var(--ink-faint);margin-top:16px;" data-i18n="repro">Воспроизводимость: код расчёта лежит в репозитории проекта, <code class="inline">epiCode/mesmile/</code> — четыре скрипта (метилирование по CpG, скан матриц, проверка классификации, кросс-реф с ENCODE) плюс общая библиотека и набор проб для бенчмарка. Матрицы берутся напрямую из репозитория авторов, классификация — из Supplementary Data 5.</p>
+    <p style="font-size:12.8px;color:var(--ink-faint);margin-top:16px;" data-i18n="repro">Воспроизводимость: код расчёта лежит в репозитории проекта, <code class="inline">epiCode/mesmile/</code> — скрипты от выгрузки метилирования до сборки этой страницы, плюс набор проб для бенчмарка. Матрицы берутся напрямую из репозитория авторов, классификация — из Supplementary Data 5, каталог связывания — из <code class="inline">cd55-multiomics</code>.</p>
   </section>
 
   <footer class="footer">
@@ -236,351 +346,450 @@
 
 </main>
 
+<script src="data/mesmile_model.js"></script>
 <script>
-const DATA = {"region":{"chrom":"chr1","start":207318092,"end":207324450,"tss":207321678,"cluster":{"start":207320601,"end":207323613},"peak":{"start":207321736,"end":207321762},"assembly":"GRCh38/hg38"},"validation":[{"tf":"ZHX2","cls":"putative Z-DNA binder (ZHX2)","log2fc":3.333},{"tf":"MBD1","cls":"methyl plus","log2fc":2.3591},{"tf":"ZNF445","cls":"methyl plus","log2fc":2.1044},{"tf":"POU5F1","cls":"methyl plus","log2fc":1.2967},{"tf":"ZNF23","cls":"weak methyl plus","log2fc":1.0913},{"tf":"RFX5","cls":"methyl plus","log2fc":0.7222},{"tf":"TET2","cls":"methyl plus","log2fc":0.7077},{"tf":"ZNF518B","cls":"weak methyl plus","log2fc":0.56},{"tf":"PRDM13","cls":"weak methyl plus","log2fc":0.4592},{"tf":"ZNF133","cls":"weak methyl plus","log2fc":0.4494},{"tf":"ZNF716","cls":"methyl plus","log2fc":0.4171},{"tf":"ZNF18","cls":"weak methyl plus","log2fc":0.3926},{"tf":"TTF1","cls":"little effect","log2fc":0.3425},{"tf":"ZFP1","cls":"no CG","log2fc":0.1505},{"tf":"ZNF503","cls":"weak methyl plus","log2fc":0.1308},{"tf":"MSANTD1","cls":"no CG","log2fc":0.13},{"tf":"ZNF248","cls":"little effect","log2fc":0.1177},{"tf":"ZKSCAN4","cls":"weak methyl plus","log2fc":0.1132},{"tf":"ZNF680","cls":"little effect","log2fc":0.083},{"tf":"ZNF263","cls":"little effect","log2fc":0.0552},{"tf":"ZNF793","cls":"little effect","log2fc":0.0275},{"tf":"ZNF75D","cls":"no CG","log2fc":-0.0723},{"tf":"CAMTA1","cls":"little effect","log2fc":-0.0785},{"tf":"ZBTB46","cls":"little effect","log2fc":-0.1164},{"tf":"ZBED4","cls":"weak methyl minus","log2fc":-0.1313},{"tf":"ZNF131","cls":"methyl minus","log2fc":-0.1575},{"tf":"USF3","cls":"methyl minus","log2fc":-0.1842},{"tf":"PRDM10","cls":"little effect","log2fc":-0.2038},{"tf":"ZNF468","cls":"no CG","log2fc":-0.213},{"tf":"ZFP14","cls":"little effect","log2fc":-0.2367},{"tf":"ZBTB5","cls":"no CG","log2fc":-0.243},{"tf":"ZNF891","cls":"little effect","log2fc":-0.2459},{"tf":"ZNF333","cls":"little effect","log2fc":-0.2907},{"tf":"ZNF614","cls":"weak methyl minus","log2fc":-0.3295},{"tf":"ZNF695","cls":"little effect","log2fc":-0.3586},{"tf":"PRDM5","cls":"weak methyl minus","log2fc":-0.4343},{"tf":"CXXC4","cls":"methyl minus","log2fc":-0.474},{"tf":"ZNF777","cls":"methyl minus","log2fc":-0.5364},{"tf":"FAM200B","cls":"methyl minus","log2fc":-0.7183},{"tf":"ZNF8","cls":"weak methyl minus","log2fc":-0.8339},{"tf":"ZNF395","cls":"methyl minus","log2fc":-0.9234},{"tf":"ZNF831","cls":"little effect","log2fc":-1.4921},{"tf":"TIGD5","cls":"methyl minus","log2fc":-2.0839}],"candidates":[{"tf":"ZNF831","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":-1.4921,"log2fc_hl":-0.4438,"log2fc_full":-0.877,"start":207321724,"end":207321737,"tss":46,"strand":"+","seq":"GCGGAGTCCCGGCG","cons":0.889,"p":0.4677,"in_cluster":true},{"tf":"ZNF395","cls":"methyl minus","dbd":"C2H2 ZF","log2fc_lib":-0.9234,"log2fc_hl":-0.3396,"log2fc_full":-0.6617,"start":207321845,"end":207321859,"tss":167,"strand":"-","seq":"CGGCCGGCAGGCACA","cons":0.687,"p":0.0697,"in_cluster":true},{"tf":"FAM200B","cls":"methyl minus","dbd":"BED ZF","log2fc_lib":-0.7183,"log2fc_hl":-0.219,"log2fc_full":-0.4103,"start":207321227,"end":207321241,"tss":-451,"strand":"+","seq":"TGAGTCTCAGCCCCC","cons":0.439,"p":0.8259,"in_cluster":true},{"tf":"ZNF8","cls":"weak methyl minus","dbd":"C2H2 ZF","log2fc_lib":-0.8339,"log2fc_hl":-0.194,"log2fc_full":-0.3942,"start":207321706,"end":207321717,"tss":28,"strand":"+","seq":"GGGCGTAGCTGC","cons":0.636,"p":0.5821,"in_cluster":true},{"tf":"ZBTB46","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":-0.1164,"log2fc_hl":-0.1401,"log2fc_full":-0.2868,"start":207321809,"end":207321823,"tss":131,"strand":"+","seq":"TCGGGGAGCTGCCCC","cons":0.554,"p":0.7313,"in_cluster":true},{"tf":"ZNF777","cls":"methyl minus","dbd":"C2H2 ZF","log2fc_lib":-0.5364,"log2fc_hl":-0.1045,"log2fc_full":-0.2082,"start":207321767,"end":207321778,"tss":89,"strand":"-","seq":"GCGCGACGGTCA","cons":0.61,"p":0.8109,"in_cluster":true},{"tf":"CXXC4","cls":"methyl minus","dbd":"CXXC","log2fc_lib":-0.474,"log2fc_hl":-0.0948,"log2fc_full":-0.2009,"start":207321609,"end":207321614,"tss":-69,"strand":"-","seq":"TGCGTC","cons":1.0,"p":0.6119,"in_cluster":true},{"tf":"PRDM5","cls":"weak methyl minus","dbd":"C2H2 ZF","log2fc_lib":-0.4343,"log2fc_hl":-0.0644,"log2fc_full":-0.1589,"start":207319937,"end":207319948,"tss":-1741,"strand":"+","seq":"AACGAGGTAAGG","cons":0.622,"p":0.9005,"in_cluster":false},{"tf":"ZNF333","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":-0.2907,"log2fc_hl":-0.0478,"log2fc_full":-0.1059,"start":207319889,"end":207319900,"tss":-1789,"strand":"-","seq":"ATGGACCAGCTG","cons":0.76,"p":0.3831,"in_cluster":false},{"tf":"ZNF263","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":0.0552,"log2fc_hl":-0.0473,"log2fc_full":-0.0895,"start":207322247,"end":207322258,"tss":569,"strand":"+","seq":"GTGGAGCACACG","cons":0.771,"p":0.6617,"in_cluster":true},{"tf":"USF3","cls":"methyl minus","dbd":"bHLH ","log2fc_lib":-0.1842,"log2fc_hl":-0.0465,"log2fc_full":-0.1281,"start":207320720,"end":207320731,"tss":-958,"strand":"+","seq":"CCCCACGTGATT","cons":0.842,"p":0.1045,"in_cluster":true},{"tf":"TIGD5","cls":"methyl minus","dbd":"CENPB","log2fc_lib":-2.0839,"log2fc_hl":-0.0437,"log2fc_full":-0.0781,"start":207319252,"end":207319266,"tss":-2426,"strand":"-","seq":"AGCTTTATATGGAGA","cons":0.633,"p":0.2488,"in_cluster":false},{"tf":"ZNF614","cls":"weak methyl minus","dbd":"C2H2 ZF","log2fc_lib":-0.3295,"log2fc_hl":-0.043,"log2fc_full":-0.0663,"start":207322572,"end":207322586,"tss":894,"strand":"-","seq":"AAAAAGATGAAGAAC","cons":0.551,"p":0.9104,"in_cluster":true},{"tf":"ZNF891","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":-0.2459,"log2fc_hl":-0.0415,"log2fc_full":-0.0734,"start":207319565,"end":207319576,"tss":-2113,"strand":"+","seq":"AGGTTAGATATT","cons":0.626,"p":0.99,"in_cluster":false},{"tf":"ZFP14","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":-0.2367,"log2fc_hl":-0.0378,"log2fc_full":-0.0153,"start":207324347,"end":207324361,"tss":2669,"strand":"-","seq":"AGAGGCTTAGGAAGT","cons":0.656,"p":0.6468,"in_cluster":false},{"tf":"ZNF695","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":-0.3586,"log2fc_hl":-0.0356,"log2fc_full":-0.0999,"start":207322671,"end":207322682,"tss":993,"strand":"-","seq":"CTGGGGTTTAGT","cons":0.961,"p":0.0746,"in_cluster":true},{"tf":"ZNF131","cls":"methyl minus","dbd":"C2H2 ZF","log2fc_lib":-0.1575,"log2fc_hl":-0.0273,"log2fc_full":-0.0504,"start":207318881,"end":207318892,"tss":-2797,"strand":"+","seq":"CGCGATCTTGGC","cons":0.666,"p":0.6716,"in_cluster":false},{"tf":"ZBTB5","cls":"no CG","dbd":"C2H2 ZF","log2fc_lib":-0.243,"log2fc_hl":-0.0194,"log2fc_full":-0.0516,"start":207319055,"end":207319063,"tss":-2623,"strand":"+","seq":"AGGTGATCC","cons":1.0,"p":0.0448,"in_cluster":false},{"tf":"ZBED4","cls":"weak methyl minus","dbd":"BED ZF","log2fc_lib":-0.1313,"log2fc_hl":-0.0132,"log2fc_full":-0.0287,"start":207323065,"end":207323079,"tss":1387,"strand":"-","seq":"TGTTTGAGGTACTGG","cons":0.769,"p":0.801,"in_cluster":true},{"tf":"CAMTA1","cls":"little effect","dbd":"CG-1","log2fc_lib":-0.0785,"log2fc_hl":-0.0126,"log2fc_full":-0.0279,"start":207320424,"end":207320435,"tss":-1254,"strand":"-","seq":"ATGCAGTGTTTG","cons":0.658,"p":0.7861,"in_cluster":false},{"tf":"PRDM10","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":-0.2038,"log2fc_hl":-0.012,"log2fc_full":0.0272,"start":207323096,"end":207323110,"tss":1418,"strand":"-","seq":"GATTTGGAATATTCT","cons":0.707,"p":0.7811,"in_cluster":true},{"tf":"ZNF468","cls":"no CG","dbd":"C2H2 ZF","log2fc_lib":-0.213,"log2fc_hl":-0.0094,"log2fc_full":-0.0051,"start":207320527,"end":207320538,"tss":-1151,"strand":"+","seq":"TAGGGGAGGGAT","cons":0.763,"p":0.4328,"in_cluster":false},{"tf":"ZNF680","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":0.083,"log2fc_hl":-0.0075,"log2fc_full":-0.0016,"start":207323104,"end":207323118,"tss":1426,"strand":"+","seq":"CCAAATCTTCTCTTC","cons":0.707,"p":0.3483,"in_cluster":true},{"tf":"MSANTD1","cls":"no CG","dbd":"MADF","log2fc_lib":0.13,"log2fc_hl":-0.0044,"log2fc_full":0.028,"start":207324309,"end":207324320,"tss":2631,"strand":"-","seq":"CCCACTTAAAAA","cons":0.819,"p":0.4478,"in_cluster":false},{"tf":"POU5F1","cls":"methyl plus","dbd":"Homeodomain/POU","log2fc_lib":1.2967,"log2fc_hl":-0.0032,"log2fc_full":0.127,"start":207318648,"end":207318659,"tss":-3030,"strand":"-","seq":"AATATGTGAATT","cons":0.795,"p":0.6219,"in_cluster":false},{"tf":"ZNF75D","cls":"no CG","dbd":"C2H2 ZF","log2fc_lib":-0.0723,"log2fc_hl":0.0035,"log2fc_full":0.0201,"start":207319379,"end":207319390,"tss":-2299,"strand":"-","seq":"GGTGTGAAAGGC","cons":0.756,"p":0.189,"in_cluster":false},{"tf":"ZFP1","cls":"no CG","dbd":"C2H2 ZF","log2fc_lib":0.1505,"log2fc_hl":0.0049,"log2fc_full":0.0291,"start":207319541,"end":207319552,"tss":-2137,"strand":"-","seq":"TGGATATAAAAA","cons":0.812,"p":0.2338,"in_cluster":false},{"tf":"ZKSCAN4","cls":"weak methyl plus","dbd":"C2H2 ZF","log2fc_lib":0.1132,"log2fc_hl":0.0057,"log2fc_full":0.0232,"start":207323153,"end":207323167,"tss":1475,"strand":"-","seq":"TATATATATCCCAAT","cons":0.769,"p":0.4129,"in_cluster":true},{"tf":"ZNF716","cls":"methyl plus","dbd":"C2H2 ZF","log2fc_lib":0.4171,"log2fc_hl":0.0065,"log2fc_full":0.0394,"start":207324348,"end":207324362,"tss":2670,"strand":"+","seq":"CTTCCTAAGCCTCTA","cons":0.739,"p":0.4677,"in_cluster":false},{"tf":"ZNF248","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":0.1177,"log2fc_hl":0.0125,"log2fc_full":0.0566,"start":207321061,"end":207321075,"tss":-617,"strand":"+","seq":"TACTGTGTTATTCAA","cons":0.579,"p":0.9055,"in_cluster":true},{"tf":"ZNF793","cls":"little effect","dbd":"C2H2 ZF","log2fc_lib":0.0275,"log2fc_hl":0.0152,"log2fc_full":0.1491,"start":207322029,"end":207322043,"tss":351,"strand":"-","seq":"GCAGGAGCCCCAAAT","cons":0.677,"p":0.1492,"in_cluster":true},{"tf":"ZNF503","cls":"weak methyl plus","dbd":"C2H2 ZF","log2fc_lib":0.1308,"log2fc_hl":0.017,"log2fc_full":0.058,"start":207318860,"end":207318871,"tss":-2818,"strand":"-","seq":"TCCAGCCTGGGG","cons":0.793,"p":0.5771,"in_cluster":false},{"tf":"TTF1","cls":"little effect","dbd":"Myb/SANT","log2fc_lib":0.3425,"log2fc_hl":0.0247,"log2fc_full":0.0851,"start":207321256,"end":207321270,"tss":-422,"strand":"+","seq":"CTGCAGGTCCCCTTG","cons":0.526,"p":0.9851,"in_cluster":true},{"tf":"ZNF133","cls":"weak methyl plus","dbd":"C2H2 ZF","log2fc_lib":0.4494,"log2fc_hl":0.0345,"log2fc_full":0.1366,"start":207319861,"end":207319884,"tss":-1817,"strand":"+","seq":"TAATGATAGGATATAACAAATACC","cons":0.389,"p":0.9403,"in_cluster":false},{"tf":"ZNF518B","cls":"weak methyl plus","dbd":"C2H2 ZF","log2fc_lib":0.56,"log2fc_hl":0.0353,"log2fc_full":0.1601,"start":207320947,"end":207320961,"tss":-731,"strand":"+","seq":"TTCTCTCTACAGTCA","cons":0.848,"p":0.99,"in_cluster":true},{"tf":"PRDM13","cls":"weak methyl plus","dbd":"C2H2 ZF","log2fc_lib":0.4592,"log2fc_hl":0.039,"log2fc_full":0.1582,"start":207318962,"end":207318973,"tss":-2716,"strand":"-","seq":"TGGCAGGTGCCT","cons":0.858,"p":0.3831,"in_cluster":false},{"tf":"ZNF18","cls":"weak methyl plus","dbd":"C2H2 ZF","log2fc_lib":0.3926,"log2fc_hl":0.0541,"log2fc_full":0.3071,"start":207319379,"end":207319393,"tss":-2299,"strand":"-","seq":"ATTGGTGTGAAAGGC","cons":0.754,"p":0.5124,"in_cluster":false},{"tf":"TET2","cls":"methyl plus","dbd":"unknown","log2fc_lib":0.7077,"log2fc_hl":0.072,"log2fc_full":0.2976,"start":207321771,"end":207321776,"tss":93,"strand":"+","seq":"CGTCGC","cons":1.0,"p":0.2687,"in_cluster":true},{"tf":"RFX5","cls":"methyl plus","dbd":"RFX","log2fc_lib":0.7222,"log2fc_hl":0.085,"log2fc_full":0.3777,"start":207321602,"end":207321613,"tss":-76,"strand":"-","seq":"GCGTCACCAAGG","cons":0.763,"p":0.5373,"in_cluster":true},{"tf":"ZHX2","cls":"putative Z-DNA binder (ZHX2)","dbd":"Homeodomain/ C2H2 ZF","log2fc_lib":3.333,"log2fc_hl":0.3764,"log2fc_full":2.3234,"start":207323625,"end":207323633,"tss":1947,"strand":"+","seq":"TTTGAACAA","cons":0.947,"p":0.7811,"in_cluster":false},{"tf":"ZNF23","cls":"weak methyl plus","dbd":"C2H2 ZF","log2fc_lib":1.0913,"log2fc_hl":0.5059,"log2fc_full":1.4612,"start":207320360,"end":207320376,"tss":-1318,"strand":"+","seq":"ATGCAGGGACATGGATG","cons":0.529,"p":0.4925,"in_cluster":false},{"tf":"ZNF445","cls":"methyl plus","dbd":"C2H2 ZF","log2fc_lib":2.1044,"log2fc_hl":0.5268,"log2fc_full":1.7921,"start":207322444,"end":207322455,"tss":766,"strand":"-","seq":"ATCCTCGGGAAA","cons":0.772,"p":0.5174,"in_cluster":true},{"tf":"MBD1","cls":"methyl plus","dbd":"MBD","log2fc_lib":2.3591,"log2fc_hl":0.9456,"log2fc_full":4.3633,"start":207320984,"end":207320995,"tss":-694,"strand":"-","seq":"TTACGAAAGACA","cons":0.887,"p":0.3184,"in_cluster":true}],"per_cpg":[{"i":1,"pos":207318092,"tss":-3586,"low":0.0641,"high":0.0969,"d":0.0328,"sig":true},{"i":2,"pos":207318412,"tss":-3266,"low":0.0507,"high":0.0808,"d":0.0301,"sig":true},{"i":3,"pos":207318471,"tss":-3207,"low":0.1488,"high":0.207,"d":0.0581,"sig":true},{"i":4,"pos":207318809,"tss":-2869,"low":0.5912,"high":0.5533,"d":-0.0379,"sig":true},{"i":5,"pos":207318842,"tss":-2836,"low":0.7203,"high":0.731,"d":0.0107,"sig":false},{"i":6,"pos":207318856,"tss":-2822,"low":0.7968,"high":0.7993,"d":0.0025,"sig":false},{"i":7,"pos":207318881,"tss":-2797,"low":0.8982,"high":0.8934,"d":-0.0048,"sig":false},{"i":8,"pos":207318883,"tss":-2795,"low":0.8512,"high":0.8669,"d":0.0157,"sig":false},{"i":9,"pos":207318906,"tss":-2772,"low":0.8369,"high":0.8544,"d":0.0175,"sig":false},{"i":10,"pos":207318932,"tss":-2746,"low":0.776,"high":0.8,"d":0.024,"sig":false},{"i":11,"pos":207318977,"tss":-2701,"low":0.7793,"high":0.7889,"d":0.0096,"sig":false},{"i":12,"pos":207319009,"tss":-2669,"low":0.8014,"high":0.8286,"d":0.0272,"sig":true},{"i":13,"pos":207319100,"tss":-2578,"low":0.7134,"high":0.7338,"d":0.0204,"sig":false},{"i":14,"pos":207319112,"tss":-2566,"low":0.7885,"high":0.8167,"d":0.0282,"sig":true},{"i":15,"pos":207319116,"tss":-2562,"low":0.6,"high":0.6139,"d":0.0139,"sig":false},{"i":16,"pos":207319651,"tss":-2027,"low":0.5452,"high":0.5275,"d":-0.0176,"sig":false},{"i":17,"pos":207319939,"tss":-1739,"low":0.5088,"high":0.508,"d":-0.0007,"sig":false},{"i":18,"pos":207320084,"tss":-1594,"low":0.5774,"high":0.5693,"d":-0.0081,"sig":false},{"i":19,"pos":207320502,"tss":-1176,"low":0.3885,"high":0.4334,"d":0.045,"sig":true},{"i":20,"pos":207320601,"tss":-1077,"low":0.4977,"high":0.6258,"d":0.1281,"sig":true},{"i":21,"pos":207320725,"tss":-953,"low":0.1521,"high":0.269,"d":0.1169,"sig":true},{"i":22,"pos":207320825,"tss":-853,"low":0.0641,"high":0.1735,"d":0.1095,"sig":true},{"i":23,"pos":207320868,"tss":-810,"low":0.0931,"high":0.3958,"d":0.3027,"sig":true},{"i":24,"pos":207320873,"tss":-805,"low":0.0433,"high":0.17,"d":0.1267,"sig":true},{"i":25,"pos":207320878,"tss":-800,"low":0.0461,"high":0.2843,"d":0.2382,"sig":true},{"i":26,"pos":207320880,"tss":-798,"low":0.0442,"high":0.2822,"d":0.238,"sig":true},{"i":27,"pos":207320882,"tss":-796,"low":0.0604,"high":0.361,"d":0.3006,"sig":true},{"i":28,"pos":207320884,"tss":-794,"low":0.0839,"high":0.4516,"d":0.3677,"sig":true},{"i":29,"pos":207320886,"tss":-792,"low":0.1051,"high":0.4913,"d":0.3862,"sig":true},{"i":30,"pos":207320888,"tss":-790,"low":0.0853,"high":0.4112,"d":0.3259,"sig":true},{"i":31,"pos":207320890,"tss":-788,"low":0.0604,"high":0.308,"d":0.2476,"sig":true},{"i":32,"pos":207320892,"tss":-786,"low":0.0539,"high":0.2516,"d":0.1977,"sig":true},{"i":33,"pos":207320932,"tss":-746,"low":0.0834,"high":0.4049,"d":0.3215,"sig":true},{"i":34,"pos":207320991,"tss":-687,"low":0.0544,"high":0.4551,"d":0.4007,"sig":true},{"i":35,"pos":207321008,"tss":-670,"low":0.0581,"high":0.2334,"d":0.1754,"sig":true},{"i":36,"pos":207321032,"tss":-646,"low":0.0857,"high":0.4293,"d":0.3436,"sig":true},{"i":37,"pos":207321127,"tss":-551,"low":0.0507,"high":0.531,"d":0.4803,"sig":true},{"i":38,"pos":207321158,"tss":-520,"low":0.0318,"high":0.2397,"d":0.2079,"sig":true},{"i":39,"pos":207321199,"tss":-479,"low":0.0429,"high":0.3693,"d":0.3265,"sig":true},{"i":40,"pos":207321201,"tss":-477,"low":0.0793,"high":0.3373,"d":0.258,"sig":true},{"i":41,"pos":207321213,"tss":-465,"low":0.0461,"high":0.3944,"d":0.3483,"sig":true},{"i":42,"pos":207321215,"tss":-463,"low":0.0382,"high":0.3582,"d":0.3199,"sig":true},{"i":43,"pos":207321223,"tss":-455,"low":0.0525,"high":0.3575,"d":0.305,"sig":true},{"i":44,"pos":207321241,"tss":-437,"low":0.0571,"high":0.301,"d":0.2439,"sig":true},{"i":45,"pos":207321251,"tss":-427,"low":0.0281,"high":0.2948,"d":0.2667,"sig":true},{"i":46,"pos":207321283,"tss":-395,"low":0.0747,"high":0.5059,"d":0.4313,"sig":true},{"i":47,"pos":207321285,"tss":-393,"low":0.0687,"high":0.43,"d":0.3613,"sig":true},{"i":48,"pos":207321296,"tss":-382,"low":0.0866,"high":0.6516,"d":0.5649,"sig":true},{"i":49,"pos":207321304,"tss":-374,"low":0.0309,"high":0.4014,"d":0.3705,"sig":true},{"i":50,"pos":207321312,"tss":-366,"low":0.0829,"high":0.6969,"d":0.6139,"sig":true},{"i":51,"pos":207321316,"tss":-362,"low":0.0581,"high":0.6091,"d":0.551,"sig":true},{"i":52,"pos":207321332,"tss":-346,"low":0.0687,"high":0.5157,"d":0.447,"sig":true},{"i":53,"pos":207321360,"tss":-318,"low":0.0728,"high":0.478,"d":0.4052,"sig":true},{"i":54,"pos":207321371,"tss":-307,"low":0.0631,"high":0.3456,"d":0.2825,"sig":true},{"i":55,"pos":207321383,"tss":-295,"low":0.053,"high":0.6815,"d":0.6285,"sig":true},{"i":56,"pos":207321388,"tss":-290,"low":0.0659,"high":0.6397,"d":0.5738,"sig":true},{"i":57,"pos":207321423,"tss":-255,"low":0.0332,"high":0.2564,"d":0.2233,"sig":true},{"i":58,"pos":207321474,"tss":-204,"low":0.065,"high":0.5791,"d":0.5141,"sig":true},{"i":59,"pos":207321507,"tss":-171,"low":0.0756,"high":0.5157,"d":0.4401,"sig":true},{"i":60,"pos":207321522,"tss":-156,"low":0.0705,"high":0.4411,"d":0.3706,"sig":true},{"i":61,"pos":207321527,"tss":-151,"low":0.0604,"high":0.6815,"d":0.6212,"sig":true},{"i":62,"pos":207321534,"tss":-144,"low":0.0733,"high":0.6341,"d":0.5609,"sig":true},{"i":63,"pos":207321537,"tss":-141,"low":0.0917,"high":0.5854,"d":0.4937,"sig":true},{"i":64,"pos":207321551,"tss":-127,"low":0.0493,"high":0.5882,"d":0.5388,"sig":true},{"i":65,"pos":207321585,"tss":-93,"low":0.0733,"high":0.5101,"d":0.4368,"sig":true},{"i":66,"pos":207321611,"tss":-67,"low":0.0664,"high":0.6174,"d":0.5511,"sig":true},{"i":67,"pos":207321633,"tss":-45,"low":0.0848,"high":0.6662,"d":0.5814,"sig":true},{"i":68,"pos":207321662,"tss":-16,"low":0.0664,"high":0.6314,"d":0.565,"sig":true},{"i":69,"pos":207321670,"tss":-8,"low":0.0839,"high":0.6265,"d":0.5426,"sig":true},{"i":70,"pos":207321693,"tss":15,"low":0.0585,"high":0.715,"d":0.6565,"sig":true},{"i":71,"pos":207321698,"tss":20,"low":0.0793,"high":0.6739,"d":0.5946,"sig":true},{"i":72,"pos":207321702,"tss":24,"low":0.0622,"high":0.524,"d":0.4618,"sig":true},{"i":73,"pos":207321709,"tss":31,"low":0.0553,"high":0.6397,"d":0.5844,"sig":true},{"i":74,"pos":207321717,"tss":39,"low":0.0304,"high":0.3073,"d":0.2769,"sig":true},{"i":75,"pos":207321722,"tss":44,"low":0.0461,"high":0.3652,"d":0.3191,"sig":true},{"i":76,"pos":207321725,"tss":47,"low":0.0571,"high":0.4279,"d":0.3707,"sig":true},{"i":77,"pos":207321733,"tss":55,"low":0.088,"high":0.6822,"d":0.5942,"sig":true},{"i":78,"pos":207321736,"tss":58,"low":0.076,"high":0.7868,"d":0.7107,"sig":true},{"i":79,"pos":207321739,"tss":61,"low":0.065,"high":0.7561,"d":0.6911,"sig":true},{"i":80,"pos":207321741,"tss":63,"low":0.071,"high":0.7735,"d":0.7026,"sig":true},{"i":81,"pos":207321757,"tss":79,"low":0.1065,"high":0.7331,"d":0.6266,"sig":true},{"i":82,"pos":207321760,"tss":82,"low":0.0783,"high":0.7833,"d":0.7049,"sig":true},{"i":83,"pos":207321762,"tss":84,"low":0.0797,"high":0.7819,"d":0.7022,"sig":true},{"i":84,"pos":207321771,"tss":93,"low":0.0742,"high":0.6948,"d":0.6206,"sig":true},{"i":85,"pos":207321774,"tss":96,"low":0.0622,"high":0.685,"d":0.6228,"sig":true},{"i":86,"pos":207321776,"tss":98,"low":0.0705,"high":0.7045,"d":0.634,"sig":true},{"i":87,"pos":207321778,"tss":100,"low":0.0576,"high":0.6711,"d":0.6135,"sig":true},{"i":88,"pos":207321782,"tss":104,"low":0.0664,"high":0.7066,"d":0.6403,"sig":true},{"i":89,"pos":207321786,"tss":108,"low":0.0783,"high":0.7129,"d":0.6346,"sig":true},{"i":90,"pos":207321792,"tss":114,"low":0.0429,"high":0.3895,"d":0.3467,"sig":true},{"i":91,"pos":207321794,"tss":116,"low":0.0433,"high":0.4355,"d":0.3922,"sig":true},{"i":92,"pos":207321797,"tss":119,"low":0.0558,"high":0.5498,"d":0.4941,"sig":true},{"i":93,"pos":207321810,"tss":132,"low":0.0548,"high":0.2014,"d":0.1466,"sig":true},{"i":94,"pos":207321823,"tss":145,"low":0.1041,"high":0.6174,"d":0.5133,"sig":true},{"i":95,"pos":207321854,"tss":176,"low":0.0521,"high":0.4286,"d":0.3765,"sig":true},{"i":96,"pos":207321858,"tss":180,"low":0.065,"high":0.5568,"d":0.4918,"sig":true},{"i":97,"pos":207321879,"tss":201,"low":0.0816,"high":0.4955,"d":0.4139,"sig":true},{"i":98,"pos":207321882,"tss":204,"low":0.0544,"high":0.5847,"d":0.5303,"sig":true},{"i":99,"pos":207321886,"tss":208,"low":0.076,"high":0.5589,"d":0.4828,"sig":true},{"i":100,"pos":207321921,"tss":243,"low":0.0691,"high":0.577,"d":0.5079,"sig":true},{"i":101,"pos":207321935,"tss":257,"low":0.0719,"high":0.6843,"d":0.6124,"sig":true},{"i":102,"pos":207321946,"tss":268,"low":0.0594,"high":0.4843,"d":0.4249,"sig":true},{"i":103,"pos":207321949,"tss":271,"low":0.0521,"high":0.5254,"d":0.4734,"sig":true},{"i":104,"pos":207321975,"tss":297,"low":0.0465,"high":0.262,"d":0.2155,"sig":true},{"i":105,"pos":207321977,"tss":299,"low":0.0539,"high":0.322,"d":0.268,"sig":true},{"i":106,"pos":207321981,"tss":303,"low":0.0687,"high":0.4265,"d":0.3578,"sig":true},{"i":107,"pos":207321990,"tss":312,"low":0.0664,"high":0.6042,"d":0.5378,"sig":true},{"i":108,"pos":207321993,"tss":315,"low":0.0581,"high":0.5157,"d":0.4576,"sig":true},{"i":109,"pos":207322015,"tss":337,"low":0.0581,"high":0.5791,"d":0.521,"sig":true},{"i":110,"pos":207322018,"tss":340,"low":0.0622,"high":0.6753,"d":0.613,"sig":true},{"i":111,"pos":207322049,"tss":371,"low":0.0908,"high":0.5916,"d":0.5009,"sig":true},{"i":112,"pos":207322078,"tss":400,"low":0.0465,"high":0.3533,"d":0.3068,"sig":true},{"i":113,"pos":207322081,"tss":403,"low":0.0507,"high":0.4272,"d":0.3765,"sig":true},{"i":114,"pos":207322102,"tss":424,"low":0.0691,"high":0.3812,"d":0.3121,"sig":true},{"i":115,"pos":207322114,"tss":436,"low":0.0829,"high":0.547,"d":0.4641,"sig":true},{"i":116,"pos":207322138,"tss":460,"low":0.0512,"high":0.2014,"d":0.1502,"sig":true},{"i":117,"pos":207322210,"tss":532,"low":0.053,"high":0.3833,"d":0.3303,"sig":true},{"i":118,"pos":207322217,"tss":539,"low":0.0516,"high":0.4467,"d":0.3951,"sig":true},{"i":119,"pos":207322230,"tss":552,"low":0.0401,"high":0.322,"d":0.2819,"sig":true},{"i":120,"pos":207322244,"tss":566,"low":0.0548,"high":0.4314,"d":0.3765,"sig":true},{"i":121,"pos":207322257,"tss":579,"low":0.0341,"high":0.2523,"d":0.2182,"sig":true},{"i":122,"pos":207322435,"tss":757,"low":0.0355,"high":0.3631,"d":0.3276,"sig":true},{"i":123,"pos":207322449,"tss":771,"low":0.0498,"high":0.1617,"d":0.1119,"sig":true},{"i":124,"pos":207322466,"tss":788,"low":0.0373,"high":0.3331,"d":0.2958,"sig":true},{"i":125,"pos":207322503,"tss":825,"low":0.053,"high":0.3756,"d":0.3226,"sig":true},{"i":126,"pos":207322567,"tss":889,"low":0.0415,"high":0.4056,"d":0.3641,"sig":true},{"i":127,"pos":207322667,"tss":989,"low":0.0848,"high":0.2969,"d":0.2121,"sig":true},{"i":128,"pos":207322700,"tss":1022,"low":0.0991,"high":0.5317,"d":0.4326,"sig":true},{"i":129,"pos":207322793,"tss":1115,"low":0.0189,"high":0.0976,"d":0.0787,"sig":true},{"i":130,"pos":207322878,"tss":1200,"low":0.141,"high":0.4843,"d":0.3433,"sig":true},{"i":131,"pos":207323409,"tss":1731,"low":0.2373,"high":0.3157,"d":0.0784,"sig":true},{"i":132,"pos":207323613,"tss":1935,"low":0.3304,"high":0.4153,"d":0.0849,"sig":true},{"i":133,"pos":207323695,"tss":2017,"low":0.5558,"high":0.5693,"d":0.0136,"sig":false},{"i":134,"pos":207323863,"tss":2185,"low":0.5387,"high":0.5679,"d":0.0292,"sig":false},{"i":135,"pos":207323917,"tss":2239,"low":0.6424,"high":0.6725,"d":0.0301,"sig":false},{"i":136,"pos":207324141,"tss":2463,"low":0.6581,"high":0.6997,"d":0.0416,"sig":true},{"i":137,"pos":207324450,"tss":2772,"low":0.6677,"high":0.6369,"d":-0.0308,"sig":false}],"per_cpg_tf":[{"tf":"CXXC4","i":66,"tss":-67,"ddg":-1.751,"contrib":-0.9651},{"tf":"FAM200B","i":44,"tss":-437,"ddg":-0.209,"contrib":-0.051},{"tf":"MBD1","i":34,"tss":-687,"ddg":0.109,"contrib":0.0436},{"tf":"PRDM5","i":17,"tss":-1739,"ddg":-1.234,"contrib":0.0009},{"tf":"RFX5","i":66,"tss":-67,"ddg":0.07,"contrib":0.0385},{"tf":"TET2","i":84,"tss":93,"ddg":1.816,"contrib":1.1272},{"tf":"TET2","i":85,"tss":96,"ddg":-0.327,"contrib":-0.2039},{"tf":"TET2","i":86,"tss":98,"ddg":-0.168,"contrib":-0.1065},{"tf":"USF3","i":21,"tss":-953,"ddg":-0.783,"contrib":-0.0915},{"tf":"ZBTB46","i":93,"tss":132,"ddg":-1.02,"contrib":-0.1495},{"tf":"ZBTB46","i":94,"tss":145,"ddg":-0.268,"contrib":-0.1378},{"tf":"ZNF131","i":7,"tss":-2797,"ddg":-0.34,"contrib":0.0016},{"tf":"ZNF131","i":8,"tss":-2795,"ddg":-1.09,"contrib":-0.0172},{"tf":"ZNF263","i":121,"tss":579,"ddg":0.081,"contrib":0.0177},{"tf":"ZNF395","i":95,"tss":176,"ddg":-0.769,"contrib":-0.2896},{"tf":"ZNF395","i":96,"tss":180,"ddg":-0.275,"contrib":-0.1351},{"tf":"ZNF445","i":123,"tss":771,"ddg":1.617,"contrib":0.181},{"tf":"ZNF777","i":84,"tss":93,"ddg":-0.704,"contrib":-0.4369},{"tf":"ZNF777","i":85,"tss":96,"ddg":-0.675,"contrib":-0.4205},{"tf":"ZNF777","i":86,"tss":98,"ddg":0.162,"contrib":0.1024},{"tf":"ZNF777","i":87,"tss":100,"ddg":0.159,"contrib":0.0977},{"tf":"ZNF831","i":76,"tss":47,"ddg":-0.879,"contrib":-0.326},{"tf":"ZNF831","i":77,"tss":55,"ddg":-1.877,"contrib":-1.115},{"tf":"ZNF831","i":78,"tss":58,"ddg":-1.728,"contrib":-1.2281},{"tf":"ZNF8","i":73,"tss":31,"ddg":-1.302,"contrib":-0.7611},{"tf":"ZNF8","i":74,"tss":39,"ddg":0.364,"contrib":0.1007}],"encode":{"confirmed":["POLR2A","POLR2AphosphoS5","POLR2G","CTCF","NRF1","EP300","ATF1","NR2C2","MAZ","GATA1","NFE2"],"not_k562":["DNMT3B"],"absent":["KLF4","TFCP2","RELA","NFKB1","SP1","CREB1","KLF1"]}};
+/* ============================================================== engine ===
+   The ddG model, recomputed in the browser.
 
-const C_BLUE = '#56B4E9', C_ORANGE = '#E69F00', C_INK = '#E9EEEA',
-      C_DIM = '#A9B8B0', C_FAINT = '#6E8079', C_LINE = '#24352E';
-const PLUS_CLASSES = ['methyl plus', 'weak methyl plus'];
-const MINUS_CLASSES = ['methyl minus', 'weak methyl minus'];
+   A PSAM entry is -ddG/RT: a site's score is the sum of its bases' entries and
+   its relative affinity is exp(score). A methylated CpG swaps the C for 'm' and
+   its partner G for 'g'; methylation is symmetric, so on the reverse strand the
+   two roles swap relative to forward coordinates, which is the one place this is
+   easy to get wrong. The page checks itself against the Python scan at load.   */
 
-function svgEl(tag, attrs){
-  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
+const A_IDX = {A:0, C:1, G:2, T:3, m:4, g:5};
+const COMP = {A:'T', C:'G', G:'C', T:'A', N:'N'};
+const M = window.MESMILE;
+const SEQ = M ? M.window.seq : '';
+const N = SEQ.length;
+
+function revcomp(s){ let o = ''; for (let i = s.length - 1; i >= 0; i--) o += (COMP[s[i]] || 'N'); return o; }
+function encode(s){
+  const e = new Int8Array(s.length);
+  for (let i = 0; i < s.length; i++){ const v = A_IDX[s[i]]; e[i] = (v === undefined ? -1 : v); }
   return e;
 }
-function clear(id){ const e = document.getElementById(id); if(e) e.innerHTML = ''; return e; }
-function isPlus(cls){ return PLUS_CLASSES.indexOf(cls) >= 0; }
-function isMinus(cls){ return MINUS_CLASSES.indexOf(cls) >= 0; }
-function tri(cx, cy, r, fill, extra){
-  const p = `${cx},${cy - r} ${cx - r * 0.92},${cy + r * 0.72} ${cx + r * 0.92},${cy + r * 0.72}`;
-  return svgEl('polygon', Object.assign({points: p, fill: fill}, extra || {}));
+function cpgC(s){
+  const out = [];
+  for (let i = 0; i < s.length - 1; i++) if (s[i] === 'C' && s[i+1] === 'G') out.push(i);
+  return out;
 }
-function fmt(v, n){ return (v >= 0 ? '+' : '') + v.toFixed(n === undefined ? 2 : n); }
 
-/* ---------------------------------------------------------------- stats --- */
+const RC = revcomp(SEQ);
+const ENC = {'+': encode(SEQ), '-': encode(RC)};
+const CPG_FWD = cpgC(SEQ);
+const IS = {'+': {c:new Uint8Array(N), g:new Uint8Array(N)},
+            '-': {c:new Uint8Array(N), g:new Uint8Array(N)}};
+CPG_FWD.forEach(o => { IS['+'].c[o] = 1; IS['+'].g[o+1] = 1; });
+cpgC(RC).forEach(o => { IS['-'].c[o] = 1; IS['-'].g[o+1] = 1; });
+
+const PRE = [];
+function precompute(){
+  for (const mo of M.motifs){
+    const P = mo.psam, L = P.length, strands = {};
+    for (const st of ['+', '-']){
+      const enc = ENC[st], isc = IS[st].c, isg = IS[st].g;
+      const nSites = N - L + 1;
+      const base = new Float64Array(nSites), ok = new Uint8Array(nSites);
+      const touch = new Map();
+      for (let o = 0; o < nSites; o++){
+        let s = 0, good = 1;
+        const per = new Map();
+        for (let j = 0; j < L; j++){
+          const b = enc[o+j];
+          if (b < 0){ good = 0; break; }
+          s += P[j][b];
+          if (isc[o+j]){
+            const cOff = (st === '+') ? (o+j) : (N - 2 - (o+j));
+            per.set(cOff, (per.get(cOff) || 0) + P[j][4] - P[j][1]);
+          }
+          if (isg[o+j]){
+            const cOff = (st === '+') ? (o+j-1) : (N - 1 - (o+j));
+            per.set(cOff, (per.get(cOff) || 0) + P[j][5] - P[j][2]);
+          }
+        }
+        base[o] = s; ok[o] = good;
+        if (good) for (const [cOff, d] of per){
+          if (d === 0) continue;
+          if (!touch.has(cOff)) touch.set(cOff, []);
+          touch.get(cOff).push(o, d);
+        }
+      }
+      strands[st] = {base, ok, touch, L, nSites, cur:new Float64Array(nSites)};
+    }
+    PRE.push(strands);
+  }
+}
+
+function evaluate(f){
+  const out = [];
+  for (let k = 0; k < M.motifs.length; k++){
+    let occ = 0, bestScore = -Infinity, bestOff = 0, bestStrand = '+';
+    for (const st of ['+', '-']){
+      const S = PRE[k][st], cur = S.cur;
+      cur.set(S.base);
+      for (const [cOff, list] of S.touch){
+        const fv = f[cOff];
+        if (fv === 0) continue;
+        for (let i = 0; i < list.length; i += 2) cur[list[i]] += fv * list[i+1];
+      }
+      for (let o = 0; o < S.nSites; o++){
+        if (!S.ok[o]) continue;
+        const v = cur[o];
+        occ += Math.exp(v);
+        if (v > bestScore){ bestScore = v; bestOff = o; bestStrand = st; }
+      }
+    }
+    out.push({occ, logOcc: Math.log(occ), bestScore, bestOff, bestStrand});
+  }
+  return out;
+}
+
+function siteSpan(k, st, o){
+  const L = PRE[k][st].L;
+  return (st === '+') ? [o, o + L - 1] : [N - o - L, N - o - 1];
+}
+function siteText(k, st, o, f){
+  const L = PRE[k][st].L, s = (st === '+') ? SEQ : RC;
+  const isc = IS[st].c, isg = IS[st].g;
+  let html = '';
+  for (let j = 0; j < L; j++){
+    const p = o + j;
+    let cOff = -1;
+    if (isc[p]) cOff = (st === '+') ? p : (N - 2 - p);
+    else if (isg[p]) cOff = (st === '+') ? (p - 1) : (N - 1 - p);
+    const meth = cOff >= 0 && f[cOff] > 0.5;
+    const cls = meth ? 'me' : (cOff >= 0 ? 'cg' : '');
+    html += cls ? `<span class="${cls}">${s[p]}</span>` : s[p];
+  }
+  return html;
+}
+
+/* ================================================================ state === */
+const CPGS = M ? M.cpgs : [];
+const PEAK_BY_TF = {};
+if (M && M.overlap) for (const v of M.overlap.panel_factors_with_peaks) PEAK_BY_TF[v.tf] = v;
+let mode = 'measured', alpha = 1.0;
+let manual = new Float64Array(N);
+let selected = 0;
+let activeClasses = null;
+let sortBy = 'change';
+let baseUnmeth = null, lastEval = null, lastF = null;
+
+function currentF(){
+  const f = new Float64Array(N);
+  if (mode === 'manual'){
+    for (const o of CPG_FWD) if (manual[o]) { f[o] = 1; f[o+1] = 1; }
+    return f;
+  }
+  if (alpha < 0) return f;
+  if (alpha > 1){ for (const o of CPG_FWD){ f[o] = 1; f[o+1] = 1; } return f; }
+  for (const c of CPGS){
+    const v = c.low + (c.high - c.low) * alpha;
+    f[c.off] = v; f[c.off + 1] = v;
+  }
+  return f;
+}
+function meanMeth(f){
+  if (!CPG_FWD.length) return 0;
+  let s = 0; for (const o of CPG_FWD) s += f[o];
+  return s / CPG_FWD.length;
+}
+
+function selfCheck(){
+  const states = {
+    unmeth: new Float64Array(N),
+    low: (() => { const f = new Float64Array(N); for (const c of CPGS){ f[c.off] = c.low; f[c.off+1] = c.low; } return f; })(),
+    high: (() => { const f = new Float64Array(N); for (const c of CPGS){ f[c.off] = c.high; f[c.off+1] = c.high; } return f; })(),
+    full: (() => { const f = new Float64Array(N); for (const o of CPG_FWD){ f[o] = 1; f[o+1] = 1; } return f; })(),
+  };
+  let worst = 0, worstName = '';
+  for (const [key, f] of Object.entries(states)){
+    const r = evaluate(f);
+    for (let k = 0; k < M.motifs.length; k++){
+      const d = Math.abs(r[k].logOcc - M.motifs[k].expect[key]);
+      if (d > worst){ worst = d; worstName = M.motifs[k].name + ' / ' + key; }
+    }
+  }
+  return {worst, worstName, ok: worst < 0.01};
+}
+
+/* ================================================================ render === */
+const svgNS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs){ const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+function clear(id){ const e = document.getElementById(id); if (e) e.innerHTML = ''; return e; }
+function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function fmt(v, n){ return (v >= 0 ? '+' : '') + v.toFixed(n === undefined ? 2 : n); }
+function tri(cx, cy, r, fill, extra){
+  const p = `${cx},${cy - r} ${cx - r*0.92},${cy + r*0.72} ${cx + r*0.92},${cy + r*0.72}`;
+  return el('polygon', Object.assign({points: p, fill: fill}, extra || {}));
+}
+const PLUS_CLASSES = ['methyl plus', 'weak methyl plus'];
+const MINUS_CLASSES = ['methyl minus', 'weak methyl minus'];
+function isPlus(c){ return PLUS_CLASSES.indexOf(c) >= 0 || String(c).indexOf('Z-DNA') >= 0; }
+function isMinus(c){ return MINUS_CLASSES.indexOf(c) >= 0; }
+function classLabel(c){ return I18N[LANG]['cls-' + String(c).replace(/ /g, '-')] || c; }
+
 function renderStats(t){
-  const nPlus = DATA.validation.filter(d => isPlus(d.cls)).length;
-  const nMinus = DATA.validation.filter(d => isMinus(d.cls)).length;
   const box = (v, k) => `<div class="stat-box"><div class="v">${v}</div><div class="k">${k}</div></div>`;
   const e1 = clear('how-stats');
-  if(e1) e1.innerHTML =
-    box('284', t['s-tf-smile']) + box('114', t['s-tf-mesmile']) +
+  if (e1) e1.innerHTML = box('284', t['s-tf-smile']) + box('114', t['s-tf-mesmile']) +
     box('48', t['s-models']) + box('43', t['s-psam']) + box('6 359', t['s-window']);
+  const nPlus = M.validation.filter(d => isPlus(d.cls)).length;
+  const nMinus = M.validation.filter(d => isMinus(d.cls)).length;
   const e2 = clear('val-stats');
-  if(e2) e2.innerHTML =
-    box('+0,847', t['s-rho']) + box('1,000', t['s-auc']) +
+  if (e2) e2.innerHTML = box('+0,847', t['s-rho']) + box('1,000', t['s-auc']) +
     box(nPlus + ' / ' + nMinus, t['s-split']) + box('0', t['s-errors']);
+  const e3 = clear('cr-stats');
+  if (e3 && M.overlap) e3.innerHTML =
+    box(M.overlap.counts.factors_with_peak_in_window, t['s-bound']) +
+    box(M.overlap.counts.mesmile_panel, t['s-panel']) +
+    box(M.overlap.counts.panel_factors_with_peak, t['s-both']);
 }
 
-/* ----------------------------------------------------- validation chart --- */
 function renderValidation(t){
-  const host = clear('val-chart'); if(!host) return;
+  const host = clear('val-chart'); if (!host) return;
   const rows = ['methyl plus', 'weak methyl plus', 'little effect', 'no CG',
                 'weak methyl minus', 'methyl minus'];
-  const W = 860, padL = 150, padR = 24, padT = 16, rowH = 42,
-        H = padT + rows.length * rowH + 44;
-  const vals = DATA.validation.map(d => d.log2fc);
+  const W = 860, padL = 150, padR = 24, padT = 16, rowH = 42, H = padT + rows.length*rowH + 44;
+  const vals = M.validation.map(d => d.log2fc);
   const lo = Math.min(-0.2, Math.min.apply(null, vals)) * 1.08;
   const hi = Math.max(0.2, Math.max.apply(null, vals)) * 1.08;
   const x = v => padL + (v - lo) / (hi - lo) * (W - padL - padR);
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-
+  const BLUE = css('--blue'), ORANGE = css('--orange'), FAINT = css('--ink-faint'),
+        DIM = css('--ink-dim'), INK = css('--ink'), LINE = css('--line');
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
   rows.forEach((r, i) => {
-    const y = padT + i * rowH + rowH / 2;
-    svg.appendChild(svgEl('line', {x1: padL, x2: W - padR, y1: y, y2: y,
-      stroke: C_LINE, 'stroke-width': 1}));
-    const lab = svgEl('text', {x: padL - 12, y: y + 4, 'text-anchor': 'end',
-      fill: isPlus(r) ? C_ORANGE : (isMinus(r) ? C_BLUE : C_FAINT),
-      'font-size': 12.5, 'font-weight': 600});
-    lab.textContent = t['cls-' + r.replace(/ /g, '-')] || r;
-    svg.appendChild(lab);
+    const y = padT + i*rowH + rowH/2;
+    svg.appendChild(el('line', {x1: padL, x2: W-padR, y1: y, y2: y, stroke: LINE, 'stroke-width': 1}));
+    const lab = el('text', {x: padL-12, y: y+4, 'text-anchor': 'end',
+      fill: isPlus(r) ? ORANGE : (isMinus(r) ? BLUE : FAINT), 'font-size': 12.5, 'font-weight': 600});
+    lab.textContent = classLabel(r); svg.appendChild(lab);
   });
-  svg.appendChild(svgEl('line', {x1: x(0), x2: x(0), y1: padT - 4,
-    y2: padT + rows.length * rowH + 6, stroke: C_DIM, 'stroke-width': 1.4,
-    'stroke-dasharray': '4 4'}));
-  const zl = svgEl('text', {x: x(0), y: padT + rows.length * rowH + 22,
-    'text-anchor': 'middle', fill: C_DIM, 'font-size': 11.5});
-  zl.textContent = t['val-zero']; svg.appendChild(zl);
-
+  svg.appendChild(el('line', {x1: x(0), x2: x(0), y1: padT-4, y2: padT+rows.length*rowH+6,
+    stroke: DIM, 'stroke-width': 1.4, 'stroke-dasharray': '4 4'}));
+  const zl = el('text', {x: x(0), y: padT+rows.length*rowH+22, 'text-anchor': 'middle',
+    fill: DIM, 'font-size': 11.5}); zl.textContent = t['val-zero']; svg.appendChild(zl);
   [lo, hi].forEach(v => {
-    const tx = svgEl('text', {x: x(v), y: padT + rows.length * rowH + 22,
-      'text-anchor': v === lo ? 'start' : 'end', fill: C_FAINT, 'font-size': 11});
+    const tx = el('text', {x: x(v), y: padT+rows.length*rowH+22,
+      'text-anchor': v === lo ? 'start' : 'end', fill: FAINT, 'font-size': 11});
     tx.textContent = fmt(v, 1); svg.appendChild(tx);
   });
-  const ax = svgEl('text', {x: (padL + W - padR) / 2, y: H - 6, 'text-anchor': 'middle',
-    fill: C_FAINT, 'font-size': 11.5});
+  const ax = el('text', {x: (padL+W-padR)/2, y: H-6, 'text-anchor': 'middle', fill: FAINT, 'font-size': 11.5});
   ax.textContent = t['val-axis']; svg.appendChild(ax);
-
   const byRow = {};
-  DATA.validation.forEach(d => { (byRow[d.cls] = byRow[d.cls] || []).push(d); });
+  M.validation.forEach(d => { const r = rows.indexOf(d.cls) >= 0 ? d.cls : 'methyl plus';
+                              (byRow[r] = byRow[r] || []).push(d); });
   rows.forEach((r, i) => {
-    const y0 = padT + i * rowH + rowH / 2;
+    const y0 = padT + i*rowH + rowH/2;
     (byRow[r] || []).sort((a, b) => a.log2fc - b.log2fc).forEach((d, j) => {
-      const col = isPlus(d.cls) ? C_ORANGE : (isMinus(d.cls) ? C_BLUE : C_FAINT);
+      const col = isPlus(d.cls) ? ORANGE : (isMinus(d.cls) ? BLUE : FAINT);
       const y = y0 + ((j % 2) ? 8 : -8) * ((byRow[r].length > 4) ? 1 : 0);
-      const node = isPlus(d.cls)
-        ? tri(x(d.log2fc), y, 5.4, col, {opacity: 0.95})
-        : svgEl('circle', {cx: x(d.log2fc), cy: y, r: 4.6, fill: col,
-            opacity: isMinus(d.cls) ? 0.95 : 0.55});
-      const ti = svgEl('title');
-      ti.textContent = `${d.tf} — ${d.cls}, log2FC = ${fmt(d.log2fc, 3)}`;
-      node.appendChild(ti);
-      svg.appendChild(node);
-      if(['MBD1', 'CXXC4', 'TIGD5', 'ZHX2', 'POU5F1', 'RFX5', 'TET2', 'USF3'].indexOf(d.tf) >= 0){
-        const nm = svgEl('text', {x: x(d.log2fc), y: y - 9, 'text-anchor': 'middle',
-          fill: C_INK, 'font-size': 10.5, 'font-weight': 600});
+      const node = isPlus(d.cls) ? tri(x(d.log2fc), y, 5.4, col, {opacity: 0.95})
+        : el('circle', {cx: x(d.log2fc), cy: y, r: 4.6, fill: col, opacity: isMinus(d.cls) ? 0.95 : 0.55});
+      const ti = el('title');
+      ti.textContent = `${d.tf} — ${classLabel(d.cls)}, log2FC = ${fmt(d.log2fc, 3)}`;
+      node.appendChild(ti); svg.appendChild(node);
+      if (['MBD1','CXXC4','TIGD5','ZHX2','POU5F1','RFX5','TET2','USF3'].indexOf(d.tf) >= 0){
+        const nm = el('text', {x: x(d.log2fc), y: y-9, 'text-anchor': 'middle', fill: INK,
+          'font-size': 10.5, 'font-weight': 600});
         nm.textContent = d.tf; svg.appendChild(nm);
       }
     });
   });
   host.appendChild(svg);
-
   const lg = clear('val-legend');
-  if(lg) lg.innerHTML =
-    `<span style="color:${C_ORANGE}"><span class="sw tri"></span>${t['lg-plus']}</span>` +
-    `<span style="color:${C_BLUE}"><span class="sw" style="background:${C_BLUE}"></span>${t['lg-minus']}</span>` +
-    `<span style="color:${C_FAINT}"><span class="sw" style="background:${C_FAINT}"></span>${t['lg-neutral']}</span>`;
+  if (lg) lg.innerHTML =
+    `<span style="color:${ORANGE}"><span class="sw tri"></span>${t['lg-plus']}</span>` +
+    `<span style="color:${BLUE}"><span class="sw" style="background:${BLUE}"></span>${t['lg-minus']}</span>` +
+    `<span style="color:${FAINT}"><span class="sw" style="background:${FAINT}"></span>${t['lg-neutral']}</span>`;
 }
 
-/* ------------------------------------------------------- CD55 bar chart --- */
-function renderCd55(t){
-  const host = clear('cd55-chart'); if(!host) return;
-  const d = DATA.candidates.slice().sort((a, b) => a.log2fc_hl - b.log2fc_hl);
-  const W = 860, padL = 112, padR = 170, padT = 10, barH = 15, gap = 4;
-  const H = padT + d.length * (barH + gap) + 34;
-  const m = Math.max.apply(null, d.map(v => Math.abs(v.log2fc_hl))) * 1.1;
-  const x = v => padL + (v + m) / (2 * m) * (W - padL - padR);
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-  svg.appendChild(svgEl('line', {x1: x(0), x2: x(0), y1: padT - 2,
-    y2: padT + d.length * (barH + gap), stroke: C_DIM, 'stroke-width': 1.2}));
-
-  d.forEach((v, i) => {
-    const y = padT + i * (barH + gap);
-    const neg = v.log2fc_hl < 0;
-    const col = neg ? C_BLUE : C_ORANGE;
-    const bar = svgEl('rect', {x: Math.min(x(0), x(v.log2fc_hl)), y: y,
-      width: Math.max(1.2, Math.abs(x(v.log2fc_hl) - x(0))), height: barH,
-      fill: col, opacity: 0.88, rx: 2});
-    const ti = svgEl('title');
-    ti.textContent = `${v.tf} (${v.cls}) — log2FC = ${fmt(v.log2fc_hl, 3)}, ` +
-      `${t['tt-site']} ${v.tss >= 0 ? '+' : ''}${v.tss} ${t['tt-bp']}, ${v.seq}`;
-    bar.appendChild(ti); svg.appendChild(bar);
-
-    const nm = svgEl('text', {x: padL - 10, y: y + barH - 3, 'text-anchor': 'end',
-      fill: C_INK, 'font-size': 11.4, 'font-weight': 600});
-    nm.textContent = v.tf; svg.appendChild(nm);
-    const cl = svgEl('text', {x: W - padR + 10, y: y + barH - 3, 'text-anchor': 'start',
-      fill: isPlus(v.cls) ? C_ORANGE : (isMinus(v.cls) ? C_BLUE : C_FAINT),
-      'font-size': 10.6});
-    cl.textContent = t['cls-' + String(v.cls).replace(/ /g, '-')] || v.cls;
-    svg.appendChild(cl);
-  });
-  [-m, 0, m].forEach(v => {
-    const tx = svgEl('text', {x: x(v), y: H - 14, 'text-anchor': 'middle',
-      fill: C_FAINT, 'font-size': 11});
-    tx.textContent = v === 0 ? '0' : fmt(v, 2); svg.appendChild(tx);
-  });
-  const ax = svgEl('text', {x: (padL + W - padR) / 2, y: H - 1, 'text-anchor': 'middle',
-    fill: C_FAINT, 'font-size': 11.5});
-  ax.textContent = t['cd55-axis']; svg.appendChild(ax);
-  host.appendChild(svg);
-
-  const lg = clear('cd55-legend');
-  if(lg) lg.innerHTML =
-    `<span style="color:${C_BLUE}"><span class="sw" style="background:${C_BLUE}"></span>${t['lg-lost']}</span>` +
-    `<span style="color:${C_ORANGE}"><span class="sw" style="background:${C_ORANGE}"></span>${t['lg-gained']}</span>`;
+function recompute(){
+  lastF = currentF();
+  lastEval = evaluate(lastF);
+  renderReadout(); renderTrack(); renderList(); renderDetail(); renderCrossTable();
 }
 
-/* ------------------------------------------------------------ CD55 table -- */
-function renderCd55Table(t){
-  const tb = clear('cd55-table'); if(!tb) return;
-  const d = DATA.candidates.slice().sort((a, b) => a.log2fc_hl - b.log2fc_hl);
-  const head = ['th-tf', 'th-cls', 'th-l2-hl', 'th-l2-full', 'th-tss', 'th-strand',
-                'th-seq', 'th-cons', 'th-p', 'th-cluster'];
-  let html = '<thead><tr>' + head.map((k, i) =>
-    `<th class="${i === 6 ? 'mono' : ''}">${t[k]}</th>`).join('') + '</tr></thead><tbody>';
-  d.forEach(v => {
-    html += '<tr>' +
-      `<td>${v.tf}</td>` +
-      `<td style="color:${isPlus(v.cls) ? C_ORANGE : (isMinus(v.cls) ? C_BLUE : C_FAINT)}">` +
-        `${t['cls-' + String(v.cls).replace(/ /g, '-')] || v.cls}</td>` +
-      `<td style="color:${v.log2fc_hl < 0 ? C_BLUE : C_ORANGE}">${fmt(v.log2fc_hl, 3)}</td>` +
-      `<td>${fmt(v.log2fc_full, 2)}</td>` +
-      `<td>${v.tss >= 0 ? '+' : ''}${v.tss.toLocaleString('ru-RU')}</td>` +
-      `<td>${v.strand}</td>` +
-      `<td class="mono">${v.seq}</td>` +
-      `<td>${v.cons.toFixed(2)}</td>` +
-      `<td${v.p < 0.05 ? ` style="color:${C_ORANGE};font-weight:600"` : ''}>${v.p.toFixed(3)}</td>` +
-      `<td>${v.in_cluster ? t['yes'] : '—'}</td>` +
-      '</tr>';
-  });
-  tb.innerHTML = html + '</tbody>';
+function renderReadout(){
+  const t = I18N[LANG], f = lastF;
+  let nMeth = 0; for (const o of CPG_FWD) if (f[o] > 0.5) nMeth++;
+  let gained = 0, lost = 0;
+  for (let k = 0; k < M.motifs.length; k++){
+    const d = (lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+    if (d > 0.05) gained++; else if (d < -0.05) lost++;
+  }
+  const box = (v, k) => `<div class="stat-box"><div class="v">${v}</div><div class="k">${k}</div></div>`;
+  document.getElementById('readout').innerHTML =
+    box((meanMeth(f)*100).toFixed(1) + ' %', t['r-mean']) +
+    box(nMeth + ' / ' + CPG_FWD.length, t['r-full']) +
+    box(gained, t['r-gain']) + box(lost, t['r-loss']);
 }
 
-/* ----------------------------------------------------------- CpG track ---- */
-function renderPerCpg(t){
-  const host = clear('pc-chart'); if(!host) return;
-  const R = DATA.region, W = 860, padL = 54, padR = 16;
-  const topH = 96, midGap = 26, botH = 116, padT = 12;
-  const H = padT + topH + midGap + botH + 34;
+function renderTrack(){
+  const host = clear('cpg-track'); if (!host) return;
+  const W = 980, padL = 34, padR = 12, padT = 12, H = 128, R = M.window;
   const x = p => padL + (p - R.start) / (R.end - R.start) * (W - padL - padR);
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-
-  // cluster band
-  svg.appendChild(svgEl('rect', {x: x(R.cluster.start), y: padT,
-    width: x(R.cluster.end) - x(R.cluster.start), height: topH + midGap + botH,
-    fill: C_ORANGE, opacity: 0.07}));
-
-  // --- top: delta methylation ---
-  const y0 = padT + topH / 2;
-  const maxD = Math.max.apply(null, DATA.per_cpg.map(c => Math.abs(c.d))) || 1;
-  svg.appendChild(svgEl('line', {x1: padL, x2: W - padR, y1: y0, y2: y0,
-    stroke: C_LINE, 'stroke-width': 1}));
-  DATA.per_cpg.forEach(c => {
-    const h = (c.d / maxD) * (topH / 2 - 6);
-    const r = svgEl('rect', {x: x(c.pos) - 1.6, y: h >= 0 ? y0 - h : y0,
-      width: 3.2, height: Math.max(0.8, Math.abs(h)),
-      fill: c.d >= 0 ? C_ORANGE : C_BLUE, opacity: c.sig ? 0.92 : 0.3});
-    const ti = svgEl('title');
-    ti.textContent = `CpG #${c.i} · ${c.tss >= 0 ? '+' : ''}${c.tss} ${t['tt-bp']} · ` +
-      `LOW ${(c.low * 100).toFixed(1)}% → HIGH ${(c.high * 100).toFixed(1)}%`;
-    r.appendChild(ti); svg.appendChild(r);
-  });
-  const l1 = svgEl('text', {x: padL - 8, y: y0 - topH / 2 + 10, 'text-anchor': 'end',
-    fill: C_DIM, 'font-size': 10.5});
-  l1.textContent = fmt(maxD, 1); svg.appendChild(l1);
-  const l1b = svgEl('text', {x: padL - 8, y: y0 + 4, 'text-anchor': 'end',
-    fill: C_FAINT, 'font-size': 10.5});
-  l1b.textContent = '0'; svg.appendChild(l1b);
-  const t1 = svgEl('text', {x: padL, y: padT - 1, fill: C_DIM, 'font-size': 11.5,
-    'font-weight': 600});
-  t1.textContent = t['track-1']; svg.appendChild(t1);
-
-  // --- bottom: per-CpG ddG contributions ---
-  const yb = padT + topH + midGap;
-  const y1 = yb + botH / 2;
-  svg.appendChild(svgEl('line', {x1: padL, x2: W - padR, y1: y1, y2: y1,
-    stroke: C_LINE, 'stroke-width': 1}));
-  const byPos = {};
-  DATA.per_cpg.forEach(c => { byPos[c.i] = c; });
-  const maxC = Math.max.apply(null, DATA.per_cpg_tf.map(v => Math.abs(v.contrib))) || 1;
-  DATA.per_cpg_tf.forEach(v => {
-    const c = byPos[v.i]; if(!c) return;
-    const h = (v.contrib / maxC) * (botH / 2 - 14);
-    const yy = y1 - h;
-    const col = v.contrib >= 0 ? C_ORANGE : C_BLUE;
-    svg.appendChild(svgEl('line', {x1: x(c.pos), x2: x(c.pos), y1: y1, y2: yy,
-      stroke: col, 'stroke-width': 1, opacity: 0.45}));
-    const node = v.contrib >= 0 ? tri(x(c.pos), yy, 5, col, {opacity: 0.95})
-      : svgEl('circle', {cx: x(c.pos), cy: yy, r: 4.3, fill: col, opacity: 0.95});
-    const ti = svgEl('title');
-    ti.textContent = `${v.tf} · CpG #${v.i} (${v.tss >= 0 ? '+' : ''}${v.tss} ${t['tt-bp']}) · ` +
-      `ΔΔG = ${fmt(v.ddg, 2)} · ${t['tt-contrib']} ${fmt(v.contrib, 3)}`;
-    node.appendChild(ti); svg.appendChild(node);
-    if(Math.abs(v.contrib) > maxC * 0.45){
-      const nm = svgEl('text', {x: x(c.pos), y: v.contrib >= 0 ? yy - 9 : yy + 15,
-        'text-anchor': 'middle', fill: C_INK, 'font-size': 10.2, 'font-weight': 600});
-      nm.textContent = v.tf; svg.appendChild(nm);
-    }
-  });
-  const t2 = svgEl('text', {x: padL, y: yb - 5, fill: C_DIM, 'font-size': 11.5,
-    'font-weight': 600});
-  t2.textContent = t['track-2']; svg.appendChild(t2);
-
-  // TSS line
-  svg.appendChild(svgEl('line', {x1: x(R.tss), x2: x(R.tss), y1: padT,
-    y2: padT + topH + midGap + botH, stroke: C_INK, 'stroke-width': 1.3,
-    'stroke-dasharray': '3 3', opacity: 0.75}));
-  const ts = svgEl('text', {x: x(R.tss) + 5, y: H - 20, fill: C_INK, 'font-size': 11,
-    'font-weight': 600});
+  const BLUE = css('--blue'), ORANGE = css('--orange'), LINE = css('--line'),
+        FAINT = css('--ink-faint'), INK = css('--ink');
+  const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
+  const y0 = H - 30, maxH = y0 - padT;
+  const cl = CPGS.filter(c => c.i >= 20 && c.i <= 132);
+  if (cl.length) svg.appendChild(el('rect', {x: x(cl[0].pos), y: padT-4,
+    width: x(cl[cl.length-1].pos) - x(cl[0].pos), height: maxH+8, fill: ORANGE, opacity: 0.07}));
+  svg.appendChild(el('line', {x1: padL, x2: W-padR, y1: y0, y2: y0, stroke: LINE, 'stroke-width': 1}));
+  const inSite = new Set();
+  if (lastEval){
+    const r = lastEval[selected], [a, b] = siteSpan(selected, r.bestStrand, r.bestOff);
+    for (const c of CPGS) if (c.off >= a && c.off <= b) inSite.add(c.i);
+  }
+  for (const c of CPGS){
+    const v = lastF[c.off], h = Math.max(1, v * maxH), hot = inSite.has(c.i);
+    const bar = el('rect', {x: x(c.pos)-2.1, y: y0-h, width: 4.2, height: h,
+      fill: hot ? ORANGE : BLUE, opacity: hot ? 0.98 : 0.6, rx: 1});
+    if (mode === 'manual') bar.style.cursor = 'pointer';
+    const ti = el('title');
+    ti.textContent = `CpG #${c.i} · ${c.tss >= 0 ? '+' : ''}${c.tss} bp · ${(v*100).toFixed(1)} % · ` +
+      `LOW ${(c.low*100).toFixed(1)} % → HIGH ${(c.high*100).toFixed(1)} %`;
+    bar.appendChild(ti);
+    bar.addEventListener('click', () => {
+      if (mode !== 'manual') return;
+      manual[c.off] = manual[c.off] ? 0 : 1;
+      recompute();
+    });
+    svg.appendChild(bar);
+  }
+  svg.appendChild(el('line', {x1: x(R.tss), x2: x(R.tss), y1: padT-4, y2: y0+6,
+    stroke: INK, 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0.8}));
+  const ts = el('text', {x: x(R.tss)+4, y: padT+6, fill: INK, 'font-size': 10.5, 'font-weight': 600});
   ts.textContent = 'TSS'; svg.appendChild(ts);
-
-  // axis
-  [R.start, R.tss, R.end].forEach((p, i) => {
-    if(i === 1) return;
-    const tx = svgEl('text', {x: x(p), y: H - 4, 'text-anchor': i === 0 ? 'start' : 'end',
-      fill: C_FAINT, 'font-size': 10.5});
+  for (const [v, lab] of [[0, '0'], [1, '1']]){
+    const tx = el('text', {x: padL-7, y: y0 - v*maxH + 4, 'text-anchor': 'end', fill: FAINT, 'font-size': 10});
+    tx.textContent = lab; svg.appendChild(tx);
+  }
+  for (const [p, anc] of [[R.start, 'start'], [R.end, 'end']]){
+    const tx = el('text', {x: x(p), y: H-10, 'text-anchor': anc, fill: FAINT, 'font-size': 10});
     tx.textContent = p.toLocaleString('ru-RU'); svg.appendChild(tx);
-  });
+  }
   host.appendChild(svg);
-
-  const lg = clear('pc-legend');
-  if(lg) lg.innerHTML =
-    `<span style="color:${C_ORANGE}"><span class="sw" style="background:${C_ORANGE}"></span>${t['lg-hyper']}</span>` +
-    `<span style="color:${C_FAINT}"><span class="sw" style="background:${C_FAINT};opacity:.4"></span>${t['lg-ns']}</span>` +
-    `<span style="color:${C_BLUE}"><span class="sw" style="background:${C_BLUE}"></span>${t['lg-lost']}</span>` +
-    `<span style="color:${C_ORANGE}"><span class="sw tri"></span>${t['lg-gained']}</span>` +
-    `<span style="color:${C_ORANGE}"><span class="sw" style="background:${C_ORANGE};opacity:.25"></span>${t['lg-cluster']}</span>`;
+  const t = I18N[LANG];
+  document.getElementById('track-legend').innerHTML =
+    `<span><span class="sw sq" style="background:${BLUE};opacity:.6"></span>${t['lg-cpg']}</span>` +
+    `<span><span class="sw sq" style="background:${ORANGE}"></span>${t['lg-insite']}</span>` +
+    `<span><span class="sw sq" style="background:${ORANGE};opacity:.25"></span>${t['lg-cluster']}</span>`;
 }
 
-function renderPerCpgTable(t){
-  const tb = clear('pc-table'); if(!tb) return;
-  const d = DATA.per_cpg_tf.slice()
-    .sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib)).slice(0, 14);
-  const byPos = {}; DATA.per_cpg.forEach(c => { byPos[c.i] = c; });
-  let html = '<thead><tr>' +
-    ['th-tf', 'th-cpg', 'th-tss', 'th-low', 'th-high', 'th-delta', 'th-ddg', 'th-contrib']
-      .map(k => `<th>${t[k]}</th>`).join('') + '</tr></thead><tbody>';
-  d.forEach(v => {
-    const c = byPos[v.i] || {low: 0, high: 0, d: 0};
-    html += '<tr>' +
-      `<td>${v.tf}</td><td>#${v.i}</td>` +
-      `<td>${v.tss >= 0 ? '+' : ''}${v.tss.toLocaleString('ru-RU')}</td>` +
-      `<td>${(c.low * 100).toFixed(1)} %</td><td>${(c.high * 100).toFixed(1)} %</td>` +
-      `<td style="color:${C_ORANGE}">${fmt(c.d * 100, 1)} %</td>` +
-      `<td style="color:${v.ddg < 0 ? C_BLUE : C_ORANGE}">${fmt(v.ddg, 2)}</td>` +
-      `<td style="color:${v.contrib < 0 ? C_BLUE : C_ORANGE};font-weight:600">${fmt(v.contrib, 3)}</td>` +
-      '</tr>';
-  });
+function visibleIdx(){
+  const out = [];
+  for (let k = 0; k < M.motifs.length; k++){
+    if (activeClasses && !activeClasses.has(M.motifs[k].cls)) continue;
+    out.push(k);
+  }
+  const d = k => (lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+  const tssOf = k => Math.abs(siteSpan(k, lastEval[k].bestStrand, lastEval[k].bestOff)[0]
+                              + M.window.start - M.window.tss);
+  const cmp = {
+    change: (p, q) => d(p) - d(q),
+    abs: (p, q) => Math.abs(d(q)) - Math.abs(d(p)),
+    score: (p, q) => lastEval[q].bestScore - lastEval[p].bestScore,
+    tss: (p, q) => tssOf(p) - tssOf(q),
+    name: (p, q) => M.motifs[p].tf.localeCompare(M.motifs[q].tf),
+  }[sortBy];
+  out.sort(cmp);
+  return out;
+}
+
+function renderList(){
+  const host = clear('tf-list'), idx = visibleIdx();
+  const BLUE = css('--blue'), ORANGE = css('--orange');
+  let maxAbs = 0.001;
+  for (let k = 0; k < M.motifs.length; k++)
+    maxAbs = Math.max(maxAbs, Math.abs((lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2));
+  host.innerHTML = idx.map(k => {
+    const mo = M.motifs[k];
+    const d = (lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+    const w = Math.abs(d) / maxAbs * 50, left = d < 0 ? (50 - w) : 50;
+    const peak = PEAK_BY_TF[mo.tf] ? '<span class="chip-peak">ChIP</span>' : '';
+    return `<div class="tf-row${k === selected ? ' sel' : ''}" data-k="${k}">
+      <div><span class="nm">${mo.tf}</span>${peak}<span class="cl">${classLabel(mo.cls)}</span></div>
+      <div class="barwrap"><div class="zero"></div>
+        <div class="b" style="left:${left}%;width:${Math.max(w, 0.4)}%;background:${d < 0 ? BLUE : ORANGE}"></div></div>
+      <div class="num" style="color:${d < 0 ? BLUE : ORANGE}">${fmt(d, 2)}</div>
+    </div>`;
+  }).join('');
+  host.querySelectorAll('.tf-row').forEach(row =>
+    row.addEventListener('click', () => { selected = +row.dataset.k; recompute(); }));
+  const t = I18N[LANG];
+  document.getElementById('list-foot').textContent =
+    t['foot'].replace('{n}', idx.length).replace('{total}', M.motifs.length);
+}
+
+function renderDetail(){
+  const t = I18N[LANG], k = selected, mo = M.motifs[k], r = lastEval[k];
+  const [a, b] = siteSpan(k, r.bestStrand, r.bestOff);
+  const gStart = M.window.start + a, gEnd = M.window.start + b;
+  const d = (r.logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+  document.getElementById('detail-title').textContent = `${mo.tf} — ${classLabel(mo.cls)}`;
+  const S = PRE[k][r.bestStrand], rows = [];
+  for (const [cOff, list] of S.touch)
+    for (let i = 0; i < list.length; i += 2){
+      if (list[i] !== r.bestOff) continue;
+      rows.push({cpg: CPGS.find(z => z.off === cOff), ddg: list[i+1], f: lastF[cOff]});
+    }
+  rows.sort((p, q) => Math.abs(q.ddg*q.f) - Math.abs(p.ddg*p.f));
+  const tbl = rows.length ? `<table class="mini"><thead><tr>
+      <th>${t['th-cpg']}</th><th>${t['th-tss']}</th><th>${t['th-f']}</th>
+      <th>${t['th-ddg']}</th><th>${t['th-contrib']}</th></tr></thead><tbody>` +
+    rows.map(x => `<tr><td>${x.cpg ? '#' + x.cpg.i : '—'}</td>
+      <td>${x.cpg ? (x.cpg.tss >= 0 ? '+' : '') + x.cpg.tss : '—'}</td>
+      <td>${(x.f*100).toFixed(0)} %</td>
+      <td style="color:${x.ddg < 0 ? css('--blue') : css('--orange')}">${fmt(x.ddg, 2)}</td>
+      <td>${fmt(x.ddg*x.f, 2)}</td></tr>`).join('') + '</tbody></table>'
+    : `<p class="hint">${t['no-cpg']}</p>`;
+  const pk = PEAK_BY_TF[mo.tf];
+  const pkLine = pk ? `<dt>${t['d-peak']}</dt><dd style="color:${css('--orange')}">${pk.catalogues.join(', ')}</dd>` : '';
+  document.getElementById('detail').innerHTML = `
+    <div class="seqbox">${siteText(k, r.bestStrand, r.bestOff, lastF)}</div>
+    <dl class="kv">
+      <dt>${t['d-change']}</dt><dd style="color:${d < 0 ? css('--blue') : css('--orange')}">${fmt(d, 3)} log₂</dd>
+      <dt>${t['d-site']}</dt><dd>chr1:${gStart.toLocaleString('ru-RU')}–${gEnd.toLocaleString('ru-RU')} (${r.bestStrand})</dd>
+      <dt>${t['d-tss']}</dt><dd>${gStart - M.window.tss >= 0 ? '+' : ''}${(gStart - M.window.tss).toLocaleString('ru-RU')} ${t['bp']}</dd>
+      <dt>${t['d-cons']}</dt><dd style="font-family:'IBM Plex Mono',monospace">${mo.cons}</dd>
+      <dt>${t['d-ext']}</dt><dd style="font-family:'IBM Plex Mono',monospace">${mo.ext}</dd>
+      <dt>${t['d-dbd']}</dt><dd>${mo.dbd || '—'}</dd>
+      <dt>${t['d-p']}</dt><dd>${isNaN(mo.p) ? '—' : mo.p.toFixed(3)}</dd>${pkLine}
+    </dl>${tbl}
+    <p class="hint">${t['d-hint']}</p>`;
+}
+
+function renderCrossTable(){
+  const tb = clear('cr-table'); if (!tb || !M.overlap) return;
+  const t = I18N[LANG];
+  const byTf = {};
+  for (let k = 0; k < M.motifs.length; k++) byTf[M.motifs[k].tf] = k;
+  const head = ['th-tf', 'th-cls', 'th-cats', 'th-peaks', 'th-near', 'th-pred'];
+  let html = '<thead><tr>' + head.map(h => `<th>${t[h]}</th>`).join('') + '</tr></thead><tbody>';
+  for (const v of M.overlap.panel_factors_with_peaks){
+    const k = byTf[v.tf];
+    const d = (k === undefined) ? null : (lastEval[k].logOcc - baseUnmeth[k].logOcc) / Math.LN2;
+    const peaks = Object.values(v.detail).reduce((s, x) => s + (x.peaks || 0), 0);
+    const near = Math.min.apply(null, Object.values(v.detail)
+      .filter(x => x.nearest_tss_bp !== undefined).map(x => x.nearest_tss_bp));
+    html += `<tr><td>${v.tf}</td>
+      <td style="color:${isPlus(v.cls) ? css('--orange') : (isMinus(v.cls) ? css('--blue') : css('--ink-faint'))}">${classLabel(v.cls)}</td>
+      <td>${v.catalogues.join(', ')}</td><td>${peaks}</td>
+      <td>${isFinite(near) ? near.toLocaleString('ru-RU') + ' ' + t['bp'] : '—'}</td>
+      <td style="color:${d === null ? '' : (d < 0 ? css('--blue') : css('--orange'))}">${d === null ? '—' : fmt(d, 3)}</td></tr>`;
+  }
   tb.innerHTML = html + '</tbody>';
 }
 
-/* ------------------------------------------------------------ crossref ---- */
-function renderCrossref(t){
-  const host = clear('cr-chart'); if(!host) return;
-  const left = DATA.encode.confirmed;
-  const right = DATA.candidates.slice()
-    .sort((a, b) => Math.abs(b.log2fc_hl) - Math.abs(a.log2fc_hl))
-    .slice(0, 12).map(v => v.tf);
-  const W = 860, colW = 300, padT = 34;
-  const rowsN = Math.max(left.length, right.length);
-  const H = padT + rowsN * 23 + 44;
-  const svg = svgEl('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img'});
-  const cx = [40, W - colW - 40];
-  [[t['cr-left'], C_BLUE], [t['cr-right'], C_ORANGE]].forEach((h, i) => {
-    const tx = svgEl('text', {x: cx[i], y: 16, fill: h[1], 'font-size': 12.5,
-      'font-weight': 700});
-    tx.textContent = h[0]; svg.appendChild(tx);
-    svg.appendChild(svgEl('line', {x1: cx[i], x2: cx[i] + colW, y1: 23, y2: 23,
-      stroke: h[1], 'stroke-width': 1.4, opacity: 0.5}));
-  });
-  [left, right].forEach((list, i) => {
-    list.forEach((nm, j) => {
-      const tx = svgEl('text', {x: cx[i] + 2, y: padT + j * 23 + 12, fill: C_DIM,
-        'font-size': 12.2, 'font-family': "'IBM Plex Mono',monospace"});
-      tx.textContent = nm; svg.appendChild(tx);
-    });
-  });
-  const mx = W / 2;
-  svg.appendChild(svgEl('line', {x1: mx, x2: mx, y1: 8, y2: H - 34, stroke: C_LINE,
-    'stroke-width': 1, 'stroke-dasharray': '4 5'}));
-  const z = svgEl('text', {x: mx, y: H - 14, 'text-anchor': 'middle', fill: C_FAINT,
-    'font-size': 12, 'font-weight': 600});
-  z.textContent = t['cr-zero']; svg.appendChild(z);
-  host.appendChild(svg);
-}
-
-/* ------------------------------------------------------------- refs ------- */
 const REFS = [
   ['Gralak A. J. et al. Identification of methylation-sensitive human transcription factors using meSMiLE-seq. <em>Nature Communications</em> 17, 7771 (2026)',
    'https://www.nature.com/articles/s41467-026-71387-y'],
-  ['PMC13444138 — тот же текст в открытом доступе (CC BY)',
-   'https://pmc.ncbi.nlm.nih.gov/articles/PMC13444138/'],
-  ['DeplanckeLab/meSMiLEseq — опубликованные PSAM-матрицы',
-   'https://github.com/DeplanckeLab/meSMiLEseq'],
-  ['Zenodo 10.5281/zenodo.19097460 — архив кода к статье',
-   'https://zenodo.org/records/19097460'],
+  ['PMC13444138 — тот же текст в открытом доступе (CC BY)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13444138/'],
+  ['DeplanckeLab/meSMiLEseq — опубликованные PSAM-матрицы', 'https://github.com/DeplanckeLab/meSMiLEseq'],
+  ['Zenodo 10.5281/zenodo.19097460 — архив кода к статье', 'https://zenodo.org/records/19097460'],
   ['Rube H. T. et al. Prediction of protein–ligand binding affinity from sequencing data with interpretable machine learning (ProBound). <em>Nature Biotechnology</em> 40, 1520–1527 (2022)',
    'https://www.nature.com/articles/s41587-022-01307-0'],
   ['Yin Y. et al. Impact of cytosine methylation on DNA binding specificities of human transcription factors. <em>Science</em> 356, eaaj2239 (2017)',
@@ -590,45 +799,117 @@ const REFS = [
   ['Altschul S. F., Erikson B. W. Significance of nucleotide sequence alignments: a method for random sequence permutation that preserves dinucleotide and codon usage. <em>Molecular Biology and Evolution</em> 2, 526–538 (1985)',
    'https://doi.org/10.1093/oxfordjournals.molbev.a040370'],
   ['ArrayExpress E-MTAB-14597 / E-MTAB-14598 — сырые данные meSMiLE-seq и SMiLE-seq',
-   'https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-14597']
+   'https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-14597'],
+  ['ENCODE, ChIP-Atlas и ReMap 2022 — каталоги связывания в K562, сведённые в проекте cd55-multiomics',
+   'https://www.encodeproject.org/']
 ];
 function renderRefs(){
-  const el = clear('ref-list'); if(!el) return;
+  const e = clear('ref-list'); if (!e) return;
   REFS.forEach((r, i) => {
     const li = document.createElement('li');
-    li.innerHTML = `<span class="n">${i + 1}</span><span>${r[0]}<br><a href="${r[1]}" target="_blank" rel="noopener">${r[1]}</a></span>`;
-    el.appendChild(li);
+    li.innerHTML = `<span class="n">${i+1}</span><span>${r[0]}<br><a href="${r[1]}" target="_blank" rel="noopener">${r[1]}</a></span>`;
+    e.appendChild(li);
   });
 }
 
-/* --------------------------------------------------------------- i18n ----- */
-const I18N = {"ru":{"title":"epicme.bio — meSMiLE-seq: метил-чувствительные факторы на промоторе CD55","brand-sub":"эпигеном · цитозин · метилирование","nav-home":"Главная","nav-about":"О проекте","nav-k562":"K562","nav-explorer":"meSMiLE · интерактив","hero-kicker":"meSMiLE-seq · ddG-матрицы · перенос на CD55","h1":"Измеренная, а не предполагаемая чувствительность к метилированию — на нашем локусе","lede":"На <a href=\"k562-chipseq.html\">странице ChIP-seq</a> мы назвали CTCF и NRF1 кандидатами на механизм «метилирование мешает связыванию» — но это был аргумент <em>по литературе</em>. В августе 2026 вышла работа, которая измеряет такую чувствительность напрямую: <a href=\"https://www.nature.com/articles/s41467-026-71387-y\" target=\"_blank\" rel=\"noopener\">meSMiLE-seq</a> заставляет транскрипционный фактор выбирать между метилированной и неметилированной ДНК в одной пробирке и выдаёт энергетическую матрицу связывания. Авторы опубликовали эти матрицы. Эта страница — перенос их на окно промотора CD55: сначала мы проверяем, что воспроизводим их собственную классификацию, затем спрашиваем, что эти матрицы говорят о переходе CD55-LOW → CD55-HIGH.","explorer-h":"Можно не читать, а потрогать","explorer-p":"Все матрицы и последовательность окна загружены в <a href=\"mesmile-explorer.html\"><strong>интерактивную версию</strong></a>: там связывание пересчитывается в браузере, и можно самому двигать состояние метилирования, включать отдельные CpG и смотреть, кто на это реагирует. Эта страница объясняет, что получилось; та — позволяет проверить руками.","toc-how":"Как устроен метод","toc-val":"Проверка машинерии","toc-cd55":"Предсказание на CD55","toc-percpg":"Разбор по CpG","toc-cross":"Пересечение с ENCODE","toc-caveats":"Оговорки","toc-next":"Что дальше","toc-defs":"Определения","how-kicker":"Метод","how-h2":"Конкуренция в одной пробирке и энергетическая матрица на выходе","how-p1":"Классический подход к метил-чувствительности ставит два отдельных опыта — на метилированной и на неметилированной ДНК — и сравнивает результаты. meSMiLE-seq делает иначе: две библиотеки случайной ДНК, одна метилированная ферментом M.SssI (<code class=\"inline\">mLib</code>), другая нет (<code class=\"inline\">uLib</code>), смешиваются поровну и конкурируют за один и тот же белок одновременно. Статус каждой молекулы читается по штрихкоду <code class=\"inline\">mBC</code>, так что бисульфитная конверсия не нужна. Связанную ДНК ловят микрофлюидной ловушкой MITOMI.","how-p2":"На выходе — не обычная частотная матрица, а <strong>энергетическая</strong> (PSAM из пакета ProBound) в алфавите из шести букв: к A, C, G, T добавлены <code class=\"inline\">m</code> (метилированный цитозин) и <code class=\"inline\">g</code> (гуанин, парный метилированному цитозину на другой цепи). Каждое число — вклад буквы в <code class=\"inline\">−ΔΔG/RT</code>: чем больше, тем прочнее связывание. Именно это делает перенос возможным: имея матрицу, можно посчитать, насколько метилирование конкретного CpG в конкретной геномной последовательности ослабит или усилит посадку фактора.","how-key-h":"Ключевая величина этой страницы","how-key-p":"Для сайта <em>s</em> и CpG <em>c</em> внутри него:<br>\n      <code class=\"inline\">ΔΔG(s,c) = [m + g] − [C + G]</code> — разница суммы матричных вкладов метилированного и неметилированного варианта этого CpG. Отрицательное значение означает, что метилирование вытесняет фактор, положительное — что привлекает. Умножив ΔΔG на измеренное нами изменение метилирования в этом CpG, получаем предсказанный сдвиг связывания.","val-kicker":"Контроль","val-h2":"Сначала проверяем себя, а не локус","val-p1":"Прежде чем смотреть на CD55, нужно убедиться, что наш пересчёт матриц вообще воспроизводит то, что измерили авторы. Мы эмулировали их опыт на синтетической случайной библиотеке: сгенерировали 400 000 п.н. равновероятной ДНК, посчитали суммарную аффинность каждого мотива дважды — со всеми CpG метилированными и со всеми неметилированными — и взяли логарифм отношения. Это ровно та величина, которую меряет конкуренция <code class=\"inline\">mLib</code> против <code class=\"inline\">uLib</code>. Затем сравнили с классификацией из Supplementary Data 5 статьи, которую мы в глаза не показывали расчёту.","val-chart-h":"Наш пересчёт против классификации авторов","val-chart-how":"Как читать: каждая точка — один мотив. По горизонтали — наша расчётная величина log₂(аффинность на метилированной ДНК / на неметилированной); вертикаль разбита на строки по классам, которые авторы присвоили вручную. Оранжевые треугольники — классы «предпочитает метилированную ДНК», синие круги — «избегает». Если машинерия работает, оранжевое должно лежать справа от нуля, синее слева, и ни одна точка не должна перепрыгивать через границу.","val-p2":"Разделение оказалось полным: ни один фактор из «methyl plus» не попал в отрицательную область и ни один из «methyl minus» — в положительную. Контроли из статьи встали на свои места: MBD1, чей домен создан читать метилированный CpG, и CXXC4, читающий только неметилированный, оказались на противоположных концах шкалы. Это значит, что дальше можно считать: расхождения на CD55 будут свойством локуса, а не ошибкой нашего кода.","cd55-kicker":"Перенос","cd55-h2":"Что матрицы говорят о переходе CD55-LOW → CD55-HIGH","cd55-p1":"То же окно, что на всех наших страницах по K562: <code class=\"inline\">chr1:207 318 092–207 324 450</code> (GRCh38), точка старта транскрипции CD55 при <code class=\"inline\">chr1:207 321 678</code>. Для каждого мотива мы просканировали обе цепи окна, посчитали суммарную аффинность в двух состояниях — при измеренном нами метилировании во фракции CD55-LOW и во фракции CD55-HIGH — и взяли логарифм отношения. Отрицательное значение означает: в гиперметилированных CD55-HIGH клетках этот фактор должен держаться за промотор слабее.","cd55-chart-h":"Предсказанное изменение занятости промотора, LOW → HIGH","cd55-chart-how":"Как читать: по одной полосе на мотив, отсортированы от самой большой потери к самому большому приросту. Влево от нуля (синий) — метилирование, набранное в CD55-HIGH, вытесняет фактор; вправо (оранжевый) — привлекает. Подпись справа от полосы — класс, присвоенный авторами статьи. Важно: шкала небольшая, потому что сайтов в окне немного, а метилирование хоть и меняется сильно (в среднем с 16,5 % до 50,4 %), но частично — это сдвиг равновесия, а не включение-выключение.","cd55-p2":"Картина получилась согласованной: все шесть факторов с наибольшим предсказанным приростом относятся к классам «предпочитает метилированную ДНК» (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2), а в хвосте потерь стоят CpG-избегающие цинковые пальцы. Отдельно стоит отметить TET2: это сама деметилаза, и то, что её матрица читает метилированный CpG как улучшение посадки, механистически ожидаемо — фермент должен находить свой субстрат.","cd55-tab-h":"Лучшие сайты в окне","cd55-tab-how":"Как читать: по одному лучшему сайту на мотив. «Доля консенсуса» — отношение скора сайта к скору идеальной последовательности этого мотива; «p против фона» — эмпирическая вероятность получить такой же сайт в перемешанной последовательности с сохранением динуклеотидного состава (200 перемешиваний). Колонка «в кластере» говорит, попадает ли сайт в значимый кластер CpG, найденный на странице K562.","pc-kicker":"Разрешение по CpG","pc-h2":"Какие именно CpG несут предсказанный эффект","pc-p1":"Суммарная занятость прячет главное — где конкретно это происходит. Поэтому для лучшего сайта каждого мотива мы разложили эффект на отдельные CpG: для каждого считаем его собственную ΔΔG и умножаем на измеренное изменение метилирования между LOW и HIGH. Получается вклад этого CpG в предсказанный сдвиг.","pc-chart-h":"Изменение метилирования и предсказанные вклады, в координатах окна","pc-chart-how":"Как читать: верхняя дорожка — измеренная разница метилирования HIGH минус LOW по каждому из 137 CpG (оранжевые столбики вверх = в CD55-HIGH метилирование выше); закрашены столбики с q&lt;0,05. Нижняя дорожка — вклады отдельных CpG в предсказанный сдвиг связывания: кружок вниз (синий) = фактор теряет сайт, треугольник вверх (оранжевый) = приобретает. Вертикальная линия — точка старта транскрипции.","pc-key-h":"Совпадение, которое стоит проверить экспериментально","pc-key-p":"Самый сильный предсказанный вклад приходится на <strong>CpG #78, +58 п.н. от точки старта транскрипции</strong> — и это же CpG с самой большой измеренной разницей между фракциями из всех 137 (метилирование 7,6 % в LOW против 78,7 % в HIGH), внутри кластера #78–83, найденного на <a href=\"k562.html\">странице K562</a>. Два максимума совпали, хотя считались независимо: позиции и доли метилирования пришли из нашего нанопорового эксперимента, а ΔΔG — из чужой опубликованной матрицы. Смысл совпадения в том, что точка, где фракции сильнее всего расходятся по метилированию, оказалась и точкой, где это расхождение сильнее всего «видно» белку, а не только секвенатору.","pc-key-p2":"Устойчивость этого вывода мы проверили на втором пороге вызова метилирования: при строгом <code class=\"inline\">mC0.995</code> вместо <code class=\"inline\">mC0.7</code> абсолютные проценты падают примерно вдвое, но профиль по CpG тот же (корреляция 0,95), а #78 остаётся в тройке максимумов. Меняются числа, не вывод.","pc-tab-h":"Вклады по CpG","pc-tab-how":"Как читать: строки отсортированы по модулю вклада. ΔΔG — свойство матрицы (насколько метилирование этого CpG меняет посадку), Δ метилирования — свойство наших клеток, вклад — их произведение.","cr-kicker":"Пересечение","cr-h2":"Ноль общих факторов с тем, что уже видно в ENCODE","cr-p1":"Прямой и несколько отрезвляющий результат: среди 48 факторов, для которых в статье есть модель связывания, нет ни одного из тех, у кого на нашем окне есть пик ChIP-seq в ENCODE. Это не случайность — панель статьи собрана намеренно из слабо охарактеризованных факторов, а ENCODE профилирует в основном хорошо изученные. Практическое следствие: meSMiLE-seq <em>не</em> подтверждает и не опровергает нашу гипотезу про CTCF и NRF1 — для них таких измерений просто нет.","cr-chart-h":"Два списка, которые не пересекаются","cr-chart-how":"Как читать: слева — факторы с подтверждённым пиком ChIP-seq в K562 на нашем окне (данные ENCODE, со страницы ChIP-seq); справа — факторы с измеренной meSMiLE-seq чувствительностью к метилированию, у которых в окне есть сайт. Общая часть пуста. Это карта того, чего мы не знаем: ни один фактор не попал в обе категории сразу.","cr-p2":"Ценность здесь не в подтверждении старой гипотезы, а в появлении новой, проверяемой: набор кандидатов, чья чувствительность к метилированию <em>измерена</em>, а не взята из обзора, и которых на этом локусе никто не проверял ChIP-seq. Это конкретный список для CUT&amp;RUN на отсортированных фракциях.","cav-kicker":"Оговорки","cav-h2":"Что здесь не доказано","cav-1":"<strong>Это предсказание in vitro, перенесённое на геном.</strong> Матрицы получены на голой ДНК в пробирке. Сами авторы пишут, что чувствительность к метилированию не гарантирует такого же поведения в любом типе клеток: мешают хроматин, конкуренция с MBD-белками и кофакторы. Ни одного ChIP-эксперимента в K562 в статье нет — их клеточная проверка это HEK293/HEK293T.","cav-2":"<strong>Ни один мотив панели не имеет убедительно сильного сайта в этом окне.</strong> Из 43 метил-aware мотивов только один (ZBTB5, p = 0,045, за 2,6 т.п.н. от TSS) обошёл перемешанный фон — при 43 проверках примерно столько и ожидается случайно. Правильное чтение страницы: это сдвиги на сайтах умеренного качества, а не открытие сильного сайта связывания.","cav-3":"<strong>Усреднение по молекулам.</strong> Мы подставляем в формулу долю метилированных молекул в популяции, хотя белок видит одну конкретную молекулу. Наши нанопоровые данные позволяют считать это честно, по каждой прочитанной молекуле отдельно — это следующий шаг, здесь он не сделан.","cav-4":"<strong>CpG считаются независимыми.</strong> Предсказанный скор линеен по метилированию каждого CpG; реальные взаимодействия между соседними CpG внутри сайта модель не учитывает.","cav-5":"<strong>Короткие мотивы насыщаются.</strong> CXXC4 (6 п.н.) и TET2 (6 п.н.) достигают 100 % консенсуса в окне тривиально — в 6 т.п.н. любая гексамерная последовательность встретится. Их строки в таблице нужно читать с этой поправкой.","cav-6":"<strong>Расхождение в самой статье.</strong> В аннотации сказано про 11 факторов, предпочитающих метилированную ДНК, в разделе результатов — про 14. По Supplementary Data 5 выходит 6 «methyl plus» плюс 8 «weak methyl plus» = 14; 11 — это, судя по обсуждению, подмножество, проверенное в клетках. Мы везде пользуемся таблицей, а не аннотацией.","cav-7":"<strong>Экспрессия не проверена.</strong> Мы не проверяли, экспрессируются ли эти факторы в K562 вообще. Фактор с идеальным сайтом и нулевой экспрессией к делу не относится — это обязательный фильтр перед любым экспериментом.","next-kicker":"Дальше","next-h2":"Что из этого следует делать","next-1":"<strong>Пересчитать по отдельным молекулам.</strong> Заменить усреднённую долю метилирования на реальные нанопоровые прочтения: для каждой молекулы — своё состояние CpG, своя предсказанная аффинность. Тогда получится распределение, а не одно число, и можно спросить, есть ли в CD55-HIGH субпопуляция молекул, где сайт действительно потерян.","next-2":"<strong>Проверить экспрессию в K562 и отфильтровать список.</strong> ENCODE RNA-seq по K562; всё, что не экспрессируется, из списка кандидатов убрать.","next-3":"<strong>CUT&amp;RUN на отсортированных фракциях.</strong> Для верхних кандидатов — прямая проверка на тех же клетках CD55-LOW и CD55-HIGH. Это то, чего не хватает и нашей старой гипотезе про CTCF и NRF1: каталог ENCODE сделан на смешанной популяции.","next-4":"<strong>Использовать как внешний тест для MethylSeqNet.</strong> meSMiLE-seq меряет ровно то, что модель, обусловленная метилированием, claims уметь предсказывать — знак и величину эффекта от метилирования CpG. Из опубликованных матриц мы собрали набор проб (78 пар последовательностей, различающихся только маской метилирования, с ожидаемым знаком из ΔΔG) — это независимый от обучающих данных тест.","defs-kicker":"Справка","defs-h2":"Определения и понятия","d1-t":"PSAM / энергетическая матрица","d1-d":"Position-specific affinity matrix. В отличие от обычной частотной матрицы, где числа — частоты букв, здесь числа это вклады в энергию связывания (<code class=\"inline\">−ΔΔG/RT</code>). Скор сайта — сумма вкладов его букв, относительная аффинность — экспонента этой суммы. Поэтому матрицы можно складывать и сравнивать количественно.","d2-t":"ΔΔG","d2-d":"Разница свободной энергии связывания между двумя вариантами сайта. Здесь — между метилированным и неметилированным состоянием CpG. Отрицательная ΔΔG в наших обозначениях = метилирование ухудшает связывание.","d3-t":"mLib / uLib","d3-d":"Метилированная и неметилированная библиотеки случайной ДНК в meSMiLE-seq. Ключевая идея метода в том, что они смешаны и конкурируют одновременно, а не тестируются по очереди.","d4-t":"Алфавит m / g","d4-d":"Расширение ACGT: <code class=\"inline\">m</code> — метилированный цитозин, <code class=\"inline\">g</code> — гуанин напротив метилированного цитозина на комплементарной цепи. Метилирование CpG симметрично, поэтому в реальной ДНК буквы встречаются только парой <code class=\"inline\">mg</code>; одиночная <code class=\"inline\">m</code> или <code class=\"inline\">g</code> в консенсусе означает предпочтение, которое метилированием не реализуется.","d5-t":"methyl plus / methyl minus","d5-d":"Классы из статьи: фактор предпочитает метилированную ДНК («plus») или избегает её («minus»), с градацией «weak». Отдельно есть классы «little effect» и «no CG» — у последних в мотиве вообще нет CpG, так что вопрос не стоит.","d6-t":"Эмпирический p против динуклеотидного фона","d6-d":"Последовательность окна перемешивается с сохранением частот всех динуклеотидов (алгоритм Altschul–Erikson), в каждой перемешанной версии ищется лучший сайт мотива; p — доля перемешиваний, где лучший сайт не хуже настоящего. Сохранение динуклеотидов важно: в CpG-богатом промоторе обычное перемешивание дало бы заниженный фон.","d7-t":"Занятость (occupancy)","d7-d":"Сумма относительных аффинностей по всем позициям окна, <code class=\"inline\">Σ exp(score)</code>. Отражает, что фактор видит не один сайт, а весь участок, и слабые сайты тоже вносят вклад.","ref-kicker":"Источники","ref-h2":"Ссылки","repro":"Воспроизводимость: код расчёта лежит в репозитории проекта, <code class=\"inline\">epiCode/mesmile/</code> — четыре скрипта (метилирование по CpG, скан матриц, проверка классификации, кросс-реф с ENCODE) плюс общая библиотека и набор проб для бенчмарка. Матрицы берутся напрямую из репозитория авторов, классификация — из Supplementary Data 5.","footer":"epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley.","s-tf-smile":"TF в SMiLE-seq","s-tf-mesmile":"TF в meSMiLE-seq","s-models":"моделей связывания","s-psam":"матриц с алфавитом m/g","s-window":"п.н. окна CD55","s-rho":"ρ Спирмена с классами","s-auc":"AUC plus против minus","s-split":"plus / minus мотивов","s-errors":"ошибок знака","cls-methyl-plus":"methyl plus","cls-weak-methyl-plus":"weak methyl plus","cls-little-effect":"little effect","cls-no-CG":"no CG","cls-weak-methyl-minus":"weak methyl minus","cls-methyl-minus":"methyl minus","cls-putative-Z-DNA-binder-(ZHX2)":"Z-ДНК (ZHX2)","val-zero":"нет разницы","val-axis":"log₂ (аффинность на метилированной ДНК / на неметилированной)","lg-plus":"предпочитает метилированную ДНК","lg-minus":"избегает метилированную ДНК","lg-neutral":"мало эффекта / нет CpG в мотиве","cd55-axis":"log₂ изменения занятости окна, CD55-HIGH против CD55-LOW","lg-lost":"метилирование вытесняет фактор","lg-gained":"метилирование привлекает фактор","lg-hyper":"выше метилирование в CD55-HIGH (q<0,05)","lg-ns":"незначимо","lg-cluster":"значимый кластер CpG","tt-site":"сайт","tt-bp":"п.н.","tt-contrib":"вклад","track-1":"Δ метилирования, HIGH − LOW, по каждому CpG","track-2":"Вклад CpG в предсказанный сдвиг связывания","th-tf":"Фактор","th-cls":"Класс","th-l2-hl":"log₂FC HIGH/LOW","th-l2-full":"log₂FC полн./неметил.","th-tss":"от TSS","th-strand":"цепь","th-seq":"последовательность сайта","th-cons":"доля консенсуса","th-p":"p против фона","th-cluster":"в кластере","th-cpg":"CpG","th-low":"LOW","th-high":"HIGH","th-delta":"Δ метил.","th-ddg":"ΔΔG","th-contrib":"вклад","yes":"да","cr-left":"Есть пик ChIP-seq в K562 на окне CD55","cr-right":"Измерена чувствительность к метилированию","cr-zero":"общих факторов: 0"},"en":{"title":"epicme.bio — meSMiLE-seq: methylation-sensitive factors at the CD55 promoter","brand-sub":"epigenome · cytosine · methylation","nav-home":"Home","nav-about":"About","nav-k562":"K562","hero-kicker":"meSMiLE-seq · ddG matrices · transferred onto CD55","h1":"Measured, not assumed, methylation sensitivity — applied to our locus","lede":"On the <a href=\"k562-chipseq.html\">ChIP-seq page</a> we named CTCF and NRF1 as candidates for a \"methylation blocks binding\" mechanism — but that argument came <em>from the literature</em>. In August 2026 a paper came out that measures exactly this, directly: <a href=\"https://www.nature.com/articles/s41467-026-71387-y\" target=\"_blank\" rel=\"noopener\">meSMiLE-seq</a> makes a transcription factor choose between methylated and unmethylated DNA in the same tube, and returns an energy matrix of binding. The authors released those matrices. This page transfers them onto the CD55 promoter window: first we check that we reproduce the authors' own classification, then we ask what the matrices say about the CD55-LOW → CD55-HIGH transition.","toc-how":"How the assay works","toc-val":"Checking the machinery","toc-cd55":"Prediction at CD55","toc-percpg":"Per-CpG breakdown","toc-cross":"Overlap with ENCODE","toc-caveats":"Caveats","toc-next":"What next","toc-defs":"Definitions","how-kicker":"Method","how-h2":"One-pot competition, an energy matrix on the way out","how-p1":"The usual way to ask about methylation sensitivity is to run two separate experiments — one on methylated DNA, one on unmethylated — and compare. meSMiLE-seq does something else: two random-DNA libraries, one methylated with the enzyme M.SssI (<code class=\"inline\">mLib</code>) and one not (<code class=\"inline\">uLib</code>), are mixed in equal parts and compete for the same protein at the same time. Each molecule's status is read from an <code class=\"inline\">mBC</code> barcode, so no bisulfite conversion is needed. Bound DNA is captured by a MITOMI microfluidic trap.","how-p2":"What comes out is not an ordinary frequency matrix but an <strong>energy</strong> matrix (a ProBound PSAM) over a six-letter alphabet: A, C, G, T plus <code class=\"inline\">m</code> (methylated cytosine) and <code class=\"inline\">g</code> (the guanine paired with a methylated cytosine on the other strand). Each number is that letter's contribution to <code class=\"inline\">−ΔΔG/RT</code>: the larger it is, the tighter the binding. That is what makes the transfer possible — given the matrix, you can compute how much methylating one particular CpG in one particular genomic sequence weakens or strengthens the factor's hold.","how-key-h":"The quantity this page turns on","how-key-p":"For a site <em>s</em> and a CpG <em>c</em> inside it:<br><code class=\"inline\">ΔΔG(s,c) = [m + g] − [C + G]</code> — the difference between the matrix contributions of the methylated and the unmethylated version of that CpG. A negative value means methylation displaces the factor, a positive one that it recruits it. Multiplying ΔΔG by the methylation change we measured at that CpG gives the predicted shift in binding.","val-kicker":"Control","val-h2":"Check ourselves first, the locus second","val-p1":"Before looking at CD55 we had to establish that our re-use of the matrices reproduces what the authors actually measured. So we emulated their experiment on a synthetic random library: 400,000 bp of equiprobable DNA, each motif's total affinity computed twice — once with every CpG methylated, once with none — and the log of the ratio taken. That is exactly the quantity the <code class=\"inline\">mLib</code> against <code class=\"inline\">uLib</code> competition measures. We then compared it with the classification in the paper's Supplementary Data 5, which the computation never saw.","val-chart-h":"Our recomputation against the authors' classification","val-chart-how":"How to read it: each point is one motif. The horizontal axis is our computed log₂(affinity on methylated DNA / on unmethylated DNA); the vertical axis is split into rows by the class the authors assigned by hand. Orange triangles are the \"prefers methylated DNA\" classes, blue circles the \"avoids it\" classes. If the machinery works, orange should sit right of zero, blue left of it, and no point should cross over.","val-p2":"The separation turned out to be complete: no \"methyl plus\" factor landed in negative territory and no \"methyl minus\" one in positive territory. The paper's controls fell where they should — MBD1, whose domain exists to read a methylated CpG, and CXXC4, which reads only the unmethylated kind, ended up at opposite ends of the scale. This means that from here on, any discrepancy at CD55 is a property of the locus rather than a bug in our code.","cd55-kicker":"Transfer","cd55-h2":"What the matrices say about the CD55-LOW → CD55-HIGH transition","cd55-p1":"The same window as on all our K562 pages: <code class=\"inline\">chr1:207,318,092–207,324,450</code> (GRCh38), with the CD55 transcription start site at <code class=\"inline\">chr1:207,321,678</code>. For every motif we scanned both strands of the window, computed total affinity in two states — at the methylation we measured in the CD55-LOW fraction and in the CD55-HIGH fraction — and took the log of the ratio. A negative value means that in hypermethylated CD55-HIGH cells the factor should hold onto the promoter more weakly.","cd55-chart-h":"Predicted change in promoter occupancy, LOW → HIGH","cd55-chart-how":"How to read it: one bar per motif, sorted from the largest loss to the largest gain. Left of zero (blue) means the methylation gained in CD55-HIGH displaces the factor; right (orange) means it recruits it. The label to the right of each bar is the class the paper's authors assigned. Note the modest scale: there are few sites in the window, and although methylation changes a great deal (on average from 16.5% to 50.4%) it changes only partly — this is a shift in equilibrium, not an on/off switch.","cd55-p2":"The picture is coherent: all six factors with the largest predicted gain belong to the \"prefers methylated DNA\" classes (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2), while the loss end is populated by CpG-averse zinc fingers. TET2 deserves a separate note: it is the demethylase itself, and the fact that its matrix reads a methylated CpG as better binding is mechanistically expected — the enzyme has to find its substrate.","cd55-tab-h":"Best sites in the window","cd55-tab-how":"How to read it: one best site per motif. \"Fraction of consensus\" is the site's score over the score of that motif's ideal sequence; \"p vs background\" is the empirical chance of getting an equally good site in a shuffled sequence that preserves dinucleotide composition (200 shuffles). The \"in cluster\" column says whether the site falls inside the significant CpG cluster found on the K562 page.","pc-kicker":"CpG resolution","pc-h2":"Which CpGs actually carry the predicted effect","pc-p1":"Total occupancy hides the main thing — where exactly this happens. So for each motif's best site we broke the effect down into individual CpGs: each one's own ΔΔG, multiplied by the methylation change we measured between LOW and HIGH. That product is that CpG's contribution to the predicted shift.","pc-chart-h":"Methylation change and predicted contributions, in window coordinates","pc-chart-how":"How to read it: the top track is the measured methylation difference, HIGH minus LOW, at each of the 137 CpGs (orange bars pointing up = higher methylation in CD55-HIGH); solid bars are those with q&lt;0.05. The bottom track is the contribution of individual CpGs to the predicted shift in binding: a circle pointing down (blue) = the factor loses the site, a triangle pointing up (orange) = it gains one. The vertical line is the transcription start site.","pc-key-h":"A coincidence worth testing at the bench","pc-key-p":"The strongest predicted contribution falls on <strong>CpG #78, +58 bp from the transcription start site</strong> — which is also the CpG with the largest measured difference between the fractions of all 137 (7.6% methylated in CD55-LOW against 78.7% in CD55-HIGH), inside the #78&#8211;83 cluster found on the <a href=\"k562.html\">K562 page</a>. The two maxima coincide although they were computed independently: the positions and the methylation fractions come from our nanopore experiment, the &#916;&#916;G from someone else's published matrix. What the agreement means is that the position where the fractions diverge most in methylation is also the position where that divergence is most visible to a protein, not only to a sequencer.","pc-tab-h":"Contributions by CpG","pc-tab-how":"How to read it: rows are sorted by the absolute size of the contribution. ΔΔG is a property of the matrix (how much methylating this CpG changes binding), Δ methylation is a property of our cells, and the contribution is their product.","cr-kicker":"Overlap","cr-h2":"Zero shared factors with what ENCODE already shows","cr-p1":"A direct and somewhat sobering result: of the 48 factors for which the paper provides a binding model, not one is among those with an ENCODE ChIP-seq peak over our window. This is not an accident — the paper's panel was deliberately assembled from poorly characterised factors, while ENCODE mostly profiles well-studied ones. The practical consequence: meSMiLE-seq <em>neither</em> supports nor contradicts our CTCF and NRF1 hypothesis — no such measurements exist for them.","cr-chart-h":"Two lists that do not intersect","cr-chart-how":"How to read it: on the left, factors with a ChIP-seq peak confirmed in K562 over our window (ENCODE data, from the ChIP-seq page); on the right, factors with meSMiLE-seq-measured methylation sensitivity that have a site in the window. The intersection is empty. This is a map of what we do not know: no factor falls into both categories at once.","cr-p2":"The value here is not in confirming an old hypothesis but in producing a new, testable one: a set of candidates whose methylation sensitivity is <em>measured</em> rather than taken from a review, and which nobody has ChIP-ed at this locus. That is a concrete list for CUT&amp;RUN on the sorted fractions.","cav-kicker":"Caveats","cav-h2":"What is not proven here","cav-1":"<strong>This is an in vitro prediction transferred onto a genome.</strong> The matrices were obtained on naked DNA in a tube. The authors themselves write that methylation sensitivity does not guarantee the same behaviour in every cell type: chromatin, competition with MBD proteins and cofactors all interfere. There is no ChIP experiment in K562 anywhere in the paper — their cell-level validation is HEK293/HEK293T.","cav-2":"<strong>No motif in the panel has a convincingly strong site in this window.</strong> Of 43 methylation-aware motifs only one (ZBTB5, p = 0.045, 2.6 kb from the TSS) beat the shuffled background — with 43 tests, about that many are expected by chance. The page should be read as shifts at sites of moderate quality, not as the discovery of a strong binding site.","cav-3":"<strong>Averaging over molecules.</strong> We feed the formula the fraction of methylated molecules in the population, although a protein sees one specific molecule. Our nanopore data would let us do this honestly, molecule by molecule — that is the next step, and it is not done here.","cav-4":"<strong>CpGs are treated as independent.</strong> The predicted score is linear in each CpG's methylation; real interactions between neighbouring CpGs inside a site are not modelled.","cav-5":"<strong>Short motifs saturate.</strong> CXXC4 (6 bp) and TET2 (6 bp) reach 100% of consensus in the window trivially — in 6 kb any hexamer will occur. Their rows in the table need to be read with that correction.","cav-6":"<strong>A discrepancy inside the paper itself.</strong> The abstract says 11 factors prefer methylated DNA; the results section says 14. By Supplementary Data 5 it comes to 6 \"methyl plus\" plus 8 \"weak methyl plus\" = 14; the 11, judging by the discussion, is the subset validated in cells. We use the table throughout, not the abstract.","cav-7":"<strong>Expression was not checked.</strong> We did not check whether these factors are expressed in K562 at all. A factor with a perfect site and zero expression is beside the point — this is a mandatory filter before any experiment.","next-kicker":"Next","next-h2":"What should follow from this","next-1":"<strong>Redo it per molecule.</strong> Replace the averaged methylation fraction with the actual nanopore reads: each molecule with its own CpG states and its own predicted affinity. That yields a distribution rather than one number, and lets us ask whether CD55-HIGH contains a subpopulation of molecules where the site really is lost.","next-2":"<strong>Check expression in K562 and filter the list.</strong> ENCODE RNA-seq for K562; everything not expressed comes off the candidate list.","next-3":"<strong>CUT&amp;RUN on the sorted fractions.</strong> For the top candidates — a direct test in the same CD55-LOW and CD55-HIGH cells. That is also what our old CTCF/NRF1 hypothesis lacks: the ENCODE catalogue was made on a mixed population.","next-4":"<strong>Use it as an external test set for MethylSeqNet.</strong> meSMiLE-seq measures exactly what a methylation-conditioned model claims to predict — the sign and size of the effect of methylating a CpG. From the published matrices we assembled a probe set (78 sequence pairs differing only in the methylation mask, with the expected sign taken from ΔΔG) that is independent of any training data.","defs-kicker":"Reference","defs-h2":"Definitions and concepts","d1-t":"PSAM / energy matrix","d1-d":"Position-specific affinity matrix. Unlike an ordinary frequency matrix, whose numbers are letter frequencies, here the numbers are contributions to the binding energy (<code class=\"inline\">−ΔΔG/RT</code>). A site's score is the sum of its letters' contributions, and relative affinity is the exponential of that sum. This is why such matrices can be added and compared quantitatively.","d2-t":"ΔΔG","d2-d":"The difference in binding free energy between two versions of a site. Here, between the methylated and unmethylated state of a CpG. A negative ΔΔG in our sign convention means methylation makes binding worse.","d3-t":"mLib / uLib","d3-d":"The methylated and unmethylated random-DNA libraries in meSMiLE-seq. The method's key idea is that they are mixed and compete simultaneously rather than being tested in turn.","d4-t":"The m / g alphabet","d4-d":"An extension of ACGT: <code class=\"inline\">m</code> is a methylated cytosine, <code class=\"inline\">g</code> is the guanine opposite a methylated cytosine on the complementary strand. CpG methylation is symmetric, so in real DNA the letters only occur as the pair <code class=\"inline\">mg</code>; a lone <code class=\"inline\">m</code> or <code class=\"inline\">g</code> in a consensus expresses a preference that methylation cannot actually realise.","d5-t":"methyl plus / methyl minus","d5-d":"The paper's classes: the factor prefers methylated DNA (\"plus\") or avoids it (\"minus\"), with a \"weak\" gradation. There are separate \"little effect\" and \"no CG\" classes — the latter have no CpG in the motif at all, so the question does not arise.","d6-t":"Empirical p against a dinucleotide background","d6-d":"The window sequence is shuffled with all dinucleotide frequencies preserved (the Altschul–Erikson algorithm), the best site for the motif is found in each shuffled version, and p is the fraction of shuffles whose best site is no worse than the real one. Preserving dinucleotides matters: in a CpG-rich promoter an ordinary shuffle would give an unrealistically low background.","d7-t":"Occupancy","d7-d":"The sum of relative affinities over all positions of the window, <code class=\"inline\">Σ exp(score)</code>. It reflects that a factor sees a whole stretch rather than a single site, and that weak sites contribute too.","ref-kicker":"Sources","ref-h2":"References","repro":"Reproducibility: the analysis code lives in the project repository under <code class=\"inline\">epiCode/mesmile/</code> — four scripts (per-CpG methylation, matrix scan, classification check, ENCODE cross-reference) plus a shared library and the benchmark probe set. The matrices are taken straight from the authors' repository, the classification from Supplementary Data 5.","footer":"epicme.bio — an open science project and the PhD work of Michal (Misha) Rozenwald, Aaron Streets &amp; Fyodor Urnov labs, UC Berkeley.","pc-key-p2":"We checked how far this survives the other methylation-call cutoff: at the strict <code class=\"inline\">mC0.995</code> instead of <code class=\"inline\">mC0.7</code> the absolute percentages roughly halve, but the per-CpG profile is the same (correlation 0.95) and #78 stays among the top three. The numbers move; the conclusion does not.","nav-explorer":"meSMiLE · interactive","explorer-h":"You can poke at it instead of reading","explorer-p":"All the matrices and the window sequence are loaded into an <a href=\"mesmile-explorer.html\"><strong>interactive version</strong></a>, where binding is recomputed in your browser: you can move the methylation state yourself, switch individual CpGs on and off, and watch who responds. This page explains what came out; that one lets you check it by hand.","s-tf-smile":"TFs in SMiLE-seq","s-tf-mesmile":"TFs in meSMiLE-seq","s-models":"binding models","s-psam":"matrices with the m/g alphabet","s-window":"bp of the CD55 window","s-rho":"Spearman ρ with the classes","s-auc":"AUC, plus against minus","s-split":"plus / minus motifs","s-errors":"sign errors","cls-methyl-plus":"methyl plus","cls-weak-methyl-plus":"weak methyl plus","cls-little-effect":"little effect","cls-no-CG":"no CG","cls-weak-methyl-minus":"weak methyl minus","cls-methyl-minus":"methyl minus","cls-putative-Z-DNA-binder-(ZHX2)":"Z-DNA (ZHX2)","val-zero":"no difference","val-axis":"log₂ (affinity on methylated DNA / on unmethylated DNA)","lg-plus":"prefers methylated DNA","lg-minus":"avoids methylated DNA","lg-neutral":"little effect / no CpG in the motif","cd55-axis":"log₂ change in window occupancy, CD55-HIGH against CD55-LOW","lg-lost":"methylation displaces the factor","lg-gained":"methylation recruits the factor","lg-hyper":"higher methylation in CD55-HIGH (q<0.05)","lg-ns":"not significant","lg-cluster":"significant CpG cluster","tt-site":"site","tt-bp":"bp","tt-contrib":"contribution","track-1":"Δ methylation, HIGH − LOW, at each CpG","track-2":"Each CpG's contribution to the predicted shift in binding","th-tf":"Factor","th-cls":"Class","th-l2-hl":"log₂FC HIGH/LOW","th-l2-full":"log₂FC full/unmeth","th-tss":"from TSS","th-strand":"strand","th-seq":"site sequence","th-cons":"fraction of consensus","th-p":"p vs background","th-cluster":"in cluster","th-cpg":"CpG","th-low":"LOW","th-high":"HIGH","th-delta":"Δ meth.","th-ddg":"ΔΔG","th-contrib":"contribution","yes":"yes","cr-left":"Has a ChIP-seq peak in K562 over the CD55 window","cr-right":"Methylation sensitivity measured","cr-zero":"shared factors: 0"}};
+/* ================================================================= i18n === */
+const I18N = {"ru":{"title":"epicme.bio — meSMiLE-seq: метил-чувствительные факторы на промоторе CD55","brand-sub":"эпигеном · цитозин · метилирование","nav-home":"Главная","nav-about":"О проекте","nav-k562":"K562","hero-kicker":"meSMiLE-seq · ddG-матрицы · перенос на CD55","h1":"Измеренная, а не предполагаемая чувствительность к метилированию — на нашем локусе","lede":"На <a href=\"k562-chipseq.html\">странице ChIP-seq</a> мы назвали CTCF и NRF1 кандидатами на механизм «метилирование мешает связыванию» — но это был аргумент <em>по литературе</em>. В августе 2026 вышла работа, которая измеряет такую чувствительность напрямую: <a href=\"https://www.nature.com/articles/s41467-026-71387-y\" target=\"_blank\" rel=\"noopener\">meSMiLE-seq</a> заставляет транскрипционный фактор выбирать между метилированной и неметилированной ДНК в одной пробирке и выдаёт энергетическую матрицу связывания. Авторы опубликовали эти матрицы. Эта страница — перенос их на окно промотора CD55: сначала мы проверяем, что воспроизводим их собственную классификацию, затем спрашиваем, что эти матрицы говорят о переходе CD55-LOW → CD55-HIGH. Модель загружена прямо в браузер, так что в разделе «модель вживую» её можно покрутить самому.","toc-how":"Как устроен метод","toc-val":"Проверка машинерии","toc-model":"Модель вживую","toc-percpg":"Разбор по CpG","toc-cross":"Кто из них реально связывается","toc-caveats":"Оговорки","toc-next":"Что дальше","toc-defs":"Определения","how-kicker":"Метод","how-h2":"Конкуренция в одной пробирке и энергетическая матрица на выходе","how-p1":"Классический подход к метил-чувствительности ставит два отдельных опыта — на метилированной и на неметилированной ДНК — и сравнивает результаты. meSMiLE-seq делает иначе: две библиотеки случайной ДНК, одна метилированная ферментом M.SssI (<code class=\"inline\">mLib</code>), другая нет (<code class=\"inline\">uLib</code>), смешиваются поровну и конкурируют за один и тот же белок одновременно. Статус каждой молекулы читается по штрихкоду <code class=\"inline\">mBC</code>, так что бисульфитная конверсия не нужна. Связанную ДНК ловят микрофлюидной ловушкой MITOMI.","how-p2":"На выходе — не обычная частотная матрица, а <strong>энергетическая</strong> (PSAM из пакета ProBound) в алфавите из шести букв: к A, C, G, T добавлены <code class=\"inline\">m</code> (метилированный цитозин) и <code class=\"inline\">g</code> (гуанин, парный метилированному цитозину на другой цепи). Каждое число — вклад буквы в <code class=\"inline\">−ΔΔG/RT</code>: чем больше, тем прочнее связывание. Именно это делает перенос возможным: имея матрицу, можно посчитать, насколько метилирование конкретного CpG в конкретной геномной последовательности ослабит или усилит посадку фактора.","how-key-h":"Ключевая величина этой страницы","how-key-p":"Для сайта <em>s</em> и CpG <em>c</em> внутри него:<br>\n      <code class=\"inline\">ΔΔG(s,c) = [m + g] − [C + G]</code> — разница суммы матричных вкладов метилированного и неметилированного варианта этого CpG. Отрицательное значение означает, что метилирование вытесняет фактор, положительное — что привлекает. Умножив ΔΔG на измеренное нами изменение метилирования в этом CpG, получаем предсказанный сдвиг связывания.","val-kicker":"Контроль","val-h2":"Сначала проверяем себя, а не локус","val-p1":"Прежде чем смотреть на CD55, нужно убедиться, что наш пересчёт матриц вообще воспроизводит то, что измерили авторы. Мы эмулировали их опыт на синтетической случайной библиотеке: сгенерировали 400 000 п.н. равновероятной ДНК, посчитали суммарную аффинность каждого мотива дважды — со всеми CpG метилированными и со всеми неметилированными — и взяли логарифм отношения. Это ровно та величина, которую меряет конкуренция <code class=\"inline\">mLib</code> против <code class=\"inline\">uLib</code>. Затем сравнили с классификацией из Supplementary Data 5 статьи, которую мы в глаза не показывали расчёту.","val-chart-h":"Наш пересчёт против классификации авторов","val-chart-how":"Как читать: каждая точка — один мотив. По горизонтали — наша расчётная величина log₂(аффинность на метилированной ДНК / на неметилированной); вертикаль разбита на строки по классам, которые авторы присвоили вручную. Оранжевые треугольники — классы «предпочитает метилированную ДНК», синие круги — «избегает». Если машинерия работает, оранжевое должно лежать справа от нуля, синее слева, и ни одна точка не должна перепрыгивать через границу.","val-p2":"Разделение оказалось полным: ни один фактор из «methyl plus» не попал в отрицательную область и ни один из «methyl minus» — в положительную. Контроли из статьи встали на свои места: MBD1, чей домен создан читать метилированный CpG, и CXXC4, читающий только неметилированный, оказались на противоположных концах шкалы. Это значит, что дальше можно считать: расхождения на CD55 будут свойством локуса, а не ошибкой нашего кода.","mod-kicker":"Модель вживую","mod-h2":"Что матрицы говорят о переходе CD55-LOW → CD55-HIGH","mod-p1":"То же окно, что на всех наших страницах по K562: <code class=\"inline\">chr1:207 318 092–207 324 450</code> (GRCh38), точка старта транскрипции CD55 при <code class=\"inline\">chr1:207 321 678</code>. Ниже не картинка результата, а сам расчёт: матрицы и последовательность окна загружены в браузер, и связывание пересчитывается здесь же. Можно двигать состояние метилирования от CD55-LOW к CD55-HIGH, уходить в нереальные, но полезные пределы (ничего не метилировано / всё метилировано) и включать отдельные CpG вручную.","ctl-state":"Состояние метилирования","mode-measured":"Измеренное","mode-manual":"Вручную","preset-none":"0 %","preset-low":"CD55-LOW","preset-high":"CD55-HIGH","preset-full":"100 %","hint-measured":"Ползунок смешивает два измеренных профиля: 0 % — доли метилирования, какие мы видим во фракции CD55-LOW, 100 % — какие в CD55-HIGH.","man-none":"Снять все","man-all":"Метилировать все","man-cluster":"Только кластер #78–83","hint-manual":"Кликайте по CpG на дорожке ниже, чтобы включать и выключать метилирование по одному. Так видно вклад каждого сайта отдельно — в измеренных данных CpG меняются группой, и разделить их там нельзя.","ctl-filter":"Фильтр по классу","ctl-sort":"Сортировка","sort-change":"по изменению связывания","sort-abs":"по модулю изменения","sort-score":"по качеству сайта","sort-tss":"по расстоянию до TSS","sort-name":"по названию","ctl-now":"Сейчас в окне","track-h":"Дорожка CpG окна CD55","track-how":"Как читать: каждый штрих — один из 136 CpG окна, на своём месте по координате; пунктир — точка старта транскрипции, светлая полоса — значимый кластер со страницы K562. Высота штриха — текущая доля метилирования в этом CpG, от нуля до единицы. Оранжевым отмечены CpG, попадающие внутрь лучшего сайта выбранного фактора. В ручном режиме штрих можно кликнуть.","list-h":"Факторы и предсказанное изменение связывания","list-how":"Как читать: столбик у каждого фактора — log₂ изменения предсказанной занятости окна относительно полностью неметилированного состояния. Вправо (оранжевый) — текущее метилирование притягивает фактор, влево (синий) — вытесняет. Метка «ChIP» значит, что у фактора есть реальный пик в этом окне. Нажмите строку, чтобы разобрать фактор подробно.","detail-h":"Выберите фактор слева","mod-p2":"Картина получается согласованной: все факторы с наибольшим предсказанным приростом относятся к классам «предпочитает метилированную ДНК» (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2), а в хвосте потерь стоят CpG-избегающие цинковые пальцы. Отдельно стоит отметить TET2: это сама деметилаза, и то, что её матрица читает метилированный CpG как улучшение посадки, механистически ожидаемо — фермент должен находить свой субстрат. Масштаб при этом скромный: метилирование меняется сильно (в среднем с 16,5 % до 50,4 %), но сайтов в окне немного — это сдвиг равновесия, а не включение-выключение.","pc-kicker":"Разрешение по CpG","pc-h2":"Какие именно CpG несут предсказанный эффект","pc-p1":"Суммарная занятость прячет главное — где конкретно это происходит. Выберите фактор в списке выше: в панели справа появится разбор его лучшего сайта по отдельным CpG. Для каждого показана его собственная ΔΔG (свойство матрицы) и вклад — та же величина, умноженная на текущую долю метилирования. На дорожке эти CpG подсвечиваются оранжевым.","pc-key-h":"Совпадение, которое стоит проверить экспериментально","pc-key-p":"Самый сильный предсказанный вклад приходится на <strong>CpG #78, +58 п.н. от точки старта транскрипции</strong> — и это же CpG с самой большой измеренной разницей между фракциями из всех 137 (метилирование 7,6 % в LOW против 78,7 % в HIGH), внутри кластера #78–83, найденного на <a href=\"k562.html\">странице K562</a>. Два максимума совпали, хотя считались независимо: позиции и доли метилирования пришли из нашего нанопорового эксперимента, а ΔΔG — из чужой опубликованной матрицы. Смысл совпадения в том, что точка, где фракции сильнее всего расходятся по метилированию, оказалась и точкой, где это расхождение сильнее всего «видно» белку, а не только секвенатору.","pc-key-p2":"Устойчивость этого вывода мы проверили на втором пороге вызова метилирования: при строгом <code class=\"inline\">mC0.995</code> вместо <code class=\"inline\">mC0.7</code> абсолютные проценты падают примерно вдвое, но профиль по CpG тот же (корреляция 0,95), а #78 остаётся в тройке максимумов. Меняются числа, не вывод.","cr-kicker":"Пересечение","cr-h2":"Кто из этих факторов действительно садится на промотор","cr-p1":"Предсказание по матрице имеет смысл только для фактора, который в этих клетках вообще связывается с этим участком. Мы сверились с полным каталогом связывания в K562, собранным в проекте <code class=\"inline\">cd55-multiomics</code>: 770 экспериментов ENCODE ChIP-seq, ChIP-Atlas K-562 и ReMap 2022 — всего 388 факторов имеют пик в нашем окне.","cr-tab-h":"Факторы панели с реальным пиком в окне","cr-tab-how":"Как читать: это пересечение двух независимых наборов — 48 факторов, для которых meSMiLE-seq измерил чувствительность к метилированию, и факторов, у которых в нашем окне есть настоящий пик ChIP-seq в K562. «Ближайший пик» — расстояние от края пика до точки старта транскрипции. Последняя колонка — наше предсказание при переходе LOW → HIGH, оно меняется вместе с настройками выше.","cr-key-h":"Один фактор сходится по всем трём признакам","cr-key-p":"<strong>ZNF395</strong> классифицирован в статье как «methyl minus», то есть измеренно избегает метилированную ДНК; по нашей модели он <em>второй из 43</em> по предсказанной потере связывания; его лучший сайт лежит на +167 п.н. внутри значимого кластера; и у него есть реальные пики ChIP-seq прямо здесь — три в ENCODE (ENCSR462QZZ) плюс подтверждение в ChIP-Atlas. Измеренная чувствительность, предсказанная потеря и доказанное связывание сошлись на одном белке. Рядом стоит <strong>RFX5</strong> — «methyl plus», предсказан прирост, сайт на −76 п.н., пики в ENCODE и ReMap.","cr-p2":"Важно, чего это <em>не</em> даёт: CTCF и NRF1, на которых держится наша прежняя гипотеза, в панели meSMiLE-seq отсутствуют — она собрана намеренно из слабо охарактеризованных факторов. Про них эта страница по-прежнему не говорит ничего.","cr-correction":"Поправка к более ранней версии этой страницы: там утверждалось, что пересечения нет вовсе. Это было следствием узкого списка из 19 факторов, полученного через сводный API UCSC — тот список и на <a href=\"k562-chipseq.html\">странице ChIP-seq</a> помечен как требующий перепроверки по сырым файлам. Полный каталог даёт семь факторов, а не ноль.","cav-kicker":"Оговорки","cav-h2":"Что здесь не доказано","cav-1":"<strong>Это предсказание in vitro, перенесённое на геном.</strong> Матрицы получены на голой ДНК в пробирке. Сами авторы пишут, что чувствительность к метилированию не гарантирует такого же поведения в любом типе клеток: мешают хроматин, конкуренция с MBD-белками и кофакторы. Ни одного ChIP-эксперимента в K562 в статье нет — их клеточная проверка это HEK293/HEK293T.","cav-2":"<strong>Ни один мотив панели не имеет убедительно сильного сайта в этом окне.</strong> Из 43 метил-aware мотивов только один (ZBTB5, p = 0,045, за 2,6 т.п.н. от TSS) обошёл перемешанный фон — при 43 проверках примерно столько и ожидается случайно. Правильное чтение страницы: это сдвиги на сайтах умеренного качества, а не открытие сильного сайта связывания.","cav-3":"<strong>Пики — не позиции.</strong> Наличие пика ChIP-seq в окне не означает, что фактор сидит именно на том сайте, который нашла матрица: большинство пиков шириной 200–600 п.н. Совпадение фактора — это приглашение проверить, а не доказательство.","cav-4":"<strong>Усреднение по молекулам.</strong> В измеренном режиме мы подставляем долю метилированных молекул в популяции, хотя белок видит одну конкретную молекулу. Наши нанопоровые данные позволяют считать это честно, по каждой прочитанной молекуле отдельно — это следующий шаг, здесь он не сделан.","cav-5":"<strong>CpG считаются независимыми.</strong> Предсказанный скор линеен по метилированию каждого CpG; реальные взаимодействия между соседними CpG внутри сайта модель не учитывает.","cav-6":"<strong>Короткие мотивы насыщаются.</strong> CXXC4 (6 п.н.) и TET2 (6 п.н.) достигают 100 % консенсуса в окне тривиально — в 6 т.п.н. любая гексамерная последовательность встретится.","cav-7":"<strong>Разные клетки.</strong> Каталоги связывания собраны на невозмущённых K562, а наши молекулы — отсортированные отредактированные клетки на 16-й день.","cav-8":"<strong>Расхождение в самой статье.</strong> В аннотации сказано про 11 факторов, предпочитающих метилированную ДНК, в разделе результатов — про 14. По Supplementary Data 5 выходит 6 «methyl plus» плюс 8 «weak methyl plus» = 14; 11 — это, судя по обсуждению, подмножество, проверенное в клетках. Мы везде пользуемся таблицей, а не аннотацией.","next-kicker":"Дальше","next-h2":"Что из этого следует делать","next-1":"<strong>Пересчитать по отдельным молекулам.</strong> Заменить усреднённую долю метилирования на реальные нанопоровые прочтения: для каждой молекулы — своё состояние CpG, своя предсказанная аффинность. Тогда получится распределение, а не одно число, и можно спросить, есть ли в CD55-HIGH субпопуляция молекул, где сайт действительно потерян.","next-2":"<strong>CUT&amp;RUN на отсортированных фракциях — начиная с ZNF395.</strong> Это единственный фактор, у которого сошлись измеренная чувствительность, предсказанная потеря и доказанное связывание. Проверка на тех же клетках CD55-LOW и CD55-HIGH отвечает на вопрос прямо.","next-3":"<strong>Проверить экспрессию в K562 и отфильтровать список.</strong> ENCODE RNA-seq по K562; всё, что не экспрессируется, из списка кандидатов убрать.","next-4":"<strong>Использовать как внешний тест для MethylSeqNet.</strong> meSMiLE-seq меряет ровно то, что модель, обусловленная метилированием, должна уметь предсказывать — знак и величину эффекта от метилирования CpG. Из опубликованных матриц мы собрали набор проб (78 пар последовательностей, различающихся только маской метилирования, с ожидаемым знаком из ΔΔG) — это независимый от обучающих данных тест.","defs-kicker":"Справка","defs-h2":"Определения и понятия","d1-t":"PSAM / энергетическая матрица","d1-d":"Position-specific affinity matrix. В отличие от обычной частотной матрицы, где числа — частоты букв, здесь числа это вклады в энергию связывания (<code class=\"inline\">−ΔΔG/RT</code>). Скор сайта — сумма вкладов его букв, относительная аффинность — экспонента этой суммы. Поэтому матрицы можно складывать и сравнивать количественно.","d2-t":"ΔΔG","d2-d":"Разница свободной энергии связывания между двумя вариантами сайта. Здесь — между метилированным и неметилированным состоянием CpG. Отрицательная ΔΔG в наших обозначениях = метилирование ухудшает связывание.","d3-t":"mLib / uLib","d3-d":"Метилированная и неметилированная библиотеки случайной ДНК в meSMiLE-seq. Ключевая идея метода в том, что они смешаны и конкурируют одновременно, а не тестируются по очереди.","d4-t":"Алфавит m / g","d4-d":"Расширение ACGT: <code class=\"inline\">m</code> — метилированный цитозин, <code class=\"inline\">g</code> — гуанин напротив метилированного цитозина на комплементарной цепи. Метилирование CpG симметрично, поэтому в реальной ДНК буквы встречаются только парой <code class=\"inline\">mg</code>; одиночная <code class=\"inline\">m</code> или <code class=\"inline\">g</code> в консенсусе означает предпочтение, которое метилированием не реализуется.","d5-t":"methyl plus / methyl minus","d5-d":"Классы из статьи: фактор предпочитает метилированную ДНК («plus») или избегает её («minus»), с градацией «weak». Отдельно есть классы «little effect» и «no CG» — у последних в мотиве вообще нет CpG, так что вопрос не стоит.","d6-t":"Эмпирический p против динуклеотидного фона","d6-d":"Последовательность окна перемешивается с сохранением частот всех динуклеотидов (алгоритм Altschul–Erikson), в каждой перемешанной версии ищется лучший сайт мотива; p — доля перемешиваний, где лучший сайт не хуже настоящего. Сохранение динуклеотидов важно: в CpG-богатом промоторе обычное перемешивание дало бы заниженный фон.","d7-t":"Занятость (occupancy)","d7-d":"Сумма относительных аффинностей по всем позициям окна, <code class=\"inline\">Σ exp(score)</code>. Отражает, что фактор видит не один сайт, а весь участок, и слабые сайты тоже вносят вклад.","d8-t":"CD55-LOW / CD55-HIGH","d8-d":"Клетки K562, отсортированные по поверхностному белку CD55 на 16-й день после редактирования ZFPoff. Это единственное сравнение в наших данных K562, где совпадают и день, и процедура.","ref-kicker":"Источники","ref-h2":"Ссылки","repro":"Воспроизводимость: код расчёта лежит в репозитории проекта, <code class=\"inline\">epiCode/mesmile/</code> — скрипты от выгрузки метилирования до сборки этой страницы, плюс набор проб для бенчмарка. Матрицы берутся напрямую из репозитория авторов, классификация — из Supplementary Data 5, каталог связывания — из <code class=\"inline\">cd55-multiomics</code>.","footer":"epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley.","s-tf-smile":"TF в SMiLE-seq","s-tf-mesmile":"TF в meSMiLE-seq","s-models":"моделей связывания","s-psam":"матриц с алфавитом m/g","s-window":"п.н. окна CD55","s-rho":"ρ Спирмена с классами","s-auc":"AUC plus против minus","s-split":"plus / minus мотивов","s-errors":"ошибок знака","cls-methyl-plus":"methyl plus","cls-weak-methyl-plus":"weak methyl plus","cls-little-effect":"little effect","cls-no-CG":"no CG","cls-weak-methyl-minus":"weak methyl minus","cls-methyl-minus":"methyl minus","cls-putative-Z-DNA-binder-(ZHX2)":"Z-ДНК (ZHX2)","val-zero":"нет разницы","val-axis":"log₂ (аффинность на метилированной ДНК / на неметилированной)","lg-plus":"предпочитает метилированную ДНК","lg-minus":"избегает метилированную ДНК","lg-neutral":"мало эффекта / нет CpG в мотиве","lg-cluster":"значимый кластер CpG","th-tf":"Фактор","th-cls":"Класс","th-tss":"от TSS","th-cpg":"CpG","th-low":"LOW","th-high":"HIGH","th-delta":"Δ метил.","th-ddg":"ΔΔG","th-contrib":"вклад","r-mean":"среднее метилирование","r-full":"CpG метилированы","r-gain":"факторов выигрывают","r-loss":"факторов теряют","lg-cpg":"CpG окна, высота = доля метилирования","lg-insite":"внутри лучшего сайта выбранного фактора","cls-unclassified":"без класса","foot":"показано {n} из {total} матриц с алфавитом m/g","th-f":"метил.","no-cpg":"В лучшем сайте этого фактора нет ни одного CpG — метилирование на него здесь не действует вообще.","d-change":"Изменение связывания","d-site":"Лучший сайт","d-tss":"От TSS","d-cons":"Консенсус","d-ext":"Консенсус с метилированием","d-dbd":"Тип ДНК-связывающего домена","d-p":"p против перемешанного фона","d-hint":"В строке последовательности оранжевым выделены метилированные CpG при текущем состоянии, синим — неметилированные. ΔΔG — свойство матрицы, вклад — то же, умноженное на текущую долю метилирования этого CpG.","bp":"п.н.","preset-none-long":"всё неметилировано","preset-full-long":"всё метилировано","check-ok":"Самопроверка пройдена: расчёт в браузере совпадает с питоновским сканом, максимальное расхождение {d} по логарифму занятости.","check-bad":"Внимание: расчёт в браузере расходится с питоновским сканом на {d} (хуже всего {m}). Числам на этой странице доверять нельзя — сообщите об этом.","s-bound":"факторов связываются в окне","s-panel":"в панели meSMiLE-seq","s-both":"и там, и там","th-cats":"каталоги","th-peaks":"пиков","th-near":"ближайший пик от TSS","th-pred":"наше предсказание","d-peak":"Пик ChIP-seq"},"en":{"title":"epicme.bio — meSMiLE-seq: interactive binding at CD55","brand-sub":"epigenome · cytosine · methylation","nav-home":"Home","nav-about":"About","nav-k562":"K562","toc-how":"How the assay works","toc-val":"Checking the machinery","toc-percpg":"Per-CpG breakdown","toc-cross":"Overlap with ENCODE","toc-caveats":"Caveats","toc-next":"What next","toc-defs":"Definitions","how-kicker":"Method","how-h2":"One-pot competition, an energy matrix on the way out","how-p1":"The usual way to ask about methylation sensitivity is to run two separate experiments — one on methylated DNA, one on unmethylated — and compare. meSMiLE-seq does something else: two random-DNA libraries, one methylated with the enzyme M.SssI (<code class=\"inline\">mLib</code>) and one not (<code class=\"inline\">uLib</code>), are mixed in equal parts and compete for the same protein at the same time. Each molecule's status is read from an <code class=\"inline\">mBC</code> barcode, so no bisulfite conversion is needed. Bound DNA is captured by a MITOMI microfluidic trap.","how-p2":"What comes out is not an ordinary frequency matrix but an <strong>energy</strong> matrix (a ProBound PSAM) over a six-letter alphabet: A, C, G, T plus <code class=\"inline\">m</code> (methylated cytosine) and <code class=\"inline\">g</code> (the guanine paired with a methylated cytosine on the other strand). Each number is that letter's contribution to <code class=\"inline\">−ΔΔG/RT</code>: the larger it is, the tighter the binding. That is what makes the transfer possible — given the matrix, you can compute how much methylating one particular CpG in one particular genomic sequence weakens or strengthens the factor's hold.","how-key-h":"The quantity this page turns on","how-key-p":"For a site <em>s</em> and a CpG <em>c</em> inside it:<br><code class=\"inline\">ΔΔG(s,c) = [m + g] − [C + G]</code> — the difference between the matrix contributions of the methylated and the unmethylated version of that CpG. A negative value means methylation displaces the factor, a positive one that it recruits it. Multiplying ΔΔG by the methylation change we measured at that CpG gives the predicted shift in binding.","val-kicker":"Control","val-h2":"Check ourselves first, the locus second","val-p1":"Before looking at CD55 we had to establish that our re-use of the matrices reproduces what the authors actually measured. So we emulated their experiment on a synthetic random library: 400,000 bp of equiprobable DNA, each motif's total affinity computed twice — once with every CpG methylated, once with none — and the log of the ratio taken. That is exactly the quantity the <code class=\"inline\">mLib</code> against <code class=\"inline\">uLib</code> competition measures. We then compared it with the classification in the paper's Supplementary Data 5, which the computation never saw.","val-chart-h":"Our recomputation against the authors' classification","val-chart-how":"How to read it: each point is one motif. The horizontal axis is our computed log₂(affinity on methylated DNA / on unmethylated DNA); the vertical axis is split into rows by the class the authors assigned by hand. Orange triangles are the \"prefers methylated DNA\" classes, blue circles the \"avoids it\" classes. If the machinery works, orange should sit right of zero, blue left of it, and no point should cross over.","val-p2":"The separation turned out to be complete: no \"methyl plus\" factor landed in negative territory and no \"methyl minus\" one in positive territory. The paper's controls fell where they should — MBD1, whose domain exists to read a methylated CpG, and CXXC4, which reads only the unmethylated kind, ended up at opposite ends of the scale. This means that from here on, any discrepancy at CD55 is a property of the locus rather than a bug in our code.","pc-kicker":"CpG resolution","pc-h2":"Which CpGs actually carry the predicted effect","pc-p1":"Total occupancy hides the main thing — where exactly this happens. Pick a factor in the list above and the panel on the right breaks its best site down CpG by CpG. For each one it shows its own ΔΔG (a property of the matrix) and its contribution — the same number times the current methylated fraction. Those CpGs are highlighted in orange on the track.","pc-key-h":"A coincidence worth testing at the bench","pc-key-p":"The strongest predicted contribution falls on <strong>CpG #78, +58 bp from the transcription start site</strong> — which is also the CpG with the largest measured difference between the fractions of all 137 (7.6% methylated in CD55-LOW against 78.7% in CD55-HIGH), inside the #78&#8211;83 cluster found on the <a href=\"k562.html\">K562 page</a>. The two maxima coincide although they were computed independently: the positions and the methylation fractions come from our nanopore experiment, the &#916;&#916;G from someone else's published matrix. What the agreement means is that the position where the fractions diverge most in methylation is also the position where that divergence is most visible to a protein, not only to a sequencer.","cr-kicker":"Overlap","cr-h2":"Which of these factors actually sits on the promoter","cr-p1":"A prediction from a matrix only means something for a factor that binds this stretch in these cells at all. We checked against the full K562 binding catalogue assembled in the <code class=\"inline\">cd55-multiomics</code> project: 770 ENCODE ChIP-seq experiments, ChIP-Atlas K-562 and ReMap 2022 — 388 factors in all have a peak in our window.","cr-p2":"What this does <em>not</em> give matters too: CTCF and NRF1, on which our earlier hypothesis rests, are absent from the meSMiLE-seq panel, which was deliberately assembled from poorly characterised factors. About those two this page still says nothing.","cav-kicker":"Caveats","cav-h2":"What is not proven here","cav-1":"<strong>This is an in vitro prediction transferred onto a genome.</strong> The matrices were obtained on naked DNA in a tube. The authors themselves write that methylation sensitivity does not guarantee the same behaviour in every cell type: chromatin, competition with MBD proteins and cofactors all interfere. There is no ChIP experiment in K562 anywhere in the paper — their cell-level validation is HEK293/HEK293T.","cav-2":"<strong>No motif in the panel has a convincingly strong site in this window.</strong> Of 43 methylation-aware motifs only one (ZBTB5, p = 0.045, 2.6 kb from the TSS) beat the shuffled background — with 43 tests, about that many are expected by chance. The page should be read as shifts at sites of moderate quality, not as the discovery of a strong binding site.","cav-3":"<strong>Peaks are not positions.</strong> A ChIP-seq peak in the window does not mean the factor sits on the exact site the matrix found: most peaks are 200–600 bp wide. A matching factor is an invitation to test, not a proof.","cav-4":"<strong>Averaging over molecules.</strong> In measured mode we feed the formula the fraction of methylated molecules in the population, although a protein sees one specific molecule. Our nanopore data would let us do this honestly, molecule by molecule — that is the next step, and it is not done here.","cav-5":"<strong>CpGs are treated as independent.</strong> The predicted score is linear in each CpG's methylation; real interactions between neighbouring CpGs inside a site are not modelled.","cav-6":"<strong>Short motifs saturate.</strong> CXXC4 (6 bp) and TET2 (6 bp) reach 100% of consensus in the window trivially — in 6 kb any hexamer will occur.","cav-7":"<strong>Different cells.</strong> The binding catalogues were built on unperturbed K562, while our molecules are sorted, edited cells at day 16.","next-kicker":"Next","next-h2":"What should follow from this","next-1":"<strong>Redo it per molecule.</strong> Replace the averaged methylation fraction with the actual nanopore reads: each molecule with its own CpG states and its own predicted affinity. That yields a distribution rather than one number, and lets us ask whether CD55-HIGH contains a subpopulation of molecules where the site really is lost.","next-2":"<strong>CUT&amp;RUN on the sorted fractions — starting with ZNF395.</strong> It is the one factor where measured sensitivity, predicted loss and demonstrated binding all meet. Testing it in the same CD55-LOW and CD55-HIGH cells answers the question directly.","next-3":"<strong>Check expression in K562 and filter the list.</strong> ENCODE RNA-seq for K562; everything not expressed comes off the candidate list.","next-4":"<strong>Use it as an external test set for MethylSeqNet.</strong> meSMiLE-seq measures exactly what a methylation-conditioned model claims to predict — the sign and size of the effect of methylating a CpG. From the published matrices we assembled a probe set (78 sequence pairs differing only in the methylation mask, with the expected sign taken from ΔΔG) that is independent of any training data.","defs-kicker":"Reference","defs-h2":"Definitions and concepts","d1-t":"PSAM / energy matrix","d1-d":"Position-specific affinity matrix. Unlike an ordinary frequency matrix, whose numbers are letter frequencies, here the numbers are contributions to the binding energy (<code class=\"inline\">−ΔΔG/RT</code>). A site's score is the sum of its letters' contributions, and relative affinity is the exponential of that sum. This is why such matrices can be added and compared quantitatively.","d2-t":"ΔΔG","d2-d":"The difference in binding free energy between two versions of a site. Here, between the methylated and unmethylated state of a CpG. A negative ΔΔG in our sign convention means methylation makes binding worse.","d3-t":"mLib / uLib","d3-d":"The methylated and unmethylated random-DNA libraries in meSMiLE-seq. The method's key idea is that they are mixed and compete simultaneously rather than being tested in turn.","d4-t":"The m / g alphabet","d4-d":"An extension of ACGT: <code class=\"inline\">m</code> is a methylated cytosine, <code class=\"inline\">g</code> is the guanine opposite a methylated cytosine on the complementary strand. CpG methylation is symmetric, so in real DNA the letters only occur as the pair <code class=\"inline\">mg</code>; a lone <code class=\"inline\">m</code> or <code class=\"inline\">g</code> in a consensus expresses a preference that methylation cannot actually realise.","d5-t":"methyl plus / methyl minus","d5-d":"The paper's classes: the factor prefers methylated DNA (\"plus\") or avoids it (\"minus\"), with a \"weak\" gradation. There are separate \"little effect\" and \"no CG\" classes — the latter have no CpG in the motif at all, so the question does not arise.","d6-t":"Empirical p against a dinucleotide background","d6-d":"The window sequence is shuffled with all dinucleotide frequencies preserved (the Altschul–Erikson algorithm), the best site for the motif is found in each shuffled version, and p is the fraction of shuffles whose best site is no worse than the real one. Preserving dinucleotides matters: in a CpG-rich promoter an ordinary shuffle would give an unrealistically low background.","d7-t":"Occupancy","d7-d":"The sum of relative affinities over all positions of the window, <code class=\"inline\">Σ exp(score)</code>. It reflects that a factor sees a whole stretch rather than a single site, and that weak sites contribute too.","ref-kicker":"Sources","ref-h2":"References","repro":"Reproducibility: the analysis code lives in the project repository under <code class=\"inline\">epiCode/mesmile/</code> — the scripts from the methylation export to the build of this page, plus the benchmark probe set. The matrices come straight from the authors' repository, the classification from Supplementary Data 5, and the binding catalogue from <code class=\"inline\">cd55-multiomics</code>.","footer":"epicme.bio — an open science project and the PhD work of Michal (Misha) Rozenwald, Aaron Streets &amp; Fyodor Urnov labs, UC Berkeley.","pc-key-p2":"We checked how far this survives the other methylation-call cutoff: at the strict <code class=\"inline\">mC0.995</code> instead of <code class=\"inline\">mC0.7</code> the absolute percentages roughly halve, but the per-CpG profile is the same (correlation 0.95) and #78 stays among the top three. The numbers move; the conclusion does not.","ctl-state":"Methylation state","preset-none":"0 %","preset-low":"CD55-LOW","preset-high":"CD55-HIGH","preset-full":"100 %","man-none":"Clear all","man-all":"Methylate all","man-cluster":"Cluster #78–83 only","ctl-filter":"Filter by class","ctl-sort":"Sort","sort-change":"by change in binding","sort-abs":"by size of change","sort-score":"by site quality","sort-tss":"by distance to the TSS","sort-name":"by name","ctl-now":"In the window now","hero-kicker":"meSMiLE-seq · ddG matrices · transferred onto CD55","h1":"Measured, not assumed, methylation sensitivity — applied to our locus","lede":"On the <a href=\"k562-chipseq.html\">ChIP-seq page</a> we named CTCF and NRF1 as candidates for a \"methylation blocks binding\" mechanism — but that argument came <em>from the literature</em>. In August 2026 a paper came out that measures exactly this, directly: <a href=\"https://www.nature.com/articles/s41467-026-71387-y\" target=\"_blank\" rel=\"noopener\">meSMiLE-seq</a> makes a transcription factor choose between methylated and unmethylated DNA in the same tube, and returns an energy matrix of binding. The authors released those matrices. This page transfers them onto the CD55 promoter window: first we check that we reproduce the authors' own classification, then we ask what the matrices say about the CD55-LOW → CD55-HIGH transition. The model is loaded into your browser, so in the \"live model\" section you can turn the knobs yourself.","toc-model":"The model, live","mod-kicker":"The model, live","mod-h2":"What the matrices say about the CD55-LOW → CD55-HIGH transition","mod-p1":"The same window as on all our K562 pages: <code class=\"inline\">chr1:207,318,092–207,324,450</code> (GRCh38), with the CD55 transcription start site at <code class=\"inline\">chr1:207,321,678</code>. What follows is not a picture of the result but the computation itself: the matrices and the window sequence are loaded into your browser and binding is recomputed here. You can slide the methylation state from CD55-LOW to CD55-HIGH, step out to the two unreal but useful extremes (nothing methylated, everything methylated), and switch individual CpGs on by hand.","mod-p2":"The picture is coherent: every factor with a large predicted gain belongs to the \"prefers methylated DNA\" classes (MBD1, ZNF445, ZNF23, ZHX2, RFX5, TET2), while the loss end is populated by CpG-averse zinc fingers. TET2 deserves a separate note: it is the demethylase itself, and the fact that its matrix reads a methylated CpG as better binding is mechanistically expected — the enzyme has to find its substrate. The scale is modest even so: methylation changes a great deal (on average from 16.5% to 50.4%) but only partly, and there are few sites in the window — this is a shift in equilibrium, not an on/off switch.","track-h":"CpG track of the CD55 window","track-how":"How to read it: each tick is one of the 136 CpGs in the window, placed at its coordinate; the dashed line is the transcription start site and the pale band is the significant cluster from the K562 page. A tick's height is that CpG's current methylation, from zero to one. Orange marks the CpGs that fall inside the selected factor's best site. In by-hand mode a tick can be clicked.","list-h":"Factors and the predicted change in binding","list-how":"How to read it: each factor's bar is the log₂ change in predicted occupancy of the window relative to a completely unmethylated state. To the right (orange) the current methylation attracts the factor, to the left (blue) it displaces it. A \"ChIP\" tag means the factor has a real peak in this window. Click a row to break the factor down.","detail-h":"Select a factor on the left","mode-measured":"Measured","mode-manual":"By hand","hint-measured":"The slider mixes two measured profiles: at 0 % every CpG carries the methylation we see in the CD55-LOW fraction, at 100 % the methylation we see in CD55-HIGH.","hint-manual":"Click CpGs on the track below to switch methylation on and off one at a time. That isolates each site's own contribution — in the measured data the CpGs move as a group and cannot be separated.","cr-tab-h":"Panel factors with a real peak in the window","cr-tab-how":"How to read it: this is the intersection of two independent sets — the 48 factors whose methylation sensitivity meSMiLE-seq measured, and the factors with a genuine K562 ChIP-seq peak in our window. \"Nearest peak\" is the distance from a peak edge to the transcription start site. The last column is our prediction for the LOW → HIGH transition, and it moves with the settings above.","cr-key-h":"One factor lines up on all three counts","cr-key-p":"<strong>ZNF395</strong> is classified in the paper as \"methyl minus\", that is, measured to avoid methylated DNA; our model puts it <em>second of 43</em> by predicted loss of binding; its best site lies at +167 bp inside the significant cluster; and it has real ChIP-seq peaks right here — three in ENCODE (ENCSR462QZZ) plus confirmation in ChIP-Atlas. Measured sensitivity, predicted loss and demonstrated binding converge on one protein. Next to it stands <strong>RFX5</strong> — \"methyl plus\", a predicted gain, a site at −76 bp, with peaks in ENCODE and ReMap.","cr-correction":"A correction to an earlier version of this page: it claimed there was no overlap at all. That followed from a narrow list of 19 factors obtained through the summarising UCSC API — a list the <a href=\"k562-chipseq.html\">ChIP-seq page</a> itself flags as needing to be rechecked against the raw files. The full catalogue gives seven factors, not zero.","cav-8":"<strong>A discrepancy inside the paper itself.</strong> The abstract says 11 factors prefer methylated DNA; the results section says 14. By Supplementary Data 5 it comes to 6 \"methyl plus\" plus 8 \"weak methyl plus\" = 14; the 11, judging by the discussion, is the subset validated in cells. We use the table throughout, not the abstract.","d8-t":"CD55-LOW / CD55-HIGH","d8-d":"K562 cells sorted on CD55 surface protein 16 days after ZFPoff editing. It is the only comparison in our K562 data matched for both day and procedure.","s-tf-smile":"TFs in SMiLE-seq","s-tf-mesmile":"TFs in meSMiLE-seq","s-models":"binding models","s-psam":"matrices with the m/g alphabet","s-window":"bp of the CD55 window","s-rho":"Spearman ρ with the classes","s-auc":"AUC, plus against minus","s-split":"plus / minus motifs","s-errors":"sign errors","cls-methyl-plus":"methyl plus","cls-weak-methyl-plus":"weak methyl plus","cls-little-effect":"little effect","cls-no-CG":"no CG","cls-weak-methyl-minus":"weak methyl minus","cls-methyl-minus":"methyl minus","cls-putative-Z-DNA-binder-(ZHX2)":"Z-DNA (ZHX2)","val-zero":"no difference","val-axis":"log₂ (affinity on methylated DNA / on unmethylated DNA)","lg-plus":"prefers methylated DNA","lg-minus":"avoids methylated DNA","lg-neutral":"little effect / no CpG in the motif","lg-cluster":"significant CpG cluster","th-tf":"Factor","th-cls":"Class","th-tss":"from TSS","th-cpg":"CpG","th-low":"LOW","th-high":"HIGH","th-delta":"Δ meth.","th-ddg":"ΔΔG","th-contrib":"contribution","r-mean":"mean methylation","r-full":"CpGs methylated","r-gain":"factors gaining","r-loss":"factors losing","lg-cpg":"CpG in the window, height = methylated fraction","lg-insite":"inside the selected factor's best site","cls-unclassified":"unclassified","foot":"showing {n} of {total} matrices with the m/g alphabet","th-f":"meth.","no-cpg":"This factor's best site contains no CpG at all, so methylation does nothing to it here.","d-change":"Change in binding","d-site":"Best site","d-tss":"From the TSS","d-cons":"Consensus","d-ext":"Consensus with methylation","d-dbd":"DNA-binding domain type","d-p":"p against a shuffled background","d-hint":"In the sequence line, orange marks the CpGs methylated in the current state and blue the unmethylated ones. ΔΔG is a property of the matrix; the contribution is the same number times that CpG's current methylated fraction.","bp":"bp","preset-none-long":"nothing methylated","preset-full-long":"everything methylated","check-ok":"Self-check passed: the in-browser computation matches the Python scan, largest disagreement {d} in log occupancy.","check-bad":"Warning: the in-browser computation disagrees with the Python scan by {d} (worst: {m}). The numbers on this page cannot be trusted — please report this.","s-bound":"factors bind in the window","s-panel":"in the meSMiLE-seq panel","s-both":"in both sets","th-cats":"catalogues","th-peaks":"peaks","th-near":"nearest peak to the TSS","th-pred":"our prediction","d-peak":"ChIP-seq peak"}};
+let LANG = 'ru';
 
 function applyLang(lang){
+  LANG = lang;
   document.documentElement.setAttribute('lang', lang);
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    const dict = I18N[lang];
-    if(!dict || !(key in dict)) return;
-    if(el.tagName === 'TITLE'){ document.title = dict[key]; }
-    else { el.innerHTML = dict[key]; }
+  document.querySelectorAll('[data-i18n]').forEach(e => {
+    const key = e.getAttribute('data-i18n'), dict = I18N[lang];
+    if (!dict || !(key in dict)) return;
+    if (e.tagName === 'TITLE') document.title = dict[key]; else e.innerHTML = dict[key];
   });
-  document.querySelectorAll('#lang-switch button').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.lang === lang);
-  });
-  try{ localStorage.setItem('epicme_lang', lang); }catch(e){}
-  renderDynamic(lang);
+  document.querySelectorAll('#lang-switch button').forEach(b =>
+    b.classList.toggle('active', b.dataset.lang === lang));
+  try { localStorage.setItem('epicme_lang', lang); } catch(e){}
+  renderStats(I18N[lang]); renderValidation(I18N[lang]); renderChips(); updateAlphaLabel(); renderRefs();
+  if (lastEval) recompute();
 }
-document.querySelectorAll('#lang-switch button').forEach(btn => {
-  btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+document.querySelectorAll('#lang-switch button').forEach(b =>
+  b.addEventListener('click', () => applyLang(b.dataset.lang)));
+
+/* =============================================================== controls = */
+const CLASS_ORDER = ['methyl plus', 'weak methyl plus', 'putative Z-DNA binder (ZHX2)',
+                     'little effect', 'no CG', 'weak methyl minus', 'methyl minus'];
+function renderChips(){
+  const host = document.getElementById('class-chips'); if (!host) return;
+  const present = CLASS_ORDER.filter(c => M.motifs.some(m => m.cls === c));
+  host.innerHTML = present.map(c => {
+    const on = !activeClasses || activeClasses.has(c);
+    const side = isPlus(c) ? 1 : (isMinus(c) ? -1 : 0);
+    return `<span class="chip${on ? ' on' : ''}${side > 0 ? ' plus' : (side < 0 ? ' minus' : '')}" data-c="${c}">${classLabel(c)}</span>`;
+  }).join('');
+  host.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+    const c = ch.dataset.c;
+    if (!activeClasses) activeClasses = new Set(present);
+    if (activeClasses.has(c)) activeClasses.delete(c); else activeClasses.add(c);
+    if (activeClasses.size === present.length || activeClasses.size === 0) activeClasses = null;
+    renderChips(); renderList();
+  }));
+}
+function updateAlphaLabel(){
+  const t = I18N[LANG], e = document.getElementById('alpha-val'); if (!e) return;
+  if (alpha < 0) e.textContent = t['preset-none-long'];
+  else if (alpha > 1) e.textContent = t['preset-full-long'];
+  else if (alpha === 0) e.textContent = 'CD55-LOW';
+  else if (alpha === 1) e.textContent = 'CD55-HIGH';
+  else e.textContent = `LOW → HIGH, ${Math.round(alpha*100)} %`;
+}
+function setPreset(p){
+  document.querySelectorAll('#preset-seg button').forEach(b => b.classList.toggle('on', b.dataset.preset === p));
+  if (p === 'none') alpha = -1;
+  else if (p === 'full') alpha = 2;
+  else { alpha = (p === 'low') ? 0 : 1; document.getElementById('alpha').value = alpha * 100; }
+  updateAlphaLabel(); recompute();
+}
+document.querySelectorAll('#preset-seg button').forEach(b =>
+  b.addEventListener('click', () => setPreset(b.dataset.preset)));
+document.getElementById('alpha').addEventListener('input', e => {
+  alpha = (+e.target.value) / 100;
+  document.querySelectorAll('#preset-seg button').forEach(b =>
+    b.classList.toggle('on', (alpha === 0 && b.dataset.preset === 'low') ||
+                            (alpha === 1 && b.dataset.preset === 'high')));
+  updateAlphaLabel(); recompute();
 });
-function renderDynamic(lang){
-  const t = I18N[lang];
-  renderStats(t); renderValidation(t); renderCd55(t); renderCd55Table(t);
-  renderPerCpg(t); renderPerCpgTable(t); renderCrossref(t); renderRefs();
+document.querySelectorAll('#mode-seg button').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('#mode-seg button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('measured-ctl').style.display = mode === 'measured' ? '' : 'none';
+  document.getElementById('manual-ctl').style.display = mode === 'manual' ? '' : 'none';
+  recompute();
+}));
+document.getElementById('man-none').addEventListener('click', () => { manual = new Float64Array(N); recompute(); });
+document.getElementById('man-all').addEventListener('click', () => {
+  manual = new Float64Array(N); for (const o of CPG_FWD) manual[o] = 1; recompute(); });
+document.getElementById('man-cluster').addEventListener('click', () => {
+  manual = new Float64Array(N);
+  for (const c of CPGS) if (c.i >= 78 && c.i <= 83) manual[c.off] = 1;
+  recompute(); });
+document.getElementById('sort-sel').addEventListener('change', e => { sortBy = e.target.value; renderList(); });
+
+/* ================================================================= boot === */
+const savedLang = (function(){ try { return localStorage.getItem('epicme_lang'); } catch(e){ return null; } })();
+if (!M){
+  document.getElementById('selfcheck').innerHTML =
+    '<div class="warn">data/mesmile_model.js не загрузился — откройте страницу с сайта, а не из файла. / ' +
+    'data/mesmile_model.js did not load — open this page from the site, not from a file.</div>';
+} else {
+  precompute();
+  baseUnmeth = evaluate(new Float64Array(N));
+  const chk = selfCheck();
+  LANG = (savedLang === 'en') ? 'en' : 'ru';
+  applyLang(LANG);
+  recompute();
+  const t = I18N[LANG];
+  document.getElementById('selfcheck').innerHTML = chk.ok
+    ? `<p class="ok-note">${t['check-ok'].replace('{d}', chk.worst.toExponential(1))}</p>`
+    : `<div class="warn">${t['check-bad'].replace('{d}', chk.worst.toFixed(3)).replace('{m}', chk.worstName)}</div>`;
 }
-const savedLang = (function(){ try{ return localStorage.getItem('epicme_lang'); }catch(e){ return null; } })();
-applyLang(savedLang === 'en' ? 'en' : 'ru');
 </script>
 </body>
 </html>
