@@ -248,6 +248,7 @@
       <a href="day6VSday35.html">Day 35 vs Day 6</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html" data-i18n="nav-chipseq">ChIP-seq</a>
+      <a href="k562-tf-raw.html" data-i18n="nav-tfraw">ТФ: сырые данные</a>
       <a href="mesmile-cd55.html" data-i18n="nav-mesmile">meSMiLE-seq</a>
       <a href="public-methylation.html" data-i18n="nav-public">Публичные данные</a>
       <a href="cd55-tf-tcells.html" data-i18n="nav-tf">Механизмы</a>
@@ -339,6 +340,12 @@
         <h3 data-i18n="chipseq-h3">Кто сидит на промоторе CD55</h3>
         <p data-i18n="chipseq-p">Публичные данные ENCODE ChIP-seq по K562 транскрипционным факторам поверх значимого CpG-кластера со страницы K562 — CTCF и NRF1 как кандидаты на «метилирование мешает связыванию».</p>
         <span class="go"><span data-i18n="chipseq-go">Смотреть ChIP-seq</span> <span class="arrow">→</span></span>
+      </a>
+      <a class="page-card" href="k562-tf-raw.html">
+        <span class="tag amber" data-i18n="tfraw-tag">Данные · сырые файлы</span>
+        <h3 data-i18n="tfraw-h3">Проверка ChIP-seq по сырым файлам</h3>
+        <p data-i18n="tfraw-p">Четыре каталога связывания прочитаны целиком, 3 217 экспериментов в K562, и всё сопоставлено с метилированием ZFPoff на одиночных молекулах. Пять факторов, которых не было в прежнем списке, нашлись; NRF1 не удержал свой сайт.</p>
+        <span class="go"><span data-i18n="tfraw-go">Смотреть проверку</span> <span class="arrow">→</span></span>
       </a>
       <a class="page-card" href="mesmile-cd55.html">
         <span class="tag amber" data-i18n="mesmile-tag">Анализ · meSMiLE-seq</span>
@@ -551,6 +558,11 @@
    ============================================================ */
 const I18N = {
   ru: {
+    'tfraw-tag': 'Данные · сырые файлы',
+    'tfraw-h3': 'Проверка ChIP-seq по сырым файлам',
+    'tfraw-p': 'Четыре каталога связывания прочитаны целиком, 3 217 экспериментов в K562, и всё сопоставлено с метилированием ZFPoff на одиночных молекулах. Пять факторов, которых не было в прежнем списке, нашлись; NRF1 не удержал свой сайт.',
+    'tfraw-go': 'Смотреть проверку',
+    'nav-tfraw': 'ТФ: сырые данные',
     'nav-explorer': 'Обработка · интерактив',
     'nav-alleles': 'Alleles · interactive',
     'explorer-tag': 'Метод · интерактив',
@@ -693,6 +705,11 @@ const I18N = {
     'footer': 'epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley. Эта страница — точка входа: полная библиография — на страницах <a href="about.html">о проекте</a> и <a href="about-cd55.html">CD55 explorer</a>.'
   },
   en: {
+    'tfraw-tag': 'Data · raw files',
+    'tfraw-h3': 'The ChIP-seq check against the raw files',
+    'tfraw-p': 'Four binding catalogues read in full, 3,217 K562 experiments, all of it set against the ZFPoff methylation on single molecules. Five factors missing from the earlier list are there; NRF1 did not hold its site.',
+    'tfraw-go': 'See the check',
+    'nav-tfraw': 'TFs: raw data',
     'nav-explorer': 'Processing · interactive',
     'explorer-tag': 'Method · interactive',
     'explorer-h3': 'Nanopore processing, with the dials exposed',

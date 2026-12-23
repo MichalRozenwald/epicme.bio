@@ -29,6 +29,7 @@
   }
   .note-list{ margin:10px 0 0; padding-left:18px; }
   .note-list li{ font-size:14px; color:var(--ink-dim); margin-bottom:8px; line-height:1.5; }
+  .howto-notice b.nb{ color:var(--ink); font-weight:600; }
   .track-panel{ background:var(--surface-2); border-radius:10px; padding:8px 4px; }
 </style>
 </head>
@@ -53,6 +54,7 @@
       <a href="day6VSday35.html">Day 35 vs Day 6</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html" class="active">ChIP-seq</a>
+      <a href="k562-tf-raw.html" data-i18n="nav-tfraw">ТФ: сырые данные</a>
       <a href="mesmile-cd55.html">meSMiLE-seq</a>
     </nav>
   </div>
@@ -64,6 +66,9 @@
     <div class="kicker" data-i18n="hero-kicker">K562 · ChIP-seq · публичные данные ENCODE</div>
     <h1 data-i18n="h1">Кто сидит на промоторе CD55 — и почему именно там метилирование различает LOW и HIGH</h1>
     <p class="lede" data-i18n="lede">На <a href="k562.html">странице K562</a> мы нашли кластер CpG-сайтов, чьё метилирование чётче всего различает фракции CD55-LOW и CD55-HIGH — он лежит прямо на точке старта транскрипции CD55 и рядом с ней. Эта страница — попытка понять, <em>почему именно там</em>: какие транскрипционные факторы в K562, по данным ENCODE ChIP-seq, физически садятся на этот участок ДНК, и какие из них по литературе чувствительны к метилированию CpG.</p>
+    <div class="howto-notice" data-i18n="rawcheck" style="background:var(--surface-2);border-left:2px solid var(--green);border-radius:0 8px 8px 0;padding:12px 15px;margin:16px 0 0;font-size:13.5px;color:var(--ink-dim);line-height:1.6;max-width:760px;">
+      <b class='nb'>Эта страница перепроверена.</b> Всё ниже получено через веб-фетч, который прогонял ответ API через суммаризирующую модель — и сама страница просила перепроверить это по сырым bigBed-файлам. Теперь это сделано: <a href='k562-tf-raw.html'>проверка по сырым файлам</a>. Список факторов вырос с 11 до нескольких сотен, а SP1, CREB1, KLF1, TFCP2 и RELA, которые здесь помечены как отсутствующие, в сырых данных есть. Таблицы ниже оставлены как есть, чтобы было видно, что именно изменилось.
+    </div>
   </section>
 
   <section id="region">
@@ -194,6 +199,8 @@ const DATA = {"region": {"chrom": "chr1", "start": 207318092, "end": 207324450, 
 
 const I18N = {
   ru: {
+    'rawcheck': "<b class='nb'>Эта страница перепроверена.</b> Всё ниже получено через веб-фетч, который прогонял ответ API через суммаризирующую модель — и сама страница просила перепроверить это по сырым bigBed-файлам. Теперь это сделано: <a href='k562-tf-raw.html'>проверка по сырым файлам</a>. Список факторов вырос с 11 до нескольких сотен, а SP1, CREB1, KLF1, TFCP2 и RELA, которые здесь помечены как отсутствующие, в сырых данных есть. Таблицы ниже оставлены как есть, чтобы было видно, что именно изменилось.",
+    'nav-tfraw': 'ТФ: сырые данные',
     'brand-sub': 'эпигеном · цитозин · метилирование',
     'nav-home': 'Главная', 'nav-about': 'О проекте', 'nav-k562': 'K562',
     'title': 'epicme.bio — K562: ChIP-seq транскрипционных факторов на промоторе CD55',
@@ -234,6 +241,8 @@ const I18N = {
     'th-cellline': 'Клеточная линия', 'cat-pol2': 'Полимераза II', 'cat-methylsens': 'Метил-чувствительные', 'cat-coact': 'Коактиваторы / CRE', 'cat-edge': 'Вне кластера',
   },
   en: {
+    'rawcheck': "<b class='nb'>This page has been re-checked.</b> Everything below came through a web fetch that passed the API answer through a summarising model — and the page itself asked for a re-check against the raw bigBed files. That is now done: <a href='k562-tf-raw.html'>the raw-file check</a>. The list of factors grew from 11 to several hundred, and SP1, CREB1, KLF1, TFCP2 and RELA, marked absent here, are present in the raw data. The tables below are left as they were, so that what changed stays visible.",
+    'nav-tfraw': 'TFs: raw data',
     'brand-sub': 'epigenome · cytosine · methylation',
     'nav-home': 'Home', 'nav-about': 'About', 'nav-k562': 'K562',
     'title': 'epicme.bio — K562: transcription factor ChIP-seq at the CD55 promoter',

@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="title">epicme.bio — K562: проверка ChIP-seq по сырым данным</title>
+<link rel="stylesheet" href="assets/theme.css">
+<style>
+  .page-hero{ padding:44px 0 8px; }
+  .page-hero h1{ font-size:clamp(26px,4.2vw,38px); font-weight:600; line-height:1.14; letter-spacing:-0.01em; margin:0 0 16px; }
+  .page-hero .lede{ max-width:760px; }
+  .chart-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px 22px 18px; margin:18px 0; }
+  .chart-card h3{ margin:0 0 4px; font-size:16px; font-weight:600; }
+  .chart-card .sub{ font-size:13px; color:var(--ink-dim); margin:0 0 14px; max-width:760px; line-height:1.55; }
+  .howto{ background:var(--surface-2); border-left:2px solid var(--blue); border-radius:0 8px 8px 0;
+          padding:11px 14px; margin:14px 0 0; font-size:13px; color:var(--ink-dim); line-height:1.6; }
+  .howto b{ color:var(--ink); font-weight:600; }
+  table.data-table{ width:100%; border-collapse:collapse; font-size:12.5px; margin-top:10px; }
+  table.data-table th, table.data-table td{ text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.data-table th{ color:var(--ink-faint); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:0.03em; }
+  table.data-table td{ color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+  table.data-table td:first-child{ color:var(--ink); font-weight:600; font-family:'IBM Plex Mono',monospace; }
+  table.data-table tr:hover td{ background:var(--surface-2); }
+  .num{ text-align:right !important; font-variant-numeric:tabular-nums; }
+  .verdict{ display:inline-block; border-radius:20px; padding:3px 10px; font-size:11px; font-weight:600;
+            letter-spacing:0.02em; white-space:nowrap; }
+  .v-ok{ background:rgba(0,158,115,0.14); color:var(--green); border:1px solid rgba(0,158,115,0.34); }
+  .v-new{ background:rgba(230,159,0,0.15); color:var(--amber); border:1px solid rgba(230,159,0,0.38); }
+  .v-no{ background:var(--surface-2); color:var(--ink-faint); border:1px dashed var(--line); }
+  .v-name{ background:rgba(86,180,233,0.13); color:var(--blue); border:1px solid rgba(86,180,233,0.34); }
+  .statrow{ display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:12px; margin:22px 0 6px; }
+  .statbox{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px 16px 14px; }
+  .statbox .n{ font-size:clamp(24px,3.4vw,32px); font-weight:650; line-height:1.05; letter-spacing:-0.02em; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .statbox .l{ font-size:12.5px; color:var(--ink-dim); margin-top:6px; line-height:1.4; }
+  .statbox .s{ font-size:11.5px; color:var(--ink-faint); margin-top:3px; line-height:1.4; }
+  .resolved{ display:grid; grid-template-columns:repeat(auto-fit,minmax(265px,1fr)); gap:14px; margin:16px 0 4px; }
+  .rcard{ background:var(--surface); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:0 var(--radius) var(--radius) 0; padding:15px 16px; }
+  .rcard .was{ font-size:11px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-faint); margin-bottom:7px; }
+  .rcard h4{ margin:0 0 7px; font-size:14px; font-weight:600; color:var(--ink); line-height:1.35; }
+  .rcard p{ margin:0; font-size:13px; color:var(--ink-dim); line-height:1.58; }
+  .rcard .quoted{ color:var(--ink-faint); font-style:italic; }
+  .track-wrap{ position:relative; width:100%; overflow-x:auto; }
+  .track-tooltip{ position:absolute; pointer-events:none; background:var(--surface-2); border:1px solid var(--line);
+    border-radius:8px; padding:8px 10px; font-size:12px; color:var(--ink); box-shadow:0 8px 24px rgba(0,0,0,0.45);
+    opacity:0; transition:opacity .1s; z-index:5; max-width:260px; line-height:1.5; }
+  .legend-row{ display:flex; gap:16px; flex-wrap:wrap; margin:10px 0 2px; font-size:12px; color:var(--ink-dim); }
+  .legend-row .sw{ display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+  .note-list{ margin:10px 0 0; padding-left:18px; }
+  .note-list li{ font-size:14px; color:var(--ink-dim); margin-bottom:9px; line-height:1.6; }
+  .note-list li b, .note-list li strong{ color:var(--ink); font-weight:600; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:7px; margin:12px 0 2px; }
+  .chip{ border:1px solid var(--line); border-radius:20px; padding:5px 13px; font-size:12.5px; color:var(--ink-dim);
+         font-family:'IBM Plex Mono',monospace; background:var(--surface-2); }
+  .chip.off{ border-style:dashed; color:var(--ink-faintest); background:transparent; }
+  .callout{ background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); padding:17px 19px; margin:18px 0; }
+  .callout h4{ margin:0 0 8px; font-size:14.5px; font-weight:600; color:var(--ink); }
+  .callout p{ margin:0 0 9px; font-size:13.5px; color:var(--ink-dim); line-height:1.62; }
+  .callout p:last-child{ margin-bottom:0; }
+  .sub-h{ margin:34px 0 4px; font-size:19px; font-weight:600; letter-spacing:-0.01em; }
+  .seg{ display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; margin:2px 0 8px; }
+  .seg button{ background:transparent; border:0; color:var(--ink-dim); font:inherit; font-size:12px;
+               padding:6px 13px; cursor:pointer; border-right:1px solid var(--line); }
+  .seg button:last-child{ border-right:0; }
+  .seg button.active{ background:var(--surface-2); color:var(--ink); font-weight:600; }
+  .prov{ font-size:12.5px; color:var(--ink-faint); line-height:1.65; }
+  .prov code{ font-size:11.5px; }
+</style>
+</head>
+<body>
+
+<header class="nav" id="site-nav">
+  <div class="nav-inner">
+    <div class="lang-switch" id="lang-switch" role="group" aria-label="Language / Язык">
+      <button type="button" data-lang="ru" class="active">RU</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <a href="index.html" class="brand brand-logo" style="text-decoration:none;">
+      <svg class="logo-mark" viewBox="0 0 40 40" width="26" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <polygon points="16,7 25,12.5 25,27.5 16,33 7,27.5 7,12.5" fill="var(--surface-2)" stroke="var(--blue)" stroke-width="2"/>
+        <text x="16" y="24" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">C</text>
+        <line x1="22" y1="11" x2="28" y2="7" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="30" cy="8" r="3.4" fill="var(--orange)"/>
+        <line x1="30" y1="4.6" x2="30" y2="1.8" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="27.3" y1="9.7" x2="24.8" y2="11.3" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="32.7" y1="9.7" x2="35.2" y2="11.3" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-stack">
+        <span class="brand-word">epi<span class="accent-c">C</span>me</span>
+        <span class="brand-sub" data-i18n="brand-sub">эпигеном · CRISPRoff · метилирование</span>
+      </span>
+    </a>
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav-links">
+      <span data-i18n="nav-toggle-label">Меню</span>
+      <span class="nav-toggle-icon" aria-hidden="true">▾</span>
+    </button>
+    <nav class="nav-links" id="site-nav-links">
+      <a href="index.html" data-i18n="nav-home">Главная</a>
+      <a href="about.html" data-i18n="nav-about">О проекте</a>
+      <a href="about-cd55.html">CD55 explorer</a>
+      <a href="day6.html">Day 6</a>
+      <a href="day35.html">Day 35</a>
+      <a href="day35-emseq.html" data-i18n="nav-emseq">EM-seq · Day 35</a>
+      <a href="day6VSday35.html">Day 35 vs Day 6</a>
+      <a href="k562.html" data-i18n="nav-k562">K562</a>
+      <a href="k562-chipseq.html" data-i18n="nav-chipseq">ChIP-seq</a>
+      <a href="k562-tf-raw.html" data-i18n="nav-tfraw" class="active">ТФ: сырые данные</a>
+      <a href="mesmile-cd55.html">meSMiLE-seq</a>
+      <a href="cd55-tf-catalog.html" data-i18n="nav-tfcat">Каталог ТФ</a>
+      <a href="public-methylation.html" data-i18n="nav-public">Публичные данные</a>
+      <a href="primary-tcell-public-data.html" data-i18n="nav-tcelldata">Публичные данные первичных T-клеток</a>
+      <a href="cd55-tf-tcells.html" data-i18n="nav-tf">Механизмы</a>
+      <a href="cd55-dna-structures.html" data-i18n="nav-struct">Структуры ДНК</a>
+      <a href="methylation-and-memory.html" data-i18n="nav-memory">Метилирование и память</a>
+      <a href="methylation-generational-trauma.html" data-i18n="nav-trauma">Метилирование и травма</a>
+      <a href="upload-user-input.html" data-i18n="nav-upload" class="upload-nav-link">Загрузка данных</a>
+      <a href="research-ideas-todos.html" data-i18n="nav-research">Research Ideas/Todos</a>
+      <a href="genomic-foundation-models.html" data-i18n="nav-models">Foundation-модели</a>
+      <a href="synthetic-cd55-roi-baseline.html" data-i18n="nav-synth">Synthetic ROI</a>
+      <a href="CHAPLEedited.htm" data-i18n="nav-chaple" class="ella-link">CHAPLE-синдром</a>
+      <a href="cd55HGSOCedited.htm" data-i18n="nav-hgsoc" class="ella-link">CD55 и рак яичников</a>
+      <a href="mesites_plot_wNucNEW.html" data-i18n="nav-mesites-nuc" class="ella-link">Mesites: delMC + нуклеосомы</a>
+      <a href="mesites_plotEDITED.htm" data-i18n="nav-mesites" class="ella-link">Mesites: delMC</a>
+      <a href="browser/epicme-genome-browser.html" data-i18n="nav-browser">Геномный браузер</a>
+      <a href="visualize/crisproff-all-visualisations.html" data-i18n="nav-viz">Визуализации CRISPRoff</a>
+      <a href="visualize/crisproff-movie.html" data-i18n="nav-viz-movie">Видео: моделирование</a>
+      <a href="zfpoff-vs-crisproff.html" data-i18n="nav-zfp">ZFPoff vs CRISPRoff</a>
+      <a href="visualize/zfpoff-vs-crisproff-movie.html" data-i18n="nav-zfpvid">Видео: ZFPoff vs CRISPRoff</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap page-hero">
+    <div class="eyebrow" data-i18n="eyebrow">epicme.bio · данные</div>
+    <h1 data-i18n="h1">Кто на самом деле сидит на промоторе CD55 в K562 — проверка по сырым файлам</h1>
+    <p class="lede" data-i18n="lede">Страница <a href="k562-chipseq.html">разбора ChIP-seq</a> заканчивалась просьбой к самим себе: перепроверить всё напрямую по bigBed-файлам, а не через текстовый пересказ ответа API. Здесь это сделано. Прочитаны целиком четыре каталога связывания, сигнал 748 экспериментов по основаниям, футпринты ДНКазы и 565 нокдаунов ENCODE — и всё это сопоставлено с нашим собственным метилированием ZFPoff на уровне одиночных молекул.</p>
+    <p><a href="index.html" class="backlink" data-i18n="back">← Назад на главную</a></p>
+  </section>
+
+  <section class="wrap">
+    <div class="statrow" id="stats"></div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sub-h" data-i18n="h2-resolved">Что это меняет на сайте</h2>
+    <p class="lede" data-i18n="resolved-lede">Три утверждения на сайте были помечены как непроверенные. Все три теперь закрыты — и два из них оказались неверны.</p>
+    <div class="resolved" id="resolved"></div>
+
+    <div class="chart-card">
+      <h3 data-i18n="cmp-h3">Пофакторное сличение со страницей ChIP-seq</h3>
+      <p class="sub" data-i18n="cmp-sub">Левая колонка — что утверждает страница <a href="k562-chipseq.html">разбора ChIP-seq</a>, прочитанная прямо из её кода, а не пересказанная. Правая — что показали сырые файлы. Каждая строка с пометкой «новое» означает, что фактор есть, а на сайте написано, что его нет.</p>
+      <div class="seg" id="cmp-seg"></div>
+      <table class="data-table" id="cmp-table"></table>
+      <div class="howto" data-i18n="cmp-howto"><b>Как читать.</b> «Пик» — это откалиброванный пик в окне chr1:207 318 092–207 324 450. Колонки ENCODE / ChIP-Atlas / ReMap / UniBind — сколько независимых экспериментов или наборов данных дают пик именно в K562. «Саммит» — расстояние от вершины сильнейшего пика ENCODE до точки старта транскрипции CD55, в парах оснований; минус означает «выше по течению». TPM — экспрессия самого фактора в K562, чтобы было видно, может ли он вообще там работать.</div>
+    </div>
+
+    <div class="callout">
+      <h4 data-i18n="naming-h4">Две строки — расхождение в именах, а не в данных</h4>
+      <p data-i18n="naming-p">Прежде чем читать таблицу как спор: <code>POLR2AphosphoS5</code> у нас схлопнут в <code>POLR2A</code>, потому что при сведении названий к символам HGNC суффиксы фосфоформ отбрасываются. А ChIP-Atlas хранит РНК-полимеразу II под именем антигена «RNA polymerase II», у которого символа HGNC нет, поэтому её колонка показывает ноль; ReMap полимеразы не включает принципиально. Ни то, ни другое не означает, что пика нет.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sub-h" data-i18n="h2-track">Весь регион на одной оси</h2>
+    <div class="chart-card">
+      <h3 data-i18n="track-h3">Связывание, доступность и наше метилирование в одних координатах</h3>
+      <p class="sub" data-i18n="track-sub">Каждая точка — один из 137 CpG амплификона. Наведите курсор: всплывёт номер CpG, расстояние от точки старта транскрипции, сколько факторов над ним сидит и какое у него метилирование в каждой из трёх групп.</p>
+      <div class="seg" id="track-seg"></div>
+      <div class="track-wrap"><svg id="track" width="100%" height="430" role="img"></svg><div class="track-tooltip" id="track-tip"></div></div>
+      <div class="legend-row" id="track-legend"></div>
+      <div class="howto" data-i18n="track-howto"><b>Как читать.</b> Зелёная полоса — CpG-остров, фиолетовая — мишень редактора, вертикальная линия — точка старта транскрипции. Верхняя панель: число разных факторов с пиком над этим CpG, отдельно по ENCODE и ChIP-Atlas. Нижняя: доля молекул, метилированных в этом CpG, — в неотредактированных клетках, во фракции CD55-LOW и во фракции CD55-HIGH. <b>Что видно.</b> Связывание — это один блок шириной около килобазы вокруг старта транскрипции, а метилирование, которое оставил редактор, покрывает втрое более широкую полосу. Неотредактированные клетки и CD55-LOW лежат друг на друге.</div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sub-h" data-i18n="h2-sm">Что добавляют одиночные молекулы</h2>
+    <p class="lede" data-i18n="sm-lede">Это то, чего нельзя получить ни из какого публичного каталога. Усреднённое метилирование не отличает CpG, не метилированный ни в одной клетке, от CpG, не метилированного в половине клеток. Нанопоровые чтения отличают.</p>
+
+    <div class="callout">
+      <h4 data-i18n="sm-method-h4">Метод: сравнение внутри одной молекулы</h4>
+      <p data-i18n="sm-method-p">Для каждого CpG на каждой молекуле со средним уровнем метилирования (от 10% до 90% своих CpG) считаем: <b>собственный вызов минус среднее по соседям в пределах 200 п.н. на той же самой молекуле</b>. Отрицательное значение означает, что этот CpG метилируется реже, чем его же соседи, — ровно тот след, который оставил бы связанный белок, закрывающий ДНК от метилтрансферазы. Поскольку сравнение идёт внутри молекулы, разница в том, сколько метилирования получила каждая молекула, сокращается, и нормировка между чтениями не нужна. Доверительные интервалы — 1000 бутстрэпов по молекулам.</p>
+    </div>
+
+    <div class="chart-card">
+      <h3 data-i18n="prot-h3">Какие CpG метилирование упорно обходит</h3>
+      <p class="sub" data-i18n="prot-sub">Фракция CD55-HIGH, день 16. Оранжевые квадраты ниже нуля — CpG, которые метилируются реже своих соседей по молекуле; синие треугольники выше нуля — чаще; серые — без разницы. Фиолетовые кольца — CpG внутри собственной мишени редактора.</p>
+      <div class="track-wrap"><svg id="prot" width="100%" height="300" role="img"></svg><div class="track-tooltip" id="prot-tip"></div></div>
+      <div class="howto" data-i18n="prot-howto"><b>Что видно.</b> Структура есть и она воспроизводится при строгом пороге вызова метилирования. Но она не маркирует одну позицию: защищённые и «открытые» CpG чередуются короткими сериями. Единственное место, где защита совпадает с чем-то известным, — мишень самого редактора.</div>
+    </div>
+
+    <div class="chart-card">
+      <h3 data-i18n="neg-h3">Отрицательный результат, который важнее положительного</h3>
+      <p class="sub" data-i18n="neg-sub">Если связанный фактор мешал бы редактору, CpG под его сайтом уходили бы в минус чаще остальных. Три заранее сформулированные проверки спрашивают ровно это.</p>
+      <table class="data-table" id="neg-table"></table>
+      <div class="howto" data-i18n="neg-howto"><b>Ни одна не подтвердила гипотезу.</b> Сайты связывания и футпринты не дают разницы. Третья строка формально проходит p &lt; 0,05, но <b>в обратную сторону</b>: CpG внутри мотива фактора, который хуже связывается с метилированной ДНК, метилируются <i>охотнее</i> соседей, а не реже. При поправке Бонферрони на десять проверок этого семейства порог равен 0,005, и результат его не проходит. Он показан потому, что был заявлен заранее, а не потому, что устоял.</div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sub-h" data-i18n="h2-nrf1">Чего не подтвердилось: NRF1</h2>
+    <div class="callout">
+      <p data-i18n="nrf1-p">Страница разбора ChIP-seq называла <b>CTCF и NRF1</b> лучшими кандидатами на механизм «метилирование вытесняет фактор». Связывание обоих теперь подтверждено по сырым файлам. Но NRF1 — единственное место в этом локусе, где гипотезу можно проверить прямо: восемь CpG повтора (GC)<sub>9</sub> примерно в 800 п.н. выше старта лежат в ядре его мотива, а NRF1 — хрестоматийный фактор, чьё связывание блокируется метилированием его мотива. <b>Ни один из этих восьми CpG не оказался защищён.</b> Все восемь набрали метилирование наравне с окружением. Там, где предсказание было самым сильным, оно не сбылось.</p>
+      <p data-i18n="nrf1-p2">Шире:ин-витро классы чувствительности к метилированию (methyl-SELEX и meSMiLE-seq, см. <a href="mesmile-cd55.html">страницу meSMiLE-seq</a>) вообще не предсказывают, что сделает редактор в этом локусе. Медианный прирост метилирования у факторов, которые «хуже связываются с метилированной ДНК», у тех, кто «лучше», и у тех, по кому данных нет, совпадает в пределах разброса.</p>
+    </div>
+    <div class="chart-card">
+      <h3 data-i18n="cls-h3">Прирост метилирования по классам чувствительности</h3>
+      <p class="sub" data-i18n="cls-sub">Только факторы, которые связывают регион и у которых в мотиве есть CpG на позиции, которую фактор действительно читает. Чёрная черта — медиана группы.</p>
+      <div class="track-wrap"><svg id="cls" width="100%" height="300" role="img"></svg><div class="track-tooltip" id="cls-tip"></div></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sub-h" data-i18n="h2-editor">Единственная видимая защита — сам редактор</h2>
+    <div class="callout">
+      <p data-i18n="editor-p">Из CpG, которые накрывает 20-нуклеотидная мишень ZFPoff и CRISPRoff вместе с PAM, часть метилируется заметно реже соседей по молекуле. Это и есть положительный контроль метода: когда белок действительно сидит на ДНК в этих самых клетках, сравнение внутри молекулы его видит. Белок, который мы видим держащим ДНК против метилтрансферазы, — это цинк-пальцевый домен самого редактора, а не какой-либо природный фактор.</p>
+      <p data-i18n="editor-p2">Практический вывод для интерпретации наших данных: провал метилирования на мишени — не артефакт выравнивания и не особенность вызова оснований, а ожидаемый физический след связанного белка. Тот же провал виден на день 6 в T-клетках.</p>
+    </div>
+    <div class="chart-card">
+      <h3 data-i18n="ed-h3">Мишень редактора вблизи</h3>
+      <p class="sub" data-i18n="ed-sub">Метилирование трёх групп по каждому CpG в окрестности мишени. Фиолетовые треугольники — CpG внутри футпринта редактора.</p>
+      <div class="track-wrap"><svg id="editor" width="100%" height="280" role="img"></svg><div class="track-tooltip" id="ed-tip"></div></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sub-h" data-i18n="h2-top">Кто связывает регион: самые надёжные факторы</h2>
+    <div class="chart-card">
+      <p class="sub" data-i18n="top-sub">Сорок факторов с наибольшей поддержкой, отсортированные по числу согласных каталогов. Полный список со всеми колонками — в таблице <code>data/tfk562/tf_catalogue.csv</code> репозитория.</p>
+      <table class="data-table" id="top-table"></table>
+    </div>
+    <div class="callout">
+      <h4 data-i18n="hot-h4">Почему само присутствие фактора здесь почти ничего не значит</h4>
+      <p data-i18n="hot-p">Это предупреждение было и на прежней странице; теперь его можно выразить числом. Бин в 500 п.н., содержащий промотор CD55, несёт больше разных факторов ENCODE, чем любой другой бин в окружающих 200 тысяч пар оснований. Такие «сверхзанятые» промоторы притягивают антитела в ChIP-seq почти независимо от того, что за фактор исследуют. Поэтому на этой странице список намеренно не используется как аргумент сам по себе: вывод делается только там, где есть измерение в самих отредактированных клетках.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sub-h" data-i18n="h2-next">Что дальше</h2>
+    <ul class="note-list" data-i18n="next-list">
+      <li><b>CUT&amp;RUN или ChIP на CTCF, NRF1, SP1 и MYC в самих отсортированных фракциях CD55-HIGH и CD55-LOW.</b> Это прямая проверка вытеснения и единственный эксперимент, который превратит все корреляции этой страницы в результат. Фракции уже существуют.</li>
+      <li><b>Fiber-seq или dSMF на тех же клетках.</b> Они меряют занятость белком и метилирование CpG на одной молекуле, так что защиту не пришлось бы выводить из расстояний между CpG.</li>
+      <li><b>Контроль неотредактированных K562 того же дня.</b> Сейчас базовая линия — день 2 после мнимого редактирования, а фракции — день 16, так что любое сравнение с базой путает редактирование с двумя неделями культуры. Чистое сравнение — LOW против HIGH, на него эта страница и опирается.</li>
+      <li><b>То же самое для T-клеток.</b> Всё здесь — K562. Абзац на <a href="index.html">главной</a> про факторов, которых «никто не проверял», касался T-клеток; в K562 шесть из семи теперь найдены, но это не ответ про T-клетки. Для них есть отдельная страница <a href="cd55-tf-tcells.html">механизмов</a>.</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <h2 class="sub-h" data-i18n="h2-method">Откуда данные</h2>
+    <div class="chart-card">
+      <table class="data-table" id="src-table"></table>
+      <p class="prov" style="margin-top:14px" data-i18n="prov">Все источники прочитаны целиком по координатам окна запросами по диапазону байт; ничего не скачивалось целиком и ничего не вводилось вручную. Сигнальные дорожки откалиброваны по каждому эксперименту отдельно: <code>(сигнал − фон дорожки) / (уровень той же дорожки на промоторах генов домашнего хозяйства − фон)</code>, потому что сырой fold change между экспериментами несопоставим. Конвейер и полный отчёт в PDF, DOCX и PPTX — в приватном репозитории <code>cd55-multiomics</code>, стадии <code>cd55mo tf-k562</code>, <code>tf-k562-figs</code>, <code>report-tf-k562</code>. Данные этой страницы собраны скриптом <code>scripts/build_tfk562_sitedata.py</code> в файл <code>data/k562_tf_raw.js</code>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" data-i18n="footer">
+    epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley.
+  </div>
+</footer>
+
+<script src="data/k562_tf_raw.js"></script>
+<script>
+/* Same bilingual mechanism as every other page: both languages written out
+   in full, never derived from one another, choice persisted in localStorage
+   so it carries across the site. */
+const I18N = {
+  ru: {
+    'nav-about': "О проекте",
+    'nav-browser': "Геномный браузер",
+    'nav-chaple': "CHAPLE-синдром",
+    'nav-chipseq': "ChIP-seq",
+    'nav-emseq': "EM-seq · Day 35",
+    'nav-hgsoc': "CD55 и рак яичников",
+    'nav-home': "Главная",
+    'nav-k562': "K562",
+    'nav-memory': "Метилирование и память",
+    'nav-mesites': "Mesites: delMC",
+    'nav-mesites-nuc': "Mesites: delMC + нуклеосомы",
+    'nav-models': "Foundation-модели",
+    'nav-public': "Публичные данные",
+    'nav-research': "Research Ideas/Todos",
+    'nav-struct': "Структуры ДНК",
+    'nav-synth': "Synthetic ROI",
+    'nav-tcelldata': "Публичные данные первичных T-клеток",
+    'nav-tf': "Механизмы",
+    'nav-tfcat': "Каталог ТФ",
+    'nav-trauma': "Метилирование и травма",
+    'nav-upload': "Загрузка данных",
+    'nav-viz': "Визуализации CRISPRoff",
+    'nav-viz-movie': "Видео: моделирование",
+    'nav-zfp': "ZFPoff vs CRISPRoff",
+    'nav-zfpsec': "ZFPoff и CRISPRoff",
+    'nav-zfpvid': "Видео: ZFPoff vs CRISPRoff",
+    'title': 'epicme.bio — K562: проверка ChIP-seq по сырым данным',
+    'eyebrow': 'epicme.bio · данные',
+    'h1': 'Кто на самом деле сидит на промоторе CD55 в K562 — проверка по сырым файлам',
+    'lede': 'Страница <a href="k562-chipseq.html">разбора ChIP-seq</a> заканчивалась просьбой к самим себе: перепроверить всё напрямую по bigBed-файлам, а не через текстовый пересказ ответа API. Здесь это сделано. Прочитаны целиком четыре каталога связывания, сигнал 748 экспериментов по основаниям, футпринты ДНКазы и 565 нокдаунов ENCODE — и всё это сопоставлено с нашим собственным метилированием ZFPoff на уровне одиночных молекул.',
+    'back': '← Назад на главную',
+    'h2-resolved': 'Что это меняет на сайте',
+    'resolved-lede': 'Три утверждения на сайте были помечены как непроверенные. Все три теперь закрыты — и два из них оказались неверны.',
+    'cmp-h3': 'Пофакторное сличение со страницей ChIP-seq',
+    'cmp-sub': 'Левая колонка — что утверждает страница <a href="k562-chipseq.html">разбора ChIP-seq</a>, прочитанная прямо из её кода, а не пересказанная. Правая — что показали сырые файлы. Каждая строка с пометкой «новое» означает, что фактор есть, а на сайте написано, что его нет.',
+    'cmp-howto': '<b>Как читать.</b> «Пик» — это откалиброванный пик в окне chr1:207 318 092–207 324 450. Колонки ENCODE / ChIP-Atlas / ReMap / UniBind — сколько независимых экспериментов или наборов данных дают пик именно в K562. «Саммит» — расстояние от вершины сильнейшего пика ENCODE до точки старта транскрипции CD55, в парах оснований; минус означает «выше по течению». TPM — экспрессия самого фактора в K562, чтобы было видно, может ли он вообще там работать.',
+    'naming-h4': 'Две строки — расхождение в именах, а не в данных',
+    'naming-p': 'Прежде чем читать таблицу как спор: <code>POLR2AphosphoS5</code> у нас схлопнут в <code>POLR2A</code>, потому что при сведении названий к символам HGNC суффиксы фосфоформ отбрасываются. А ChIP-Atlas хранит РНК-полимеразу II под именем антигена «RNA polymerase II», у которого символа HGNC нет, поэтому её колонка показывает ноль; ReMap полимеразы не включает принципиально. Ни то, ни другое не означает, что пика нет.',
+    'h2-track': 'Весь регион на одной оси',
+    'track-h3': 'Связывание, доступность и наше метилирование в одних координатах',
+    'track-sub': 'Каждая точка — один из 137 CpG амплификона. Наведите курсор: всплывёт номер CpG, расстояние от точки старта транскрипции, сколько факторов над ним сидит и какое у него метилирование в каждой из трёх групп.',
+    'track-howto': '<b>Как читать.</b> Зелёная полоса — CpG-остров, фиолетовая — мишень редактора, вертикальная линия — точка старта транскрипции. Верхняя панель: число разных факторов с пиком над этим CpG, отдельно по ENCODE и ChIP-Atlas. Нижняя: доля молекул, метилированных в этом CpG, — в неотредактированных клетках, во фракции CD55-LOW и во фракции CD55-HIGH. <b>Что видно.</b> Связывание — это один блок шириной около килобазы вокруг старта транскрипции, а метилирование, которое оставил редактор, покрывает втрое более широкую полосу. Неотредактированные клетки и CD55-LOW лежат друг на друге.',
+    'h2-sm': 'Что добавляют одиночные молекулы',
+    'sm-lede': 'Это то, чего нельзя получить ни из какого публичного каталога. Усреднённое метилирование не отличает CpG, не метилированный ни в одной клетке, от CpG, не метилированного в половине клеток. Нанопоровые чтения отличают.',
+    'sm-method-h4': 'Метод: сравнение внутри одной молекулы',
+    'sm-method-p': 'Для каждого CpG на каждой молекуле со средним уровнем метилирования (от 10% до 90% своих CpG) считаем: <b>собственный вызов минус среднее по соседям в пределах 200 п.н. на той же самой молекуле</b>. Отрицательное значение означает, что этот CpG метилируется реже, чем его же соседи, — ровно тот след, который оставил бы связанный белок, закрывающий ДНК от метилтрансферазы. Поскольку сравнение идёт внутри молекулы, разница в том, сколько метилирования получила каждая молекула, сокращается, и нормировка между чтениями не нужна. Доверительные интервалы — 1000 бутстрэпов по молекулам.',
+    'prot-h3': 'Какие CpG метилирование упорно обходит',
+    'prot-sub': 'Фракция CD55-HIGH, день 16. Оранжевые квадраты ниже нуля — CpG, которые метилируются реже своих соседей по молекуле; синие треугольники выше нуля — чаще; серые — без разницы. Фиолетовые кольца — CpG внутри собственной мишени редактора.',
+    'prot-howto': '<b>Что видно.</b> Структура есть и она воспроизводится при строгом пороге вызова метилирования. Но она не маркирует одну позицию: защищённые и «открытые» CpG чередуются короткими сериями. Единственное место, где защита совпадает с чем-то известным, — мишень самого редактора.',
+    'neg-h3': 'Отрицательный результат, который важнее положительного',
+    'neg-sub': 'Если связанный фактор мешал бы редактору, CpG под его сайтом уходили бы в минус чаще остальных. Три заранее сформулированные проверки спрашивают ровно это.',
+    'neg-howto': '<b>Ни одна не подтвердила гипотезу.</b> Сайты связывания и футпринты не дают разницы. Третья строка формально проходит p &lt; 0,05, но <b>в обратную сторону</b>: CpG внутри мотива фактора, который хуже связывается с метилированной ДНК, метилируются <i>охотнее</i> соседей, а не реже. При поправке Бонферрони на десять проверок этого семейства порог равен 0,005, и результат его не проходит. Он показан потому, что был заявлен заранее, а не потому, что устоял.',
+    'h2-nrf1': 'Чего не подтвердилось: NRF1',
+    'nrf1-p': 'Страница разбора ChIP-seq называла <b>CTCF и NRF1</b> лучшими кандидатами на механизм «метилирование вытесняет фактор». Связывание обоих теперь подтверждено по сырым файлам. Но NRF1 — единственное место в этом локусе, где гипотезу можно проверить прямо: восемь CpG повтора (GC)<sub>9</sub> примерно в 800 п.н. выше старта лежат в ядре его мотива, а NRF1 — хрестоматийный фактор, чьё связывание блокируется метилированием его мотива. <b>Ни один из этих восьми CpG не оказался защищён.</b> Все восемь набрали метилирование наравне с окружением. Там, где предсказание было самым сильным, оно не сбылось.',
+    'nrf1-p2': 'Шире: ин-витро классы чувствительности к метилированию (methyl-SELEX и meSMiLE-seq, см. <a href="mesmile-cd55.html">страницу meSMiLE-seq</a>) вообще не предсказывают, что сделает редактор в этом локусе. Медианный прирост метилирования у факторов, которые «хуже связываются с метилированной ДНК», у тех, кто «лучше», и у тех, по кому данных нет, совпадает в пределах разброса.',
+    'cls-h3': 'Прирост метилирования по классам чувствительности',
+    'cls-sub': 'Только факторы, которые связывают регион и у которых в мотиве есть CpG на позиции, которую фактор действительно читает. Чёрная черта — медиана группы.',
+    'h2-editor': 'Единственная видимая защита — сам редактор',
+    'editor-p': 'Из CpG, которые накрывает 20-нуклеотидная мишень ZFPoff и CRISPRoff вместе с PAM, часть метилируется заметно реже соседей по молекуле. Это и есть положительный контроль метода: когда белок действительно сидит на ДНК в этих самых клетках, сравнение внутри молекулы его видит. Белок, который мы видим держащим ДНК против метилтрансферазы, — это цинк-пальцевый домен самого редактора, а не какой-либо природный фактор.',
+    'editor-p2': 'Практический вывод для интерпретации наших данных: провал метилирования на мишени — не артефакт выравнивания и не особенность вызова оснований, а ожидаемый физический след связанного белка. Тот же провал виден на день 6 в T-клетках.',
+    'ed-h3': 'Мишень редактора вблизи',
+    'ed-sub': 'Метилирование трёх групп по каждому CpG в окрестности мишени. Фиолетовые треугольники — CpG внутри футпринта редактора.',
+    'h2-top': 'Кто связывает регион: самые надёжные факторы',
+    'top-sub': 'Сорок факторов с наибольшей поддержкой, отсортированные по числу согласных каталогов. Полный список со всеми колонками — в таблице <code>data/tfk562/tf_catalogue.csv</code> репозитория.',
+    'hot-h4': 'Почему само присутствие фактора здесь почти ничего не значит',
+    'hot-p': 'Это предупреждение было и на прежней странице; теперь его можно выразить числом. Бин в 500 п.н., содержащий промотор CD55, несёт больше разных факторов ENCODE, чем любой другой бин в окружающих 200 тысяч пар оснований. Такие «сверхзанятые» промоторы притягивают антитела в ChIP-seq почти независимо от того, что за фактор исследуют. Поэтому на этой странице список намеренно не используется как аргумент сам по себе: вывод делается только там, где есть измерение в самих отредактированных клетках.',
+    'h2-next': 'Что дальше',
+    'next-list': '<li><b>CUT&amp;RUN или ChIP на CTCF, NRF1, SP1 и MYC в самих отсортированных фракциях CD55-HIGH и CD55-LOW.</b> Это прямая проверка вытеснения и единственный эксперимент, который превратит все корреляции этой страницы в результат. Фракции уже существуют.</li><li><b>Fiber-seq или dSMF на тех же клетках.</b> Они меряют занятость белком и метилирование CpG на одной молекуле, так что защиту не пришлось бы выводить из расстояний между CpG.</li><li><b>Контроль неотредактированных K562 того же дня.</b> Сейчас базовая линия — день 2 после мнимого редактирования, а фракции — день 16, так что любое сравнение с базой путает редактирование с двумя неделями культуры. Чистое сравнение — LOW против HIGH, на него эта страница и опирается.</li><li><b>То же самое для T-клеток.</b> Всё здесь — K562. Абзац на <a href="index.html">главной</a> про факторов, которых «никто не проверял», касался T-клеток; в K562 шесть из семи теперь найдены, но это не ответ про T-клетки. Для них есть отдельная страница <a href="cd55-tf-tcells.html">механизмов</a>.</li>',
+    'h2-method': 'Откуда данные',
+    'prov': 'Все источники прочитаны целиком по координатам окна запросами по диапазону байт; ничего не скачивалось целиком и ничего не вводилось вручную. Сигнальные дорожки откалиброваны по каждому эксперименту отдельно: <code>(сигнал − фон дорожки) / (уровень той же дорожки на промоторах генов домашнего хозяйства − фон)</code>, потому что сырой fold change между экспериментами несопоставим. Конвейер и полный отчёт в PDF, DOCX и PPTX — в приватном репозитории <code>cd55-multiomics</code>, стадии <code>cd55mo tf-k562</code>, <code>tf-k562-figs</code>, <code>report-tf-k562</code>. Данные этой страницы собраны скриптом <code>scripts/build_tfk562_sitedata.py</code> в файл <code>data/k562_tf_raw.js</code>.',
+    'footer': 'epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley.',
+    'brand-sub': 'эпигеном · CRISPRoff · метилирование',
+    'nav-toggle-label': 'Меню',
+    'nav-tfraw': 'ТФ: сырые данные'
+  },
+  en: {
+    'nav-about': "About",
+    'nav-browser': "Genome browser",
+    'nav-chaple': "CHAPLE syndrome",
+    'nav-chipseq': "ChIP-seq",
+    'nav-emseq': "EM-seq · Day 35",
+    'nav-hgsoc': "CD55 in ovarian cancer",
+    'nav-home': "Home",
+    'nav-k562': "K562",
+    'nav-memory': "Methylation &amp; memory",
+    'nav-mesites': "Mesites: delMC",
+    'nav-mesites-nuc': "Mesites: delMC + nucleosomes",
+    'nav-models': "Foundation models",
+    'nav-public': "Public data",
+    'nav-research': "Research Ideas/Todos",
+    'nav-struct': "DNA structures",
+    'nav-synth': "Synthetic ROI",
+    'nav-tcelldata': "Public Primary T cells data",
+    'nav-tf': "Mechanisms",
+    'nav-tfcat': "TF catalogue",
+    'nav-trauma': "Methylation &amp; trauma",
+    'nav-upload': "Upload data",
+    'nav-viz': "CRISPRoff visualisations",
+    'nav-viz-movie': "Video: the simulation",
+    'nav-zfp': "ZFPoff vs CRISPRoff",
+    'nav-zfpsec': "ZFPoff and CRISPRoff",
+    'nav-zfpvid': "Video: ZFPoff vs CRISPRoff",
+    'title': 'epicme.bio — K562: the transcription factors, checked against the raw files',
+    'eyebrow': 'epicme.bio · data',
+    'h1': 'Who really sits on the CD55 promoter in K562 — the raw-file check',
+    'lede': 'The <a href="k562-chipseq.html">ChIP-seq page</a> ended with a request to ourselves: re-check everything directly against the bigBed files, rather than through a model\u2019s summary of an API answer. That is done here. Four binding catalogues were read in full, plus the per-base signal of 748 experiments, DNase footprints and 565 ENCODE knockdowns — and all of it set against our own ZFPoff methylation at the level of single molecules.',
+    'back': '← Back to the home page',
+    'h2-resolved': 'What this changes on the site',
+    'resolved-lede': 'Three statements on the site were marked as unverified. All three are now closed — and two of them turned out to be wrong.',
+    'cmp-h3': 'Factor by factor against the ChIP-seq page',
+    'cmp-sub': 'The left column is what the <a href="k562-chipseq.html">ChIP-seq page</a> claims, read straight out of its own code rather than paraphrased. The right column is what the raw files show. Every row marked \u201cnew\u201d is a factor that is there while the site says it is not.',
+    'cmp-howto': '<b>How to read.</b> \u201cPeak\u201d means a called peak inside chr1:207,318,092–207,324,450. The ENCODE / ChIP-Atlas / ReMap / UniBind columns count how many independent experiments or data sets give a peak in K562 specifically. \u201cSummit\u201d is the distance from the strongest ENCODE peak summit to the CD55 transcription start site in base pairs; negative means upstream. TPM is the factor\u2019s own expression in K562, so you can see whether it could work there at all.',
+    'naming-h4': 'Two rows are a naming difference, not a disagreement',
+    'naming-p': 'Before reading the table as a dispute: <code>POLR2AphosphoS5</code> is folded into <code>POLR2A</code> here, because mapping names to HGNC symbols strips phospho suffixes. And ChIP-Atlas files RNA polymerase II under the antigen name \u201cRNA polymerase II\u201d, which has no HGNC symbol, so its column reads zero; ReMap excludes polymerases by design. Neither means there is no peak.',
+    'h2-track': 'The whole region on one axis',
+    'track-h3': 'Binding, accessibility and our methylation in the same coordinates',
+    'track-sub': 'Every point is one of the amplicon\u2019s 137 CpGs. Hover for the CpG number, the distance from the transcription start site, how many factors sit over it and its methylation in each of the three groups.',
+    'track-howto': '<b>How to read.</b> The green band is the CpG island, the violet band the editor\u2019s target, the vertical line the transcription start site. Top panel: the number of different factors with a peak over that CpG, separately for ENCODE and ChIP-Atlas. Bottom: the fraction of molecules methylated at that CpG, in unedited cells, in the CD55-LOW fraction and in CD55-HIGH. <b>What we see.</b> Binding is a single block about a kilobase wide around the start site, while the methylation the editor left covers a band three times wider. Unedited cells and CD55-LOW lie on top of each other.',
+    'h2-sm': 'What single molecules add',
+    'sm-lede': 'This is what no public catalogue can give. Average methylation cannot tell a CpG that is unmethylated in every cell from one that is unmethylated in half of them. Nanopore reads can.',
+    'sm-method-h4': 'The method: a comparison inside one molecule',
+    'sm-method-p': 'For every CpG on every molecule with intermediate methylation (between 10% and 90% of its own CpGs), we take <b>its own call minus the mean call of its neighbours within 200 bp on that same molecule</b>. A negative value means the CpG is methylated less often than its own neighbours — exactly the trace a bound protein would leave by shielding the DNA from the methyltransferase. Because the comparison is inside a molecule, differences in how much methylation each molecule received cancel out, so no between-read normalisation is needed. Confidence intervals come from 1,000 bootstrap resamples of the molecules.',
+    'prot-h3': 'Which CpGs the methylation keeps missing',
+    'prot-sub': 'CD55-HIGH fraction, day 16. Orange squares below zero are CpGs methylated less often than their neighbours on the same molecule; blue triangles above zero more often; grey means no difference. Violet rings mark CpGs inside the editor\u2019s own target.',
+    'prot-howto': '<b>What we see.</b> There is real structure and it reproduces at the strict methylation-calling threshold. But it does not mark one position: protected and exposed CpGs alternate in short runs. The only place where protection coincides with something known is the editor\u2019s own target.',
+    'neg-h3': 'The negative result that matters more than the positive one',
+    'neg-sub': 'If a bound factor blocked the editor, the CpGs under its site would go negative more often than the rest. Three pre-specified tests ask exactly that.',
+    'neg-howto': '<b>None of them supports the hypothesis.</b> Binding sites and footprints make no difference. The third row formally passes p &lt; 0.05, but <b>in the opposite direction</b>: CpGs inside the motif of a factor that binds methylated DNA less well take up methylation <i>more</i> readily than their neighbours, not less. With a Bonferroni correction over the ten tests in this family the threshold is 0.005, and the result does not reach it. It is shown because it was specified in advance, not because it stands.',
+    'h2-nrf1': 'What did not hold up: NRF1',
+    'nrf1-p': 'The ChIP-seq page named <b>CTCF and NRF1</b> as the best candidates for a \u201cmethylation displaces the factor\u201d mechanism. Binding of both is now confirmed against the raw files. But NRF1 is the one place in this locus where the hypothesis can be tested directly: the eight CpGs of the (GC)<sub>9</sub> repeat about 800 bp upstream lie in the core of its motif, and NRF1 is the textbook factor whose binding is blocked by methylation of that motif. <b>Not one of those eight CpGs came out protected.</b> All eight gained methylation like their surroundings. Where the prediction was strongest, it failed.',
+    'nrf1-p2': 'More broadly: the in vitro methylation-sensitivity classes (methyl-SELEX and meSMiLE-seq, see the <a href="mesmile-cd55.html">meSMiLE-seq page</a>) do not predict what the editor does at this locus at all. The median methylation gain is the same, within the spread, for factors that bind methylated DNA less well, for those that bind it better, and for those with no call.',
+    'cls-h3': 'Methylation gain by sensitivity class',
+    'cls-sub': 'Only factors that bind the region and whose motif has a CpG at a position the factor actually reads. The black bar is the group median.',
+    'h2-editor': 'The only visible protection is the editor itself',
+    'editor-p': 'Of the CpGs covered by the 20 bp ZFPoff and CRISPRoff target together with the PAM, several are methylated markedly less often than their neighbours on the same molecule. This is the method\u2019s positive control: when a protein really is on the DNA in these exact cells, the within-molecule comparison sees it. The protein we can see holding DNA against the methyltransferase is the editor\u2019s own zinc-finger domain, not any native factor.',
+    'editor-p2': 'The practical consequence for reading our own data: the methylation dip at the target is not an alignment artefact or a base-calling quirk, it is the expected physical trace of a bound protein. The same dip is visible at day 6 in T cells.',
+    'ed-h3': 'The editor\u2019s target up close',
+    'ed-sub': 'Methylation of the three groups at every CpG around the target. Violet triangles mark CpGs inside the editor\u2019s footprint.',
+    'h2-top': 'Who binds the region: the best-supported factors',
+    'top-sub': 'The forty best-supported factors, sorted by how many catalogues agree. The full list with every column is in <code>data/tfk562/tf_catalogue.csv</code> in the repository.',
+    'hot-h4': 'Why a factor merely being here means almost nothing',
+    'hot-p': 'That warning was on the earlier page too; now it can be put as a number. The 500 bp bin holding the CD55 promoter carries more distinct ENCODE factors than any other bin in the surrounding 200 kb. Such high-occupancy promoters attract antibodies in ChIP-seq almost regardless of which factor is being studied. So this page deliberately does not use the list as an argument on its own: a conclusion is drawn only where there is a measurement in the edited cells themselves.',
+    'h2-next': 'What comes next',
+    'next-list': '<li><b>CUT&amp;RUN or ChIP for CTCF, NRF1, SP1 and MYC in the sorted CD55-HIGH and CD55-LOW fractions themselves.</b> This is the direct test of displacement and the one experiment that would turn every correlation on this page into a result. The fractions already exist.</li><li><b>Fiber-seq or dSMF on the same cells.</b> They measure protein occupancy and CpG methylation on one molecule, so protection would not have to be inferred from the spacing between CpGs.</li><li><b>A same-day unedited K562 control.</b> The baseline is day 2 after mock editing while the fractions are day 16, so any comparison with baseline confounds editing with two weeks of culture. The clean comparison is LOW against HIGH, and that is what this page leans on.</li><li><b>The same work for T cells.</b> Everything here is K562. The paragraph on the <a href="index.html">home page</a> about factors \u201cnobody has checked\u201d was about T cells; six of its seven are now found in K562, but that is not an answer about T cells. They have their own <a href="cd55-tf-tcells.html">mechanisms page</a>.</li>',
+    'h2-method': 'Where the data come from',
+    'prov': 'Every source was read in full over the window\u2019s coordinates by HTTP range request; nothing was downloaded whole and nothing was typed by hand. Signal tracks are calibrated per experiment: <code>(signal − that track\u2019s background) / (that track\u2019s level at housekeeping gene promoters − background)</code>, because raw fold change is not comparable between experiments. The pipeline and the full report in PDF, DOCX and PPTX live in the private <code>cd55-multiomics</code> repository, stages <code>cd55mo tf-k562</code>, <code>tf-k562-figs</code>, <code>report-tf-k562</code>. This page\u2019s data are assembled by <code>scripts/build_tfk562_sitedata.py</code> into <code>data/k562_tf_raw.js</code>.',
+    'footer': 'epicme.bio — an open science project and PhD capstone by Michal (Misha) Rozenwald, Aaron Streets &amp; Fyodor Urnov labs, UC Berkeley.',
+    'brand-sub': 'epigenome · CRISPRoff · methylation',
+    'nav-toggle-label': 'Menu',
+    'nav-tfraw': 'TFs: raw data'
+  }
+};
+
+/* ---------------- strings that belong to the generated tables and charts ---------------- */
+const T = {
+  ru: {
+    'nav-about': "О проекте",
+    'nav-browser': "Геномный браузер",
+    'nav-chaple': "CHAPLE-синдром",
+    'nav-chipseq': "ChIP-seq",
+    'nav-tfraw': "ТФ: сырые данные",
+    'nav-emseq': "EM-seq · Day 35",
+    'nav-hgsoc': "CD55 и рак яичников",
+    'nav-home': "Главная",
+    'nav-k562': "K562",
+    'nav-memory': "Метилирование и память",
+    'nav-mesites': "Mesites: delMC",
+    'nav-mesites-nuc': "Mesites: delMC + нуклеосомы",
+    'nav-models': "Foundation-модели",
+    'nav-public': "Публичные данные",
+    'nav-research': "Research Ideas/Todos",
+    'nav-struct': "Структуры ДНК",
+    'nav-synth': "Synthetic ROI",
+    'nav-tcelldata': "Публичные данные первичных T-клеток",
+    'nav-tf': "Механизмы",
+    'nav-tfcat': "Каталог ТФ",
+    'nav-toggle-label': "Меню",
+    'nav-trauma': "Метилирование и травма",
+    'nav-upload': "Загрузка данных",
+    'nav-viz': "Визуализации CRISPRoff",
+    'nav-viz-movie': "Видео: моделирование",
+    'nav-zfp': "ZFPoff vs CRISPRoff",
+    'nav-zfpsec': "ZFPoff и CRISPRoff",
+    'nav-zfpvid': "Видео: ZFPoff vs CRISPRoff",
+    'brand-sub': "эпигеном · CRISPRoff · метилирование",
+    thFactor:'Фактор', thSite:'Сказано на сайте', thVerdict:'Сырые файлы', thEnc:'ENCODE', thCa:'ChIP-Atlas', thRemap:'ReMap',
+    thUb:'UniBind', thSummit:'Саммит', thTpm:'TPM в K562', thCls:'Класс', thSrc:'Каталогов', thAcc:'Эксперименты ENCODE',
+    segConfirmed:'Сайт: пик есть (11)', segAbsent:'Сайт: пика нет (7)', segNobody:'«Никто не проверял» (8)',
+    vOk:'подтверждено', vNew:'новое: пик есть', vNo:'подтверждено: пика нет', vName:'вопрос имени',
+    siteYes:'пик подтверждён', siteNo:'пика нет ни в одном каталоге', siteNotK:'пик есть, но не в K562',
+    siteUnk:'в литературе на этом промоторе не проверяли',
+    statFactors:'факторов связывают регион', statFactorsSub:'в четырёх каталогах; из них %d — настоящие ТФ',
+    statBin:'факторов в бине промотора', statBinSub:'самый плотный из %d бинов в 200 тыс. п.н.',
+    statExp:'экспериментов ChIP-seq в K562', statExpSub:'ENCODE и ChIP-Atlas вместе',
+    statProt:'CpG метилируются реже соседей', statProtSub:'из %d проверяемых, на %s молекулах',
+    tipCpG:'CpG', tipPos:'от старта транскрипции', tipEnc:'факторов ENCODE', tipCa:'антигенов ChIP-Atlas',
+    tipUb:'сайтов UniBind', tipFp:'наборов с футпринтом', tipUn:'неотредактированные', tipLo:'CD55-LOW', tipHi:'CD55-HIGH',
+    tipProt:'разница внутри молекулы', tipIsland:'в CpG-острове', tipEditor:'в мишени редактора', tipWgbs:'WGBS K562',
+    legEnc:'ENCODE: разных факторов', legCa:'ChIP-Atlas: разных антигенов', legUn:'неотредактированные (день 2)',
+    legLo:'ZFPoff CD55-LOW (день 16)', legHi:'ZFPoff CD55-HIGH (день 16)',
+    legTop:'верхняя панель —', legBot:'нижняя панель —',
+    axFactors:'факторов над CpG', axMeth:'доля метилированных молекул', axPos:'положение относительно старта транскрипции (п.н.)',
+    axProt:'собственный вызов − соседи', axGain:'прирост метилирования (HIGH − LOW)',
+    segTrackAll:'весь регион', segTrackIsl:'остров и промотор',
+    negWhat:'Что проверяли', negIn:'CpG внутри', negOut:'снаружи', negMedIn:'медиана внутри', negMedOut:'медиана снаружи', negP:'p',
+    negUb:'CpG под сайтом связывания UniBind', negFp:'CpG под устойчивым футпринтом ДНКазы',
+    negMm:'CpG, который читает фактор, хуже связывающийся с метилированной ДНК',
+    clsMinus:'хуже связывается\nс метилированной ДНК', clsPlus:'лучше связывается\nс метилированной', clsUnc:'нет ин-витро оценки',
+    srcName:'Источник', srcWhat:'Что даёт', srcN:'Найдено в регионе', srcKind:'Тип доказательства',
+    kindPeak:'области пиков', kindSite:'сайты с точностью до пары оснований', kindProt:'защита с точностью до пары оснований',
+    kindPred:'предсказания', kindFunc:'функция',
+    srcEncode:'ENCODE TF ChIP-seq', srcCa:'ChIP-Atlas K-562', srcRemap:'ReMap 2022 K-562', srcUb:'UniBind K562',
+    srcFp:'Футпринты ДНКазы', srcMotif:'Мотивы JASPAR 2026', srcKd:'Нокдауны ENCODE в K562',
+    nF:'%s факторов', nExp:'%s экспериментов с пиком', nSites:'%s сайтов, %s с CpG', nFp:'%s футпринтов, %s устойчивых позиций',
+    nMotif:'%s совпадений, %s с читаемым CpG', nKd:'%s экспериментов, %s факторов',
+    medianLbl:'медиана'
+  },
+  en: {
+    'nav-about': "About",
+    'nav-browser': "Genome browser",
+    'nav-chaple': "CHAPLE syndrome",
+    'nav-chipseq': "ChIP-seq",
+    'nav-tfraw': "TFs: raw data",
+    'nav-emseq': "EM-seq · Day 35",
+    'nav-hgsoc': "CD55 in ovarian cancer",
+    'nav-home': "Home",
+    'nav-k562': "K562",
+    'nav-memory': "Methylation &amp; memory",
+    'nav-mesites': "Mesites: delMC",
+    'nav-mesites-nuc': "Mesites: delMC + nucleosomes",
+    'nav-models': "Foundation models",
+    'nav-public': "Public data",
+    'nav-research': "Research Ideas/Todos",
+    'nav-struct': "DNA structures",
+    'nav-synth': "Synthetic ROI",
+    'nav-tcelldata': "Public Primary T cells data",
+    'nav-tf': "Mechanisms",
+    'nav-tfcat': "TF catalogue",
+    'nav-toggle-label': "Menu",
+    'nav-trauma': "Methylation &amp; trauma",
+    'nav-upload': "Upload data",
+    'nav-viz': "CRISPRoff visualisations",
+    'nav-viz-movie': "Video: the simulation",
+    'nav-zfp': "ZFPoff vs CRISPRoff",
+    'nav-zfpsec': "ZFPoff and CRISPRoff",
+    'nav-zfpvid': "Video: ZFPoff vs CRISPRoff",
+    'brand-sub': "epigenome · CRISPRoff · methylation",
+    thFactor:'Factor', thSite:'What the site says', thVerdict:'The raw files', thEnc:'ENCODE', thCa:'ChIP-Atlas', thRemap:'ReMap',
+    thUb:'UniBind', thSummit:'Summit', thTpm:'TPM in K562', thCls:'Class', thSrc:'Catalogues', thAcc:'ENCODE experiments',
+    segConfirmed:'Site: peak confirmed (11)', segAbsent:'Site: no peak (7)', segNobody:'\u201cNobody checked\u201d (8)',
+    vOk:'confirmed', vNew:'new: there is a peak', vNo:'confirmed: no peak', vName:'a naming question',
+    siteYes:'peak confirmed', siteNo:'no peak in any catalogue', siteNotK:'a peak, but not in K562',
+    siteUnk:'never checked on this promoter in the literature',
+    statFactors:'factors bind the region', statFactorsSub:'%d of them are sequence-specific TFs',
+    statBin:'factors in the promoter bin', statBinSub:'the densest of %d bins in 200 kb',
+    statExp:'K562 ChIP-seq experiments', statExpSub:'ENCODE and ChIP-Atlas together',
+    statProt:'CpGs methylated less than neighbours', statProtSub:'of %d testable, over %s molecules',
+    tipCpG:'CpG', tipPos:'from the start site', tipEnc:'ENCODE factors', tipCa:'ChIP-Atlas antigens',
+    tipUb:'UniBind sites', tipFp:'data sets with a footprint', tipUn:'unedited', tipLo:'CD55-LOW', tipHi:'CD55-HIGH',
+    tipProt:'within-molecule difference', tipIsland:'in the CpG island', tipEditor:'in the editor target', tipWgbs:'K562 WGBS',
+    legEnc:'ENCODE: distinct factors', legCa:'ChIP-Atlas: distinct antigens', legUn:'unedited (day 2)',
+    legLo:'ZFPoff CD55-LOW (day 16)', legHi:'ZFPoff CD55-HIGH (day 16)',
+    legTop:'top panel —', legBot:'bottom panel —',
+    axFactors:'factors over the CpG', axMeth:'fraction of molecules methylated', axPos:'position relative to the start site (bp)',
+    axProt:'own call − neighbours', axGain:'methylation gain (HIGH − LOW)',
+    segTrackAll:'whole region', segTrackIsl:'island and promoter',
+    negWhat:'What was tested', negIn:'CpGs inside', negOut:'outside', negMedIn:'median inside', negMedOut:'median outside', negP:'p',
+    negUb:'CpG under a UniBind binding site', negFp:'CpG under a consensus DNase footprint',
+    negMm:'CpG read by a factor that binds methylated DNA less well',
+    clsMinus:'binds methylated\nDNA less well', clsPlus:'binds methylated\nDNA better', clsUnc:'no in vitro call',
+    srcName:'Source', srcWhat:'What it gives', srcN:'Found in the region', srcKind:'Evidence type',
+    kindPeak:'peak regions', kindSite:'base-resolution sites', kindProt:'base-resolution protection',
+    kindPred:'predictions', kindFunc:'function',
+    srcEncode:'ENCODE TF ChIP-seq', srcCa:'ChIP-Atlas K-562', srcRemap:'ReMap 2022 K-562', srcUb:'UniBind K562',
+    srcFp:'DNase footprints', srcMotif:'JASPAR 2026 motifs', srcKd:'ENCODE K562 knockdowns',
+    nF:'%s factors', nExp:'%s experiments with a peak', nSites:'%s sites, %s with a CpG', nFp:'%s footprints, %s consensus positions',
+    nMotif:'%s matches, %s with a readable CpG', nKd:'%s experiments, %s factors',
+    medianLbl:'median'
+  }
+};
+T.en.statFactorsSub = '%d of them are sequence-specific TFs';
+
+/* ---------------- the resolved-question cards, both languages in full ---------------- */
+const RESOLVED = {
+  ru: [
+    { was: 'Страница ChIP-seq просила',
+      q: '«Для публикации это стоит перепроверить напрямую: скачать bigBed-файлы треков ENCODE ChIP-seq»',
+      h: 'Сделано — и список вырос с 11 факторов до нескольких сотен',
+      p: 'Прежний список собирался через веб-фетч, который прогонял ответ API через суммаризирующую модель. Теперь каждый файл прочитан напрямую запросом по диапазону байт. Пять факторов, которых на сайте нет, в сырых данных есть.' },
+    { was: 'Каталог ТФ помечал как противоречие',
+      q: '«Строка CTCF и страница разбора ChIP-seq говорят, что пик есть. Абзац на главной говорит, что пика нет. Оба утверждения одновременно верными быть не могут»',
+      h: 'CTCF: пик есть, противоречие снято в пользу страницы ChIP-seq',
+      p: 'CTCF подтверждён всеми четырьмя каталогами: пять экспериментов ENCODE, 61 эксперимент ChIP-Atlas, 13 наборов ReMap и 20 сайтов UniBind, вершина сильнейшего пика в двух парах оснований от точки старта транскрипции. Противоречия на самом деле нет: главная говорит, что CTCF на этот промотор не помещала ни одна <i>публикация</i>, и это по-прежнему верно, а страница ChIP-seq говорит про <i>пик</i>. Стоит развести эти два утверждения в тексте, чтобы их больше не читали как спор.' },
+    { was: 'Каталог ТФ оставлял открытым',
+      q: '«TFCP2 … в K562 (ENCSR998OMC, CETCh-seq). Осталось проверить, есть ли у него пик в нашем окне»',
+      h: 'TFCP2: пик в нашем окне есть, в том самом эксперименте',
+      p: 'ENCSR998OMC даёт пик на chr1:207 321 708–207 322 038, вершина в 196 парах оснований ниже старта транскрипции. Источник ровно один, так что это слабое, но положительное свидетельство — не «единственный настоящий тупик в списке», как было написано.' }
+  ],
+  en: [
+    { was: 'The ChIP-seq page asked for',
+      q: '\u201cFor publication this should be re-checked directly: download the ENCODE ChIP-seq bigBed files\u201d',
+      h: 'Done — and the list grew from 11 factors to several hundred',
+      p: 'The earlier list came through a web fetch that passed the API answer through a summarising model. Every file has now been read directly by HTTP range request. Five factors the site lists as absent are present in the raw data.' },
+    { was: 'The TF catalogue flagged a contradiction',
+      q: '\u201cThe CTCF row and the ChIP-seq page say there is a peak. The home page says there is none. Both cannot be true at once\u201d',
+      h: 'CTCF: there is a peak, and the contradiction resolves for the ChIP-seq page',
+      p: 'CTCF is confirmed by all four catalogues: five ENCODE experiments, 61 ChIP-Atlas experiments, 13 ReMap data sets and 20 UniBind sites, with the strongest summit two base pairs from the transcription start site. There is in fact no contradiction: the home page says no <i>publication</i> places CTCF on this promoter, which is still true, while the ChIP-seq page is talking about a <i>peak</i>. The two statements should be separated in the text so that they stop reading as a dispute.' },
+    { was: 'The TF catalogue left open',
+      q: '\u201cTFCP2 … in K562 (ENCSR998OMC, CETCh-seq). What remains is checking whether it has a peak in our window\u201d',
+      h: 'TFCP2: it does have a peak in our window, in that very experiment',
+      p: 'ENCSR998OMC gives a peak at chr1:207,321,708–207,322,038, summit 196 bp downstream of the start site. Exactly one source supports it, so this is weak but positive evidence — not \u201cthe single genuine dead end in this list\u201d as written.' }
+  ]
+};
+
+/* ---------------------------------------------------------------- helpers */
+const D = window.K562TFRAW;
+let LANG = 'ru';
+const fmtInt = n => (n === null || n === undefined) ? '—' : Math.round(n).toLocaleString(LANG === 'ru' ? 'ru-RU' : 'en-US');
+const sign = n => (n === null || n === undefined) ? '—' : (n > 0 ? '+' : '') + Math.round(n);
+const num = (n, d) => (n === null || n === undefined || Number.isNaN(n)) ? '—'
+  : n.toFixed(d === undefined ? 2 : d).replace('.', LANG === 'ru' ? ',' : '.');
+const pStr = p => p === null || p === undefined ? '—'
+  : (p < 0.001 ? p.toExponential(1).replace('e-', '×10⁻') : num(p, 3));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const CSS = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function svgEl(n, a) { const e = document.createElementNS('http://www.w3.org/2000/svg', n);
+  for (const k in (a || {})) e.setAttribute(k, a[k]); return e; }
+
+/* ---------------------------------------------------------------- stats */
+function drawStats() {
+  const t = T[LANG], c = D.counts, hot = D.hot, pr = D.protection;
+  const nExp = c.encode.k562_tf_experiments + c.chipatlas.k562_experiments;
+  const items = [
+    { n: fmtInt(c.catalogue.tfs_bound_any_source), l: t.statFactors, s: t.statFactorsSub.replace('%d', fmtInt(c.catalogue.bound_sequence_specific_lambert)) },
+    { n: fmtInt(hot.cd55_tss_bin_tfs), l: t.statBin, s: t.statBinSub.replace('%d', fmtInt(hot.n_bins)) },
+    { n: fmtInt(nExp), l: t.statExp, s: t.statExpSub },
+    { n: fmtInt(pr['n_protected_HIGH_0.7']), l: t.statProt, s: t.statProtSub.replace('%d', fmtInt(pr.n_evaluable_cpgs)).replace('%s', fmtInt(pr.n_reads_used['HIGH_0.7'])) }
+  ];
+  document.getElementById('stats').innerHTML = items.map(i =>
+    `<div class="statbox"><div class="n">${i.n}</div><div class="l">${esc(i.l)}</div><div class="s">${esc(i.s)}</div></div>`).join('');
+}
+
+/* ---------------------------------------------------------------- resolved cards */
+function drawResolved() {
+  document.getElementById('resolved').innerHTML = RESOLVED[LANG].map(r =>
+    `<div class="rcard"><div class="was">${esc(r.was)}</div><p class="quoted">${esc(r.q)}</p>
+     <h4 style="margin-top:9px">${esc(r.h)}</h4><p>${r.p}</p></div>`).join('');
+}
+
+/* ---------------------------------------------------------------- comparison table */
+let cmpView = 'confirmed';
+function verdictOf(r, group) {
+  const t = T[LANG];
+  if (D.naming[r.tf] && !r.bound) return ['v-name', t.vName];
+  if (group === 'absent') return r.bound ? ['v-new', t.vNew] : ['v-no', t.vNo];
+  if (group === 'not_k562') return r.bound ? ['v-new', t.vNew] : ['v-no', t.vNo];
+  if (group === 'nobody') return r.bound ? ['v-new', t.vNew] : ['v-no', t.vNo];
+  return r.bound ? ['v-ok', t.vOk] : ['v-name', t.vName];
+}
+function siteSays(group) {
+  const t = T[LANG];
+  return { confirmed: t.siteYes, absent: t.siteNo, not_k562: t.siteNotK, nobody: t.siteUnk }[group];
+}
+function drawCmp() {
+  const t = T[LANG];
+  const groups = cmpView === 'confirmed' ? [['confirmed', D.compare.confirmed]]
+    : cmpView === 'absent' ? [['absent', D.compare.absent], ['not_k562', D.compare.not_k562]]
+      : [['nobody', D.nobody_checked]];
+  let html = `<thead><tr><th>${t.thFactor}</th><th>${t.thSite}</th><th>${t.thVerdict}</th>` +
+    `<th class="num">${t.thEnc}</th><th class="num">${t.thCa}</th><th class="num">${t.thRemap}</th>` +
+    `<th class="num">${t.thUb}</th><th class="num">${t.thSummit}</th><th class="num">${t.thTpm}</th><th>${t.thAcc}</th></tr></thead><tbody>`;
+  for (const [g, rows] of groups) for (const r of rows) {
+    const [cls, lbl] = verdictOf(r, g);
+    const note = D.naming[r.tf] ? ` <span style="color:var(--ink-faintest)">·</span>` : '';
+    html += `<tr><td>${esc(r.tf)}${note}</td><td>${esc(siteSays(g))}</td>` +
+      `<td><span class="verdict ${cls}">${esc(lbl)}</span></td>` +
+      `<td class="num">${r.enc || '—'}</td><td class="num">${r.ca || '—'}</td><td class="num">${r.remap || '—'}</td>` +
+      `<td class="num">${r.ub || '—'}</td><td class="num">${r.summit === null ? '—' : sign(r.summit)}</td>` +
+      `<td class="num">${r.tpm === null ? '—' : num(r.tpm, 1)}</td>` +
+      `<td style="font-family:'IBM Plex Mono',monospace;font-size:11px">${r.exps.length ? esc(r.exps.join(', ')) : '—'}</td></tr>`;
+  }
+  document.getElementById('cmp-table').innerHTML = html + '</tbody>';
+}
+function drawCmpSeg() {
+  const t = T[LANG];
+  const opts = [['confirmed', t.segConfirmed], ['absent', t.segAbsent], ['nobody', t.segNobody]];
+  const el = document.getElementById('cmp-seg');
+  el.innerHTML = opts.map(([k, l]) => `<button data-v="${k}" class="${k === cmpView ? 'active' : ''}">${esc(l)}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { cmpView = b.dataset.v; drawCmpSeg(); drawCmp(); });
+}
+
+/* ---------------------------------------------------------------- the main track */
+let trackView = 'all';
+function drawTrack() {
+  const t = T[LANG], tr = D.track, svg = document.getElementById('track');
+  const W = svg.clientWidth || 900, H = 430, L = 54, R = 14, TOP = 16, GAP = 30;
+  const h1 = 150, h2 = 150, y2top = TOP + h1 + GAP;
+  const xlim = trackView === 'all' ? [-3700, 3000] : [-1150, 700];
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  const x = v => L + (v - xlim[0]) / (xlim[1] - xlim[0]) * (W - L - R);
+  const maxF = Math.max(...tr.n_encode_tfs, ...tr.n_chipatlas_tfs);
+  const y1 = v => TOP + h1 - v / maxF * h1;
+  const y2 = v => y2top + h2 - v * h2;
+  const g = svgEl('g'); svg.appendChild(g);
+  const isl = D.roi.island1, tss = D.roi.tss1, tg = D.roi.targets1;
+  // bands
+  g.appendChild(svgEl('rect', { x: x(isl[0] - tss), y: TOP, width: Math.max(1, x(isl[1] - tss) - x(isl[0] - tss)),
+    height: h1 + GAP + h2, fill: CSS('--green'), opacity: 0.09 }));
+  for (const k in tg) g.appendChild(svgEl('rect', { x: x(tg[k][0] - tss), y: TOP,
+    width: Math.max(1.5, x(tg[k][1] + 3 - tss) - x(tg[k][0] - tss)), height: h1 + GAP + h2, fill: CSS('--purple'), opacity: 0.2 }));
+  for (const yy of [TOP, y2top]) g.appendChild(svgEl('line', { x1: x(0), y1: yy, x2: x(0), y2: yy + (yy === TOP ? h1 : h2),
+    stroke: CSS('--ink-faint'), 'stroke-width': 1 }));
+  // axes
+  for (const [yb, h, maxv, lbl] of [[TOP, h1, maxF, t.axFactors], [y2top, h2, 1, t.axMeth]]) {
+    g.appendChild(svgEl('line', { x1: L, y1: yb + h, x2: W - R, y2: yb + h, stroke: CSS('--line'), 'stroke-width': 1 }));
+    const ticks = yb === TOP ? [0, Math.round(maxF / 2), maxF] : [0, 0.5, 1];
+    for (const tv of ticks) {
+      const yy = yb === TOP ? y1(tv) : y2(tv);
+      g.appendChild(svgEl('line', { x1: L, y1: yy, x2: W - R, y2: yy, stroke: CSS('--line'), 'stroke-width': 0.5, opacity: 0.55 }));
+      const tx = svgEl('text', { x: L - 7, y: yy + 3.5, 'text-anchor': 'end', fill: CSS('--ink-faint'), 'font-size': 10 });
+      tx.textContent = yb === TOP ? tv : num(tv, 1); g.appendChild(tx);
+    }
+    const ax = svgEl('text', { x: 6, y: yb + h / 2, fill: CSS('--ink-dim'), 'font-size': 10.5,
+      transform: `rotate(-90 6 ${yb + h / 2})`, 'text-anchor': 'middle' });
+    ax.textContent = lbl; g.appendChild(ax);
+  }
+  // x ticks
+  const step = trackView === 'all' ? 1000 : 500;
+  for (let v = Math.ceil(xlim[0] / step) * step; v <= xlim[1]; v += step) {
+    const tx = svgEl('text', { x: x(v), y: H - 12, 'text-anchor': 'middle', fill: CSS('--ink-faint'), 'font-size': 10 });
+    tx.textContent = fmtInt(v); g.appendChild(tx);
+  }
+  const xl = svgEl('text', { x: (L + W - R) / 2, y: H - 1, 'text-anchor': 'middle', fill: CSS('--ink-dim'), 'font-size': 10.5 });
+  xl.textContent = t.axPos; g.appendChild(xl);
+  // series
+  const path = (vals, yf, col, wdt, dash) => {
+    let d = ''; let started = false;
+    tr.rel.forEach((r, i) => {
+      if (r < xlim[0] || r > xlim[1] || vals[i] === null) { started = false; return; }
+      d += (started ? 'L' : 'M') + x(r).toFixed(1) + ' ' + yf(vals[i]).toFixed(1) + ' '; started = true;
+    });
+    const a = { d: d, fill: 'none', stroke: col, 'stroke-width': wdt || 1.3, 'stroke-linejoin': 'round' };
+    if (dash) a['stroke-dasharray'] = dash;
+    g.appendChild(svgEl('path', a));
+  };
+  /* The two panels never share a colour, so that blue cannot mean one thing above and another below;
+     the second line of each panel also carries a dash, checked with scripts/check_cvd.py. */
+  path(tr.n_encode_tfs, y1, CSS('--green'), 1.6);
+  path(tr.n_chipatlas_tfs, y1, CSS('--yellow'), 1.4, '5 3');
+  path(tr['beta_unedited_0.7'], y2, CSS('--ink-faint'), 1.3, '4 2.5');
+  path(tr['beta_LOW_0.7'], y2, CSS('--blue'), 1.4);
+  path(tr['beta_HIGH_0.7'], y2, CSS('--orange'), 1.8);
+  // hover targets
+  const tip = document.getElementById('track-tip');
+  tr.rel.forEach((r, i) => {
+    if (r < xlim[0] || r > xlim[1]) return;
+    const hit = svgEl('rect', { x: x(r) - 4, y: TOP, width: 8, height: h1 + GAP + h2, fill: 'transparent', style: 'cursor:crosshair' });
+    hit.addEventListener('mouseenter', ev => {
+      tip.innerHTML = `<b>${t.tipCpG} ${tr.idx[i]}</b> · ${sign(tr.rel[i])} ${LANG === 'ru' ? 'п.н.' : 'bp'} ${t.tipPos}` +
+        (tr.in_island[i] ? ` · ${t.tipIsland}` : '') + (tr.in_editor_footprint[i] ? ` · <b>${t.tipEditor}</b>` : '') +
+        `<br>${t.tipEnc}: <b>${tr.n_encode_tfs[i]}</b> · ${t.tipCa}: <b>${tr.n_chipatlas_tfs[i]}</b>` +
+        `<br>${t.tipUb}: ${tr.n_unibind_sites[i]}${tr.unibind_tfs[i] ? ' (' + esc(tr.unibind_tfs[i].split(';').slice(0, 4).join(', ')) + ')' : ''}` +
+        `<br>${t.tipFp}: ${tr.footprint_datasets[i]}` +
+        `<br>${t.tipUn}: <b>${num(tr['beta_unedited_0.7'][i])}</b> · ${t.tipLo}: <b>${num(tr['beta_LOW_0.7'][i])}</b> · ${t.tipHi}: <b>${num(tr['beta_HIGH_0.7'][i])}</b>`;
+      const wrap = svg.parentElement.getBoundingClientRect();
+      tip.style.left = Math.min(wrap.width - 270, Math.max(0, x(r) - 120)) + 'px';
+      tip.style.top = '6px'; tip.style.opacity = 1;
+    });
+    hit.addEventListener('mouseleave', () => tip.style.opacity = 0);
+    g.appendChild(hit);
+  });
+  document.getElementById('track-legend').innerHTML =
+    `<span style="color:var(--ink-faint)">${esc(t.legTop)}</span>` +
+    [[CSS('--green'), t.legEnc], [CSS('--yellow'), t.legCa]]
+      .map(([c, l]) => `<span><span class="sw" style="background:${c}"></span>${esc(l)}</span>`).join('') +
+    `<span style="color:var(--ink-faint)">${esc(t.legBot)}</span>` +
+    [[CSS('--ink-faint'), t.legUn], [CSS('--blue'), t.legLo], [CSS('--orange'), t.legHi]]
+      .map(([c, l]) => `<span><span class="sw" style="background:${c}"></span>${esc(l)}</span>`).join('');
+}
+function drawTrackSeg() {
+  const t = T[LANG], el = document.getElementById('track-seg');
+  el.innerHTML = [['all', t.segTrackAll], ['isl', t.segTrackIsl]]
+    .map(([k, l]) => `<button data-v="${k}" class="${k === trackView ? 'active' : ''}">${esc(l)}</button>`).join('');
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { trackView = b.dataset.v; drawTrackSeg(); drawTrack(); });
+}
+
+/* ---------------------------------------------------------------- protection chart */
+function drawProt() {
+  const t = T[LANG], tr = D.track, svg = document.getElementById('prot');
+  const W = svg.clientWidth || 900, H = 300, L = 58, R = 14, TOP = 14, B = 42;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  const xlim = [-3700, 3000];
+  const vals = tr['protection_HIGH_0.7'].filter(v => v !== null);
+  const lim = Math.max(...vals.map(Math.abs)) * 1.12;
+  const x = v => L + (v - xlim[0]) / (xlim[1] - xlim[0]) * (W - L - R);
+  const y = v => TOP + (lim - v) / (2 * lim) * (H - TOP - B);
+  const g = svgEl('g'); svg.appendChild(g);
+  const isl = D.roi.island1, tss = D.roi.tss1, tg = D.roi.targets1;
+  g.appendChild(svgEl('rect', { x: x(isl[0] - tss), y: TOP, width: Math.max(1, x(isl[1] - tss) - x(isl[0] - tss)),
+    height: H - TOP - B, fill: CSS('--green'), opacity: 0.09 }));
+  for (const k in tg) g.appendChild(svgEl('rect', { x: x(tg[k][0] - tss), y: TOP,
+    width: Math.max(1.5, x(tg[k][1] + 3 - tss) - x(tg[k][0] - tss)), height: H - TOP - B, fill: CSS('--purple'), opacity: 0.2 }));
+  g.appendChild(svgEl('line', { x1: L, y1: y(0), x2: W - R, y2: y(0), stroke: CSS('--ink-faint'), 'stroke-width': 1 }));
+  for (const tv of [-0.3, -0.15, 0, 0.15, 0.3]) {
+    if (Math.abs(tv) > lim) continue;
+    g.appendChild(svgEl('line', { x1: L, y1: y(tv), x2: W - R, y2: y(tv), stroke: CSS('--line'), 'stroke-width': 0.5, opacity: 0.5 }));
+    const tx = svgEl('text', { x: L - 7, y: y(tv) + 3.5, 'text-anchor': 'end', fill: CSS('--ink-faint'), 'font-size': 10 });
+    tx.textContent = num(tv, 2); g.appendChild(tx);
+  }
+  const ax = svgEl('text', { x: 8, y: (TOP + H - B) / 2, fill: CSS('--ink-dim'), 'font-size': 10.5,
+    transform: `rotate(-90 8 ${(TOP + H - B) / 2})`, 'text-anchor': 'middle' });
+  ax.textContent = t.axProt; g.appendChild(ax);
+  for (let v = -3000; v <= 3000; v += 1000) {
+    const tx = svgEl('text', { x: x(v), y: H - 14, 'text-anchor': 'middle', fill: CSS('--ink-faint'), 'font-size': 10 });
+    tx.textContent = fmtInt(v); g.appendChild(tx);
+  }
+  const xl = svgEl('text', { x: (L + W - R) / 2, y: H - 2, 'text-anchor': 'middle', fill: CSS('--ink-dim'), 'font-size': 10.5 });
+  xl.textContent = t.axPos; g.appendChild(xl);
+  const tip = document.getElementById('prot-tip');
+  tr.rel.forEach((r, i) => {
+    const v = tr['protection_HIGH_0.7'][i];
+    if (v === null || !tr.evaluable[i]) return;
+    const lo = tr['protection_HIGH_0.7_lo'][i], hi = tr['protection_HIGH_0.7_hi'][i];
+    g.appendChild(svgEl('line', { x1: x(r), y1: y(lo), x2: x(r), y2: y(hi), stroke: CSS('--line'), 'stroke-width': 1 }));
+    const prot = hi < 0, exp = lo > 0;
+    const col = prot ? CSS('--orange') : exp ? CSS('--blue') : CSS('--ink-faint');
+    let m;
+    if (prot) m = svgEl('rect', { x: x(r) - 3.2, y: y(v) - 3.2, width: 6.4, height: 6.4, fill: col });
+    else if (exp) { m = svgEl('polygon', { points: `${x(r)},${y(v) - 4} ${x(r) - 3.8},${y(v) + 3} ${x(r) + 3.8},${y(v) + 3}`, fill: col }); }
+    else m = svgEl('circle', { cx: x(r), cy: y(v), r: 2.6, fill: col });
+    m.style.cursor = 'crosshair'; g.appendChild(m);
+    if (tr.in_editor_footprint[i]) g.appendChild(svgEl('circle', { cx: x(r), cy: y(v), r: 7, fill: 'none',
+      stroke: CSS('--purple'), 'stroke-width': 1.4 }));
+    m.addEventListener('mouseenter', () => {
+      tip.innerHTML = `<b>${t.tipCpG} ${tr.idx[i]}</b> · ${sign(tr.rel[i])} ${LANG === 'ru' ? 'п.н.' : 'bp'}` +
+        (tr.in_editor_footprint[i] ? ` · <b>${t.tipEditor}</b>` : '') +
+        `<br>${t.tipProt}: <b>${num(v, 3)}</b> [${num(lo, 3)}, ${num(hi, 3)}]` +
+        `<br>${t.tipEnc}: ${tr.n_encode_tfs[i]}${tr.unibind_tfs[i] ? '<br>' + t.tipUb + ': ' + esc(tr.unibind_tfs[i].split(';').slice(0, 4).join(', ')) : ''}`;
+      const wrap = svg.parentElement.getBoundingClientRect();
+      tip.style.left = Math.min(wrap.width - 260, Math.max(0, x(r) - 115)) + 'px';
+      tip.style.top = '6px'; tip.style.opacity = 1;
+    });
+    m.addEventListener('mouseleave', () => tip.style.opacity = 0);
+  });
+}
+
+/* ---------------------------------------------------------------- negative-result table */
+function drawNeg() {
+  const t = T[LANG], tt = D.protection['tests_HIGH_0.7'];
+  const rows = [['unibind_site_vs_not', t.negUb], ['footprint_vs_not', t.negFp], ['core_methyl_minus_motif_vs_not', t.negMm]];
+  let html = `<thead><tr><th>${t.negWhat}</th><th class="num">${t.negIn}</th><th class="num">${t.negOut}</th>` +
+    `<th class="num">${t.negMedIn}</th><th class="num">${t.negMedOut}</th><th class="num">${t.negP}</th></tr></thead><tbody>`;
+  for (const [k, lbl] of rows) {
+    const r = tt[k];
+    html += `<tr><td style="font-family:inherit;font-weight:500">${esc(lbl)}</td><td class="num">${r.n_in}</td><td class="num">${r.n_out}</td>` +
+      `<td class="num">${num(r.median_in, 3)}</td><td class="num">${num(r.median_out, 3)}</td><td class="num">${pStr(r.p)}</td></tr>`;
+  }
+  document.getElementById('neg-table').innerHTML = html + '</tbody>';
+}
+
+/* ---------------------------------------------------------------- class chart */
+function drawCls() {
+  const t = T[LANG], svg = document.getElementById('cls');
+  const W = svg.clientWidth || 900, H = 300, L = 62, R = 14, TOP = 16, B = 56;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  const order = ['methyl_minus', 'methyl_plus', 'unclassified'];
+  const label = { methyl_minus: t.clsMinus, methyl_plus: t.clsPlus, unclassified: t.clsUnc };
+  const col = { methyl_minus: CSS('--orange'), methyl_plus: CSS('--blue'), unclassified: CSS('--ink-faint') };
+  const rows = D.class_rows;
+  const vals = rows.map(r => r.delta_HIGH_LOW_mean);
+  const lo = Math.min(0, ...vals) - 0.03, hi = Math.max(...vals) + 0.05;
+  const y = v => TOP + (hi - v) / (hi - lo) * (H - TOP - B);
+  const cx = i => L + (i + 0.5) / order.length * (W - L - R);
+  const g = svgEl('g'); svg.appendChild(g);
+  for (const tv of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) {
+    if (tv < lo || tv > hi) continue;
+    g.appendChild(svgEl('line', { x1: L, y1: y(tv), x2: W - R, y2: y(tv), stroke: CSS('--line'), 'stroke-width': 0.5, opacity: 0.5 }));
+    const tx = svgEl('text', { x: L - 7, y: y(tv) + 3.5, 'text-anchor': 'end', fill: CSS('--ink-faint'), 'font-size': 10 });
+    tx.textContent = num(tv, 1); g.appendChild(tx);
+  }
+  const ax = svgEl('text', { x: 8, y: (TOP + H - B) / 2, fill: CSS('--ink-dim'), 'font-size': 10.5,
+    transform: `rotate(-90 8 ${(TOP + H - B) / 2})`, 'text-anchor': 'middle' });
+  ax.textContent = t.axGain; g.appendChild(ax);
+  const tip = document.getElementById('cls-tip');
+  order.forEach((k, i) => {
+    const sub = rows.filter(r => r.methyl_class === k);
+    const span = (W - L - R) / order.length * 0.32;
+    sub.forEach((r, j) => {
+      const jx = cx(i) + (sub.length === 1 ? 0 : (j / (sub.length - 1) - 0.5) * 2 * span);
+      const m = svgEl(k === 'methyl_minus' ? 'rect' : k === 'methyl_plus' ? 'polygon' : 'circle',
+        k === 'methyl_minus' ? { x: jx - 3.4, y: y(r.delta_HIGH_LOW_mean) - 3.4, width: 6.8, height: 6.8, fill: col[k] }
+          : k === 'methyl_plus' ? { points: `${jx},${y(r.delta_HIGH_LOW_mean) - 4.2} ${jx - 4},${y(r.delta_HIGH_LOW_mean) + 3.2} ${jx + 4},${y(r.delta_HIGH_LOW_mean) + 3.2}`, fill: col[k] }
+            : { cx: jx, cy: y(r.delta_HIGH_LOW_mean), r: 3.2, fill: col[k] });
+      m.style.cursor = 'crosshair'; g.appendChild(m);
+      m.addEventListener('mouseenter', () => {
+        tip.innerHTML = `<b>${esc(r.tf)}</b> · ${r.n_core_cpgs} CpG<br>` +
+          `${t.tipUn}: ${num(r.beta_unedited_mean)} → ${t.tipHi}: <b>${num(r.beta_HIGH_mean)}</b>` +
+          `<br>${t.axGain}: <b>${num(r.delta_HIGH_LOW_mean)}</b>`;
+        const wrap = svg.parentElement.getBoundingClientRect();
+        tip.style.left = Math.min(wrap.width - 230, Math.max(0, jx - 100)) + 'px';
+        tip.style.top = '6px'; tip.style.opacity = 1;
+      });
+      m.addEventListener('mouseleave', () => tip.style.opacity = 0);
+    });
+    const med = D.classes[k] && D.classes[k].median_delta;
+    if (med !== undefined && med !== null) g.appendChild(svgEl('line', { x1: cx(i) - span - 10, y1: y(med),
+      x2: cx(i) + span + 10, y2: y(med), stroke: CSS('--ink'), 'stroke-width': 2 }));
+    label[k].split('\n').forEach((ln, li) => {
+      const tx = svgEl('text', { x: cx(i), y: H - B + 20 + li * 13, 'text-anchor': 'middle', fill: CSS('--ink-dim'), 'font-size': 10.5 });
+      tx.textContent = ln; g.appendChild(tx);
+    });
+    const nn = svgEl('text', { x: cx(i), y: H - B + 20 + label[k].split('\n').length * 13, 'text-anchor': 'middle',
+      fill: CSS('--ink-faintest'), 'font-size': 10 });
+    nn.textContent = 'n = ' + sub.length; g.appendChild(nn);
+  });
+}
+
+/* ---------------------------------------------------------------- editor close-up */
+function drawEditor() {
+  const t = T[LANG], tr = D.track, svg = document.getElementById('editor');
+  const W = svg.clientWidth || 900, H = 280, L = 58, R = 14, TOP = 18, B = 46;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = '';
+  const idx = tr.rel.map((r, i) => i).filter(i => tr.rel[i] >= -40 && tr.rel[i] <= 150);
+  const xlim = [-45, 155];
+  const x = v => L + (v - xlim[0]) / (xlim[1] - xlim[0]) * (W - L - R);
+  const y = v => TOP + (1 - v) * (H - TOP - B);
+  const g = svgEl('g'); svg.appendChild(g);
+  const tss = D.roi.tss1, tg = D.roi.targets1;
+  for (const k in tg) g.appendChild(svgEl('rect', { x: x(tg[k][0] - tss), y: TOP,
+    width: Math.max(2, x(tg[k][1] + 3 - tss) - x(tg[k][0] - tss)), height: H - TOP - B, fill: CSS('--purple'), opacity: 0.18 }));
+  for (const tv of [0, 0.25, 0.5, 0.75, 1]) {
+    g.appendChild(svgEl('line', { x1: L, y1: y(tv), x2: W - R, y2: y(tv), stroke: CSS('--line'), 'stroke-width': 0.5, opacity: 0.5 }));
+    const tx = svgEl('text', { x: L - 7, y: y(tv) + 3.5, 'text-anchor': 'end', fill: CSS('--ink-faint'), 'font-size': 10 });
+    tx.textContent = num(tv, 2); g.appendChild(tx);
+  }
+  const ax = svgEl('text', { x: 8, y: (TOP + H - B) / 2, fill: CSS('--ink-dim'), 'font-size': 10.5,
+    transform: `rotate(-90 8 ${(TOP + H - B) / 2})`, 'text-anchor': 'middle' });
+  ax.textContent = t.axMeth; g.appendChild(ax);
+  const bw = Math.max(2.2, (W - L - R) / idx.length / 3.6);
+  const tip = document.getElementById('ed-tip');
+  idx.forEach(i => {
+    const groups = [['beta_unedited_0.7', CSS('--ink-faint'), -1], ['beta_LOW_0.7', CSS('--blue'), 0], ['beta_HIGH_0.7', CSS('--orange'), 1]];
+    groups.forEach(([k, c, off]) => {
+      const v = tr[k][i]; if (v === null) return;
+      g.appendChild(svgEl('rect', { x: x(tr.rel[i]) + off * bw - bw / 2, y: y(v), width: bw, height: Math.max(0.6, y(0) - y(v)), fill: c }));
+    });
+    if (tr.in_editor_footprint[i]) {
+      const m = svgEl('polygon', { points: `${x(tr.rel[i])},${TOP + 8} ${x(tr.rel[i]) - 4.2},${TOP} ${x(tr.rel[i]) + 4.2},${TOP}`, fill: CSS('--purple') });
+      g.appendChild(m);
+    }
+    const hit = svgEl('rect', { x: x(tr.rel[i]) - bw * 1.8, y: TOP, width: bw * 3.6, height: H - TOP - B, fill: 'transparent', style: 'cursor:crosshair' });
+    hit.addEventListener('mouseenter', () => {
+      tip.innerHTML = `<b>${t.tipCpG} ${tr.idx[i]}</b> · ${sign(tr.rel[i])} ${LANG === 'ru' ? 'п.н.' : 'bp'}` +
+        (tr.in_editor_footprint[i] ? ` · <b>${t.tipEditor}</b>` : '') +
+        `<br>${t.tipUn}: ${num(tr['beta_unedited_0.7'][i])} · ${t.tipLo}: ${num(tr['beta_LOW_0.7'][i])} · ${t.tipHi}: <b>${num(tr['beta_HIGH_0.7'][i])}</b>` +
+        (tr['protection_HIGH_0.7'][i] !== null ? `<br>${t.tipProt}: <b>${num(tr['protection_HIGH_0.7'][i], 3)}</b>` : '');
+      const wrap = svg.parentElement.getBoundingClientRect();
+      tip.style.left = Math.min(wrap.width - 250, Math.max(0, x(tr.rel[i]) - 110)) + 'px';
+      tip.style.top = '6px'; tip.style.opacity = 1;
+    });
+    hit.addEventListener('mouseleave', () => tip.style.opacity = 0);
+    g.appendChild(hit);
+  });
+  for (let v = 0; v <= 150; v += 25) {
+    const tx = svgEl('text', { x: x(v), y: H - 16, 'text-anchor': 'middle', fill: CSS('--ink-faint'), 'font-size': 10 });
+    tx.textContent = sign(v); g.appendChild(tx);
+  }
+  const xl = svgEl('text', { x: (L + W - R) / 2, y: H - 2, 'text-anchor': 'middle', fill: CSS('--ink-dim'), 'font-size': 10.5 });
+  xl.textContent = t.axPos; g.appendChild(xl);
+}
+
+/* ---------------------------------------------------------------- top factors + sources */
+function drawTop() {
+  const t = T[LANG];
+  let html = `<thead><tr><th>${t.thFactor}</th><th class="num">${t.thSrc}</th><th class="num">${t.thEnc}</th>` +
+    `<th class="num">${t.thCa}</th><th class="num">${t.thRemap}</th><th class="num">${t.thUb}</th>` +
+    `<th class="num">${t.thSummit}</th><th class="num">${t.thTpm}</th><th>${t.thCls}</th></tr></thead><tbody>`;
+  const clsLbl = { methyl_minus: T[LANG].clsMinus.replace('\n', ' '), methyl_plus: T[LANG].clsPlus.replace('\n', ' '),
+    unclassified: T[LANG].clsUnc, little_effect: LANG === 'ru' ? 'почти не влияет' : 'little effect', no_cg: LANG === 'ru' ? 'нет CpG в мотиве' : 'no CpG in motif' };
+  for (const r of D.top) {
+    html += `<tr><td>${esc(r.tf)}</td><td class="num">${r.sources}</td><td class="num">${r.enc || '—'}</td>` +
+      `<td class="num">${r.ca || '—'}</td><td class="num">${r.remap || '—'}</td><td class="num">${r.ub || '—'}</td>` +
+      `<td class="num">${r.summit === null ? '—' : sign(r.summit)}</td><td class="num">${r.tpm === null ? '—' : num(r.tpm, 1)}</td>` +
+      `<td>${esc(clsLbl[r.cls] || r.cls)}</td></tr>`;
+  }
+  document.getElementById('top-table').innerHTML = html + '</tbody>';
+}
+function drawSrc() {
+  const t = T[LANG], c = D.counts;
+  const rows = [
+    [t.srcEncode, t.nExp.replace('%s', fmtInt(c.encode.experiments_with_roi_peak)), t.nF.replace('%s', fmtInt(c.encode.targets_with_roi_peak)), t.kindPeak],
+    [t.srcCa, t.nExp.replace('%s', fmtInt(c.chipatlas.experiments_with_roi_peak)), t.nF.replace('%s', fmtInt(c.chipatlas.antigens_with_roi_peak)), t.kindPeak],
+    [t.srcRemap, t.nExp.replace('%s', fmtInt(c.remap.datasets_with_roi_peak)), t.nF.replace('%s', fmtInt(c.remap.tfs_with_roi_peak)), t.kindPeak],
+    [t.srcUb, t.nSites.replace('%s', fmtInt(c.unibind.sites_in_roi)).replace('%s', fmtInt(c.unibind.sites_with_cpg)), t.nF.replace('%s', fmtInt(c.unibind.tfs_in_roi)), t.kindSite],
+    [t.srcFp, t.nFp.replace('%s', fmtInt(c.footprints.footprints_in_roi)).replace('%s', fmtInt(c.footprints.consensus_intervals)), '—', t.kindProt],
+    [t.srcMotif, t.nMotif.replace('%s', fmtInt(c.motifs.jaspar_hits_roi)).replace('%s', fmtInt(c.motifs.core_cpg_hits)), t.nF.replace('%s', fmtInt(c.motifs.tfs_with_hit)), t.kindPred],
+    [t.srcKd, t.nKd.replace('%s', fmtInt(c.knockdown.experiments)).replace('%s', fmtInt(c.knockdown.targets)), '—', t.kindFunc]
+  ];
+  let html = `<thead><tr><th>${t.srcName}</th><th>${t.srcWhat}</th><th>${t.srcN}</th><th>${t.srcKind}</th></tr></thead><tbody>`;
+  for (const r of rows) html += '<tr>' + r.map((c2, i) => `<td${i ? '' : ''}>${esc(c2)}</td>`).join('') + '</tr>';
+  document.getElementById('src-table').innerHTML = html + '</tbody>';
+}
+
+/* ---------------------------------------------------------------- language */
+function drawAll() {
+  drawStats(); drawResolved(); drawCmpSeg(); drawCmp(); drawTrackSeg(); drawTrack();
+  drawProt(); drawNeg(); drawCls(); drawEditor(); drawTop(); drawSrc();
+}
+function applyLang(lang){
+  LANG = lang;
+  document.documentElement.setAttribute('lang', lang);
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var v = I18N[lang] && I18N[lang][el.getAttribute('data-i18n')];
+    if(v === undefined) return;
+    if(el.tagName === 'TITLE') el.textContent = v; else el.innerHTML = v;
+  });
+  document.querySelectorAll('#lang-switch button').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+  });
+  try{ localStorage.setItem('epicme-lang', lang); }catch(e){}
+  drawAll();
+}
+document.querySelectorAll('#lang-switch button').forEach(function(b){
+  b.addEventListener('click', function(){ applyLang(b.getAttribute('data-lang')); });
+});
+(function(){
+  var saved = 'ru';
+  try{ saved = localStorage.getItem('epicme-lang') || 'ru'; }catch(e){}
+  applyLang(saved);
+})();
+let rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(drawAll, 160); });
+
+/* Collapsing nav, mirroring index.html */
+(function(){
+  var nav = document.getElementById('site-nav');
+  var toggle = document.getElementById('nav-toggle');
+  if(!nav || !toggle) return;
+  function fits(){ nav.classList.toggle('nav-collapsed', window.innerWidth < 1100); }
+  fits();
+  window.addEventListener('resize', fits);
+  toggle.addEventListener('click', function(){
+    var open = nav.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('click', function(e){
+    if(nav.classList.contains('nav-collapsed') && nav.classList.contains('nav-open')
+       && !nav.contains(e.target)){
+      nav.classList.remove('nav-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && nav.classList.contains('nav-open')){
+      nav.classList.remove('nav-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
+    }
+  });
+})();
+</script>
+<script src="assets/epicme-chat.js" defer></script>
+
+</body>
+</html>
