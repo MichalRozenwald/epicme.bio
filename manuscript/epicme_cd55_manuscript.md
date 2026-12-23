@@ -2,7 +2,7 @@
 
 *Two epigenome editors, two cell systems, and a methylation fingerprint legible on one DNA molecule*
 
-Michal Rozenwald · UC Berkeley · Streets & Urnov labs · Draft · 21 December 2026 · not for circulation
+Michal Rozenwald · UC Berkeley · Streets & Urnov labs · Draft · 23 December 2026 · not for circulation
 
 ## Abstract
 

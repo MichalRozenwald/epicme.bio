@@ -42,7 +42,7 @@ TITLE = ("Single-molecule readout of targeted DNA methylation at the human CD55 
 SUBTITLE = ("Two epigenome editors, two cell systems, and a methylation fingerprint "
             "legible on one DNA molecule")
 BYLINE = "Michal Rozenwald · UC Berkeley · Streets & Urnov labs"
-STATUS = "Draft · 21 December 2026 · not for circulation"
+STATUS = "Draft · 23 December 2026 · not for circulation"
 
 
 # --------------------------------------------------------------------- content
