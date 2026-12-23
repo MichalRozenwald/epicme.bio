@@ -48,6 +48,9 @@
 
   .sub-h{ font-size:17px; margin:34px 0 10px; color:var(--ink); }
   section h2{ font-size:23px; margin:48px 0 10px; }
+  section.tight{ margin-top:-40px; }
+  section.tight h2{ font-size:18.5px; margin:26px 0 8px; color:var(--ink-dim); }
+  section.tight p{ font-size:14.6px; }
   section p{ color:var(--ink-dim); max-width:760px; }
 
   /* ---------- the control panel ---------- */
@@ -143,6 +146,10 @@
     padding:16px 18px 12px; margin:14px 0;
   }
   .chart-panel h4{ font-size:14.5px; margin:0 0 4px; color:var(--ink); }
+  .setline{
+    font-family:'IBM Plex Mono',monospace; font-size:11.8px; color:var(--ink-faint);
+    margin:0 0 8px;
+  }
   .chart-panel svg{ width:100%; height:auto; display:block; }
   .readout{
     font-family:'IBM Plex Mono',monospace; font-size:12.4px; color:var(--ink-dim);
@@ -245,6 +252,8 @@
 
         <div>
           <h3 data-i18n="ctrl-filters-h">Фильтры прочтений</h3>
+          <div class="ctrl-label" style="margin-top:0" data-i18n="funnel-pick">Образец, для которого показана цена фильтров и воронка</div>
+          <div class="chip-row" id="funnel-pick" style="margin-bottom:10px"></div>
           <div class="filter-row" data-f="mapq">
             <input type="checkbox" id="f-mapq" checked>
             <label for="f-mapq"><span data-i18n="f-mapq">Качество выравнивания</span> <span class="thr">mapQ &ge; 60</span></label>
@@ -322,22 +331,25 @@
       </div>
     </div>
 
-    <div class="note" id="dead-note" data-i18n="dead-note"><strong>Подсказка.</strong> Рядом с каждым фильтром написано, сколько прочтений он убирает <em>дополнительно</em> к остальным включённым. Если там ноль — фильтр ничего не делает: всё, что он убрал бы, уже убрано другими. В нашем пайплайне так ведут себя четыре фильтра из шести.</div>
   </section>
 
-  <!-- ================= funnel ================= -->
-  <section>
-    <h2 data-i18n="h2-pipeline">2. Пайплайн: сколько прочтений доживает до числа</h2>
-    <p data-i18n="pipeline-lede">Фильтры применяются по очереди, как в ноутбуке, который собирает наши массивы. Каждая плитка — состояние после очередного шага. Выключенный фильтр показан бледным и прочтения не теряет.</p>
-    <div class="ctrl-label" data-i18n="funnel-pick">Образец</div>
-    <div class="chip-row" id="funnel-pick"></div>
-    <div class="funnel" id="funnel"></div>
-    <div class="readout" id="funnel-read"></div>
+  <!-- ================= frequency ================= -->
+  <section class="tight">
+    <h2 data-i18n="h2-freq">Профиль по каждому CpG</h2>
+    <p data-i18n="freq-lede">Классический график частот: доля метилирования в каждой позиции. Бледно-синяя полоса — участок, который покрывает ампликон EM-seq (CpG_20–CpG_110). Оранжевая полоска у нуля — четыре CpG под протоспейсером и PAM, те самые, которые редактор заслоняет собой.</p>
+    <div class="chart-panel">
+      <h4 data-i18n="freq-title">Метилирование по позициям, 137 CpG окна</h4>
+      <div class="setline" id="setline-freq"></div>
+      <svg id="freqChart" viewBox="0 0 760 330" preserveAspectRatio="none"></svg>
+      <div class="readout" id="freq-read" data-i18n="freq-hover">Наведите курсор на график, чтобы увидеть значения в конкретном CpG.</div>
+      <div class="legend" id="freq-legend"></div>
+    </div>
+    <div class="note" data-i18n="freq-note"><strong>На что смотреть.</strong> Форма профиля почти не зависит от панели: какие CpG поднимаются, а какие нет, остаётся одинаковым при любой обработке. А вот высота линий зависит сильно. Поэтому утверждения вида «метилируются именно эти позиции» надёжны, а утверждения вида «метилирование выросло на столько-то процентов» нужно всегда сопровождать описанием обработки.</div>
   </section>
 
   <!-- ================= numbers ================= -->
-  <section>
-    <h2 data-i18n="h2-numbers">3. Что получилось</h2>
+  <section class="tight">
+    <h2 data-i18n="h2-numbers">Что получилось сейчас</h2>
     <p data-i18n="numbers-lede">Числа пересчитываются при каждом движении панели. EM-seq не меняется: это внешняя точка отсчёта, измеренная другой химией на том же материале.</p>
     <div class="stat-grid" id="stats"></div>
     <div class="res-tablewrap">
@@ -354,22 +366,9 @@
     </div>
   </section>
 
-  <!-- ================= frequency ================= -->
-  <section>
-    <h2 data-i18n="h2-freq">4. Профиль по каждому CpG</h2>
-    <p data-i18n="freq-lede">Классический график частот: доля метилирования в каждой позиции. Бледно-синяя полоса — участок, который покрывает ампликон EM-seq (CpG_20–CpG_110). Оранжевая полоска у нуля — четыре CpG под протоспейсером и PAM, те самые, которые редактор заслоняет собой.</p>
-    <div class="chart-panel">
-      <h4 data-i18n="freq-title">Метилирование по позициям, 137 CpG окна</h4>
-      <svg id="freqChart" viewBox="0 0 760 330" preserveAspectRatio="none"></svg>
-      <div class="readout" id="freq-read" data-i18n="freq-hover">Наведите курсор на график, чтобы увидеть значения в конкретном CpG.</div>
-      <div class="legend" id="freq-legend"></div>
-    </div>
-    <div class="note" data-i18n="freq-note"><strong>На что смотреть.</strong> Форма профиля почти не зависит от панели: какие CpG поднимаются, а какие нет, остаётся одинаковым при любой обработке. А вот высота линий зависит сильно. Поэтому утверждения вида «метилируются именно эти позиции» надёжны, а утверждения вида «метилирование выросло на столько-то процентов» нужно всегда сопровождать описанием обработки.</div>
-  </section>
-
   <!-- ================= molecules ================= -->
-  <section>
-    <h2 data-i18n="h2-mol">5. Отдельные молекулы</h2>
+  <section class="tight">
+    <h2 data-i18n="h2-mol">Отдельные молекулы</h2>
     <p data-i18n="mol-lede">То, чего не даёт усреднённый график: каждая строка — одна молекула ДНК, прочитанная целиком, каждый столбец — один CpG. Оранжевый — уверенно метилирован, синий — уверенно не метилирован, серый — вызов есть, но он не прошёл порог, пусто — в этом месте вызова нет. Молекулы отсортированы по доле метилирования, так что видно, есть ли два класса молекул или один непрерывный спектр.</p>
     <div class="ctrl-label" data-i18n="mol-sort">Сортировка строк</div>
     <div class="seg" id="seg-sort">
@@ -387,12 +386,21 @@
     <div class="note warm" data-i18n="mol-note"><strong>Попробуйте.</strong> Поставьте порог на 0.995 и посмотрите, как поле заливается серым: при строгом пороге большая часть вызовов отбрасывается. Если итог считается способом <em>floor</em>, все эти серые клетки молча засчитываются как «не метилировано» — отсюда и берётся обвал процента, который на способе <em>counted</em> не происходит.</div>
   </section>
 
+  <!-- ================= funnel ================= -->
+  <section>
+    <h2 data-i18n="h2-pipeline">2. Пайплайн: сколько прочтений доживает до числа</h2>
+    <p data-i18n="pipeline-lede">Фильтры применяются по очереди, как в ноутбуке, который собирает наши массивы. Каждая плитка — состояние после очередного шага. Выключенный фильтр показан бледным и прочтения не теряет.</p>
+    <div class="funnel" id="funnel"></div>
+    <div class="readout" id="funnel-read"></div>
+  </section>
+
   <!-- ================= reading ================= -->
   <section>
-    <h2 data-i18n="h2-read">6. Как это читать</h2>
+    <h2 data-i18n="h2-read">3. Как это читать</h2>
     <p data-i18n="read-p1"><b>counted</b> — метилированные вызовы, делённые на сумму метилированных и неметилированных, то есть доля среди реально измеренных позиций. Так считает <code>modkit pileup</code>. <b>floor</b> — метилированные вызовы, делённые на все клетки матрицы «прочтения × CpG», то есть каждая непрочитанная или отброшенная позиция засчитывается как неметилированная. Так устроены наши сохранённые массивы, и поэтому любой процент из них — оценка снизу.</p>
     <p data-i18n="read-p2">Отсюда главный вывод этой страницы: <b>counted почти не реагирует на фильтры, а floor реагирует сильно и в обратную сторону</b>. Выбросьте треть прочтений — counted на Day 35 сдвинется примерно на один процентный пункт, floor на пять. На Day 6, где фильтры убирают три четверти прочтений, floor сдвигается на шестнадцать. Поэтому в тексте статьи мы приводим counted при пороге 0.7, а массивы оставляем для вопросов про отдельные молекулы.</p>
     <div class="note" data-i18n="read-note"><strong>Чего здесь нет.</strong> Страница меняет только то, что происходит <em>после</em> выравнивания. Базовый вызов (dorado, модель <code>dna_r9.4.1_e8_sup@v3.3</code>) и выравнивание на CHM13v2.0 одни и те же для всех вариантов. EM-seq показан как есть, усреднением по покрытию внутри каждого условия.</div>
+    <div class="note" id="dead-note" data-i18n="dead-note"><strong>Подсказка.</strong> Рядом с каждым фильтром написано, сколько прочтений он убирает <em>дополнительно</em> к остальным включённым. Если там ноль — фильтр ничего не делает: всё, что он убрал бы, уже убрано другими. В нашем пайплайне так ведут себя четыре фильтра из шести.</div>
     <p data-i18n="read-src">Разбор целиком, с числами и статистикой: отчёт <code>ONT_READ_FILTERS.pdf</code> в репозитории проекта. Данные для этой страницы готовит <code>epiCode/analysis/export_day35_browser.py</code>, расчёт повторяет <code>epiCode/analysis/ont_filters_compare.py</code>.</p>
   </section>
 
@@ -523,6 +531,18 @@ function emseqMean(which){
 }
 
 /* ---------------------------------------------------------------- render */
+function settingsLine(){
+  const on = FILTERS.filter(f => S.filters[f]).length;
+  const en = lang0();
+  const thr = S.thr <= 0.5 ? (en ? 'no threshold' : 'без порога')
+                           : (en ? 'threshold ' : 'порог ') + S.thr.toFixed(3).replace(/0$/, '');
+  const sum = S.summary === 'counted' ? 'counted' : 'floor';
+  const set = S.set === '91' ? (en ? '91 CpG of the amplicon' : '91 CpG ампликона')
+                             : (en ? 'all 137 CpGs' : 'все 137 CpG');
+  const flt = (en ? 'filters ' : 'фильтров ') + on + (en ? ' of 6' : ' из 6');
+  return [flt, thr, sum, set].join('  ·  ');
+}
+
 function fmt(x, d){ return (x === null || x === undefined || isNaN(x)) ? '—' : x.toFixed(d === undefined ? 1 : d); }
 function sign(x, d){ return (isNaN(x) ? '—' : (x >= 0 ? '+' : '') + x.toFixed(d === undefined ? 1 : d)); }
 
@@ -682,6 +702,7 @@ function renderFreq(res){
   g += '<rect id="freq-hit" x="' + CH.l + '" y="' + CH.t + '" width="' + (CH.w-CH.l-CH.r) +
        '" height="' + (CH.h-CH.t-CH.b) + '" fill="transparent"/>';
   document.getElementById('freqChart').innerHTML = g;
+  document.getElementById('setline-freq').textContent = settingsLine();
 
   document.getElementById('freq-legend').innerHTML = freqSeries(res).map(s =>
     '<span><i style="border-top-color:' + s.col + ';border-top-style:' +
@@ -768,8 +789,8 @@ function renderMols(res){
       }
     }
     document.getElementById('meta-' + k).textContent =
-      rows.length + (lang ? ' molecules · ' : ' молекул · ') + fmt(r.mean, 1) + '%' +
-      (lang ? ' over ' : ' по ') + r.sel.length + ' CpG';
+      rows.length + (lang ? ' molecules · ' : ' молекул · ') + fmt(r.mean, 1) + '%  ·  ' +
+      settingsLine();
   }
 }
 
@@ -846,11 +867,15 @@ function setThr(v){
     b.classList.toggle('on', Math.abs(parseFloat(b.dataset.thr) - v) < 1e-9));
 }
 
+const SHORTLBL = { control: ['контроль', 'control'],
+                   croff1: ['CRISPRoff 1', 'CRISPRoff 1'],
+                   croff2: ['CRISPRoff 2B', 'CRISPRoff 2B'] };
+
 function renderFunnelPicker(){
   const host = document.getElementById('funnel-pick');
   host.innerHTML = SAMPLE_KEYS.map(k =>
     '<button class="chip' + (k === S.funnel ? ' on' : '') + '" data-funnel="' + k + '">' +
-    label(k) + '</button>').join('');
+    SHORTLBL[k][lang0()] + '</button>').join('');
   host.querySelectorAll('[data-funnel]').forEach(b =>
     b.addEventListener('click', () => {
       S.funnel = b.dataset.funnel;
@@ -914,24 +939,24 @@ const I18N = {
     'dead-note': '<strong>Tip.</strong> Beside each filter is the number of reads it removes <em>on top of</em> the others that are switched on. A zero means the filter does nothing: everything it would have removed is already gone. In our pipeline four of the six behave that way.',
     'h2-pipeline': '2. The pipeline: how many reads reach the number',
     'pipeline-lede': 'The filters are applied in turn, in the order the notebook that builds our arrays applies them. Each tile is the state after one more step. A filter that is switched off is faded and costs nothing.',
-    'funnel-pick': 'Sample',
-    'h2-numbers': '3. What comes out',
+    'funnel-pick': 'Sample the filter costs and the funnel are shown for',
+    'h2-numbers': 'What comes out, right now',
     'numbers-lede': 'Everything recomputes on every move of the panel. EM-seq does not change: it is the external reference, measured by a different chemistry on the same material.',
     't-sample': 'Sample', 't-reads': 'Reads', 't-pct': 'Methylation', 't-depth': 'Median depth',
     't-em': 'Distance from EM-seq',
-    'h2-freq': '4. The per-CpG profile',
+    'h2-freq': 'The per-CpG profile',
     'freq-lede': 'The familiar frequency plot: methylation at each position. The pale band is the stretch the EM-seq amplicon covers (CpG_20 to CpG_110). The orange sliver near zero marks the four CpGs under the protospacer and PAM, the ones the editor shields with its own body.',
     'freq-title': 'Methylation by position, the 137 CpGs of the window',
     'freq-hover': 'Hover the chart to read the values at one CpG.',
     'freq-note': '<strong>What to look for.</strong> The shape of the profile barely depends on the panel: which CpGs rise and which do not stays the same under any processing. The height of the lines depends on it a great deal. So a claim of the form “these are the positions that get methylated” is safe, while a claim of the form “methylation rose by this much” has to carry a description of the processing with it.',
-    'h2-mol': '5. Single molecules',
+    'h2-mol': 'Single molecules',
     'mol-lede': 'What an averaged plot cannot show: each row is one DNA molecule read end to end, each column one CpG. Orange is confidently methylated, blue confidently unmethylated, grey a call that did not clear the threshold, blank no call at all. Molecules are sorted by methylation, so you can see whether there are two classes of molecule or one continuous spread.',
     'mol-sort': 'Row order', 'sort-meth': 'by methylation', 'sort-pos': 'by start coordinate',
     'leg-meth': 'methylated', 'leg-unmeth': 'unmethylated',
     'leg-drop': 'call below threshold', 'leg-none': 'no call',
     'mol-emseq': '<strong>Why there is no EM-seq here.</strong> On this page EM-seq is present only as a per-position profile: the methylation fraction at each CpG, coverage-weighted within a condition. We do have EM-seq single molecules too, as reads of the converted amplicon, but they are not published here yet.',
     'mol-note': '<strong>Try this.</strong> Push the threshold to 0.995 and watch the field flood with grey: at a strict threshold most calls are thrown away. If the total is then computed the <em>floor</em> way, every one of those grey cells is silently counted as unmethylated — which is where the collapse in the percentage comes from, and why it does not happen on <em>counted</em>.',
-    'h2-read': '6. How to read this',
+    'h2-read': '3. How to read this',
     'read-p1': '<b>counted</b> is methylated calls divided by methylated plus unmethylated calls, that is, the fraction among the positions actually measured. This is what <code>modkit pileup</code> reports. <b>floor</b> is methylated calls divided by every cell of the read-by-CpG matrix, so each unread or discarded position counts as unmethylated. This is how our stored arrays are built, and it is why any percentage taken from them is a lower bound.',
     'read-p2': 'Hence the point of this page: <b>counted barely reacts to the filters, while floor reacts strongly and in the opposite direction</b>. Throw away a third of the reads and counted moves by about one percentage point at Day 35, floor by five. At Day 6, where the filters remove three quarters of the reads, floor moves by sixteen. That is why the manuscript quotes counted at a 0.7 threshold and keeps the arrays for single-molecule questions.',
     'read-note': '<strong>What is not here.</strong> This page changes only what happens <em>after</em> alignment. Basecalling (dorado, model <code>dna_r9.4.1_e8_sup@v3.3</code>) and alignment to CHM13v2.0 are the same for every variant. EM-seq is shown as measured, coverage-weighted within each condition.',
