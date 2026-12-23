@@ -21,7 +21,15 @@ SVG: the measured CpG methylation on top and, flush beneath it on the same axis,
 one row per factor carrying the site the matrix finds and, in neutral grey, the
 ChIP-seq peak measured there. One drawing rather than two means the alignment is
 structural instead of depending on two paddings staying in step. Rows follow the
-sort selector, can be reversed, and can be dragged into any order. The second
+sort selector, can be reversed, and can be dragged into any order; the x axis
+zooms with the wheel and pans by dragging the methylation track.
+
+A second band under the panel holds the 51 factors that bind this window and whose
+methylation sensitivity is known from the literature but which have no ddG matrix
+— CTCF, SP1, NRF1, CREB1 and the rest. They are drawn with their measured peaks
+and nothing else, because without a matrix there is nothing to predict. Leaving
+them off, as the first version did, made the locus look as though it held only the
+48 assayed factors; 388 factors have a peak here. The second
 figure is a motif card for the selected factor: the energy logo, the ddG of
 methylating a CpG at each position, and the genomic sequence of its best site with
 the currently methylated CpGs marked, on one grid. Blue and orange stay reserved
@@ -133,7 +141,7 @@ Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
 | `08_check_figures_cvd.py` | simulates deuteranopia, protanopia, tritanopia and greyscale on the figures |
 | `09_build_report.py` | the report as PDF, DOCX and PPTX, Red Hat Text, from one content tree |
 | `10_export_explorer.py` | the model itself — sequence, 43 PSAMs, measured methylation, the validation rows and the binding overlap — for the page to recompute from |
-| `11_export_binding_overlap.py` | which panel factors have a real K562 ChIP-seq peak here, with the peak intervals, from `cd55-multiomics/data/tfk562` |
+| `11_export_binding_overlap.py` | which factors have a real K562 ChIP-seq peak here, with the peak intervals: the panel's share, and the ones with only a literature call, from `cd55-multiomics` |
 | `report/` | the built report and its figures |
 | `site/` | page template, the RU/EN translation files, `data/mesmile_model.js` and the redirect stub for the old explorer URL |
 | `psam/` | the 101 released matrices, vendored (MIT) so the analysis runs offline |

@@ -100,6 +100,7 @@ if [ -d "$TFK562" ]; then
   echo "== 11 which panel factors actually have a ChIP-seq peak here"
   "$PY" -I "$HERE/11_export_binding_overlap.py" --tfk562-dir "$TFK562" \
     --classification "$HERE/data/mesmile_classification.tsv" \
+    --sensitivity "${TFK562%/data/tfk562}/config/tf_methyl_sensitivity.csv" \
     --out "$HERE/data/encode_panel_overlap.json"
 else
   echo "== 11 skipped: $TFK562 not found, keeping the committed overlap"

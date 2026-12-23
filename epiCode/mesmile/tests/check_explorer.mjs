@@ -221,6 +221,70 @@ click(resetBtn);
 want('resetting returns to the sorted order', listNames().join(',') === beforeDir);
 want('nothing broke while reordering', errors.length === 0);
 
+// --- the factors with no matrix -------------------------------------------
+const otherRows = () => [...doc.querySelectorAll('#window-figure svg text[data-other]')];
+const expectedOther = M.overlap.other_factors_with_peaks.length;
+// an absolute floor as well as the data's own count: comparing only against the
+// data would pass silently if the export came out empty, which it once did
+want('factors that bind here without a matrix get their own band',
+     otherRows().length === expectedOther && otherRows().length >= 40,
+     `${otherRows().length} rows`);
+want('CTCF, SP1 and NRF1 are among them',
+     ['CTCF', 'SP1', 'NRF1'].every(tf =>
+       doc.querySelector(`#window-figure svg text[data-other="${tf}"]`)),
+     otherRows().slice(0, 4).map(t => t.getAttribute('data-other')).join(','));
+const otherNames = new Set(otherRows().map(t => t.getAttribute('data-other')));
+want('no factor appears in both bands',
+     ![...otherNames].some(tf => M.motifs.some(m => m.tf === tf)));
+want('they carry measured peaks',
+     ['CTCF', 'NRF1'].every(tf => doc.querySelector(`#window-figure svg rect[data-peak="${tf}"]`)));
+want('they carry no predicted site, because there is no matrix to predict from',
+     ![...otherNames].some(tf => doc.querySelector(`#window-figure svg rect[data-site="${tf}"]`)));
+const othersBox = doc.getElementById('show-others');
+othersBox.checked = false;
+othersBox.dispatchEvent(new window.Event('change', {bubbles: true}));
+want('the band can be hidden', otherRows().length === 0);
+othersBox.checked = true;
+othersBox.dispatchEvent(new window.Event('change', {bubbles: true}));
+want('and shown again', otherRows().length === expectedOther);
+
+// --- zoom -------------------------------------------------------------------
+const axisLabels = () => [...doc.querySelectorAll('#window-figure svg text')]
+  .map(t => t.textContent).filter(x => /^\d[\d\u00a0 ]+$/.test(x));
+const wholeAxis = axisLabels().join('|');
+const zoomReset = doc.getElementById('zoom-reset');
+want('the reset-zoom button is hidden at full extent', zoomReset.hidden);
+click(doc.getElementById('zoom-in'));
+want('zooming in narrows the axis', axisLabels().join('|') !== wholeAxis,
+     axisLabels().join(' .. '));
+want('the zoom reset appears once zoomed', !zoomReset.hidden);
+const spanOf = () => {
+  const n = axisLabels().map(x => +x.replace(/[^\d]/g, ''));
+  return n[1] - n[0];
+};
+const inSpan = spanOf();
+click(doc.getElementById('zoom-out'));
+want('zooming out widens it again', spanOf() > inSpan, `${inSpan} -> ${spanOf()} bp`);
+click(doc.getElementById('zoom-in'));
+click(doc.getElementById('zoom-in'));
+click(doc.getElementById('zoom-in'));
+want('a zoomed view keeps every factor row',
+     rows().length === 43 && otherRows().length === expectedOther);
+want('the CpG ticks get wider as the view narrows',
+     +doc.querySelector('#window-figure svg rect[data-cpg]').getAttribute('width') > 4.2,
+     `${doc.querySelector('#window-figure svg rect[data-cpg]').getAttribute('width')} px`);
+click(zoomReset);
+want('reset returns to the whole window', axisLabels().join('|') === wholeAxis);
+want('and hides itself again', zoomReset.hidden);
+
+// --- legend -----------------------------------------------------------------
+const swatches = [...doc.querySelectorAll('#figure-legend svg rect')]
+  .map(r => `${r.getAttribute('width')}x${r.getAttribute('height')}`);
+want('the legend has an entry per mark', swatches.length === 6, swatches.join(' '));
+want('entries that share a colour differ in shape, since blue and orange are reused',
+     new Set(swatches).size >= 4, [...new Set(swatches)].join(' '));
+want('nothing broke through all of that', errors.length === 0);
+
 console.log();
 console.log(problems.length ? 'FAILED: ' + problems.join('; ') : 'explorer checks passed');
 process.exit(problems.length ? 1 : 0);

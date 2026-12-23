@@ -9,7 +9,8 @@
  "counts": {
   "factors_with_peak_in_window": 388,
   "mesmile_panel": 48,
-  "panel_factors_with_peak": 7
+  "panel_factors_with_peak": 7,
+  "other_factors_with_known_call": 51
  },
  "panel_factors_with_peaks": [
   {
@@ -285,6 +286,3588 @@
    ],
    "n_peaks": 5,
    "nearest_tss_bp": 18
+  }
+ ],
+ "other_factors_with_peaks": [
+  {
+   "tf": "ATF2",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321255,
+     "end": 207321683,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321319,
+     "end": 207321654,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321349,
+     "end": 207321739,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321352,
+     "end": 207321732,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321400,
+     "end": 207321645,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 5,
+   "nearest_tss_bp": 5
+  },
+  {
+   "tf": "ATF3",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318092,
+     "end": 207318480,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318092,
+     "end": 207318483,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318092,
+     "end": 207318579,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318092,
+     "end": 207318594,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318092,
+     "end": 207318470,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207318122,
+     "end": 207318778,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321022,
+     "end": 207321258,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321160,
+     "end": 207321276,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321195,
+     "end": 207321851,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321217,
+     "end": 207321720,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321247,
+     "end": 207321738,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321356,
+     "end": 207321755,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321357,
+     "end": 207321744,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321360,
+     "end": 207321708,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321378,
+     "end": 207321713,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321391,
+     "end": 207321717,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321399,
+     "end": 207321701,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321420,
+     "end": 207321956,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321481,
+     "end": 207321769,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321505,
+     "end": 207321680,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321509,
+     "end": 207321745,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321533,
+     "end": 207321747,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321552,
+     "end": 207321792,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 23,
+   "nearest_tss_bp": 2
+  },
+  {
+   "tf": "ATF4",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap"
+   ],
+   "peaks": [
+    {
+     "start": 207321417,
+     "end": 207321867,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321533,
+     "end": 207321768,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321588,
+     "end": 207321735,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207322147,
+     "end": 207322603,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207322211,
+     "end": 207322547,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 5,
+   "nearest_tss_bp": 57
+  },
+  {
+   "tf": "ATF7",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320843,
+     "end": 207321973,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320899,
+     "end": 207321880,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320923,
+     "end": 207321812,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321111,
+     "end": 207321779,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321111,
+     "end": 207321786,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321131,
+     "end": 207321766,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 7,
+   "nearest_tss_bp": 88
+  },
+  {
+   "tf": "BHLHE40",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320834,
+     "end": 207321913,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321032,
+     "end": 207321772,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321153,
+     "end": 207321464,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 4,
+   "nearest_tss_bp": 94
+  },
+  {
+   "tf": "CEBPB",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318092,
+     "end": 207318373,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318149,
+     "end": 207318270,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320877,
+     "end": 207321343,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320943,
+     "end": 207321759,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320944,
+     "end": 207321407,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320947,
+     "end": 207321471,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320951,
+     "end": 207321376,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320966,
+     "end": 207321236,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320969,
+     "end": 207321289,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320984,
+     "end": 207321225,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321014,
+     "end": 207321228,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321455,
+     "end": 207321851,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321506,
+     "end": 207321826,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321528,
+     "end": 207321798,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321603,
+     "end": 207321721,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321616,
+     "end": 207321753,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207322221,
+     "end": 207322362,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 20,
+   "nearest_tss_bp": 43
+  },
+  {
+   "tf": "CEBPG",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320786,
+     "end": 207321346,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320791,
+     "end": 207321310,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320792,
+     "end": 207321302,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320800,
+     "end": 207321304,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320939,
+     "end": 207321250,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320946,
+     "end": 207321285,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320993,
+     "end": 207321553,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321006,
+     "end": 207321406,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321031,
+     "end": 207321233,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321591,
+     "end": 207321991,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207322241,
+     "end": 207322745,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 11,
+   "nearest_tss_bp": 125
+  },
+  {
+   "tf": "CREB1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320848,
+     "end": 207322076,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321073,
+     "end": 207321828,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321372,
+     "end": 207321745,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321526,
+     "end": 207321693,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 4,
+   "nearest_tss_bp": 15
+  },
+  {
+   "tf": "CREB3",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE"
+   ],
+   "peaks": [
+    {
+     "start": 207322056,
+     "end": 207322466,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 1,
+   "nearest_tss_bp": 788
+  },
+  {
+   "tf": "CREB3L1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320905,
+     "end": 207322307,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320973,
+     "end": 207321842,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321073,
+     "end": 207321623,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321105,
+     "end": 207321655,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 4,
+   "nearest_tss_bp": 23
+  },
+  {
+   "tf": "CREM",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318214,
+     "end": 207318311,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320857,
+     "end": 207321853,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321072,
+     "end": 207321808,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321091,
+     "end": 207321782,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321243,
+     "end": 207321812,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321244,
+     "end": 207321810,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 6,
+   "nearest_tss_bp": 104
+  },
+  {
+   "tf": "CTCF",
+   "cls": "methyl minus",
+   "strength": "site-dependent",
+   "source": "Bell 2000",
+   "source_full": "Bell & Felsenfeld 2000 Nature 405:482 (DOI 10.1038/35013100); Hashimoto et al. 2017 Mol Cell 66:711 (DOI 10.1016/j.molcel.2017.05.004)",
+   "detail_text": "Methylation of the CpG at motif position 2 blocks CTCF binding (H19 ICR; crystal structure); CTCF motifs without that CpG are insensitive.",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320698,
+     "end": 207321387,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320700,
+     "end": 207321331,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320706,
+     "end": 207321385,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320707,
+     "end": 207321449,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320707,
+     "end": 207321491,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320721,
+     "end": 207321778,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320722,
+     "end": 207321372,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320726,
+     "end": 207321410,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320731,
+     "end": 207321481,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320733,
+     "end": 207321439,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320738,
+     "end": 207320995,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320740,
+     "end": 207321010,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320745,
+     "end": 207321353,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320747,
+     "end": 207321375,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320748,
+     "end": 207320988,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320749,
+     "end": 207321000,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320755,
+     "end": 207321427,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320759,
+     "end": 207321311,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320763,
+     "end": 207321391,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320765,
+     "end": 207321009,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320769,
+     "end": 207321308,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320769,
+     "end": 207321388,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320773,
+     "end": 207320990,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320773,
+     "end": 207321003,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320773,
+     "end": 207321399,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320775,
+     "end": 207320973,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320776,
+     "end": 207321025,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320777,
+     "end": 207321414,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320778,
+     "end": 207321413,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320779,
+     "end": 207320986,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320780,
+     "end": 207320942,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320783,
+     "end": 207321406,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320784,
+     "end": 207320889,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320784,
+     "end": 207320975,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320791,
+     "end": 207320995,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320791,
+     "end": 207321028,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320792,
+     "end": 207320893,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320793,
+     "end": 207320977,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320794,
+     "end": 207320950,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320798,
+     "end": 207321438,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320801,
+     "end": 207321012,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320801,
+     "end": 207321401,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320802,
+     "end": 207321464,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320803,
+     "end": 207321403,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320804,
+     "end": 207321347,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320809,
+     "end": 207320934,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320812,
+     "end": 207321401,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320813,
+     "end": 207321421,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320815,
+     "end": 207320959,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320818,
+     "end": 207321379,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320819,
+     "end": 207320975,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320820,
+     "end": 207320991,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320823,
+     "end": 207321398,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320828,
+     "end": 207320985,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320835,
+     "end": 207321015,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320835,
+     "end": 207320960,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320840,
+     "end": 207321343,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320841,
+     "end": 207321059,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320845,
+     "end": 207320956,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320853,
+     "end": 207321404,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320864,
+     "end": 207321358,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320864,
+     "end": 207321422,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320879,
+     "end": 207321376,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320886,
+     "end": 207321072,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320891,
+     "end": 207321326,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320907,
+     "end": 207321360,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320910,
+     "end": 207321030,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320960,
+     "end": 207321756,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320994,
+     "end": 207321345,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320997,
+     "end": 207321284,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320999,
+     "end": 207321817,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321023,
+     "end": 207321408,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321036,
+     "end": 207321360,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321045,
+     "end": 207321326,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321059,
+     "end": 207321329,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321061,
+     "end": 207321392,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321068,
+     "end": 207321327,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321071,
+     "end": 207321318,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321071,
+     "end": 207321364,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321072,
+     "end": 207321345,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321074,
+     "end": 207321350,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321074,
+     "end": 207321270,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321074,
+     "end": 207321334,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321077,
+     "end": 207321353,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321078,
+     "end": 207321352,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321082,
+     "end": 207321342,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321086,
+     "end": 207321326,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321088,
+     "end": 207321310,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321088,
+     "end": 207321320,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321089,
+     "end": 207321305,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321096,
+     "end": 207321280,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321096,
+     "end": 207321337,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321099,
+     "end": 207321353,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321100,
+     "end": 207321322,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321101,
+     "end": 207321339,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321102,
+     "end": 207321339,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321106,
+     "end": 207321419,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321106,
+     "end": 207321301,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321107,
+     "end": 207321527,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321111,
+     "end": 207321297,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321112,
+     "end": 207321326,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321113,
+     "end": 207321327,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321115,
+     "end": 207321315,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321121,
+     "end": 207321270,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321123,
+     "end": 207321299,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321127,
+     "end": 207321342,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321128,
+     "end": 207321271,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321128,
+     "end": 207321272,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321130,
+     "end": 207321336,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321130,
+     "end": 207321316,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321132,
+     "end": 207321264,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321135,
+     "end": 207321361,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321136,
+     "end": 207321298,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321137,
+     "end": 207321326,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321138,
+     "end": 207321346,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321140,
+     "end": 207321285,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321142,
+     "end": 207321316,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321143,
+     "end": 207321262,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321143,
+     "end": 207321293,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321144,
+     "end": 207321279,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321144,
+     "end": 207321290,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321144,
+     "end": 207321308,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321146,
+     "end": 207321219,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321146,
+     "end": 207321222,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321146,
+     "end": 207321318,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321147,
+     "end": 207321341,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321149,
+     "end": 207321266,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321150,
+     "end": 207321294,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321154,
+     "end": 207321308,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321176,
+     "end": 207321363,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321176,
+     "end": 207321741,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321185,
+     "end": 207321368,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321187,
+     "end": 207321335,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321408,
+     "end": 207321638,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321557,
+     "end": 207321801,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321572,
+     "end": 207321809,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321573,
+     "end": 207321909,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321575,
+     "end": 207321845,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321577,
+     "end": 207321817,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321583,
+     "end": 207321776,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321587,
+     "end": 207321730,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321588,
+     "end": 207321806,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321593,
+     "end": 207321770,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321600,
+     "end": 207321784,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321606,
+     "end": 207321795,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321618,
+     "end": 207321742,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321621,
+     "end": 207321757,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321622,
+     "end": 207321833,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321622,
+     "end": 207321745,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321623,
+     "end": 207321745,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321625,
+     "end": 207321784,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321630,
+     "end": 207321735,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321636,
+     "end": 207321742,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321636,
+     "end": 207321774,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321638,
+     "end": 207321748,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321638,
+     "end": 207321755,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321641,
+     "end": 207321788,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321643,
+     "end": 207321775,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321644,
+     "end": 207321763,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321648,
+     "end": 207321908,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 166,
+   "nearest_tss_bp": 40
+  },
+  {
+   "tf": "CUX1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318092,
+     "end": 207318404,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318092,
+     "end": 207318407,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318112,
+     "end": 207318380,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207318137,
+     "end": 207318299,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318140,
+     "end": 207318319,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318174,
+     "end": 207318356,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318174,
+     "end": 207318357,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318189,
+     "end": 207318333,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320891,
+     "end": 207321235,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320893,
+     "end": 207321233,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321118,
+     "end": 207321462,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321438,
+     "end": 207321652,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 14,
+   "nearest_tss_bp": 26
+  },
+  {
+   "tf": "E2F1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320666,
+     "end": 207321116,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320834,
+     "end": 207321794,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320872,
+     "end": 207321722,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321181,
+     "end": 207321781,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321246,
+     "end": 207321748,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321314,
+     "end": 207321767,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321448,
+     "end": 207321948,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207322482,
+     "end": 207322982,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 8,
+   "nearest_tss_bp": 44
+  },
+  {
+   "tf": "E2F4",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320869,
+     "end": 207321000,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321086,
+     "end": 207322090,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321129,
+     "end": 207321439,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321292,
+     "end": 207321827,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321571,
+     "end": 207321901,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321646,
+     "end": 207321956,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 6,
+   "nearest_tss_bp": 149
+  },
+  {
+   "tf": "ELF1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320677,
+     "end": 207321321,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320882,
+     "end": 207321526,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320918,
+     "end": 207321603,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320941,
+     "end": 207321237,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320983,
+     "end": 207321263,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321004,
+     "end": 207321474,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321026,
+     "end": 207321302,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321033,
+     "end": 207321264,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321043,
+     "end": 207321314,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321533,
+     "end": 207321813,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321543,
+     "end": 207321819,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321546,
+     "end": 207321707,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 12,
+   "nearest_tss_bp": 29
+  },
+  {
+   "tf": "ERG",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321194,
+     "end": 207321359,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321472,
+     "end": 207321955,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321498,
+     "end": 207321933,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321577,
+     "end": 207321934,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321651,
+     "end": 207321917,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321668,
+     "end": 207321903,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321686,
+     "end": 207321879,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 7,
+   "nearest_tss_bp": 201
+  },
+  {
+   "tf": "ETV5",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321057,
+     "end": 207321553,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321215,
+     "end": 207321693,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321217,
+     "end": 207321389,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321677,
+     "end": 207321849,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 4,
+   "nearest_tss_bp": 15
+  },
+  {
+   "tf": "FOS",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318179,
+     "end": 207318323,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318188,
+     "end": 207318328,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321012,
+     "end": 207321150,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321016,
+     "end": 207321196,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321319,
+     "end": 207321722,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321415,
+     "end": 207321665,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321532,
+     "end": 207321635,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321581,
+     "end": 207321706,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 8,
+   "nearest_tss_bp": 13
+  },
+  {
+   "tf": "FOSL1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318092,
+     "end": 207318555,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207318099,
+     "end": 207318356,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318107,
+     "end": 207318367,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318190,
+     "end": 207318333,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320912,
+     "end": 207321883,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320934,
+     "end": 207321931,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321046,
+     "end": 207321820,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321412,
+     "end": 207321661,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321518,
+     "end": 207321748,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321561,
+     "end": 207321682,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321567,
+     "end": 207321691,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 11,
+   "nearest_tss_bp": 4
+  },
+  {
+   "tf": "GABPA",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318092,
+     "end": 207318136,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320748,
+     "end": 207321498,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320831,
+     "end": 207321087,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320867,
+     "end": 207320998,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320914,
+     "end": 207321787,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320953,
+     "end": 207321703,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321081,
+     "end": 207321678,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321403,
+     "end": 207321857,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321506,
+     "end": 207321806,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321525,
+     "end": 207321835,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 10,
+   "nearest_tss_bp": 0
+  },
+  {
+   "tf": "GMEB1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320792,
+     "end": 207321782,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320846,
+     "end": 207321899,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320856,
+     "end": 207321782,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321194,
+     "end": 207321391,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321243,
+     "end": 207321389,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321297,
+     "end": 207321873,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321449,
+     "end": 207322049,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321618,
+     "end": 207321942,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321650,
+     "end": 207321895,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321662,
+     "end": 207321837,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 10,
+   "nearest_tss_bp": 104
+  },
+  {
+   "tf": "HES1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321235,
+     "end": 207321669,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321302,
+     "end": 207321605,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321307,
+     "end": 207321605,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321315,
+     "end": 207321685,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321318,
+     "end": 207321682,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207322255,
+     "end": 207322619,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 6,
+   "nearest_tss_bp": 4
+  },
+  {
+   "tf": "IRF2",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ReMap"
+   ],
+   "peaks": [
+    {
+     "start": 207321110,
+     "end": 207321420,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321466,
+     "end": 207321845,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 2,
+   "nearest_tss_bp": 167
+  },
+  {
+   "tf": "JUN",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318104,
+     "end": 207318400,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318108,
+     "end": 207318344,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318135,
+     "end": 207318431,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318137,
+     "end": 207318466,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207318150,
+     "end": 207318370,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318178,
+     "end": 207318498,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318185,
+     "end": 207318319,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207318187,
+     "end": 207318507,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318207,
+     "end": 207318295,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318241,
+     "end": 207318403,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318264,
+     "end": 207318430,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207318309,
+     "end": 207318545,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320917,
+     "end": 207321213,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320986,
+     "end": 207321426,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321061,
+     "end": 207321971,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321105,
+     "end": 207321750,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321181,
+     "end": 207321866,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321337,
+     "end": 207321760,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321352,
+     "end": 207321731,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321376,
+     "end": 207321672,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321436,
+     "end": 207321656,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321482,
+     "end": 207321724,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321488,
+     "end": 207321724,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321545,
+     "end": 207321693,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321600,
+     "end": 207322040,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321943,
+     "end": 207322383,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 31,
+   "nearest_tss_bp": 6
+  },
+  {
+   "tf": "JUNB",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320833,
+     "end": 207321890,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321030,
+     "end": 207321420,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321119,
+     "end": 207321362,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 3,
+   "nearest_tss_bp": 212
+  },
+  {
+   "tf": "JUND",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318092,
+     "end": 207318489,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318125,
+     "end": 207318405,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318140,
+     "end": 207318381,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207318179,
+     "end": 207318340,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318197,
+     "end": 207318350,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320839,
+     "end": 207322269,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321056,
+     "end": 207321746,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321066,
+     "end": 207321757,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321446,
+     "end": 207321691,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 11,
+   "nearest_tss_bp": 13
+  },
+  {
+   "tf": "KLF13",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321169,
+     "end": 207321927,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321192,
+     "end": 207321489,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321607,
+     "end": 207321931,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 4,
+   "nearest_tss_bp": 189
+  },
+  {
+   "tf": "KLF16",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap"
+   ],
+   "peaks": [
+    {
+     "start": 207320735,
+     "end": 207321079,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321557,
+     "end": 207321687,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 2,
+   "nearest_tss_bp": 9
+  },
+  {
+   "tf": "KLF6",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321201,
+     "end": 207321719,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321279,
+     "end": 207321707,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321300,
+     "end": 207321590,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321506,
+     "end": 207321796,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 4,
+   "nearest_tss_bp": 29
+  },
+  {
+   "tf": "MAFF",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318118,
+     "end": 207318398,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318120,
+     "end": 207318396,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318138,
+     "end": 207318373,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207318174,
+     "end": 207318344,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 4,
+   "nearest_tss_bp": 3280
+  },
+  {
+   "tf": "MAX",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320949,
+     "end": 207321798,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321034,
+     "end": 207322017,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321035,
+     "end": 207322007,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321070,
+     "end": 207322021,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321086,
+     "end": 207321831,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321117,
+     "end": 207321311,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321119,
+     "end": 207322273,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321128,
+     "end": 207322010,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321133,
+     "end": 207321454,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321138,
+     "end": 207321311,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321165,
+     "end": 207321356,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321173,
+     "end": 207321359,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321423,
+     "end": 207321693,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321463,
+     "end": 207321831,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321572,
+     "end": 207321904,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321582,
+     "end": 207321731,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321584,
+     "end": 207321721,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207322100,
+     "end": 207322450,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207322124,
+     "end": 207322370,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207322164,
+     "end": 207322346,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207322315,
+     "end": 207322665,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 24,
+   "nearest_tss_bp": 15
+  },
+  {
+   "tf": "MEIS2",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321158,
+     "end": 207321534,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321159,
+     "end": 207321539,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321211,
+     "end": 207321606,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321219,
+     "end": 207321655,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321248,
+     "end": 207321658,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321362,
+     "end": 207321738,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 6,
+   "nearest_tss_bp": 20
+  },
+  {
+   "tf": "MLX",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE"
+   ],
+   "peaks": [
+    {
+     "start": 207321615,
+     "end": 207321965,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207322086,
+     "end": 207322436,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 2,
+   "nearest_tss_bp": 287
+  },
+  {
+   "tf": "NR2C1",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321080,
+     "end": 207321490,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321086,
+     "end": 207321482,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321231,
+     "end": 207321559,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321233,
+     "end": 207321655,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321244,
+     "end": 207321587,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321337,
+     "end": 207321733,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 6,
+   "nearest_tss_bp": 23
+  },
+  {
+   "tf": "NR2F1",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320934,
+     "end": 207321724,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321171,
+     "end": 207321693,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321172,
+     "end": 207321710,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321175,
+     "end": 207321700,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321185,
+     "end": 207321661,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 5,
+   "nearest_tss_bp": 15
+  },
+  {
+   "tf": "NR2F6",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318092,
+     "end": 207318538,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321039,
+     "end": 207321728,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321269,
+     "end": 207321699,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321298,
+     "end": 207321754,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321300,
+     "end": 207321750,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321433,
+     "end": 207321587,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 6,
+   "nearest_tss_bp": 21
+  },
+  {
+   "tf": "NR3C1",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap"
+   ],
+   "peaks": [
+    {
+     "start": 207318251,
+     "end": 207318325,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321117,
+     "end": 207321218,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321685,
+     "end": 207322189,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 3,
+   "nearest_tss_bp": 460
+  },
+  {
+   "tf": "NRF1",
+   "cls": "methyl minus",
+   "strength": "strong",
+   "source": "Domcke 2015",
+   "source_full": "Domcke et al. 2015 Nature 528:575 (DOI 10.1038/nature16462)",
+   "detail_text": "NRF1 occupies thousands of extra sites when DNA methylation is removed and is displaced when methylation is restored; even strong over-expression cannot drive binding to methylated sites.",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207320698,
+     "end": 207321177,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320704,
+     "end": 207321176,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320710,
+     "end": 207321092,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320720,
+     "end": 207321118,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320723,
+     "end": 207321919,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320724,
+     "end": 207321861,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320755,
+     "end": 207321756,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320765,
+     "end": 207321803,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320779,
+     "end": 207321028,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320783,
+     "end": 207321002,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320795,
+     "end": 207321762,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320795,
+     "end": 207321821,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320799,
+     "end": 207321005,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320799,
+     "end": 207321039,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320806,
+     "end": 207320993,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320808,
+     "end": 207320962,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320810,
+     "end": 207320990,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320825,
+     "end": 207320934,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320977,
+     "end": 207321381,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320980,
+     "end": 207321390,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321159,
+     "end": 207321532,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321217,
+     "end": 207321443,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321245,
+     "end": 207321649,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321247,
+     "end": 207321657,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321266,
+     "end": 207321752,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321266,
+     "end": 207321773,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321281,
+     "end": 207321752,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321281,
+     "end": 207321782,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321330,
+     "end": 207321625,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321339,
+     "end": 207321623,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321347,
+     "end": 207321450,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321386,
+     "end": 207321742,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321413,
+     "end": 207321973,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321417,
+     "end": 207321973,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321461,
+     "end": 207321865,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321462,
+     "end": 207321872,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321639,
+     "end": 207321787,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 37,
+   "nearest_tss_bp": 21
+  },
+  {
+   "tf": "PKNOX1",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321129,
+     "end": 207321667,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321159,
+     "end": 207321676,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321316,
+     "end": 207321772,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 3,
+   "nearest_tss_bp": 2
+  },
+  {
+   "tf": "SP1",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321202,
+     "end": 207321702,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321213,
+     "end": 207321691,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321259,
+     "end": 207321699,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321270,
+     "end": 207321740,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321316,
+     "end": 207321780,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321382,
+     "end": 207321617,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321478,
+     "end": 207321762,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321523,
+     "end": 207321826,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 8,
+   "nearest_tss_bp": 13
+  },
+  {
+   "tf": "SREBF1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ReMap"
+   ],
+   "peaks": [
+    {
+     "start": 207321125,
+     "end": 207321765,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 1,
+   "nearest_tss_bp": 87
+  },
+  {
+   "tf": "TCF12",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE"
+   ],
+   "peaks": [
+    {
+     "start": 207318151,
+     "end": 207318531,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321117,
+     "end": 207321513,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 2,
+   "nearest_tss_bp": 165
+  },
+  {
+   "tf": "TCF7",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321168,
+     "end": 207321298,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321344,
+     "end": 207321674,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321374,
+     "end": 207321710,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321467,
+     "end": 207321771,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321484,
+     "end": 207321703,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 5,
+   "nearest_tss_bp": 4
+  },
+  {
+   "tf": "USF1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321075,
+     "end": 207321755,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321086,
+     "end": 207321510,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321132,
+     "end": 207321977,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321150,
+     "end": 207321470,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321170,
+     "end": 207321789,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321176,
+     "end": 207321440,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321517,
+     "end": 207321750,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321523,
+     "end": 207321787,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 8,
+   "nearest_tss_bp": 72
+  },
+  {
+   "tf": "USF2",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321225,
+     "end": 207321371,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 1,
+   "nearest_tss_bp": 307
+  },
+  {
+   "tf": "YY1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207321040,
+     "end": 207321194,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321193,
+     "end": 207321928,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321441,
+     "end": 207321878,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321590,
+     "end": 207321861,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321602,
+     "end": 207321857,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321609,
+     "end": 207321919,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321619,
+     "end": 207321871,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321620,
+     "end": 207321867,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321651,
+     "end": 207321800,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321702,
+     "end": 207321789,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321705,
+     "end": 207321835,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321720,
+     "end": 207321820,
+     "cat": "ChIP-Atlas"
+    }
+   ],
+   "n_peaks": 12,
+   "nearest_tss_bp": 111
+  },
+  {
+   "tf": "ZBED1",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap"
+   ],
+   "peaks": [
+    {
+     "start": 207321218,
+     "end": 207321365,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321506,
+     "end": 207321802,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321518,
+     "end": 207321882,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 4,
+   "nearest_tss_bp": 124
+  },
+  {
+   "tf": "ZBTB33",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318655,
+     "end": 207319159,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318688,
+     "end": 207319034,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207318713,
+     "end": 207319106,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318728,
+     "end": 207319105,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207318746,
+     "end": 207319098,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207318781,
+     "end": 207319062,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321267,
+     "end": 207321419,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321343,
+     "end": 207321847,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321582,
+     "end": 207322086,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 10,
+   "nearest_tss_bp": 169
+  },
+  {
+   "tf": "ZBTB7A",
+   "cls": "methyl minus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE",
+    "ReMap",
+    "ChIP-Atlas"
+   ],
+   "peaks": [
+    {
+     "start": 207318196,
+     "end": 207318436,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320703,
+     "end": 207322057,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207320754,
+     "end": 207321158,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207320814,
+     "end": 207320969,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207320816,
+     "end": 207320907,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321067,
+     "end": 207321729,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321071,
+     "end": 207321722,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321103,
+     "end": 207321702,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321128,
+     "end": 207321963,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207321130,
+     "end": 207321732,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321133,
+     "end": 207321890,
+     "cat": "ChIP-Atlas"
+    },
+    {
+     "start": 207321334,
+     "end": 207321738,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207321428,
+     "end": 207321630,
+     "cat": "ENCODE"
+    },
+    {
+     "start": 207322024,
+     "end": 207322115,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207322231,
+     "end": 207322335,
+     "cat": "ReMap"
+    },
+    {
+     "start": 207322259,
+     "end": 207322419,
+     "cat": "ReMap"
+    }
+   ],
+   "n_peaks": 16,
+   "nearest_tss_bp": 24
+  },
+  {
+   "tf": "ZNF740",
+   "cls": "methyl plus",
+   "strength": "",
+   "source": "Yin 2017",
+   "source_full": "Yin et al. 2017 Science 356:eaaj2239, call as tabulated in Morgan et al. 2024 Epigenetics Table S1",
+   "detail_text": "methyl-SELEX / bisulfite-SELEX consensus call",
+   "catalogues": [
+    "ENCODE"
+   ],
+   "peaks": [
+    {
+     "start": 207320983,
+     "end": 207321419,
+     "cat": "ENCODE"
+    }
+   ],
+   "n_peaks": 1,
+   "nearest_tss_bp": 259
   }
  ]
 }
