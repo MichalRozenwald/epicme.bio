@@ -17,14 +17,21 @@ Layout of the file written (a plain <script> so it also works from file://):
         label, condition,
         n_reads,
         q[], m[], o[], x[], s[], rev[], start[], end[],      one entry per read
-        calls: "<base64>"                                    n_reads x 137 bytes
+        calls: "<base64>",                                   n_reads x 137 bytes
+        mask:  "<base64>"                                    1 bit per slot
       }
     }
   }
 
-Each byte of `calls` is the probability that the position is methylated, scaled to
-0-254, or 255 for "the read has no call here". The page recovers the pipeline with
-    p = byte / 254
+Nanopore modification probabilities are 8-bit to begin with: the ML tag holds a bin
+0-255 and modkit reports its centre, (bin + 0.5) / 256. Each byte of `calls` is that
+bin for the probability of methylation, so nothing is lost; `mask` carries one bit per
+read-by-CpG slot saying whether there is a call there at all, which frees all 256 byte
+values for real data. Storing a coarser probability would misplace calls at a strict
+threshold, where the whole question is which side of 0.995 a call falls on.
+
+The page recovers the pipeline with
+    p          = (byte + 0.5) / 256
     kept       = max(p, 1 - p) >= threshold
     methylated = p > 0.5
 which is what modkit does with --filter-threshold.
@@ -60,7 +67,6 @@ SAMPLES = {
     "croff1": ("d35_croff_rep1", "Day 35 · CRISPRoff replicate 1", "CRISPRoff"),
     "croff2": ("d35_croff_rep2b", "Day 35 · CRISPRoff replicate 2B", "CRISPRoff"),
 }
-NOCALL = 255
 
 
 def load_cpgs():
@@ -110,10 +116,11 @@ def load_calls(sample, pos_index):
                 continue
             prob = float(f[c["call_prob"]])
             p_meth = prob if f[c["call_code"]] == "m" else 1.0 - prob
+            # back to the ML bin the probability came from: modkit reports (bin+0.5)/256
+            b = min(255, max(0, int(round(p_meth * 256 - 0.5))))
             prev = per_read[f[c["read_id"]]].get(slot)
-            # keep the more confident of the two strands at the same CpG
-            if prev is None or abs(p_meth - 0.5) > abs(prev - 0.5):
-                per_read[f[c["read_id"]]][slot] = p_meth
+            if prev is None or abs(b - 127.5) > abs(prev - 127.5):
+                per_read[f[c["read_id"]]][slot] = b
     return per_read
 
 
@@ -137,6 +144,7 @@ def main() -> None:
                "q": [], "m": [], "o": [], "x": [], "s": [], "rev": [],
                "start": [], "end": []}
         buf = bytearray()
+        mask = bytearray((len(names) * n + 7) // 8)
         for name in names:
             r = qc[name]
             rec["q"].append(int(float(r["mapping_qualities"])))
@@ -147,12 +155,15 @@ def main() -> None:
             rec["rev"].append(int(r["is_reverse"]))
             rec["start"].append(int(r["reference_start"]) - START)
             rec["end"].append(int(r["reference_end"]) - START)
-            row = bytearray([NOCALL]) * n
-            for slot, p_meth in per_read[name].items():
-                v = int(round(max(0.0, min(1.0, p_meth)) * 254))
-                row[slot] = v
+            base = len(rec["q"]) - 1
+            row = bytearray(n)
+            for slot, b in per_read[name].items():
+                row[slot] = b
+                idx = base * n + slot
+                mask[idx >> 3] |= 1 << (idx & 7)
             buf += row
         rec["calls"] = base64.b64encode(bytes(buf)).decode("ascii")
+        rec["mask"] = base64.b64encode(bytes(mask)).decode("ascii")
         out["samples"][key] = rec
         print(f"  {key:8s} {len(names):5d} reads  "
               f"{len(rec['calls']) / 1024:.0f} KB of calls")

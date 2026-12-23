@@ -6,10 +6,14 @@
 <title data-i18n="title">epicme.bio — Day 35, интерактивный разбор обработки</title>
 <link rel="stylesheet" href="assets/theme.css">
 <style>
-  /* Page-specific styles only — palette, typography, nav, footer, cards and
-     disclaimers come from assets/theme.css. */
+  /* Page-specific styles only — palette, typography, nav and footer come from
+     assets/theme.css. This page is a workbench, so it runs wider than the rest
+     of the site; the prose inside it stays narrow. */
 
-  .hero{ padding:52px 0 20px; }
+  .wrap{ max-width:1340px; }
+  .wrap.prose{ max-width:920px; }
+
+  .hero{ padding:52px 0 18px; }
   .eyebrow{
     font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase;
     color:var(--blue); font-weight:600; margin-bottom:16px;
@@ -21,7 +25,7 @@
     font-weight:600; line-height:1.14; letter-spacing:-0.01em; margin:0 0 18px;
   }
   h1.display em{ font-style:normal; color:var(--blue); }
-  .hero-sub{ font-size:17px; color:var(--ink-dim); max-width:720px; margin:0 0 20px; }
+  .hero-sub{ font-size:17px; color:var(--ink-dim); max-width:760px; margin:0 0 20px; }
 
   .lang-switch{
     display:inline-flex; background:var(--surface-2); border:1px solid var(--line);
@@ -33,7 +37,7 @@
     font-family:'Space Grotesk',sans-serif; letter-spacing:0.03em; transition:all .15s ease;
   }
   .lang-switch button.active{ background:var(--blue); color:#06182A; }
-  .nav-inner{ flex-wrap:wrap; row-gap:10px; }
+  .nav-inner{ flex-wrap:wrap; row-gap:10px; max-width:1340px; }
   .nav-links{ display:flex; flex-wrap:wrap; gap:8px; }
   .nav-links a{
     display:inline-flex; align-items:center; padding:10px 18px; border-radius:999px;
@@ -46,56 +50,62 @@
   }
   .nav-links a.active{ background:var(--blue); border-color:var(--blue); color:#06182A; }
 
-  .sub-h{ font-size:17px; margin:34px 0 10px; color:var(--ink); }
-  section h2{ font-size:23px; margin:48px 0 10px; }
-  section.tight{ margin-top:-40px; }
-  section.tight h2{ font-size:18.5px; margin:26px 0 8px; color:var(--ink-dim); }
-  section.tight p{ font-size:14.6px; }
+  section h2{ font-size:23px; margin:44px 0 10px; }
   section p{ color:var(--ink-dim); max-width:760px; }
 
-  /* ---------- the control panel ---------- */
-  .panel{
+  /* ---------- the workbench: controls left, results right ---------- */
+  .workbench{
+    display:grid; grid-template-columns:352px minmax(0,1fr); gap:22px;
+    align-items:start; margin-top:14px;
+  }
+  @media (max-width:1060px){
+    .workbench{ grid-template-columns:1fr; }
+    .side{ position:static !important; max-height:none !important; }
+  }
+  .side{
+    position:sticky; top:calc(var(--navh, 120px) + 12px);
+    max-height:calc(100vh - var(--navh, 120px) - 28px);
+    overflow-y:auto; overscroll-behavior:contain;
     background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-    padding:18px 20px 20px; margin:18px 0;
+    padding:16px 18px 18px;
   }
-  .panel h3{
-    font-size:12.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-faint);
-    margin:0 0 12px; font-weight:600;
+  .side h3{
+    font-size:11.8px; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-faint);
+    margin:16px 0 8px; font-weight:600;
   }
-  .ctrl-grid{ display:grid; grid-template-columns:1.15fr 1fr; gap:22px; }
-  @media (max-width:860px){ .ctrl-grid{ grid-template-columns:1fr; } }
+  .side h3:first-child{ margin-top:0; }
 
   .filter-row{
-    display:flex; align-items:center; gap:10px; padding:7px 0;
-    border-bottom:1px dashed var(--line); font-size:14px; color:var(--ink-dim);
+    display:flex; align-items:center; gap:9px; padding:6px 0;
+    border-bottom:1px dashed var(--line); font-size:13.2px; color:var(--ink-dim);
   }
-  .filter-row:last-child{ border-bottom:none; }
+  .filter-row:last-of-type{ border-bottom:none; }
   .filter-row input[type=checkbox]{
-    width:17px; height:17px; accent-color:var(--blue); cursor:pointer; flex-shrink:0;
+    width:16px; height:16px; accent-color:var(--blue); cursor:pointer; flex-shrink:0;
   }
-  .filter-row label{ cursor:pointer; flex:1; }
-  .filter-row .thr{
-    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-faint);
-  }
+  .filter-row label{ cursor:pointer; flex:1; line-height:1.35; }
+  .filter-row .thr{ font-family:'IBM Plex Mono',monospace; font-size:11.2px; color:var(--ink-faint); }
   .filter-row .cost{
-    font-family:'IBM Plex Mono',monospace; font-size:12.5px; color:var(--orange);
-    min-width:66px; text-align:right;
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--orange);
+    min-width:40px; text-align:right;
   }
   .filter-row.dead .cost{ color:var(--ink-faint); }
 
-  .slider-wrap{ margin:4px 0 16px; }
-  .slider-wrap input[type=range]{ width:100%; accent-color:var(--orange); cursor:pointer; }
   .slider-head{
     display:flex; justify-content:space-between; align-items:baseline;
-    font-size:14px; color:var(--ink-dim); margin-bottom:6px;
+    font-size:13px; color:var(--ink-dim); margin-bottom:5px;
   }
   .slider-head b{
-    font-family:'IBM Plex Mono',monospace; font-size:16px; color:var(--orange); font-weight:600;
+    font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600; color:var(--orange);
   }
-  .chip-row{ display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+  .slider-head b.b2{ color:var(--blue); }
+  input[type=range]{ width:100%; accent-color:var(--orange); cursor:pointer; }
+  input[type=range].second{ accent-color:var(--blue); }
+
+  .chip-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
   .chip{
     border:1.5px solid var(--line); background:var(--surface-2); color:var(--ink-dim);
-    border-radius:999px; padding:5px 13px; font-size:12.8px; font-weight:600; cursor:pointer;
+    border-radius:999px; padding:5px 11px; font-size:12.2px; font-weight:600; cursor:pointer;
     font-family:'Space Grotesk',sans-serif; transition:all .15s ease;
   }
   .chip:hover{ border-color:var(--blue); color:var(--ink); }
@@ -105,105 +115,121 @@
   .seg{ display:inline-flex; border:1.5px solid var(--line); border-radius:999px; overflow:hidden; }
   .seg button{
     border:none; background:var(--surface-2); color:var(--ink-dim); cursor:pointer;
-    font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; padding:8px 16px;
+    font-family:'Space Grotesk',sans-serif; font-size:12.4px; font-weight:600; padding:7px 13px;
   }
   .seg button.on{ background:var(--blue); color:#06182A; }
-  .ctrl-label{ font-size:13px; color:var(--ink-faint); margin:14px 0 6px; }
+  .ctrl-label{ font-size:12.4px; color:var(--ink-faint); margin:12px 0 5px; }
 
-  /* ---------- pipeline funnel ---------- */
-  .funnel{ display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:14px 0 4px; }
-  .stage{
-    flex:1 1 112px; min-width:112px; background:var(--surface-2);
-    border:1px solid var(--line); border-radius:11px; padding:10px 11px;
+  .switch{
+    display:flex; align-items:center; gap:9px; font-size:13.2px; color:var(--ink);
+    background:var(--surface-2); border:1px solid var(--line); border-radius:10px;
+    padding:9px 12px; margin-top:12px; cursor:pointer;
   }
-  .stage.off{ opacity:.38; }
-  .stage .sname{ font-size:11.4px; color:var(--ink-faint); line-height:1.3; min-height:29px; }
-  .stage .snum{
-    font-family:'IBM Plex Mono',monospace; font-size:19px; color:var(--ink); font-weight:600;
-    margin-top:5px;
-  }
-  .stage .sbar{ height:4px; border-radius:2px; background:var(--blue); margin-top:7px; }
-  .stage.lost .sbar{ background:var(--orange); }
+  .switch input{ width:16px; height:16px; accent-color:var(--blue); cursor:pointer; }
+  .switch.on{ border-color:var(--blue); }
+  #thrB-box.hidden{ display:none; }
 
-  /* ---------- live stat cards ---------- */
-  .stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:12px; margin:16px 0; }
-  .stat{
-    background:var(--surface-2); border:1px solid var(--line);
-    border-radius:var(--radius); padding:14px 16px;
-  }
-  .stat .k{ font-size:11.6px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-faint); }
-  .stat .v{
-    font-family:'IBM Plex Mono',monospace; font-size:25px; font-weight:600; color:var(--ink);
-    margin-top:5px; line-height:1.1;
-  }
-  .stat .s{ font-size:12.2px; color:var(--ink-faint); margin-top:4px; }
-  .stat.nt .v{ color:var(--blue); }
-  .stat.coff .v{ color:var(--orange); }
+  /* ---------- results column ---------- */
+  .results h3{ font-size:16px; margin:2px 0 6px; color:var(--ink); }
+  .results > section > p{ font-size:14px; color:var(--ink-dim); margin:0 0 12px; max-width:none; }
+  .results > section{ margin:0 0 24px; }
 
-  /* ---------- charts ---------- */
   .chart-panel{
     background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-    padding:16px 18px 12px; margin:14px 0;
+    padding:14px 16px 10px; margin:0 0 12px;
   }
-  .chart-panel h4{ font-size:14.5px; margin:0 0 4px; color:var(--ink); }
+  .chart-panel h4{ font-size:14px; margin:0 0 3px; color:var(--ink); }
+  .tag-thr{
+    font-family:'IBM Plex Mono',monospace; font-size:11.6px; padding:2px 8px;
+    border-radius:999px; margin-left:8px; vertical-align:1px;
+  }
+  .tag-a{ background:var(--orange-dim); color:var(--orange); }
+  .tag-b{ background:var(--blue-dim); color:var(--blue); }
   .setline{
-    font-family:'IBM Plex Mono',monospace; font-size:11.8px; color:var(--ink-faint);
-    margin:0 0 8px;
+    font-family:'IBM Plex Mono',monospace; font-size:11.4px; color:var(--ink-faint); margin:0 0 7px;
   }
   .chart-panel svg{ width:100%; height:auto; display:block; }
   .readout{
-    font-family:'IBM Plex Mono',monospace; font-size:12.4px; color:var(--ink-dim);
-    min-height:19px; margin-top:6px;
+    font-family:'IBM Plex Mono',monospace; font-size:11.6px; color:var(--ink-dim);
+    min-height:17px; margin-top:5px;
   }
-  .legend{ display:flex; flex-wrap:wrap; gap:14px; font-size:12.6px; color:var(--ink-dim); margin-top:10px; }
-  .legend span{ display:inline-flex; align-items:center; gap:7px; }
-  .legend i{ width:20px; height:0; border-top-width:2.5px; border-top-style:solid; display:inline-block; }
-  .legend i.sq{ width:12px; height:12px; border:none; border-radius:2px; }
+  .legend{ display:flex; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--ink-dim); margin-top:8px; }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend i{ width:18px; height:0; border-top-width:2.5px; border-top-style:solid; display:inline-block; }
+  .legend i.sq{ width:11px; height:11px; border:none; border-radius:2px; }
 
-  .mol-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:14px; }
-  .mol{
-    background:var(--surface); border:1px solid var(--line);
-    border-radius:var(--radius); padding:14px 16px 12px;
+  .stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(152px,1fr)); gap:10px; margin:0 0 12px; }
+  .stat{
+    background:var(--surface-2); border:1px solid var(--line);
+    border-radius:12px; padding:11px 13px;
   }
-  .mol h4{ font-size:14px; margin:0 0 2px; }
-  .mol .meta{ font-size:12.2px; color:var(--ink-faint); margin-bottom:9px; }
-  .mol canvas{ width:100%; display:block; border-radius:5px; image-rendering:pixelated; }
-  .mol .axis{
-    display:flex; justify-content:space-between; font-size:11px;
-    color:var(--ink-faint); font-family:'IBM Plex Mono',monospace; margin-top:5px;
+  .stat .k{ font-size:10.8px; letter-spacing:0.07em; text-transform:uppercase; color:var(--ink-faint); line-height:1.3; }
+  .stat .v{
+    font-family:'IBM Plex Mono',monospace; font-size:21px; font-weight:600; color:var(--ink);
+    margin-top:4px; line-height:1.1;
   }
-
-  .note{
-    background:var(--surface-2); border-left:3px solid var(--blue);
-    border-radius:0 10px 10px 0; padding:13px 17px; margin:16px 0;
-    font-size:14px; color:var(--ink-dim);
-  }
-  .note strong{ color:var(--blue); }
-  .note.warm{ border-left-color:var(--orange); }
-  .note.warm strong{ color:var(--orange); }
+  .stat .v2{ font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--blue); margin-top:3px; }
+  .stat .s{ font-size:11.2px; color:var(--ink-faint); margin-top:3px; line-height:1.35; }
+  .stat.nt .v{ color:var(--blue); }
+  .stat.coff .v{ color:var(--orange); }
 
   .res-tablewrap{
     overflow-x:auto; border:1px solid var(--line);
-    border-radius:var(--radius); background:var(--surface); margin:14px 0;
+    border-radius:var(--radius); background:var(--surface); margin:0 0 12px;
   }
   .res-tablewrap table{ border-collapse:collapse; width:100%; min-width:520px; }
   .res-tablewrap th, .res-tablewrap td{
-    text-align:left; padding:10px 14px; border-bottom:1px solid var(--line);
-    font-size:13.6px; color:var(--ink-dim); vertical-align:top;
+    text-align:left; padding:8px 12px; border-bottom:1px solid var(--line);
+    font-size:12.8px; color:var(--ink-dim); vertical-align:top;
   }
   .res-tablewrap th{
-    font-family:'Space Grotesk',sans-serif; font-size:12.4px; font-weight:600;
+    font-family:'Space Grotesk',sans-serif; font-size:11.6px; font-weight:600;
     color:var(--ink); background:var(--surface-2);
   }
   .res-tablewrap tr:last-child td{ border-bottom:none; }
   .res-tablewrap td.num{ font-family:'IBM Plex Mono',monospace; }
+
+  .mol-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; }
+  .mol{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:12px 14px 10px;
+  }
+  .mol h4{ font-size:13px; margin:0 0 2px; }
+  .mol .meta{ font-size:11px; color:var(--ink-faint); margin-bottom:8px; font-family:'IBM Plex Mono',monospace; }
+  .mol canvas{ width:100%; display:block; border-radius:4px; image-rendering:pixelated; }
+  .mol .axis{
+    display:flex; justify-content:space-between; font-size:10.4px;
+    color:var(--ink-faint); font-family:'IBM Plex Mono',monospace; margin-top:4px;
+  }
+
+  .funnel{ display:flex; flex-wrap:wrap; gap:7px; align-items:stretch; margin:10px 0 4px; }
+  .stage{
+    flex:1 1 100px; min-width:100px; background:var(--surface-2);
+    border:1px solid var(--line); border-radius:10px; padding:9px 10px;
+  }
+  .stage.off{ opacity:.38; }
+  .stage .sname{ font-size:10.8px; color:var(--ink-faint); line-height:1.3; min-height:28px; }
+  .stage .snum{
+    font-family:'IBM Plex Mono',monospace; font-size:17px; color:var(--ink); font-weight:600; margin-top:4px;
+  }
+  .stage .sbar{ height:4px; border-radius:2px; background:var(--blue); margin-top:6px; }
+  .stage.lost .sbar{ background:var(--orange); }
+
+  .note{
+    background:var(--surface-2); border-left:3px solid var(--blue);
+    border-radius:0 10px 10px 0; padding:12px 16px; margin:14px 0;
+    font-size:13.8px; color:var(--ink-dim);
+  }
+  .note strong{ color:var(--blue); }
+  .note.warm{ border-left-color:var(--orange); }
+  .note.warm strong{ color:var(--orange); }
 
   .loading{ color:var(--ink-faint); font-size:14px; padding:30px 0; }
 </style>
 </head>
 <body>
 
-<header class="nav">
+<header class="nav" id="sitenav">
   <div class="nav-inner">
     <div class="lang-switch" id="lang-switch" role="group" aria-label="Language / Язык">
       <button type="button" data-lang="ru" class="active">RU</button>
@@ -221,7 +247,6 @@
       <a href="day35.html">Day 35</a>
       <a href="day35-emseq.html" data-i18n="nav-emseq">EM-seq · Day 35</a>
       <a href="day35-explorer.html" class="active" data-i18n="nav-explorer">Обработка · интерактив</a>
-      <a href="allele-specific.html" data-i18n="nav-alleles">Аллели · интерактив</a>
       <a href="day6VSday35.html">Day 35 vs Day 6</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html" data-i18n="nav-chipseq">ChIP-seq</a>
@@ -230,187 +255,177 @@
   </div>
 </header>
 
-<main class="wrap">
+<main>
 
-  <section class="hero">
-    <div class="eyebrow" data-i18n="eyebrow">Method · интерактив</div>
-    <h1 class="display" data-i18n="h1">Покрутите обработку <em>и посмотрите, что станет с данными</em></h1>
-    <p class="hero-sub" data-i18n="hero-sub">Одни и те же прочтения Day 35 можно превратить в очень разные проценты метилирования — всё зависит от того, какие прочтения вы оставите, какой порог уверенности поставите и как посчитаете итог. Обычно эти решения спрятаны в скриптах. Здесь они вынесены на панель: двигайте их и смотрите, как меняются и общий процент, и профиль по каждому CpG, и картина отдельных молекул. Для сравнения рядом лежит EM-seq — другая химия на том же доноре и том же дне.</p>
-    <div class="note" data-i18n="hero-note"><strong>Данные настоящие.</strong> В браузер загружены 1 244 прочтения нанопоры (контроль и две реплики CRISPRoff) с вероятностью метилирования в каждом из 137 CpG и метриками качества каждого прочтения. Ничего не предпосчитано: страница считает то же самое, что и наш скрипт <code>ont_filters_compare.py</code>, и даёт те же числа.</p></div>
-  </section>
+  <div class="wrap prose">
+    <section class="hero">
+      <div class="eyebrow" data-i18n="eyebrow">Method · интерактив</div>
+      <h1 class="display" data-i18n="h1">Покрутите обработку <em>и посмотрите, что станет с данными</em></h1>
+      <p class="hero-sub" data-i18n="hero-sub">Одни и те же прочтения Day 35 можно превратить в очень разные проценты метилирования — всё зависит от того, какие прочтения вы оставите, какой порог уверенности поставите и как посчитаете итог. Обычно эти решения спрятаны в скриптах. Здесь они вынесены на панель слева: двигайте их и смотрите, как справа меняются профиль по каждому CpG, общие числа и картина отдельных молекул. Для сравнения рядом лежит EM-seq — другая химия на том же доноре и том же дне.</p>
+      <div class="note" data-i18n="hero-note"><strong>Данные настоящие.</strong> В браузер загружены 1 244 прочтения нанопоры (контроль и две реплики CRISPRoff) с вероятностью метилирования в каждом из 137 CpG и метриками качества каждого прочтения. Ничего не предпосчитано: страница считает то же самое, что и наш скрипт <code>ont_filters_compare.py</code>, и даёт те же числа.</div>
+    </section>
+  </div>
 
-  <div id="app" class="loading" data-i18n="loading">Загружаю данные…</div>
+  <div id="app" class="wrap loading" data-i18n="loading">Загружаю данные…</div>
 
-  <div id="main-ui" style="display:none">
+  <div class="wrap" id="main-ui" style="display:none">
+    <div class="workbench">
 
-  <!-- ================= controls ================= -->
-  <section>
-    <h2 data-i18n="h2-controls">1. Панель обработки</h2>
-    <p data-i18n="controls-lede">Три группы решений. Фильтры прочтений — какие молекулы вообще попадут в счёт. Порог вызова — насколько уверенной должна быть оценка метилирования, чтобы её учесть. Способ подсчёта — что делать с позициями, по которым уверенного ответа нет.</p>
+      <!-- ======================= controls ======================= -->
+      <aside class="side">
+        <h3 data-i18n="ctrl-sample-h">Образец</h3>
+        <div class="ctrl-label" style="margin-top:0" data-i18n="funnel-pick">Для цены фильтров и воронки</div>
+        <div class="chip-row" id="funnel-pick"></div>
 
-    <div class="panel">
-      <div class="ctrl-grid">
+        <h3 data-i18n="ctrl-filters-h">Фильтры прочтений</h3>
+        <div class="filter-row" data-f="mapq">
+          <input type="checkbox" id="f-mapq" checked>
+          <label for="f-mapq"><span data-i18n="f-mapq">Качество выравнивания</span> <span class="thr">mapQ &ge; 60</span></label>
+          <span class="cost" id="c-mapq">—</span>
+        </div>
+        <div class="filter-row" data-f="modeq">
+          <input type="checkbox" id="f-modeq" checked>
+          <label for="f-modeq"><span data-i18n="f-modeq">Мода качества оснований</span> <span class="thr">&ge; 10</span></label>
+          <span class="cost" id="c-modeq">—</span>
+        </div>
+        <div class="filter-row" data-f="overlap">
+          <input type="checkbox" id="f-overlap" checked>
+          <label for="f-overlap"><span data-i18n="f-overlap">Доля окна, покрытая выравниванием</span> <span class="thr">&ge; 0.9</span></label>
+          <span class="cost" id="c-overlap">—</span>
+        </div>
+        <div class="filter-row" data-f="mismatch">
+          <input type="checkbox" id="f-mismatch" checked>
+          <label for="f-mismatch"><span data-i18n="f-mismatch">Доля несовпадений в прочтении</span> <span class="thr">&le; 0.7</span></label>
+          <span class="cost" id="c-mismatch">—</span>
+        </div>
+        <div class="filter-row" data-f="span">
+          <input type="checkbox" id="f-span" checked>
+          <label for="f-span"><span data-i18n="f-span">Прочтение перекрывает окно целиком</span></label>
+          <span class="cost" id="c-span">—</span>
+        </div>
+        <div class="filter-row" data-f="nofully">
+          <input type="checkbox" id="f-nofully" checked>
+          <label for="f-nofully"><span data-i18n="f-nofully">Есть хотя бы один метилированный вызов</span></label>
+          <span class="cost" id="c-nofully">—</span>
+        </div>
+        <div class="chip-row">
+          <button class="chip" id="preset-all" data-i18n="preset-all">Снять все</button>
+          <button class="chip" id="preset-pipeline" data-i18n="preset-pipeline">Как в пайплайне</button>
+        </div>
 
-        <div>
-          <h3 data-i18n="ctrl-filters-h">Фильтры прочтений</h3>
-          <div class="ctrl-label" style="margin-top:0" data-i18n="funnel-pick">Образец, для которого показана цена фильтров и воронка</div>
-          <div class="chip-row" id="funnel-pick" style="margin-bottom:10px"></div>
-          <div class="filter-row" data-f="mapq">
-            <input type="checkbox" id="f-mapq" checked>
-            <label for="f-mapq"><span data-i18n="f-mapq">Качество выравнивания</span> <span class="thr">mapQ &ge; 60</span></label>
-            <span class="cost" id="c-mapq">—</span>
+        <h3 data-i18n="ctrl-call-h">Порог вызова 5mC</h3>
+        <div class="slider-head">
+          <span data-i18n="thrA-label">Порог A</span><b id="thrA-val">0.70</b>
+        </div>
+        <input type="range" id="thrA" min="0.50" max="0.999" step="0.005" value="0.70">
+        <div class="chip-row">
+          <button class="chip warm" data-thra="0.5" data-i18n="thr-none">без порога</button>
+          <button class="chip warm on" data-thra="0.7">0.7</button>
+          <button class="chip warm" data-thra="0.995">0.995</button>
+        </div>
+
+        <label class="switch" id="cmp-switch">
+          <input type="checkbox" id="cmp">
+          <span data-i18n="cmp-label">Сравнить со вторым порогом</span>
+        </label>
+
+        <div id="thrB-box" class="hidden">
+          <div class="slider-head" style="margin-top:10px">
+            <span data-i18n="thrB-label">Порог B</span><b class="b2" id="thrB-val">0.995</b>
           </div>
-          <div class="filter-row" data-f="modeq">
-            <input type="checkbox" id="f-modeq" checked>
-            <label for="f-modeq"><span data-i18n="f-modeq">Мода качества оснований</span> <span class="thr">&ge; 10</span></label>
-            <span class="cost" id="c-modeq">—</span>
-          </div>
-          <div class="filter-row" data-f="overlap">
-            <input type="checkbox" id="f-overlap" checked>
-            <label for="f-overlap"><span data-i18n="f-overlap">Доля окна, покрытая выравниванием</span> <span class="thr">&ge; 0.9</span></label>
-            <span class="cost" id="c-overlap">—</span>
-          </div>
-          <div class="filter-row" data-f="mismatch">
-            <input type="checkbox" id="f-mismatch" checked>
-            <label for="f-mismatch"><span data-i18n="f-mismatch">Доля несовпадений в прочтении</span> <span class="thr">&le; 0.7</span></label>
-            <span class="cost" id="c-mismatch">—</span>
-          </div>
-          <div class="filter-row" data-f="span">
-            <input type="checkbox" id="f-span" checked>
-            <label for="f-span"><span data-i18n="f-span">Прочтение перекрывает окно целиком</span></label>
-            <span class="cost" id="c-span">—</span>
-          </div>
-          <div class="filter-row" data-f="nofully">
-            <input type="checkbox" id="f-nofully" checked>
-            <label for="f-nofully"><span data-i18n="f-nofully">Есть хотя бы один метилированный вызов</span></label>
-            <span class="cost" id="c-nofully">—</span>
-          </div>
+          <input type="range" class="second" id="thrB" min="0.50" max="0.999" step="0.005" value="0.995">
           <div class="chip-row">
-            <button class="chip" id="preset-all" data-i18n="preset-all">Снять все фильтры</button>
-            <button class="chip" id="preset-pipeline" data-i18n="preset-pipeline">Как в нашем пайплайне</button>
+            <button class="chip" data-thrb="0.5" data-i18n="thr-none2">без порога</button>
+            <button class="chip" data-thrb="0.7">0.7</button>
+            <button class="chip on" data-thrb="0.995">0.995</button>
           </div>
         </div>
 
-        <div>
-          <h3 data-i18n="ctrl-call-h">Порог вызова и подсчёт</h3>
-          <div class="slider-wrap">
-            <div class="slider-head">
-              <span data-i18n="thr-label">Порог уверенности вызова 5mC</span>
-              <b id="thr-val">0.70</b>
-            </div>
-            <input type="range" id="thr" min="0.50" max="0.999" step="0.005" value="0.70">
-            <div class="chip-row">
-              <button class="chip warm" data-thr="0.5" data-i18n="thr-none">без порога</button>
-              <button class="chip warm on" data-thr="0.7">0.7</button>
-              <button class="chip warm" data-thr="0.995">0.995</button>
-            </div>
-          </div>
-
-          <div class="ctrl-label" data-i18n="sum-label">Способ подсчёта процента</div>
-          <div class="seg" id="seg-summary">
-            <button data-sum="counted" class="on" data-i18n="sum-counted">counted — как пайлап</button>
-            <button data-sum="floor" data-i18n="sum-floor">floor — как массивы</button>
-          </div>
-
-          <div class="ctrl-label" data-i18n="set-label">По каким CpG считать</div>
-          <div class="seg" id="seg-set">
-            <button data-set="91" class="on" data-i18n="set-91">91 CpG ампликона EM-seq</button>
-            <button data-set="137" data-i18n="set-137">все 137</button>
-          </div>
-
-          <div class="ctrl-label" data-i18n="series-label">Что показывать на графике</div>
-          <div class="chip-row" id="series-chips">
-            <button class="chip on" data-series="control" data-i18n="s-control">Контроль (ONT)</button>
-            <button class="chip on warm" data-series="croff1" data-i18n="s-croff1">CRISPRoff реплика 1</button>
-            <button class="chip warm" data-series="croff2" data-i18n="s-croff2">CRISPRoff реплика 2B</button>
-            <button class="chip on" data-series="em_control" data-i18n="s-emnt">EM-seq контроль</button>
-            <button class="chip on warm" data-series="em_croff" data-i18n="s-emcoff">EM-seq CRISPRoff</button>
-            <button class="chip" data-series="em_zfp" data-i18n="s-emzfp">EM-seq ZFPoff</button>
-          </div>
+        <h3 data-i18n="ctrl-sum-h">Подсчёт</h3>
+        <div class="ctrl-label" style="margin-top:0" data-i18n="sum-label">Способ подсчёта процента</div>
+        <div class="seg" id="seg-summary">
+          <button data-sum="counted" class="on" data-i18n="sum-counted">counted — пайлап</button>
+          <button data-sum="floor" data-i18n="sum-floor">floor — массивы</button>
         </div>
+        <div class="ctrl-label" data-i18n="set-label">По каким CpG считать</div>
+        <div class="seg" id="seg-set">
+          <button data-set="91" class="on" data-i18n="set-91">91 CpG ампликона</button>
+          <button data-set="137" data-i18n="set-137">все 137</button>
+        </div>
+
+        <h3 data-i18n="ctrl-series-h">Что показывать</h3>
+        <div class="chip-row" id="series-chips">
+          <button class="chip on" data-series="control" data-i18n="s-control">Контроль (ONT)</button>
+          <button class="chip on warm" data-series="croff1" data-i18n="s-croff1">CRISPRoff реплика 1</button>
+          <button class="chip warm" data-series="croff2" data-i18n="s-croff2">CRISPRoff реплика 2B</button>
+          <button class="chip on" data-series="em_control" data-i18n="s-emnt">EM-seq контроль</button>
+          <button class="chip on warm" data-series="em_croff" data-i18n="s-emcoff">EM-seq CRISPRoff</button>
+          <button class="chip" data-series="em_zfp" data-i18n="s-emzfp">EM-seq ZFPoff</button>
+        </div>
+        <div class="ctrl-label" data-i18n="mol-sort">Сортировка молекул</div>
+        <div class="seg" id="seg-sort">
+          <button data-sort="meth" class="on" data-i18n="sort-meth">по метилированию</button>
+          <button data-sort="pos" data-i18n="sort-pos">по координате</button>
+        </div>
+      </aside>
+
+      <!-- ======================= results ======================= -->
+      <div class="results">
+
+        <section>
+          <h3 data-i18n="h2-freq">Профиль по каждому CpG</h3>
+          <p data-i18n="freq-lede">Доля метилирования в каждой позиции. Бледно-синяя полоса — участок, который покрывает ампликон EM-seq (CpG_20–CpG_110). Оранжевая полоска у нуля — четыре CpG под протоспейсером и PAM, те самые, которые редактор заслоняет собой. EM-seq от порога не зависит и на обоих графиках одинаков.</p>
+          <div id="freq-wrap"></div>
+        </section>
+
+        <section>
+          <h3 data-i18n="h2-numbers">Что получилось сейчас</h3>
+          <div class="stat-grid" id="stats"></div>
+          <div class="res-tablewrap">
+            <table id="tbl"><thead></thead><tbody></tbody></table>
+          </div>
+        </section>
+
+        <section>
+          <h3 data-i18n="h2-mol">Отдельные молекулы</h3>
+          <p data-i18n="mol-lede">Каждая строка — одна молекула ДНК, прочитанная целиком, каждый столбец — один CpG. Оранжевый — уверенно метилирован, синий — уверенно не метилирован, серый — вызов есть, но он не прошёл порог, пусто — вызова нет.</p>
+          <div class="mol-grid" id="mols"></div>
+          <div class="legend" style="margin-top:10px">
+            <span><i class="sq" style="background:#E69F00"></i><span data-i18n="leg-meth">метилирован</span></span>
+            <span><i class="sq" style="background:#0072B2"></i><span data-i18n="leg-unmeth">не метилирован</span></span>
+            <span><i class="sq" style="background:#7E8C84"></i><span data-i18n="leg-drop">вызов ниже порога</span></span>
+            <span><i class="sq" style="background:#0B1310;border:1px solid #24352E"></i><span data-i18n="leg-none">вызова нет</span></span>
+          </div>
+        </section>
+
+        <section>
+          <h3 data-i18n="h2-pipeline">Пайплайн: сколько прочтений доживает до числа</h3>
+          <p data-i18n="pipeline-lede">Фильтры применяются по очереди, как в ноутбуке, который собирает наши массивы. Каждая плитка — состояние после очередного шага. Выключенный фильтр показан бледным и прочтения не теряет.</p>
+          <div class="funnel" id="funnel"></div>
+          <div class="readout" id="funnel-read"></div>
+        </section>
 
       </div>
     </div>
+  </div>
 
-  </section>
-
-  <!-- ================= frequency ================= -->
-  <section class="tight">
-    <h2 data-i18n="h2-freq">Профиль по каждому CpG</h2>
-    <p data-i18n="freq-lede">Классический график частот: доля метилирования в каждой позиции. Бледно-синяя полоса — участок, который покрывает ампликон EM-seq (CpG_20–CpG_110). Оранжевая полоска у нуля — четыре CpG под протоспейсером и PAM, те самые, которые редактор заслоняет собой.</p>
-    <div class="chart-panel">
-      <h4 data-i18n="freq-title">Метилирование по позициям, 137 CpG окна</h4>
-      <div class="setline" id="setline-freq"></div>
-      <svg id="freqChart" viewBox="0 0 760 330" preserveAspectRatio="none"></svg>
-      <div class="readout" id="freq-read" data-i18n="freq-hover">Наведите курсор на график, чтобы увидеть значения в конкретном CpG.</div>
-      <div class="legend" id="freq-legend"></div>
-    </div>
-    <div class="note" data-i18n="freq-note"><strong>На что смотреть.</strong> Форма профиля почти не зависит от панели: какие CpG поднимаются, а какие нет, остаётся одинаковым при любой обработке. А вот высота линий зависит сильно. Поэтому утверждения вида «метилируются именно эти позиции» надёжны, а утверждения вида «метилирование выросло на столько-то процентов» нужно всегда сопровождать описанием обработки.</div>
-  </section>
-
-  <!-- ================= numbers ================= -->
-  <section class="tight">
-    <h2 data-i18n="h2-numbers">Что получилось сейчас</h2>
-    <p data-i18n="numbers-lede">Числа пересчитываются при каждом движении панели. EM-seq не меняется: это внешняя точка отсчёта, измеренная другой химией на том же материале.</p>
-    <div class="stat-grid" id="stats"></div>
-    <div class="res-tablewrap">
-      <table id="tbl">
-        <thead><tr>
-          <th data-i18n="t-sample">Образец</th>
-          <th data-i18n="t-reads">Прочтений</th>
-          <th data-i18n="t-pct">Метилирование</th>
-          <th data-i18n="t-depth">Медианная глубина</th>
-          <th data-i18n="t-em">Отличие от EM-seq</th>
-        </tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- ================= molecules ================= -->
-  <section class="tight">
-    <h2 data-i18n="h2-mol">Отдельные молекулы</h2>
-    <p data-i18n="mol-lede">То, чего не даёт усреднённый график: каждая строка — одна молекула ДНК, прочитанная целиком, каждый столбец — один CpG. Оранжевый — уверенно метилирован, синий — уверенно не метилирован, серый — вызов есть, но он не прошёл порог, пусто — в этом месте вызова нет. Молекулы отсортированы по доле метилирования, так что видно, есть ли два класса молекул или один непрерывный спектр.</p>
-    <div class="ctrl-label" data-i18n="mol-sort">Сортировка строк</div>
-    <div class="seg" id="seg-sort">
-      <button data-sort="meth" class="on" data-i18n="sort-meth">по доле метилирования</button>
-      <button data-sort="pos" data-i18n="sort-pos">по координате начала</button>
-    </div>
-    <div class="mol-grid" id="mols" style="margin-top:14px"></div>
-    <div class="legend" style="margin-top:12px">
-      <span><i class="sq" style="background:#E69F00"></i><span data-i18n="leg-meth">метилирован</span></span>
-      <span><i class="sq" style="background:#0072B2"></i><span data-i18n="leg-unmeth">не метилирован</span></span>
-      <span><i class="sq" style="background:#7E8C84"></i><span data-i18n="leg-drop">вызов ниже порога</span></span>
-      <span><i class="sq" style="background:#0B1310;border:1px solid #24352E"></i><span data-i18n="leg-none">вызова нет</span></span>
-    </div>
-    <div class="note" data-i18n="mol-emseq"><strong>Почему здесь нет EM-seq.</strong> На этой странице EM-seq лежит только как профиль по позициям: доля метилирования в каждом CpG, усреднённая по покрытию внутри условия. Отдельные молекулы EM-seq у нас тоже есть — это прочтения конвертированного ампликона, — но они пока не выложены сюда.</div>
-    <div class="note warm" data-i18n="mol-note"><strong>Попробуйте.</strong> Поставьте порог на 0.995 и посмотрите, как поле заливается серым: при строгом пороге большая часть вызовов отбрасывается. Если итог считается способом <em>floor</em>, все эти серые клетки молча засчитываются как «не метилировано» — отсюда и берётся обвал процента, который на способе <em>counted</em> не происходит.</div>
-  </section>
-
-  <!-- ================= funnel ================= -->
-  <section>
-    <h2 data-i18n="h2-pipeline">2. Пайплайн: сколько прочтений доживает до числа</h2>
-    <p data-i18n="pipeline-lede">Фильтры применяются по очереди, как в ноутбуке, который собирает наши массивы. Каждая плитка — состояние после очередного шага. Выключенный фильтр показан бледным и прочтения не теряет.</p>
-    <div class="funnel" id="funnel"></div>
-    <div class="readout" id="funnel-read"></div>
-  </section>
-
-  <!-- ================= reading ================= -->
-  <section>
-    <h2 data-i18n="h2-read">3. Как это читать</h2>
-    <p data-i18n="read-p1"><b>counted</b> — метилированные вызовы, делённые на сумму метилированных и неметилированных, то есть доля среди реально измеренных позиций. Так считает <code>modkit pileup</code>. <b>floor</b> — метилированные вызовы, делённые на все клетки матрицы «прочтения × CpG», то есть каждая непрочитанная или отброшенная позиция засчитывается как неметилированная. Так устроены наши сохранённые массивы, и поэтому любой процент из них — оценка снизу.</p>
-    <p data-i18n="read-p2">Отсюда главный вывод этой страницы: <b>counted почти не реагирует на фильтры, а floor реагирует сильно и в обратную сторону</b>. Выбросьте треть прочтений — counted на Day 35 сдвинется примерно на один процентный пункт, floor на пять. На Day 6, где фильтры убирают три четверти прочтений, floor сдвигается на шестнадцать. Поэтому в тексте статьи мы приводим counted при пороге 0.7, а массивы оставляем для вопросов про отдельные молекулы.</p>
-    <div class="note" data-i18n="read-note"><strong>Чего здесь нет.</strong> Страница меняет только то, что происходит <em>после</em> выравнивания. Базовый вызов (dorado, модель <code>dna_r9.4.1_e8_sup@v3.3</code>) и выравнивание на CHM13v2.0 одни и те же для всех вариантов. EM-seq показан как есть, усреднением по покрытию внутри каждого условия.</div>
-    <div class="note" id="dead-note" data-i18n="dead-note"><strong>Подсказка.</strong> Рядом с каждым фильтром написано, сколько прочтений он убирает <em>дополнительно</em> к остальным включённым. Если там ноль — фильтр ничего не делает: всё, что он убрал бы, уже убрано другими. В нашем пайплайне так ведут себя четыре фильтра из шести.</div>
-    <p data-i18n="read-src">Разбор целиком, с числами и статистикой: отчёт <code>ONT_READ_FILTERS.pdf</code> в репозитории проекта. Данные для этой страницы готовит <code>epiCode/analysis/export_day35_browser.py</code>, расчёт повторяет <code>epiCode/analysis/ont_filters_compare.py</code>.</p>
-  </section>
-
-  </div><!-- /main-ui -->
+  <div class="wrap prose">
+    <section id="reading">
+      <h2 data-i18n="h2-read">Как это читать</h2>
+      <p data-i18n="read-p1"><b>counted</b> — метилированные вызовы, делённые на сумму метилированных и неметилированных, то есть доля среди реально измеренных позиций. Так считает <code>modkit pileup</code>. <b>floor</b> — метилированные вызовы, делённые на все клетки матрицы «прочтения × CpG», то есть каждая непрочитанная или отброшенная позиция засчитывается как неметилированная. Так устроены наши сохранённые массивы, и поэтому любой процент из них — оценка снизу.</p>
+      <p data-i18n="read-p2">Отсюда главный вывод этой страницы: <b>counted почти не реагирует на фильтры, а floor реагирует сильно и в обратную сторону</b>. Выбросьте треть прочтений — counted на Day 35 сдвинется примерно на один процентный пункт, floor на пять. На Day 6, где фильтры убирают три четверти прочтений, floor сдвигается на шестнадцать. Поэтому в тексте статьи мы приводим counted при пороге 0.7, а массивы оставляем для вопросов про отдельные молекулы.</p>
+      <div class="note warm" data-i18n="cmp-note"><strong>Зачем сравнивать 0.7 и 0.995.</strong> Включите слева второй порог и поставьте его на 0.995 — появится вторая копия каждого графика и вторая строка в таблице. На способе <em>counted</em> строгий порог поднимает процент: отбрасываются в основном неуверенные «не метилировано». На способе <em>floor</em> он же обрушивает процент, потому что все отброшенные вызовы молча засчитываются как неметилированные. На картине отдельных молекул видно, откуда это берётся: поле заливается серым.</div>
+      <div class="note" data-i18n="dead-note"><strong>Про цену фильтров.</strong> Рядом с каждым фильтром написано, сколько прочтений он убирает <em>дополнительно</em> к остальным включённым. Если там ноль — фильтр ничего не делает: всё, что он убрал бы, уже убрано другими. В нашем пайплайне так ведут себя четыре фильтра из шести.</div>
+      <div class="note" data-i18n="mol-emseq"><strong>Почему нет отдельных молекул EM-seq.</strong> На этой странице EM-seq лежит только как профиль по позициям: доля метилирования в каждом CpG, усреднённая по покрытию внутри условия. Отдельные молекулы EM-seq у нас тоже есть — это прочтения конвертированного ампликона, — но они пока не выложены сюда.</div>
+      <div class="note" data-i18n="read-note"><strong>Чего здесь нет.</strong> Страница меняет только то, что происходит <em>после</em> выравнивания. Базовый вызов (dorado, модель <code>dna_r9.4.1_e8_sup@v3.3</code>) и выравнивание на CHM13v2.0 одни и те же для всех вариантов.</div>
+      <p data-i18n="read-src">Разбор целиком, с числами и статистикой: отчёт <code>ONT_READ_FILTERS.pdf</code> в репозитории проекта. Данные для этой страницы готовит <code>epiCode/analysis/export_day35_browser.py</code>, расчёт повторяет <code>epiCode/analysis/ont_filters_compare.py</code>.</p>
+    </section>
+  </div>
 
 </main>
 
 <footer>
-  <div class="wrap" data-i18n="footer">
+  <div class="wrap prose" data-i18n="footer">
     epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley. <a href="day35-emseq.html">← EM-seq Day 35</a> · <a href="index.html">← на главную</a>
   </div>
 </footer>
@@ -420,35 +435,48 @@
 /* ============================================================
    Day 35 processing explorer.
 
-   Everything on this page is computed in the browser from the raw-ish data in
-   data/day35_molecules.js: one byte per read per CpG holding the probability
-   that the position is methylated, plus each read's quality metrics. The maths
-   mirrors epiCode/analysis/ont_filters_compare.py exactly, so the numbers here
-   and the numbers in the report are the same numbers.
+   Controls on the left, results on the right, everything computed in the
+   browser from data/day35_molecules.js: one byte per read per CpG holding the
+   probability that the position is methylated, plus each read's quality
+   metrics. The maths mirrors epiCode/analysis/ont_filters_compare.py, so the
+   numbers here and the numbers in the report are the same numbers.
+
+   With "compare" on, every threshold-dependent view is rendered twice, once
+   per threshold, so 0.7 and 0.995 can be read against each other.
    ============================================================ */
 
 const FILTERS = ['mapq','modeq','overlap','mismatch','span','nofully'];
 const SAMPLE_KEYS = ['control','croff1','croff2'];
+const COL = { blue:'#56B4E9', orange:'#E69F00', yellow:'#F0E442',
+              dim:'#A9B8B0', faint:'#6E8079', line:'#24352E' };
+
 const LABEL = {
   control: ['Day 35 · контроль, без редактирования', 'Day 35 · unedited control'],
   croff1:  ['Day 35 · CRISPRoff, реплика 1', 'Day 35 · CRISPRoff replicate 1'],
   croff2:  ['Day 35 · CRISPRoff, реплика 2B', 'Day 35 · CRISPRoff replicate 2B'],
 };
+const SHORTLBL = { control: ['контроль', 'control'],
+                   croff1: ['CRISPRoff 1', 'CRISPRoff 1'],
+                   croff2: ['CRISPRoff 2B', 'CRISPRoff 2B'] };
 function lang0(){ return document.documentElement.getAttribute('lang') === 'en' ? 1 : 0; }
 function label(k){ return LABEL[k][lang0()]; }
 
-const COL = { blue:'#56B4E9', blueDeep:'#0072B2', orange:'#E69F00', yellow:'#F0E442',
-              ink:'#E9EEEA', dim:'#A9B8B0', faint:'#6E8079', line:'#24352E' };
-
 const S = {
   filters: { mapq:true, modeq:true, overlap:true, mismatch:true, span:true, nofully:true },
-  thr: 0.70, summary: 'counted', set: '91', sort: 'meth',
+  thrA: 0.70, thrB: 0.995, compare: false,
+  summary: 'counted', set: '91', sort: 'meth',
   series: { control:true, croff1:true, croff2:false,
             em_control:true, em_croff:true, em_zfp:false },
   funnel: 'croff1',
 };
+function thrList(){ return S.compare ? [S.thrA, S.thrB] : [S.thrA]; }
 
-let D = null, N = 0, CALLS = {};
+let D = null, N = 0, CALLS = {}, MASK = {};
+
+/* A call exists at slot (read i, CpG j) only where the mask bit is set; the byte is
+   the ML bin and the probability modkit reports is its centre, (bin + 0.5) / 256. */
+function has(key, idx){ return (MASK[key][idx >> 3] >> (idx & 7)) & 1; }
+function pm(key, idx){ return (CALLS[key][idx] + 0.5) / 256; }
 
 /* ---------------------------------------------------------------- compute */
 function passes(s, i, f){
@@ -460,39 +488,34 @@ function passes(s, i, f){
   return true;
 }
 
-function hasMeth(buf, i, thr){
+function hasMeth(key, i, thr){
   const off = i * N;
   for(let j = 0; j < N; j++){
-    const b = buf[off + j];
-    if(b === 255) continue;
-    const p = b / 254;
-    if(Math.max(p, 1 - p) >= thr && p > 0.5) return true;
+    if(!has(key, off + j)) continue;
+    const p = pm(key, off + j);
+    if(p > 0.5 && p >= thr) return true;
   }
   return false;
 }
 
-/** Reads surviving a given filter set, as an array of row indices. */
 function keptRows(key, f, thr){
-  const s = D.samples[key], buf = CALLS[key], out = [];
+  const s = D.samples[key], out = [];
   for(let i = 0; i < s.n_reads; i++){
     if(!passes(s, i, f)) continue;
-    if(f.nofully && !hasMeth(buf, i, thr)) continue;
+    if(f.nofully && !hasMeth(key, i, thr)) continue;
     out.push(i);
   }
   return out;
 }
 
-/** Per-CpG counts and the two summaries, for one sample under the current state. */
-function summarise(key){
-  const s = D.samples[key], buf = CALLS[key], thr = S.thr;
+function summarise(key, thr){
   const rows = keptRows(key, S.filters, thr);
   const mod = new Float64Array(N), can = new Float64Array(N);
   for(const i of rows){
     const off = i * N;
     for(let j = 0; j < N; j++){
-      const b = buf[off + j];
-      if(b === 255) continue;
-      const p = b / 254;
+      if(!has(key, off + j)) continue;
+      const p = pm(key, off + j);
       if(Math.max(p, 1 - p) < thr) continue;
       if(p > 0.5) mod[j]++; else can[j]++;
     }
@@ -505,19 +528,20 @@ function summarise(key){
     depth.push(v);
   }
   const sel = [];
-  for(let j = 0; j < N; j++){
-    if(S.set === '137' || D.cpgs.in_amplicon[j]) sel.push(j);
-  }
+  for(let j = 0; j < N; j++) if(S.set === '137' || D.cpgs.in_amplicon[j]) sel.push(j);
   const arr = S.summary === 'counted' ? counted : floor;
-  let sum = 0, cnt = 0, dsum = [];
-  for(const j of sel){ if(arr[j] !== null){ sum += arr[j]; cnt++; } dsum.push(depth[j]); }
-  dsum.sort((a,b) => a-b);
-  return {
-    rows, nReads: rows.length, counted, floor, depth, sel,
-    mean: cnt ? sum / cnt : NaN,
-    medDepth: dsum.length ? dsum[Math.floor(dsum.length/2)] : 0,
-    profile: arr,
-  };
+  let sum = 0, cnt = 0; const dsel = [];
+  for(const j of sel){ if(arr[j] !== null){ sum += arr[j]; cnt++; } dsel.push(depth[j]); }
+  dsel.sort((a,b) => a-b);
+  return { rows, nReads: rows.length, profile: arr, sel,
+           mean: cnt ? sum / cnt : NaN,
+           medDepth: dsel.length ? dsel[Math.floor(dsel.length/2)] : 0 };
+}
+
+function computeAll(thr){
+  const out = {};
+  for(const k of SAMPLE_KEYS) out[k] = summarise(k, thr);
+  return out;
 }
 
 function emseqMean(which){
@@ -531,39 +555,40 @@ function emseqMean(which){
   return n ? sum / n : NaN;
 }
 
-/* ---------------------------------------------------------------- render */
-function settingsLine(){
-  const on = FILTERS.filter(f => S.filters[f]).length;
+/* ---------------------------------------------------------------- helpers */
+function fmt(x, d){ return (x === null || x === undefined || isNaN(x)) ? '—' : x.toFixed(d === undefined ? 1 : d); }
+function sign(x, d){ return isNaN(x) ? '—' : (x >= 0 ? '+' : '') + x.toFixed(d === undefined ? 1 : d); }
+function thrText(t){
   const en = lang0();
-  const thr = S.thr <= 0.5 ? (en ? 'no threshold' : 'без порога')
-                           : (en ? 'threshold ' : 'порог ') + S.thr.toFixed(3).replace(/0$/, '');
-  const sum = S.summary === 'counted' ? 'counted' : 'floor';
-  const set = S.set === '91' ? (en ? '91 CpG of the amplicon' : '91 CpG ампликона')
-                             : (en ? 'all 137 CpGs' : 'все 137 CpG');
-  const flt = (en ? 'filters ' : 'фильтров ') + on + (en ? ' of 6' : ' из 6');
-  return [flt, thr, sum, set].join('  ·  ');
+  return t <= 0.5 ? (en ? 'no threshold' : 'без порога') : t.toFixed(3).replace(/0$/, '');
+}
+function settingsLine(thr){
+  const en = lang0();
+  const on = FILTERS.filter(f => S.filters[f]).length;
+  return [(en ? 'filters ' : 'фильтров ') + on + (en ? ' of 6' : ' из 6'),
+          (en ? 'threshold ' : 'порог ') + thrText(thr),
+          S.summary === 'counted' ? 'counted' : 'floor',
+          S.set === '91' ? (en ? '91 CpG of the amplicon' : '91 CpG ампликона')
+                         : (en ? 'all 137 CpGs' : 'все 137 CpG')].join('  ·  ');
 }
 
-function fmt(x, d){ return (x === null || x === undefined || isNaN(x)) ? '—' : x.toFixed(d === undefined ? 1 : d); }
-function sign(x, d){ return (isNaN(x) ? '—' : (x >= 0 ? '+' : '') + x.toFixed(d === undefined ? 1 : d)); }
-
+/* ---------------------------------------------------------------- filters */
 function renderCosts(){
-  // how many reads each enabled filter removes ON TOP of the others
-  const key = S.funnel;
-  const base = keptRows(key, S.filters, S.thr).length;
+  const key = S.funnel, thr = S.thrA;
+  const base = keptRows(key, S.filters, thr).length;
   for(const f of FILTERS){
     const el = document.getElementById('c-' + f);
     const row = document.querySelector('.filter-row[data-f="' + f + '"]');
     if(!S.filters[f]){ el.textContent = '—'; row.classList.add('dead'); continue; }
     const without = Object.assign({}, S.filters); without[f] = false;
-    const extra = keptRows(key, without, S.thr).length - base;
+    const extra = keptRows(key, without, thr).length - base;
     el.textContent = extra ? '\u2212' + extra : '0';
     row.classList.toggle('dead', extra === 0);
   }
 }
 
 const STAGE_NAMES = {
-  start: ['все прочтения окна', 'all reads over the window'],
+  start: ['все прочтения', 'all reads'],
   mapq: ['+ mapQ 60', '+ mapQ 60'],
   modeq: ['+ мода base Q 10', '+ mode base Q 10'],
   overlap: ['+ покрытие 0.9', '+ 0.9 of window'],
@@ -573,36 +598,34 @@ const STAGE_NAMES = {
 };
 
 function renderFunnel(){
-  const key = S.funnel, s = D.samples[key];
-  const el = document.getElementById('funnel');
-  const lang = lang0();
-  const steps = [];
-  let f = { mapq:false, modeq:false, overlap:false, mismatch:false, span:false, nofully:false };
-  steps.push({ name: STAGE_NAMES.start[lang], n: s.n_reads, on: true });
+  const key = S.funnel, s = D.samples[key], en = lang0();
+  const steps = [{ name: STAGE_NAMES.start[en], n: s.n_reads, on: true }];
+  const f = { mapq:false, modeq:false, overlap:false, mismatch:false, span:false, nofully:false };
   for(const k of FILTERS){
     if(S.filters[k]) f[k] = true;
-    steps.push({ name: STAGE_NAMES[k][lang], n: keptRows(key, f, S.thr).length, on: S.filters[k] });
+    steps.push({ name: STAGE_NAMES[k][en], n: keptRows(key, f, S.thrA).length, on: S.filters[k] });
   }
   const total = s.n_reads;
-  el.innerHTML = steps.map((st, i) => {
-    const prev = i ? steps[i-1].n : st.n;
-    const lost = st.n < prev;
+  document.getElementById('funnel').innerHTML = steps.map((st, i) => {
+    const lost = i > 0 && st.n < steps[i-1].n;
     return '<div class="stage' + (st.on ? '' : ' off') + (lost ? ' lost' : '') + '">' +
       '<div class="sname">' + st.name + '</div>' +
       '<div class="snum">' + st.n + '</div>' +
-      '<div class="sbar" style="width:' + (100 * st.n / total).toFixed(1) + '%"></div>' +
-      '</div>';
+      '<div class="sbar" style="width:' + (100 * st.n / total).toFixed(1) + '%"></div></div>';
   }).join('');
-  const kept = steps[steps.length-1].n;
+  const kept = steps[steps.length - 1].n;
   document.getElementById('funnel-read').textContent =
-    (lang ? 'kept ' : 'осталось ') + kept + ' / ' + total +
-    ' (' + (100*kept/total).toFixed(0) + '%)';
+    label(key) + '  ·  ' + (en ? 'kept ' : 'осталось ') + kept + ' / ' + total +
+    ' (' + (100 * kept / total).toFixed(0) + '%)' +
+    (S.compare ? '  ·  ' + (en ? 'at threshold ' : 'при пороге ') + thrText(S.thrA) : '');
 }
 
-function renderStats(res){
-  const lang = lang0();
+/* ---------------------------------------------------------------- numbers */
+function renderStats(packs){
+  const en = lang0();
   const emNT = emseqMean('control'), emCO = emseqMean('crisproff');
-  const nt = res.control.mean, c1 = res.croff1.mean, c2 = res.croff2.mean;
+  const A = packs[0].res, B = packs[1] ? packs[1].res : null;
+  const pp = en ? ' pp' : ' п.п.';
   const L = {
     nt:   ['Контроль, ONT', 'Control, ONT'],
     co:   ['CRISPRoff, ONT (реплика 1)', 'CRISPRoff, ONT (replicate 1)'],
@@ -611,83 +634,98 @@ function renderStats(res){
     rep:  ['Реплика 1 минус реплика 2B', 'Replicate 1 minus replicate 2B'],
   };
   const cards = [
-    { cls:'nt',   k:L.nt[lang],   v: fmt(nt) + '%',
-      s: res.control.nReads + (lang ? ' reads' : ' прочтений') + ' · EM-seq ' + fmt(emNT) + '%' },
-    { cls:'coff', k:L.co[lang],   v: fmt(c1) + '%',
-      s: res.croff1.nReads + (lang ? ' reads' : ' прочтений') + ' · EM-seq ' + fmt(emCO) + '%' },
-    { cls:'',     k:L.gain[lang], v: sign(c1 - nt) + ' ' + (lang ? 'pp' : 'п.п.'),
-      s: (lang ? 'EM-seq: ' : 'EM-seq: ') + sign(emCO - emNT) + (lang ? ' pp' : ' п.п.') },
-    { cls:'',     k:L.emd[lang],  v: sign(c1 - emCO) + ' ' + (lang ? 'pp' : 'п.п.'),
-      s: (lang ? 'control ' : 'контроль ') + sign(nt - emNT) + (lang ? ' pp' : ' п.п.') },
-    { cls:'',     k:L.rep[lang],  v: sign(c1 - c2) + ' ' + (lang ? 'pp' : 'п.п.'),
-      s: res.croff2.nReads + (lang ? ' reads in rep 2B' : ' прочтений в реплике 2B') },
+    { cls:'nt', k:L.nt[en], v: fmt(A.control.mean) + '%',
+      b: B ? fmt(B.control.mean) + '%' : null,
+      s: A.control.nReads + (en ? ' reads' : ' прочт.') + ' · EM-seq ' + fmt(emNT) + '%' },
+    { cls:'coff', k:L.co[en], v: fmt(A.croff1.mean) + '%',
+      b: B ? fmt(B.croff1.mean) + '%' : null,
+      s: A.croff1.nReads + (en ? ' reads' : ' прочт.') + ' · EM-seq ' + fmt(emCO) + '%' },
+    { cls:'', k:L.gain[en], v: sign(A.croff1.mean - A.control.mean) + pp,
+      b: B ? sign(B.croff1.mean - B.control.mean) + pp : null,
+      s: 'EM-seq: ' + sign(emCO - emNT) + pp },
+    { cls:'', k:L.emd[en], v: sign(A.croff1.mean - emCO) + pp,
+      b: B ? sign(B.croff1.mean - emCO) + pp : null,
+      s: (en ? 'control ' : 'контроль ') + sign(A.control.mean - emNT) + pp },
+    { cls:'', k:L.rep[en], v: sign(A.croff1.mean - A.croff2.mean) + pp,
+      b: B ? sign(B.croff1.mean - B.croff2.mean) + pp : null,
+      s: A.croff2.nReads + (en ? ' reads in rep 2B' : ' прочт. в реплике 2B') },
   ];
   document.getElementById('stats').innerHTML = cards.map(c =>
     '<div class="stat ' + c.cls + '"><div class="k">' + c.k + '</div>' +
-    '<div class="v">' + c.v + '</div><div class="s">' + c.s + '</div></div>').join('');
+    '<div class="v">' + c.v + '</div>' +
+    (c.b ? '<div class="v2">' + thrText(S.thrB) + ': ' + c.b + '</div>' : '') +
+    '<div class="s">' + c.s + '</div></div>').join('');
+
+  const head = ['<th>' + (en ? 'Sample' : 'Образец') + '</th>'];
+  if(S.compare) head.push('<th>' + (en ? 'Threshold' : 'Порог') + '</th>');
+  head.push('<th>' + (en ? 'Reads' : 'Прочтений') + '</th>',
+            '<th>' + (en ? 'Methylation' : 'Метилирование') + '</th>',
+            '<th>' + (en ? 'Median depth' : 'Медианная глубина') + '</th>',
+            '<th>' + (en ? 'Distance from EM-seq' : 'Отличие от EM-seq') + '</th>');
+  document.querySelector('#tbl thead').innerHTML = '<tr>' + head.join('') + '</tr>';
 
   const emFor = { control: emNT, croff1: emCO, croff2: emCO };
-  document.querySelector('#tbl tbody').innerHTML = SAMPLE_KEYS.map(k => {
-    const r = res[k];
-    return '<tr><td>' + label(k) + '</td>' +
-      '<td class="num">' + r.nReads + ' / ' + D.samples[k].n_reads + '</td>' +
-      '<td class="num">' + fmt(r.mean, 2) + '%</td>' +
-      '<td class="num">' + r.medDepth + '</td>' +
-      '<td class="num">' + sign(r.mean - emFor[k]) + (lang ? ' pp' : ' п.п.') + '</td></tr>';
-  }).join('');
+  const rows = [];
+  for(const k of SAMPLE_KEYS){
+    for(const pk of packs){
+      const r = pk.res[k];
+      const cells = ['<td>' + label(k) + '</td>'];
+      if(S.compare) cells.push('<td class="num">' + thrText(pk.thr) + '</td>');
+      cells.push('<td class="num">' + r.nReads + ' / ' + D.samples[k].n_reads + '</td>',
+                 '<td class="num">' + fmt(r.mean, 2) + '%</td>',
+                 '<td class="num">' + r.medDepth + '</td>',
+                 '<td class="num">' + sign(r.mean - emFor[k]) + pp + '</td>');
+      rows.push('<tr>' + cells.join('') + '</tr>');
+    }
+  }
+  document.querySelector('#tbl tbody').innerHTML = rows.join('');
 }
 
 /* ---------------------------------------------------------------- freq chart */
-const CH = { w:760, h:330, l:46, r:12, t:16, b:34 };
+const CH = { w:760, h:300, l:42, r:10, t:12, b:30 };
 
 function freqSeries(res){
   const out = [];
-  if(S.series.control)    out.push({ id:'control', name:'ONT · control', col:COL.blue,      dash:'',      w:2.0, vals:res.control.profile });
-  if(S.series.croff1)     out.push({ id:'croff1',  name:'ONT · CRISPRoff rep 1', col:COL.orange, dash:'',  w:2.0, vals:res.croff1.profile });
-  if(S.series.croff2)     out.push({ id:'croff2',  name:'ONT · CRISPRoff rep 2B', col:COL.orange, dash:'5 3', w:1.7, vals:res.croff2.profile });
-  if(S.series.em_control) out.push({ id:'emnt',    name:'EM-seq · control', col:COL.blue,    dash:'2 3',  w:1.6, vals:D.emseq.control });
-  if(S.series.em_croff)   out.push({ id:'emco',    name:'EM-seq · CRISPRoff', col:COL.orange, dash:'2 3', w:1.6, vals:D.emseq.crisproff });
-  if(S.series.em_zfp)     out.push({ id:'emzfp',   name:'EM-seq · ZFPoff', col:COL.yellow,  dash:'2 3',  w:1.6, vals:D.emseq.zfpoff });
+  if(S.series.control)    out.push({ name:'ONT · control', col:COL.blue,   dash:'',    w:2.0, vals:res.control.profile });
+  if(S.series.croff1)     out.push({ name:'ONT · CRISPRoff 1', col:COL.orange, dash:'', w:2.0, vals:res.croff1.profile });
+  if(S.series.croff2)     out.push({ name:'ONT · CRISPRoff 2B', col:COL.orange, dash:'5 3', w:1.7, vals:res.croff2.profile });
+  if(S.series.em_control) out.push({ name:'EM-seq · control', col:COL.blue, dash:'2 3', w:1.6, vals:D.emseq.control });
+  if(S.series.em_croff)   out.push({ name:'EM-seq · CRISPRoff', col:COL.orange, dash:'2 3', w:1.6, vals:D.emseq.crisproff });
+  if(S.series.em_zfp)     out.push({ name:'EM-seq · ZFPoff', col:COL.yellow, dash:'2 3', w:1.6, vals:D.emseq.zfpoff });
   return out;
 }
 
-function renderFreq(res){
+function drawFreq(svgId, readId, legId, res){
   const x = j => CH.l + (CH.w - CH.l - CH.r) * (j / (N - 1));
   const y = v => CH.t + (CH.h - CH.t - CH.b) * (1 - v / 100);
   let g = '';
 
-  // amplicon band
   let a0 = -1, a1 = -1;
   for(let j = 0; j < N; j++){ if(D.cpgs.in_amplicon[j]){ if(a0 < 0) a0 = j; a1 = j; } }
   g += '<rect x="' + x(a0).toFixed(1) + '" y="' + CH.t + '" width="' + (x(a1)-x(a0)).toFixed(1) +
        '" height="' + (CH.h-CH.t-CH.b) + '" fill="#56B4E9" opacity="0.06"/>';
 
-  // editor footprint: CpG_74..77
   let f0 = -1, f1 = -1;
-  for(let j = 0; j < N; j++){ const i = D.cpgs.index[j]; if(i >= 74 && i <= 77){ if(f0<0) f0=j; f1=j; } }
-  if(f0 >= 0){
-    g += '<rect x="' + x(f0).toFixed(1) + '" y="' + CH.t + '" width="' + Math.max(3, x(f1)-x(f0)).toFixed(1) +
-         '" height="' + (CH.h-CH.t-CH.b) + '" fill="#E69F00" opacity="0.16"/>';
-  }
+  for(let j = 0; j < N; j++){ const i = D.cpgs.index[j]; if(i >= 74 && i <= 77){ if(f0 < 0) f0 = j; f1 = j; } }
+  if(f0 >= 0) g += '<rect x="' + x(f0).toFixed(1) + '" y="' + CH.t + '" width="' +
+                   Math.max(3, x(f1)-x(f0)).toFixed(1) + '" height="' + (CH.h-CH.t-CH.b) +
+                   '" fill="#E69F00" opacity="0.16"/>';
 
-  // grid + y axis
   for(let v = 0; v <= 100; v += 25){
     g += '<line x1="' + CH.l + '" y1="' + y(v).toFixed(1) + '" x2="' + (CH.w-CH.r) +
-         '" y2="' + y(v).toFixed(1) + '" stroke="' + COL.line + '" stroke-width="1"/>';
-    g += '<text x="' + (CH.l-8) + '" y="' + (y(v)+4).toFixed(1) +
-         '" fill="' + COL.faint + '" font-size="11" text-anchor="end" font-family="IBM Plex Mono,monospace">' + v + '</text>';
+         '" y2="' + y(v).toFixed(1) + '" stroke="' + COL.line + '" stroke-width="1"/>' +
+         '<text x="' + (CH.l-7) + '" y="' + (y(v)+4).toFixed(1) + '" fill="' + COL.faint +
+         '" font-size="10.5" text-anchor="end" font-family="IBM Plex Mono,monospace">' + v + '</text>';
   }
-  // x ticks: every 20th CpG, labelled by distance to TSS
   for(let j = 0; j < N; j += 20){
     const r = D.cpgs.rel[j];
-    g += '<text x="' + x(j).toFixed(1) + '" y="' + (CH.h-12) + '" fill="' + COL.faint +
-         '" font-size="10.5" text-anchor="middle" font-family="IBM Plex Mono,monospace">' +
+    g += '<text x="' + x(j).toFixed(1) + '" y="' + (CH.h-10) + '" fill="' + COL.faint +
+         '" font-size="10" text-anchor="middle" font-family="IBM Plex Mono,monospace">' +
          (r > 0 ? '+' : '') + r + '</text>';
   }
-  g += '<text x="' + (CH.w-CH.r) + '" y="' + (CH.h-12) + '" fill="' + COL.faint +
-       '" font-size="10.5" text-anchor="end">bp от TSS</text>';
 
-  for(const s of freqSeries(res)){
+  const series = freqSeries(res);
+  for(const s of series){
     let d = '', pen = false;
     for(let j = 0; j < N; j++){
       const v = s.vals[j];
@@ -698,26 +736,24 @@ function renderFreq(res){
     g += '<path d="' + d + '" fill="none" stroke="' + s.col + '" stroke-width="' + s.w +
          '" stroke-dasharray="' + s.dash + '" stroke-linejoin="round"/>';
   }
-  g += '<line id="freq-cursor" x1="0" y1="' + CH.t + '" x2="0" y2="' + (CH.h-CH.b) +
-       '" stroke="' + COL.dim + '" stroke-width="1" opacity="0"/>';
-  g += '<rect id="freq-hit" x="' + CH.l + '" y="' + CH.t + '" width="' + (CH.w-CH.l-CH.r) +
+  g += '<line class="cursor" x1="0" y1="' + CH.t + '" x2="0" y2="' + (CH.h-CH.b) +
+       '" stroke="' + COL.dim + '" stroke-width="1" opacity="0"/>' +
+       '<rect class="hit" x="' + CH.l + '" y="' + CH.t + '" width="' + (CH.w-CH.l-CH.r) +
        '" height="' + (CH.h-CH.t-CH.b) + '" fill="transparent"/>';
-  document.getElementById('freqChart').innerHTML = g;
-  document.getElementById('setline-freq').textContent = settingsLine();
 
-  document.getElementById('freq-legend').innerHTML = freqSeries(res).map(s =>
+  const svg = document.getElementById(svgId);
+  svg.innerHTML = g;
+  const en = lang0();
+  document.getElementById(legId).innerHTML = series.map(s =>
     '<span><i style="border-top-color:' + s.col + ';border-top-style:' +
-    (s.dash ? 'dashed' : 'solid') + '"></i>' + s.name + '</span>').join('')
-    + '<span><i class="sq" style="background:#56B4E9;opacity:.35"></i>' +
-    (document.documentElement.getAttribute('lang') === 'en' ? 'EM-seq amplicon' : 'ампликон EM-seq') + '</span>'
-    + '<span><i class="sq" style="background:#E69F00;opacity:.5"></i>' +
-    (document.documentElement.getAttribute('lang') === 'en' ? 'protospacer + PAM' : 'протоспейсер + PAM') + '</span>';
+    (s.dash ? 'dashed' : 'solid') + '"></i>' + s.name + '</span>').join('') +
+    '<span><i class="sq" style="background:#56B4E9;opacity:.35"></i>' +
+    (en ? 'EM-seq amplicon' : 'ампликон EM-seq') + '</span>' +
+    '<span><i class="sq" style="background:#E69F00;opacity:.5"></i>' +
+    (en ? 'protospacer + PAM' : 'протоспейсер + PAM') + '</span>';
 
-  // hover readout
-  const svg = document.getElementById('freqChart');
-  const hit = document.getElementById('freq-hit');
-  const cur = document.getElementById('freq-cursor');
-  const read = document.getElementById('freq-read');
+  const hit = svg.querySelector('.hit'), cur = svg.querySelector('.cursor');
+  const read = document.getElementById(readId);
   hit.addEventListener('mousemove', ev => {
     const box = svg.getBoundingClientRect();
     const px = (ev.clientX - box.left) / box.width * CH.w;
@@ -725,48 +761,74 @@ function renderFreq(res){
     j = Math.max(0, Math.min(N - 1, j));
     cur.setAttribute('x1', x(j)); cur.setAttribute('x2', x(j)); cur.setAttribute('opacity', '0.55');
     const rel = D.cpgs.rel[j];
-    const parts = freqSeries(res).map(s => s.name + ' ' + fmt(s.vals[j]) + '%');
-    read.textContent = 'CpG_' + D.cpgs.index[j] + '  ' + (rel > 0 ? '+' : '') + rel + ' bp  ·  ' + parts.join('  ·  ');
+    read.textContent = 'CpG_' + D.cpgs.index[j] + '  ' + (rel > 0 ? '+' : '') + rel + ' bp  ·  ' +
+      series.map(s => s.name + ' ' + fmt(s.vals[j]) + '%').join('  ·  ');
   });
   hit.addEventListener('mouseleave', () => { cur.setAttribute('opacity', '0'); });
 }
 
+function renderFreq(packs){
+  const en = lang0();
+  document.getElementById('freq-wrap').innerHTML = packs.map((pk, i) =>
+    '<div class="chart-panel">' +
+      '<h4>' + (en ? 'Methylation by position, 137 CpGs' : 'Метилирование по позициям, 137 CpG') +
+        (S.compare ? '<span class="tag-thr ' + (i ? 'tag-b' : 'tag-a') + '">' +
+                     (en ? 'threshold ' : 'порог ') + thrText(pk.thr) + '</span>' : '') +
+      '</h4>' +
+      '<div class="setline">' + settingsLine(pk.thr) + '</div>' +
+      '<svg id="freq-svg-' + i + '" viewBox="0 0 ' + CH.w + ' ' + CH.h + '"></svg>' +
+      '<div class="readout" id="freq-read-' + i + '">' +
+        (en ? 'Hover the chart to read the values at one CpG.'
+            : 'Наведите курсор на график, чтобы увидеть значения в конкретном CpG.') + '</div>' +
+      '<div class="legend" id="freq-leg-' + i + '"></div>' +
+    '</div>').join('');
+  packs.forEach((pk, i) => drawFreq('freq-svg-' + i, 'freq-read-' + i, 'freq-leg-' + i, pk.res));
+}
+
 /* ---------------------------------------------------------------- molecules */
-function renderMols(res){
-  const lang = lang0();
-  const host = document.getElementById('mols');
+function renderMols(packs){
+  const en = lang0();
   const show = SAMPLE_KEYS.filter(k => S.series[k]);
   const keys = show.length ? show : ['control','croff1'];
-  host.innerHTML = keys.map(k =>
-    '<div class="mol"><h4>' + label(k) + '</h4>' +
-    '<div class="meta" id="meta-' + k + '"></div>' +
-    '<canvas id="cv-' + k + '"></canvas>' +
-    '<div class="axis"><span>CpG_' + D.cpgs.index[0] + '</span><span>' +
-    (lang ? 'TSS' : 'TSS') + '</span><span>CpG_' + D.cpgs.index[N-1] + '</span></div></div>').join('');
 
+  const cells = [];
   for(const k of keys){
-    const r = res[k], buf = CALLS[k], thr = S.thr;
-    let rows = r.rows.slice();
+    for(let i = 0; i < packs.length; i++){
+      cells.push({ k, i, thr: packs[i].thr, res: packs[i].res[k] });
+    }
+  }
+  document.getElementById('mols').innerHTML = cells.map(c =>
+    '<div class="mol"><h4>' + label(c.k) +
+      (S.compare ? ' <span class="tag-thr ' + (c.i ? 'tag-b' : 'tag-a') + '">' +
+                   thrText(c.thr) + '</span>' : '') + '</h4>' +
+    '<div class="meta" id="meta-' + c.k + '-' + c.i + '"></div>' +
+    '<canvas id="cv-' + c.k + '-' + c.i + '"></canvas>' +
+    '<div class="axis"><span>CpG_' + D.cpgs.index[0] + '</span><span>TSS</span>' +
+    '<span>CpG_' + D.cpgs.index[N-1] + '</span></div></div>').join('');
+
+  for(const c of cells){
+    const thr = c.thr;
+    const rows = c.res.rows.slice();
     if(S.sort === 'meth'){
       const score = new Map();
       for(const i of rows){
         const off = i * N; let m = 0, t = 0;
         for(let j = 0; j < N; j++){
-          const b = buf[off+j]; if(b === 255) continue;
-          const p = b/254; if(Math.max(p,1-p) < thr) continue;
+          if(!has(c.k, off + j)) continue;
+          const p = pm(c.k, off + j); if(Math.max(p, 1-p) < thr) continue;
           t++; if(p > 0.5) m++;
         }
         score.set(i, t ? m/t : -1);
       }
       rows.sort((a,b) => score.get(b) - score.get(a));
     } else {
-      rows.sort((a,b) => D.samples[k].start[a] - D.samples[k].start[b]);
+      rows.sort((a,b) => D.samples[c.k].start[a] - D.samples[c.k].start[b]);
     }
 
-    const cv = document.getElementById('cv-' + k);
-    const cssW = cv.clientWidth || 300;
+    const cv = document.getElementById('cv-' + c.k + '-' + c.i);
+    const cssW = cv.clientWidth || 280;
     const cellW = cssW / N;
-    const rowH = rows.length ? Math.max(1, Math.min(5, 260 / rows.length)) : 1;
+    const rowH = rows.length ? Math.max(1, Math.min(5, 240 / rows.length)) : 1;
     const dpr = window.devicePixelRatio || 1;
     const hCss = Math.max(60, rows.length * rowH);
     cv.width = Math.round(cssW * dpr);
@@ -779,19 +841,15 @@ function renderMols(res){
     for(let ri = 0; ri < rows.length; ri++){
       const off = rows[ri] * N, yTop = ri * rowH;
       for(let j = 0; j < N; j++){
-        const b = buf[off + j];
-        if(b === 255) continue;
-        const p = b / 254;
-        let c;
-        if(Math.max(p, 1 - p) < thr) c = '#7E8C84';
-        else c = p > 0.5 ? '#E69F00' : '#0072B2';
-        ctx.fillStyle = c;
+        if(!has(c.k, off + j)) continue;
+        const p = pm(c.k, off + j);
+        ctx.fillStyle = (Math.max(p, 1 - p) < thr) ? '#7E8C84' : (p > 0.5 ? '#E69F00' : '#0072B2');
         ctx.fillRect(j * cellW, yTop, Math.max(1, cellW), Math.max(1, rowH));
       }
     }
-    document.getElementById('meta-' + k).textContent =
-      rows.length + (lang ? ' molecules · ' : ' молекул · ') + fmt(r.mean, 1) + '%  ·  ' +
-      settingsLine();
+    document.getElementById('meta-' + c.k + '-' + c.i).textContent =
+      rows.length + (en ? ' molecules · ' : ' молекул · ') + fmt(c.res.mean, 1) + '%  ·  ' +
+      settingsLine(thr);
   }
 }
 
@@ -802,14 +860,41 @@ function refresh(){
   pending = true;
   requestAnimationFrame(() => {
     pending = false;
-    const res = {};
-    for(const k of SAMPLE_KEYS) res[k] = summarise(k);
+    const packs = thrList().map(t => ({ thr: t, res: computeAll(t) }));
     renderCosts();
     renderFunnel();
-    renderStats(res);
-    renderFreq(res);
-    renderMols(res);
+    renderStats(packs);
+    renderFreq(packs);
+    renderMols(packs);
   });
+}
+
+function setThrA(v){
+  S.thrA = v;
+  document.getElementById('thrA').value = v;
+  document.getElementById('thrA-val').textContent = v <= 0.5 ? '—' : v.toFixed(3).replace(/0$/, '');
+  document.querySelectorAll('[data-thra]').forEach(b =>
+    b.classList.toggle('on', Math.abs(parseFloat(b.dataset.thra) - v) < 1e-9));
+}
+function setThrB(v){
+  S.thrB = v;
+  document.getElementById('thrB').value = v;
+  document.getElementById('thrB-val').textContent = v <= 0.5 ? '—' : v.toFixed(3).replace(/0$/, '');
+  document.querySelectorAll('[data-thrb]').forEach(b =>
+    b.classList.toggle('on', Math.abs(parseFloat(b.dataset.thrb) - v) < 1e-9));
+}
+
+function renderFunnelPicker(){
+  const host = document.getElementById('funnel-pick');
+  host.innerHTML = SAMPLE_KEYS.map(k =>
+    '<button class="chip' + (k === S.funnel ? ' on' : '') + '" data-funnel="' + k + '">' +
+    SHORTLBL[k][lang0()] + '</button>').join('');
+  host.querySelectorAll('[data-funnel]').forEach(b =>
+    b.addEventListener('click', () => {
+      S.funnel = b.dataset.funnel;
+      host.querySelectorAll('[data-funnel]').forEach(o => o.classList.toggle('on', o === b));
+      refresh();
+    }));
 }
 
 function wire(){
@@ -824,13 +909,22 @@ function wire(){
   });
   document.getElementById('preset-pipeline').addEventListener('click', () => {
     for(const f of FILTERS){ S.filters[f] = true; document.getElementById('f-'+f).checked = true; }
-    setThr(0.7); refresh();
+    setThrA(0.7); refresh();
   });
 
-  const thr = document.getElementById('thr');
-  thr.addEventListener('input', () => { setThr(parseFloat(thr.value)); refresh(); });
-  document.querySelectorAll('[data-thr]').forEach(b =>
-    b.addEventListener('click', () => { setThr(parseFloat(b.dataset.thr)); refresh(); }));
+  document.getElementById('thrA').addEventListener('input', e => { setThrA(parseFloat(e.target.value)); refresh(); });
+  document.getElementById('thrB').addEventListener('input', e => { setThrB(parseFloat(e.target.value)); refresh(); });
+  document.querySelectorAll('[data-thra]').forEach(b =>
+    b.addEventListener('click', () => { setThrA(parseFloat(b.dataset.thra)); refresh(); }));
+  document.querySelectorAll('[data-thrb]').forEach(b =>
+    b.addEventListener('click', () => { setThrB(parseFloat(b.dataset.thrb)); refresh(); }));
+
+  document.getElementById('cmp').addEventListener('change', ev => {
+    S.compare = ev.target.checked;
+    document.getElementById('thrB-box').classList.toggle('hidden', !S.compare);
+    document.getElementById('cmp-switch').classList.toggle('on', S.compare);
+    refresh();
+  });
 
   document.querySelectorAll('#seg-summary button').forEach(b =>
     b.addEventListener('click', () => {
@@ -857,35 +951,16 @@ function wire(){
       b.classList.toggle('on', S.series[k]);
       refresh();
     }));
-  window.addEventListener('resize', () => refresh());
+  window.addEventListener('resize', () => { measureNav(); refresh(); });
 }
 
-function setThr(v){
-  S.thr = v;
-  document.getElementById('thr').value = v;
-  document.getElementById('thr-val').textContent = v <= 0.5 ? '—' : v.toFixed(3).replace(/0$/, '');
-  document.querySelectorAll('[data-thr]').forEach(b =>
-    b.classList.toggle('on', Math.abs(parseFloat(b.dataset.thr) - v) < 1e-9));
-}
-
-const SHORTLBL = { control: ['контроль', 'control'],
-                   croff1: ['CRISPRoff 1', 'CRISPRoff 1'],
-                   croff2: ['CRISPRoff 2B', 'CRISPRoff 2B'] };
-
-function renderFunnelPicker(){
-  const host = document.getElementById('funnel-pick');
-  host.innerHTML = SAMPLE_KEYS.map(k =>
-    '<button class="chip' + (k === S.funnel ? ' on' : '') + '" data-funnel="' + k + '">' +
-    SHORTLBL[k][lang0()] + '</button>').join('');
-  host.querySelectorAll('[data-funnel]').forEach(b =>
-    b.addEventListener('click', () => {
-      S.funnel = b.dataset.funnel;
-      host.querySelectorAll('[data-funnel]').forEach(o => o.classList.toggle('on', o === b));
-      refresh();
-    }));
+function measureNav(){
+  const nav = document.getElementById('sitenav');
+  if(nav) document.documentElement.style.setProperty('--navh', nav.offsetHeight + 'px');
 }
 
 function boot(){
+  measureNav();
   if(!window.D35){
     document.getElementById('app').textContent =
       'Не удалось загрузить data/day35_molecules.js — откройте страницу с сайта, а не из файла.';
@@ -893,17 +968,21 @@ function boot(){
   }
   D = window.D35;
   N = D.cpgs.index.length;
-  for(const k of SAMPLE_KEYS){
-    const bin = atob(D.samples[k].calls);
-    const arr = new Uint8Array(bin.length);
+  const unb64 = s => {
+    const bin = atob(s), arr = new Uint8Array(bin.length);
     for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    CALLS[k] = arr;
+    return arr;
+  };
+  for(const k of SAMPLE_KEYS){
+    CALLS[k] = unb64(D.samples[k].calls);
+    MASK[k] = unb64(D.samples[k].mask);
   }
   document.getElementById('app').style.display = 'none';
   document.getElementById('main-ui').style.display = '';
   renderFunnelPicker();
   wire();
-  setThr(0.70);
+  setThrA(0.70);
+  setThrB(0.995);
   refresh();
 }
 
@@ -916,59 +995,53 @@ const I18N = {
     'title': 'epicme.bio — Day 35, interactive processing explorer',
     'brand-sub': 'epigenome · cytosine · methylation',
     'nav-home': 'Home', 'nav-about': 'About', 'nav-emseq': 'EM-seq · Day 35',
-    'nav-explorer': 'Processing · interactive',
-    'nav-alleles': 'Alleles · interactive', 'nav-k562': 'K562', 'nav-chipseq': 'ChIP-seq',
+    'nav-explorer': 'Processing · interactive', 'nav-k562': 'K562', 'nav-chipseq': 'ChIP-seq',
     'eyebrow': 'Method · interactive',
     'h1': 'Turn the processing dials <em>and watch the data move</em>',
-    'hero-sub': 'The same Day 35 reads can be turned into very different methylation percentages, depending on which reads you keep, how confident a call has to be, and how you add it all up. Those decisions normally sit buried in scripts. Here they are on a panel: move them and watch the overall percentage, the per-CpG profile and the single-molecule picture change together. EM-seq sits alongside as a fixed reference, measured by a different chemistry on the same donor and the same day.',
+    'hero-sub': 'The same Day 35 reads can be turned into very different methylation percentages, depending on which reads you keep, how confident a call has to be, and how you add it all up. Those decisions normally sit buried in scripts. Here they are on the panel at the left: move them and watch the per-CpG profile, the headline numbers and the single-molecule picture change on the right. EM-seq sits alongside as a fixed reference, measured by a different chemistry on the same donor and the same day.',
     'hero-note': '<strong>This is the real data.</strong> 1,244 nanopore reads (control and two CRISPRoff replicates) are loaded into your browser with a methylation probability at each of 137 CpGs and the quality metrics of every read. Nothing is pre-summarised: the page computes what <code>ont_filters_compare.py</code> computes, and returns the same numbers.',
     'loading': 'Loading data…',
-    'h2-controls': '1. The processing panel',
-    'controls-lede': 'Three groups of decisions. Read filters decide which molecules are counted at all. The call threshold decides how confident a methylation call has to be to be used. The summary convention decides what to do with the positions where there is no confident answer.',
+    'ctrl-sample-h': 'Sample',
+    'funnel-pick': 'For the filter costs and the funnel',
     'ctrl-filters-h': 'Read filters',
     'f-mapq': 'Mapping quality', 'f-modeq': 'Mode base quality',
     'f-overlap': 'Fraction of the window aligned', 'f-mismatch': 'Fraction of the read mismatching',
-    'f-span': 'Read spans the window end to end', 'f-nofully': 'Read has at least one methylated call',
-    'preset-all': 'Turn every filter off', 'preset-pipeline': 'Our pipeline',
-    'ctrl-call-h': 'Call threshold and summary',
-    'thr-label': 'Confidence threshold for a 5mC call', 'thr-none': 'no threshold',
+    'f-span': 'Read spans the window end to end', 'f-nofully': 'Read has a methylated call',
+    'preset-all': 'Clear all', 'preset-pipeline': 'Our pipeline',
+    'ctrl-call-h': '5mC call threshold',
+    'thrA-label': 'Threshold A', 'thrB-label': 'Threshold B',
+    'thr-none': 'no threshold', 'thr-none2': 'no threshold',
+    'cmp-label': 'Compare with a second threshold',
+    'ctrl-sum-h': 'Summary',
     'sum-label': 'How the percentage is computed',
-    'sum-counted': 'counted — as a pileup', 'sum-floor': 'floor — as the arrays',
-    'set-label': 'Which CpGs to average', 'set-91': '91 CpGs of the EM-seq amplicon', 'set-137': 'all 137',
-    'series-label': 'What to draw',
+    'sum-counted': 'counted — pileup', 'sum-floor': 'floor — arrays',
+    'set-label': 'Which CpGs to average', 'set-91': '91 CpGs of the amplicon', 'set-137': 'all 137',
+    'ctrl-series-h': 'What to show',
     's-control': 'Control (ONT)', 's-croff1': 'CRISPRoff replicate 1', 's-croff2': 'CRISPRoff replicate 2B',
     's-emnt': 'EM-seq control', 's-emcoff': 'EM-seq CRISPRoff', 's-emzfp': 'EM-seq ZFPoff',
-    'dead-note': '<strong>Tip.</strong> Beside each filter is the number of reads it removes <em>on top of</em> the others that are switched on. A zero means the filter does nothing: everything it would have removed is already gone. In our pipeline four of the six behave that way.',
-    'h2-pipeline': '2. The pipeline: how many reads reach the number',
-    'pipeline-lede': 'The filters are applied in turn, in the order the notebook that builds our arrays applies them. Each tile is the state after one more step. A filter that is switched off is faded and costs nothing.',
-    'funnel-pick': 'Sample the filter costs and the funnel are shown for',
-    'h2-numbers': 'What comes out, right now',
-    'numbers-lede': 'Everything recomputes on every move of the panel. EM-seq does not change: it is the external reference, measured by a different chemistry on the same material.',
-    't-sample': 'Sample', 't-reads': 'Reads', 't-pct': 'Methylation', 't-depth': 'Median depth',
-    't-em': 'Distance from EM-seq',
+    'mol-sort': 'Molecule order', 'sort-meth': 'by methylation', 'sort-pos': 'by coordinate',
     'h2-freq': 'The per-CpG profile',
-    'freq-lede': 'The familiar frequency plot: methylation at each position. The pale band is the stretch the EM-seq amplicon covers (CpG_20 to CpG_110). The orange sliver near zero marks the four CpGs under the protospacer and PAM, the ones the editor shields with its own body.',
-    'freq-title': 'Methylation by position, the 137 CpGs of the window',
-    'freq-hover': 'Hover the chart to read the values at one CpG.',
-    'freq-note': '<strong>What to look for.</strong> The shape of the profile barely depends on the panel: which CpGs rise and which do not stays the same under any processing. The height of the lines depends on it a great deal. So a claim of the form “these are the positions that get methylated” is safe, while a claim of the form “methylation rose by this much” has to carry a description of the processing with it.',
+    'freq-lede': 'Methylation at each position. The pale band is the stretch the EM-seq amplicon covers (CpG_20 to CpG_110). The orange sliver near zero marks the four CpGs under the protospacer and PAM, the ones the editor shields with its own body. EM-seq does not depend on the threshold and is identical on both charts.',
+    'h2-numbers': 'What comes out, right now',
     'h2-mol': 'Single molecules',
-    'mol-lede': 'What an averaged plot cannot show: each row is one DNA molecule read end to end, each column one CpG. Orange is confidently methylated, blue confidently unmethylated, grey a call that did not clear the threshold, blank no call at all. Molecules are sorted by methylation, so you can see whether there are two classes of molecule or one continuous spread.',
-    'mol-sort': 'Row order', 'sort-meth': 'by methylation', 'sort-pos': 'by start coordinate',
+    'mol-lede': 'Each row is one DNA molecule read end to end, each column one CpG. Orange is confidently methylated, blue confidently unmethylated, grey a call that did not clear the threshold, blank no call at all.',
     'leg-meth': 'methylated', 'leg-unmeth': 'unmethylated',
     'leg-drop': 'call below threshold', 'leg-none': 'no call',
-    'mol-emseq': '<strong>Why there is no EM-seq here.</strong> On this page EM-seq is present only as a per-position profile: the methylation fraction at each CpG, coverage-weighted within a condition. We do have EM-seq single molecules too, as reads of the converted amplicon, but they are not published here yet.',
-    'mol-note': '<strong>Try this.</strong> Push the threshold to 0.995 and watch the field flood with grey: at a strict threshold most calls are thrown away. If the total is then computed the <em>floor</em> way, every one of those grey cells is silently counted as unmethylated — which is where the collapse in the percentage comes from, and why it does not happen on <em>counted</em>.',
-    'h2-read': '3. How to read this',
+    'h2-pipeline': 'The pipeline: how many reads reach the number',
+    'pipeline-lede': 'The filters are applied in turn, in the order the notebook that builds our arrays applies them. Each tile is the state after one more step. A filter that is switched off is faded and costs nothing.',
+    'h2-read': 'How to read this',
     'read-p1': '<b>counted</b> is methylated calls divided by methylated plus unmethylated calls, that is, the fraction among the positions actually measured. This is what <code>modkit pileup</code> reports. <b>floor</b> is methylated calls divided by every cell of the read-by-CpG matrix, so each unread or discarded position counts as unmethylated. This is how our stored arrays are built, and it is why any percentage taken from them is a lower bound.',
     'read-p2': 'Hence the point of this page: <b>counted barely reacts to the filters, while floor reacts strongly and in the opposite direction</b>. Throw away a third of the reads and counted moves by about one percentage point at Day 35, floor by five. At Day 6, where the filters remove three quarters of the reads, floor moves by sixteen. That is why the manuscript quotes counted at a 0.7 threshold and keeps the arrays for single-molecule questions.',
-    'read-note': '<strong>What is not here.</strong> This page changes only what happens <em>after</em> alignment. Basecalling (dorado, model <code>dna_r9.4.1_e8_sup@v3.3</code>) and alignment to CHM13v2.0 are the same for every variant. EM-seq is shown as measured, coverage-weighted within each condition.',
+    'cmp-note': '<strong>Why compare 0.7 with 0.995.</strong> Switch the second threshold on at the left and set it to 0.995: a second copy of every chart appears, and a second row per sample in the table. On <em>counted</em> a strict threshold raises the percentage, because what it mostly discards are the unconfident “unmethylated” calls. On <em>floor</em> the same threshold collapses the percentage, because every discarded call is silently counted as unmethylated. The single-molecule panels show where that comes from: the field floods with grey.',
+    'dead-note': '<strong>About the filter costs.</strong> Beside each filter is the number of reads it removes <em>on top of</em> the others that are switched on. A zero means the filter does nothing: everything it would have removed is already gone. In our pipeline four of the six behave that way.',
+    'mol-emseq': '<strong>Why there are no EM-seq single molecules.</strong> On this page EM-seq is present only as a per-position profile: the methylation fraction at each CpG, coverage-weighted within a condition. We do have EM-seq single molecules too, as reads of the converted amplicon, but they are not published here yet.',
+    'read-note': '<strong>What is not here.</strong> This page changes only what happens <em>after</em> alignment. Basecalling (dorado, model <code>dna_r9.4.1_e8_sup@v3.3</code>) and alignment to CHM13v2.0 are the same for every variant.',
     'read-src': 'The full analysis, with the statistics: the report <code>ONT_READ_FILTERS.pdf</code> in the project repository. The data behind this page is packed by <code>epiCode/analysis/export_day35_browser.py</code> and the arithmetic mirrors <code>epiCode/analysis/ont_filters_compare.py</code>.',
     'footer': 'epicme.bio — an open science project and the PhD work of Michal (Misha) Rozenwald, Aaron Streets &amp; Fyodor Urnov labs, UC Berkeley. <a href="day35-emseq.html">← EM-seq Day 35</a> · <a href="index.html">← home</a>',
   }
 };
 
 (function(){
-  // capture the Russian originals so the toggle can go back
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
     I18N.ru[k] = (el.tagName === 'TITLE') ? document.title : el.innerHTML;
@@ -988,7 +1061,7 @@ function applyLang(lang){
     btn.classList.toggle('active', btn.dataset.lang === lang);
   });
   try{ localStorage.setItem('epicme_lang', lang); }catch(e){ /* ignore */ }
-  if(D){ renderFunnelPicker(); refresh(); }
+  if(D){ renderFunnelPicker(); measureNav(); refresh(); }
 }
 
 document.querySelectorAll('#lang-switch button').forEach(btn => {
