@@ -140,7 +140,13 @@ rate, breaking the combinations) puts co-methylation at +0.10 of MBD1's +0.66.
 And the average hides the spread entirely. Real molecules are 1.1–4.4x more spread
 out than that null, and for every moving factor **21–43% of CD55-HIGH molecules
 are indistinguishable from CD55-LOW ones** — the editing did not land the same way
-on every molecule. Figures 5 and 6 on the page show both.
+on every molecule. Figures 5 and 6 on the page show both. The report (PDF, DOCX and the deck) carries
+the same, with its one-page summary rewritten around it.
+
+"Movers" means the 10 motifs whose predicted change clears 0.1 log2. Ranking by
+magnitude and taking a fixed number instead let ZNF18 in at +0.08, where 58% of
+molecules look like LOW simply because the factor responds to nothing — which
+would have padded the range to 21-58%.
 
 Two notes on method. A two-component mixture test is useless here: the
 distributions are sums of a few discrete contributions and the test prefers two

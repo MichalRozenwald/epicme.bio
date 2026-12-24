@@ -80,7 +80,9 @@ const pmTxt = doc.getElementById('permol').textContent;
 want('it states that averaging understates the effect',
      /understates|занижает/.test(pmTxt));
 want('it answers the subpopulation question with a number',
-     /21% to 43%|21 % до 43 %/.test(pmTxt), 'share of HIGH molecules like LOW');
+     /21% to 29%|21 % до 29 %/.test(pmTxt), 'share of HIGH molecules like LOW');
+want('and says which factors count as moving, so the range cannot be padded',
+     /clears 0\.1|превышает 0,1/.test(pmTxt));
 want('it says the live model above is still averaged',
      /live model above|Живая модель выше/.test(pmTxt));
 want('it reports the mixture test as uninformative rather than hiding it',

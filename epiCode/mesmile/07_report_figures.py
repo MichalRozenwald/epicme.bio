@@ -45,6 +45,55 @@ def style(cls):
     return (ORANGE, "^") if s > 0 else ((BLUE, "o") if s < 0 else (GREY, "s"))
 
 
+def place_labels(fig, ax, items, candidates=None, fontsize=6.8, colour=INK):
+    """Annotate points without the labels landing on each other.
+
+    Hand-tuned offsets were used here twice and broke both times, because they
+    encode where the data happened to be on the day. This tries a ring of
+    candidate offsets per label and keeps the first that clears every box already
+    placed, measured in display coordinates so it holds whatever the axes scale.
+    Falling back to the least-bad candidate is deliberate: a slightly crowded
+    label is better than a silently dropped one.
+    """
+    if candidates is None:
+        candidates = [(d * sx, d * sy) for d in (1.0, 1.7, 2.6)
+                      for sx, sy in ((26, 10), (26, -10), (-26, 10), (-26, -10),
+                                     (0, 16), (0, -16), (40, 0), (-40, 0))]
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    axbb = ax.get_window_extent(renderer=renderer)
+    placed = []
+    for x, y, text, col in items:
+        best, best_overlap = None, None
+        for dx, dy in candidates:
+            ann = ax.annotate(text, (x, y), textcoords="offset points", xytext=(dx, dy),
+                              ha="left" if dx > 0 else ("right" if dx < 0 else "center"),
+                              va="center", fontsize=fontsize, color=col or colour,
+                              arrowprops=dict(arrowstyle="-", color=col or colour,
+                                              lw=0.5, shrinkA=1, shrinkB=3))
+            bb = ann.get_window_extent(renderer=renderer)
+            overlap = sum(max(0, min(bb.x1, q.x1) - max(bb.x0, q.x0)) *
+                          max(0, min(bb.y1, q.y1) - max(bb.y0, q.y0)) for q in placed)
+            # a label outside the axes is worse than a crowded one inside, so
+            # leaving the frame is charged as overlap rather than forbidden
+            outside = (max(0, axbb.x0 - bb.x0) + max(0, bb.x1 - axbb.x1) +
+                       max(0, axbb.y0 - bb.y0) + max(0, bb.y1 - axbb.y1))
+            overlap += outside * 1000
+            if overlap == 0:
+                if best is not None:
+                    best.remove()      # a worse candidate was left on the axes
+                best, placed_bb = ann, bb
+                break
+            if best_overlap is None or overlap < best_overlap:
+                if best is not None:
+                    best.remove()
+                best, best_overlap, placed_bb = ann, overlap, bb
+            else:
+                ann.remove()
+        if best is not None:
+            placed.append(placed_bb)
+
+
 # --------------------------------------------------------------- figure 1 ---
 def fig_validation(val, out, facts):
     rows = ["methyl plus", "weak methyl plus", "little effect", "no CG",
@@ -156,19 +205,14 @@ def fig_percpg_track(cpg, pc, out, cluster):
     a2.set_ylabel("predicted contribution\nto the shift in binding")
     a2.set_xlabel("position relative to the CD55 transcription start site, bp")
 
-    # every contribution sits within a few hundred bp of the TSS, so labels placed
-    # straight above each point would overlap; fan them out with leader lines
     top = pc.reindex(pc.ddg_contrib_LOW_to_HIGH.abs().sort_values(ascending=False).index)
-    offsets = [(-96, -6), (-84, 24), (96, -30), (86, 22), (104, 4)]
-    for r, (dx, dy) in zip(top.head(5).itertuples(), offsets):
-        col = ORANGE if r.ddg_contrib_LOW_to_HIGH > 0 else BLUE
-        a2.annotate(f"{r.tf.replace('_DBD', '').replace('_FL', '')} #{r.cpg_index}",
-                    (r.xx, r.ddg_contrib_LOW_to_HIGH), textcoords="offset points",
-                    xytext=(dx, dy), ha="center", va="center", fontsize=6.8, color=INK,
-                    arrowprops=dict(arrowstyle="-", color=col, lw=0.6,
-                                    shrinkA=1, shrinkB=4))
-    a2.set_ylim(min(pc.ddg_contrib_LOW_to_HIGH.min() * 1.35, -0.35),
-                max(pc.ddg_contrib_LOW_to_HIGH.max() * 1.9, 0.35))
+    a2.set_ylim(min(pc.ddg_contrib_LOW_to_HIGH.min() * 1.5, -0.35),
+                max(pc.ddg_contrib_LOW_to_HIGH.max() * 2.0, 0.35))
+    place_labels(fig, a2, [
+        (r.xx, r.ddg_contrib_LOW_to_HIGH,
+         f"{r.tf.replace('_DBD', '').replace('_FL', '')} #{r.cpg_index}",
+         ORANGE if r.ddg_contrib_LOW_to_HIGH > 0 else BLUE)
+        for r in top.head(5).itertuples()])
     a1.legend(handles=[
         Line2D([], [], ls="", marker="s", color=ORANGE, label="q < 0.05"),
         Line2D([], [], ls="", marker="s", color=GREY, label="not significant")],
@@ -185,7 +229,7 @@ def fig_percpg_track(cpg, pc, out, cluster):
 def fig_ddg_vs_delta(pc, out):
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
     ax.axhline(0, color="#4D4D4D", lw=0.8)
-    xs = np.linspace(0.001, 0.70, 200)
+    xs = np.linspace(0.001, max(0.7, float(pc.delta_HIGH_minus_LOW.max()) * 1.06), 240)
     for c in (0.25, 0.5, 1.0):
         for s in (1, -1):
             ax.plot(xs, s * c / xs, color="#D9D9D9", lw=0.7, zorder=0)
@@ -193,19 +237,20 @@ def fig_ddg_vs_delta(pc, out):
         col, mk = (ORANGE, "^") if r.ddg_meth > 0 else (BLUE, "o")
         ax.plot(r.delta_HIGH_minus_LOW, r.ddg_meth, marker=mk, color=col, ms=6.0,
                 mec="white", mew=0.7, zorder=3)
-    # the five largest contributions cluster in the bottom-right, so each label
-    # gets its own direction rather than a shared offset
     top = pc.reindex(pc.ddg_contrib_LOW_to_HIGH.abs().sort_values(ascending=False).index)
-    placing = [((8, -10), "left"), ((9, 13), "left"), ((8, 8), "left"),
-               ((9, 5), "left"), ((-9, -12), "right")]
-    for r, ((dx, dy), ha) in zip(top.head(5).itertuples(), placing):
-        ax.annotate(f"{r.tf.replace('_DBD', '').replace('_FL', '')} #{r.cpg_index}",
-                    (r.delta_HIGH_minus_LOW, r.ddg_meth), textcoords="offset points",
-                    xytext=(dx, dy), ha=ha, fontsize=6.8, color=INK)
-    ax.set_xlim(-0.04, 0.70)
-    ax.set_ylim(-2.4, 2.4)
+    # limits from the data: these were hardcoded for an earlier methylation-call
+    # threshold and silently clipped the largest point off the figure
+    xmax = max(0.7, float(pc.delta_HIGH_minus_LOW.max()) * 1.06)
+    ymax = max(2.4, float(pc.ddg_meth.abs().max()) * 1.15)
+    ax.set_xlim(-0.04, xmax)
+    ax.set_ylim(-ymax, ymax)
     ax.set_xlabel("Δ methylation of that CpG between CD55-LOW and CD55-HIGH (fraction)")
     ax.set_ylabel("ΔΔG of methylating it\n← weakens binding    strengthens →")
+    place_labels(fig, ax, [
+        (r.delta_HIGH_minus_LOW, r.ddg_meth,
+         f"{r.tf.replace('_DBD', '').replace('_FL', '')} #{r.cpg_index}",
+         ORANGE if r.ddg_meth > 0 else BLUE)
+        for r in top.head(5).itertuples()])
     ax.text(0.015, 0.05, "grey curves: equal predicted contribution\n"
                          "(the product of the two axes)",
             transform=ax.transAxes, ha="left", va="bottom", fontsize=7.0,

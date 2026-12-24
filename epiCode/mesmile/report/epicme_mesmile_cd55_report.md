@@ -2,7 +2,7 @@
 
 *What the published meSMiLE-seq energy matrices predict about the CD55-LOW to CD55-HIGH methylation difference in K562*
 
-Michal Rozenwald · UC Berkeley · Streets & Urnov labs · Internal analysis note · 23 December 2026
+Michal Rozenwald · UC Berkeley · Streets & Urnov labs · Internal analysis note · 24 December 2026
 
 ## In one page
 
@@ -12,7 +12,9 @@ Gralak and colleagues published something that can be measured against instead. 
 
 **The machinery reproduces their result.** Re-running their competition on a synthetic random library ranks the matrices in the same order as the classes the authors assigned by hand: Spearman rho = +0.847, and the separation between methylation-preferring and methylation-averse factors is perfect (AUC = 1.000, 13 against 11, no sign errors).
 
-**At CD55 the predicted shifts are coherent and small.** Going from the CD55-LOW to the CD55-HIGH methylation state, the factors predicted to gain are the methylation-preferring ones (MBD1, ZNF445, ZNF23, ZHX2 and others; MBD1 most, at +0.95 log2) and those predicted to lose are CpG-averse zinc fingers (ZNF831 most, at -0.44). The largest effect is a factor of about two in occupancy, against a methylation change that is itself large. The methylation written here tilts the balance; it does not switch anything off.
+**At CD55 the predicted shifts are coherent.** Going from the CD55-LOW to the CD55-HIGH methylation state, the factors predicted to gain are the methylation-preferring ones (MBD1, ZNF445, ZNF23, ZHX2 and others) and those predicted to lose are CpG-averse zinc fingers (ZNF831 most). The methylation written here tilts the balance rather than switching anything off.
+
+**Scoring molecules rather than an average changes the size of that, and shows it to be uneven.** Fed the fraction of molecules methylated at each CpG, the model puts MBD1's gain at +0.95 log2; scored on each of the 3,605 nanopore reads separately it is +1.60, and averaging understates every motif in the same direction. More to the point, the molecules are spread 1.3 to 4.4 times wider than independent CpGs would give, and 21% to 29% of CD55-HIGH molecules are indistinguishable from CD55-LOW ones. The editing did not land the same way on every molecule.
 
 **The strongest single contribution falls where our own data said it would.** Broken down CpG by CpG, the largest predicted effect is at CpG #78, +58 bp from the transcription start site, where methylation runs from 7.6% in CD55-LOW to 78.7% in CD55-HIGH. That is also the largest measured difference of all 137 CpGs, and it lies inside the #78&#8211;83 cluster our K562 page independently identified as the peak. The two maxima coincide although they were computed from different sources: the positions and the fractions come from our nanopore reads, the energies from someone else's published matrix.
 
@@ -66,9 +68,37 @@ The largest contribution belongs to ZNF831 at CpG #78, where a ddG of -1.73 meet
 
 > How to read Figure 4: each mark is again one CpG inside one factor's best site. The horizontal axis is ours &#8212; how much that CpG's methylation changes between the sorted fractions. The vertical axis is theirs &#8212; the energy change from methylating it, below zero (blue circles) for weaker binding and above (orange triangles) for stronger. A contribution is the product of the two, so the grey curves join points of equal predicted effect and the labelled marks in the far corners are the ones that matter. A point can be extreme on one axis and irrelevant: a large energy at a CpG that does not change, or a large change at a CpG the protein does not care about, both sit near a low curve.
 
+## Scored on every molecule, not on an average one
+
+Everything to this point feeds the model the fraction of molecules methylated at each CpG. A protein sees no fraction: it meets one molecule in one state. That was the largest caveat this note carried, and it is now computed. Each of the 2,170 CD55-LOW and 1,435 CD55-HIGH nanopore reads is scored on its own CpG states, so the answer is a distribution rather than a number.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/mesmile/report/figures/fig5_per_molecule_decomposition.png@@
+
+***Figure 5.** Three estimates of the same quantity: one averaged molecule, molecules scored separately with their correlations broken, and the real molecules.*
+
+> How to read Figure 5: one row per factor. The grey tick is the number in Table 1 and in Figure 2 &#8212; average the methylation, then score once. The hollow circle scores every molecule separately, but only after each CpG column has been permuted independently, which keeps every CpG's own rate and destroys the combinations a molecule carries. The filled circle is the real molecules. The gap from tick to hollow circle is the price of averaging; from hollow to filled, what co-methylation along a molecule is worth.
+
+**Averaging understates the effect, and most where the effect is largest.** MBD1 reads +0.95 averaged and **+1.60** per molecule; ZHX2 +0.38 against +0.85. Losses shrink slightly the other way. The direction is the same for every motif, because the exponential of a mean lies below the mean of the exponentials.
+
+Where the correction comes from is the part worth keeping. For MBD1, +0.56 of the +0.66 total comes from scoring molecules at all and only +0.10 from co-methylation. So this is not methylation travelling in blocks along the DNA; it is the nonlinearity itself. Affinities are what must be averaged, not methylation states.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/mesmile/report/figures/fig6_per_molecule_spread.png@@
+
+***Figure 6.** Predicted occupancy of individual molecules, for the six factors that move most.*
+
+> How to read Figure 6: one panel per factor, the distribution across individual molecules, grey for CD55-LOW and coloured for CD55-HIGH. Zero is a fully unmethylated window. The note on each panel is how much wider the real molecules are spread than the same molecules would be with their CpG combinations shuffled apart. What to look for is the part of the CD55-HIGH distribution still sitting on top of the grey one.
+
+**The average hides the spread entirely.** Molecules are spread 1.3 to 4.4 times wider than independent CpGs would give. And for every moving factor a group of CD55-HIGH molecules sits at zero, indistinguishable from CD55-LOW: counted against the central 90% of the CD55-LOW distribution, 21% to 29% of them, across the 10 motifs whose predicted change clears 0.1 log2. The shift is not uniform, and the editing did not land the same way on every molecule &#8212; which a single number cannot say.
+
+> Two measures were written and discarded before the ones above. A distribution-overlap statistic and a share-below-a-quantile both looked decisive until they were run on factors that do not move: CAMTA1 shifts by 0.008 and scored like MBD1 at 1.6, because its molecules sit within 0.005 of each other. A two-component Gaussian mixture by BIC then preferred two components for all 43 motifs, movers and non-movers alike, because a molecule's score is a sum of a few discrete contributions and is lumpy by construction. It is reported here as uninformative rather than quietly dropped. The surviving numbers assume nothing about the shape of the distribution.
+
+> A caveat in the input, which cannot be fixed downstream: the single-molecule matrices hold 1 for a methylated call and nothing else, with no separate code for covered but unmethylated. A CpG a read does not span is therefore counted as unmethylated. Reads were filtered at 0.9 overlap with the region, so this is mostly the flanks, but every estimate is biased the same way, towards too little methylation.
+
 ## Which of these factors actually binds here
 
 A prediction from a matrix means something only for a factor that binds this stretch in these cells at all. The K562 binding catalogue assembled in the cd55-multiomics project &#8212; 770 ENCODE ChIP-seq experiments, ChIP-Atlas K-562 and ReMap 2022, 388 factors with a peak in this window &#8212; puts 7 of the 48 panel factors here.
+
+A factor with no peak needs its own reading, because an empty row means two opposite things. Checked against every source available &#8212; ENCODE, ReMap and ChIP-Atlas for K562, the full ChIP-Atlas hg38 experiment list across all cell types, and CD55 binding in 1,312 lines &#8212; the 48 panel factors split four ways: 7 have a peak here, 7 were assayed in K562 and have none, which is a real negative, 18 were never assayed in K562 but have been ChIP-ed elsewhere, and 16 have never been ChIP-ed in any human cell type, so no evidence about them can exist. MBD1 and ZNF445, the two largest predicted gains, are in the second group: looked for in K562, not found here.
 
 | Factor | meSMiLE-seq class | Catalogues | Peaks | Our prediction, LOW to HIGH |
 | --- | --- | --- | --- | --- |
@@ -86,6 +116,18 @@ A prediction from a matrix means something only for a factor that binds this str
 
 > A correction to the first version of this note, which reported no overlap at all. That followed from the 19-factor list curated on our ChIP-seq page through the summarising UCSC API &#8212; a list that page itself flags as needing to be rechecked against the raw files. The full catalogue gives seven factors, not zero.
 
+## A second method on the same locus: footprints with ChIP-seq
+
+All of the above is prediction from matrices measured in vitro. Ella's parallel analysis predicts nothing: she took ENCODE K562 ChIP-seq peaks and intersected them with DNase footprints from the nonredundant TF motif mapping database, which places a site to the nucleotide instead of somewhere inside a peak hundreds of base pairs wide, and laid the same 137-CpG methylation over it. Fourteen factors came out: CREB3L1, E2F1, EGR1, FOXK2, KLF1, MAX, MXI1, NR2C2, NRF1, SP1, TAF1, THAP1, YY1 and ZFX.
+
+It reaches exactly where the matrices cannot. None of her fourteen has a meSMiLE-seq model, so nothing in this note speaks to any of them, and the overlap between the two panels is zero. The two methods meet at the locus, not at the factor. Six of hers do appear in the wider set of factors that bind here with a methylation call from the literature: NRF1, SP1, MAX, YY1, E2F1 and CREB3L1.
+
+**NRF1 is her result worth carrying here.** Of the fourteen it holds the only site in the 30 bp differentially methylated region. This note and the project's ChIP-seq page both name NRF1 as a candidate for methylation blocking binding, on the strength of Domcke et al. 2015 and with no matrix to check it against; her observation is independent and points the same way. SP1, THAP1/YY1 and TAF1 sit at the methylation peaks, and MXI1/MAX is the only complex found on a methyl footprint.
+
+> The limitation is hers and worth repeating: the method shows every candidate position for a factor with a called peak in the area, but a peak hundreds of base pairs wide does not place binding at that exact base. The motif supplies the resolution and the peak supplies the confirmation, and their coincidence is not proof. One thing to put to her: CTCF is not among the fourteen, although it has 20 footprint-backed UniBind sites and 19 ENCODE peaks in this window, which on those terms makes it the best-supported factor here after JUN. Since CTCF is half of the standing hypothesis, it is worth knowing which step dropped it.
+
+Her figures are on the project page rather than reproduced here, since the manuscript is unpublished: epicme.bio and tellmemore.bio, mesmile-cd55.html.
+
 ## What this does not show
 
 1. **It is an in vitro prediction transferred onto a genome.** The matrices were measured on naked DNA. The authors themselves note that methylation sensitivity does not guarantee the same behaviour in a cell, where chromatin, cofactors and competition with methyl-binding proteins intervene. Their own cell-level validation is in HEK293 and HEK293T; there is no K562 experiment anywhere in the paper.
@@ -99,9 +141,9 @@ A prediction from a matrix means something only for a factor that binds this str
 
 ## What to do next
 
-1. **Redo the calculation per molecule.** Replace the population-average fraction with the actual nanopore reads, giving a distribution of predicted affinities instead of one number, and allowing the question of whether CD55-HIGH contains a subpopulation of molecules where a site is genuinely lost. This removes the largest caveat above.
-2. **Filter the candidates by expression in K562** using ENCODE RNA-seq, before any bench work.
-3. **CUT&amp;RUN on the sorted fractions** for the surviving candidates. This is also what the existing CTCF and NRF1 hypothesis lacks, since the ENCODE catalogue was generated on an unsorted population.
+1. **Explain the molecules that did not move.** The per-molecule pass says a fifth to two fifths of CD55-HIGH molecules carry no methylation at a given factor's sites. Whether that is one unedited subpopulation shared across factors, or a different set of molecules each time, is answerable from the same reads and decides whether this is incomplete editing or position-specific resistance.
+2. **Ask Ella which step drops CTCF** from her fourteen, given its 20 footprint-backed sites here. CTCF is half of the standing hypothesis.
+3. **CUT&amp;RUN on the sorted fractions, starting with ZNF395.** It is the one factor where measured methylation aversion, a predicted loss and demonstrated binding here all meet. This is also what the existing CTCF and NRF1 hypothesis lacks, since the ENCODE catalogue was generated on an unsorted population.
 4. **Use the assay as an external test for MethylSeqNet.** meSMiLE-seq measures the sign and size of the effect of methylating a CpG, which is what a methylation-conditioned sequence model claims to predict. A probe set built from the released matrices &#8212; 78 sequence pairs differing only in their methylation mask &#8212; is in the repository with a scoring protocol.
 
 ## Definitions and concepts
