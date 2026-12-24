@@ -354,7 +354,8 @@
 
       <!-- ======================= controls ======================= -->
       <aside class="side">
-        <h3 data-i18n="ctrl-group-h">Набор данных</h3>
+        <h3 data-i18n="ctrl-group-h">Готовые наборы</h3>
+        <p class="encode-hint" data-i18n="preset-hint">Это просто быстрые заготовки. Ниже, в «Что показывать», доступны все серии сразу — можно включить любые и сравнивать что угодно с чем угодно, хоть всё разом.</p>
         <div class="chip-row" id="group-pick"></div>
         <div class="pack-note" id="pack-note" style="display:none"></div>
 
@@ -399,7 +400,7 @@
         </div>
 
         <h3 data-i18n="ctrl-call-h">Порог вызова 5mC</h3>
-        <p class="encode-hint" data-i18n="encode-hint">Цвет означает серию и ничего больше. Порог показан типом линии: сплошная — A, пунктир — B, а точками рисуются эталоны, у которых порога нет вовсе. Семь цветов подобраны так, чтобы оставаться различимыми и при дальтонизме, поэтому в одном наборе их не больше семи.</p>
+        <p class="encode-hint" data-i18n="encode-hint">Цвет означает серию и ничего больше. Порог показан типом линии: сплошная — A, пунктир — B, а точками рисуются эталоны, у которых порога нет вовсе. Цветов семь — столько остаётся различимыми, в том числе при дальтонизме; они раздаются включённым сериям заново при каждой перерисовке, так что до семи серий цвета не повторяются никогда. Если включить больше, страница об этом скажет: тогда читайте тепловую полосу, где каждая строка подписана.</p>
         <div class="slider-head">
           <span><i class="rule"></i><span data-i18n="thrA-label">Порог A</span></span><b id="thrA-val">0.70</b>
         </div>
@@ -565,28 +566,28 @@ const P = { sky:'#56B4E9', orange:'#E69F00', tan:'#B28A62', blue:'#1975FF',
 /* kind 'ont'  — single reads: filters and the threshold apply
    kind 'ref'  — one value per CpG from another assay: neither applies   */
 const CAT = {
-  d35_control: { kind:'ont', pack:'tcells_d35', col:P.sky, cond:'control',
+  d35_control: { kind:'ont', ref:'em_control', pack:'tcells_d35', col:P.sky, cond:'control',
     ru:'T · Day 35 · контроль', en:'T · Day 35 · unedited',
     sru:'D35 контроль', sen:'D35 control' },
-  d35_croff1: { kind:'ont', pack:'tcells_d35', col:P.orange, cond:'edited',
+  d35_croff1: { kind:'ont', ref:'em_croff', pack:'tcells_d35', col:P.orange, cond:'edited',
     ru:'T · Day 35 · CRISPRoff, реплика 1', en:'T · Day 35 · CRISPRoff replicate 1',
     sru:'D35 CRISPRoff 1', sen:'D35 CRISPRoff 1' },
-  d35_croff2: { kind:'ont', pack:'tcells_d35', col:P.tan, cond:'edited',
+  d35_croff2: { kind:'ont', ref:'em_croff', pack:'tcells_d35', col:P.tan, cond:'edited',
     ru:'T · Day 35 · CRISPRoff, реплика 2B', en:'T · Day 35 · CRISPRoff replicate 2B',
     sru:'D35 CRISPRoff 2B', sen:'D35 CRISPRoff 2B' },
-  d6_control: { kind:'ont', pack:'tcells_days', col:P.blue, cond:'control',
+  d6_control: { kind:'ont', ref:'wgbs_tcell', pack:'tcells_days', col:P.blue, cond:'control',
     ru:'T · Day 6 · контроль (донор 1)', en:'T · Day 6 · unedited (donor 1)',
     sru:'D6 контроль', sen:'D6 control' },
   d6_croff: { kind:'ont', pack:'tcells_days', col:P.magenta, cond:'edited',
     ru:'T · Day 6 · CRISPRoff (донор 1)', en:'T · Day 6 · CRISPRoff (donor 1)',
     sru:'D6 CRISPRoff', sen:'D6 CRISPRoff' },
-  d28_control: { kind:'ont', pack:'tcells_days', col:P.mint, cond:'control',
+  d28_control: { kind:'ont', ref:'wgbs_tcell', pack:'tcells_days', col:P.mint, cond:'control',
     ru:'T · Day 28 · контроль', en:'T · Day 28 · unedited',
     sru:'D28 контроль', sen:'D28 control' },
   d28_croff: { kind:'ont', pack:'tcells_days', col:P.yellow, cond:'edited',
     ru:'T · Day 28 · CRISPRoff', en:'T · Day 28 · CRISPRoff',
     sru:'D28 CRISPRoff', sen:'D28 CRISPRoff' },
-  k562_unedited: { kind:'ont', pack:'k562', col:P.blue, cond:'control',
+  k562_unedited: { kind:'ont', ref:'wgbs_k562', pack:'k562', col:P.blue, cond:'control',
     ru:'K562 · без редактирования', en:'K562 · unedited',
     sru:'K562 контроль', sen:'K562 unedited' },
   k562_low: { kind:'ont', pack:'k562', col:P.yellow, cond:'edited',
@@ -597,7 +598,7 @@ const CAT = {
     ru:'K562 · ZFPoff, фракция CD55-HIGH (высокое метилирование)',
     en:'K562 · ZFPoff, CD55-HIGH fraction (high methylation)',
     sru:'K562 HIGH', sen:'K562 HIGH' },
-  gm12878: { kind:'ont', pack:'gm12878', col:P.mint, cond:'control',
+  gm12878: { kind:'ont', ref:'wgbs_gm12878', pack:'gm12878', col:P.mint, cond:'control',
     ru:'GM12878 · без редактирования (ONT, публичные)',
     en:'GM12878 · unedited (public ONT)',
     sru:'GM12878 ONT', sen:'GM12878 ONT' },
@@ -625,30 +626,37 @@ const CAT = {
     sru:'WGBS HepG2', sen:'WGBS HepG2' },
 };
 
-/* No group holds two series of the same colour, so a colour is never ambiguous in
-   any view the page can reach. */
-const GROUPS = [
+/* Every series is always available; the panel only groups them under headings so a
+   long list stays navigable. */
+const SECTIONS = [
+  { ru:'T-клетки · ONT', en:'T cells · ONT',
+    keys:['d6_control','d6_croff','d28_control','d28_croff',
+          'd35_control','d35_croff1','d35_croff2'] },
+  { ru:'Клеточные линии · ONT', en:'Cell lines · ONT',
+    keys:['k562_unedited','k562_low','k562_high','gm12878'] },
+  { ru:'Эталоны · EM-seq и WGBS', en:'References · EM-seq and WGBS',
+    keys:['em_control','em_croff','em_zfp',
+          'wgbs_tcell','wgbs_gm12878','wgbs_k562','wgbs_hepg2'] },
+];
+const ALL_KEYS = SECTIONS.reduce((a, sec) => a.concat(sec.keys), []);
+const ALL_PACKS = ['tcells_d35','tcells_days','k562','gm12878'];
+
+/* Presets are shortcuts, not fences: they tick a useful set, and anything else can
+   be ticked on top of them or instead. */
+const PRESETS = [
   { id:'day35', ru:'Day 35 · ONT и EM-seq', en:'Day 35 · ONT and EM-seq',
-    packs:['tcells_d35'],
-    series:['d35_control','d35_croff1','d35_croff2','em_control','em_croff','em_zfp'],
-    on:['d35_control','d35_croff1','em_control','em_croff'],
-    funnel:'d35_croff1', ref:{control:'em_control', edited:'em_croff'} },
+    on:['d35_control','d35_croff1','em_control','em_croff'], funnel:'d35_croff1' },
   { id:'days', ru:'T-клетки · дни 6 / 28 / 35', en:'T cells · days 6 / 28 / 35',
-    packs:['tcells_days','tcells_d35'],
-    series:['d6_control','d6_croff','d28_control','d28_croff','d35_control','d35_croff1'],
-    on:['d6_control','d6_croff','d35_control','d35_croff1'],
-    funnel:'d6_croff', ref:{control:'wgbs_tcell', edited:null} },
-  { id:'lines', ru:'Клеточные линии · K562 и GM12878', en:'Cell lines · K562 and GM12878',
-    packs:['k562','gm12878'],
-    series:['k562_unedited','k562_low','k562_high','gm12878','wgbs_k562','wgbs_gm12878'],
-    on:['k562_unedited','k562_low','k562_high','wgbs_gm12878'],
-    funnel:'k562_high', ref:{control:'wgbs_k562', edited:null} },
+    on:['d6_control','d6_croff','d35_control','d35_croff1'], funnel:'d6_croff' },
+  { id:'lines', ru:'K562 и GM12878', en:'K562 and GM12878',
+    on:['k562_unedited','k562_low','k562_high','wgbs_gm12878'], funnel:'k562_high' },
   { id:'systems', ru:'Сравнение систем', en:'Across systems',
-    packs:['tcells_d35','k562','gm12878'],
-    series:['d35_control','d35_croff1','k562_unedited','k562_high','gm12878',
-            'wgbs_tcell','wgbs_hepg2'],
-    on:['d35_control','d35_croff1','k562_unedited','gm12878'],
-    funnel:'d35_croff1', ref:{control:'wgbs_tcell', edited:null} },
+    on:['d35_control','d35_croff1','k562_unedited','gm12878'], funnel:'d35_croff1' },
+  { id:'controls', ru:'Только контроли', en:'Unedited only',
+    on:['d6_control','d28_control','d35_control','k562_unedited','gm12878',
+        'wgbs_tcell','wgbs_k562'], funnel:'d35_control' },
+  { id:'all', ru:'ВСЁ сразу', en:'Everything at once',
+    on:ALL_KEYS.slice(), funnel:'d35_croff1' },
 ];
 
 function lang0(){ return document.documentElement.getAttribute('lang') === 'en' ? 1 : 0; }
@@ -656,7 +664,7 @@ function label(k){ return lang0() ? CAT[k].en : CAT[k].ru; }
 function shortLabel(k){ return lang0() ? CAT[k].sen : CAT[k].sru; }
 
 const S = {
-  group: 'day35',
+  preset: 'day35',
   filters: { mapq:true, modeq:true, overlap:true, mismatch:true, span:true, nofully:true },
   thrA: 0.70, thrB: 0.995, compare: false,
   summary: 'counted', set: '91', sort: 'meth',
@@ -664,22 +672,44 @@ const S = {
   series: {},
   funnel: 'd35_croff1',
 };
-function group(){ return GROUPS.find(g => g.id === S.group); }
 function thrList(){ return S.compare ? [S.thrA, S.thrB] : [S.thrA]; }
 
 let D = null, N = 0;
 const CALLS = {}, MASK = {};
 
-/* Which series of the current group are actually drawable: ticked, and for reads
-   also present in a pack that has arrived. */
+/* Which series are drawable: ticked, and for reads also present in a pack that has
+   arrived. Order follows the catalogue, so a series keeps its place — and with it its
+   colour — however it was ticked. */
 function shown(){
-  return group().series.filter(k => S.series[k] &&
+  return ALL_KEYS.filter(k => S.series[k] &&
     (CAT[k].kind === 'ref' || (D.samples && D.samples[k])));
 }
 function shownOnt(){ return shown().filter(k => CAT[k].kind === 'ont'); }
-function groupOnt(){
-  return group().series.filter(k => CAT[k].kind === 'ont' && D.samples && D.samples[k]);
+function loadedOnt(){
+  return ALL_KEYS.filter(k => CAT[k].kind === 'ont' && D.samples && D.samples[k]);
 }
+
+/* Colour is handed out at draw time, not fixed in the catalogue, because any set of
+   series can now be shown together and a fixed table would collide. Each series asks
+   for the colour it prefers and keeps it whenever it is free, so the usual views look
+   the same every time; a clash takes the next free colour instead. Past seven the
+   palette has to repeat — the page says so, and points at the heat strip, where the
+   rows are labelled and the colour carries nothing. */
+let COLOF = {};
+function assignColours(keys){
+  const used = new Set(), out = {};
+  for(const k of keys) if(!used.has(CAT[k].col)){ out[k] = CAT[k].col; used.add(CAT[k].col); }
+  const pool = Object.keys(P).map(n => P[n]);
+  let next = 0;
+  for(const k of keys){
+    if(out[k]) continue;
+    let c = pool.find(x => !used.has(x));
+    if(!c){ c = pool[next % pool.length]; next++; }
+    out[k] = c; used.add(c);
+  }
+  return out;
+}
+function col(k){ return COLOF[k] || CAT[k].col; }
 
 function refProfile(k){
   const c = CAT[k];
@@ -785,7 +815,7 @@ function summarise(key, thr){
 
 function computeAll(thr){
   const out = {};
-  for(const k of groupOnt()) out[k] = summarise(k, thr);
+  for(const k of loadedOnt()) out[k] = summarise(k, thr);
   return out;
 }
 
@@ -899,7 +929,6 @@ function meanOf(k, pack){
 
 function renderStats(packs){
   const en = lang0();
-  const g = group();
   const keys = shown();
   const A = packs[0], B = packs[1] || null;
 
@@ -911,9 +940,9 @@ function renderStats(packs){
       ? (en ? 'reference, no reads' : 'эталон, без прочтений')
       : A.res[k].nReads + ' / ' + D.samples[k].n_reads + (en ? ' reads' : ' прочт.');
     const warn = isRef ? null : sampleWarn(k);
-    return '<div class="stat"><div class="k"><i class="dot" style="background:' + CAT[k].col +
+    return '<div class="stat"><div class="k"><i class="dot" style="background:' + col(k) +
       '"></i>' + shortLabel(k) + '</div>' +
-      '<div class="v" style="color:' + CAT[k].col + '">' + fmt(v) + '%</div>' +
+      '<div class="v" style="color:' + col(k) + '">' + fmt(v) + '%</div>' +
       (b !== null ? '<span class="vtag"><i class="rule"></i>' + thrText(S.thrA) + '</span>' +
         '<div class="v2"><i class="rule dash"></i>' + thrText(S.thrB) + ': ' + fmt(b) + '%</div>' : '') +
       '<div class="s">' + sub + (warn ? '<span class="warn">' + warn + '</span>' : '') + '</div></div>';
@@ -934,8 +963,10 @@ function renderStats(packs){
   }
   document.getElementById('stats').innerHTML = cards.join('');
 
+  // each series carries the reference it should be read against, so the column means
+  // the same thing however the series were put together
   const refName = k => {
-    const r = g.ref && g.ref[CAT[k].cond];
+    const r = CAT[k].ref;
     return r && r !== k ? r : null;
   };
   const head = ['<th>' + (en ? 'Series' : 'Серия') + '</th>'];
@@ -953,7 +984,7 @@ function renderStats(packs){
     for(const pk of list){
       const r = isRef ? null : pk.res[k];
       const rn = refName(k);
-      const cells = ['<td><i class="dot" style="background:' + CAT[k].col + '"></i>' +
+      const cells = ['<td><i class="dot" style="background:' + col(k) + '"></i>' +
                      label(k) + '</td>'];
       if(S.compare) cells.push('<td class="num">' + (isRef ? '—' : thrText(pk.thr)) + '</td>');
       cells.push('<td class="num">' + (isRef ? '—' : r.nReads + ' / ' + D.samples[k].n_reads) + '</td>',
@@ -977,26 +1008,30 @@ function profileSeries(packs){
   for(const k of shown()){
     const c = CAT[k];
     if(c.kind === 'ref'){
-      out.push({ key:k, name:label(k), col:c.col, vals:refProfile(k), thr:null, ref:true });
+      out.push({ key:k, name:label(k), col:col(k), vals:refProfile(k), thr:null, ref:true });
       continue;
     }
     out.push({ key:k, name:label(k) + (packs[1] ? ' · ' + thrText(packs[0].thr) : ''),
-               col:c.col, vals:packs[0].res[k].profile, thr:packs[0].thr, slot:0 });
+               col:col(k), vals:packs[0].res[k].profile, thr:packs[0].thr, slot:0 });
     if(packs[1]){
-      out.push({ key:k, name:label(k) + ' · ' + thrText(packs[1].thr), col:c.col,
+      out.push({ key:k, name:label(k) + ' · ' + thrText(packs[1].thr), col:col(k),
                  vals:packs[1].res[k].profile, thr:packs[1].thr, slot:1 });
     }
   }
   return out;
 }
 
+/* The left margin holds a value axis on most forms and a row name on the heat strip,
+   which needs far more of it. */
+let LPAD = 42;
+
 function xScale(){
-  const w = CH.w - CH.l - CH.r;
+  const w = CH.w - LPAD - CH.r;
   if(S.xmode === 'coord'){
     const r = D.cpgs.rel, lo = r[0], hi = r[N-1];
-    return j => CH.l + w * (r[j] - lo) / (hi - lo);
+    return j => LPAD + w * (r[j] - lo) / (hi - lo);
   }
-  return j => CH.l + w * (j / (N - 1));
+  return j => LPAD + w * (j / (N - 1));
 }
 function yScale(){
   return v => CH.t + (CH.h - CH.t - CH.b) * (1 - v / 100);
@@ -1006,7 +1041,7 @@ function yScale(){
    CpGs; the real distance to its neighbours when the axis is genomic, which is what
    makes the clustering of CpGs visible instead of hiding it. */
 function slotWidth(){
-  const x = xScale(), even = (CH.w - CH.l - CH.r) / N;
+  const x = xScale(), even = (CH.w - LPAD - CH.r) / N;
   if(S.xmode !== 'coord') return () => even;
   const w = [];
   for(let j = 0; j < N; j++){
@@ -1027,9 +1062,10 @@ function ramp(v){
 }
 
 function drawProfile(packs){
-  const x = xScale(), y = yScale();
   const series = profileSeries(packs);
   const en = lang0();
+  LPAD = S.form === 'strip' ? 132 : 42;
+  const x = xScale(), y = yScale();
   let g = '';
 
   // The heat strip is only as tall as its rows, so the shaded regions stop there too
@@ -1055,9 +1091,9 @@ function drawProfile(packs){
 
   if(!strip){
     for(let v = 0; v <= 100; v += 25){
-      g += '<line x1="' + CH.l + '" y1="' + y(v).toFixed(1) + '" x2="' + (CH.w-CH.r) +
+      g += '<line x1="' + LPAD + '" y1="' + y(v).toFixed(1) + '" x2="' + (CH.w-CH.r) +
            '" y2="' + y(v).toFixed(1) + '" stroke="' + UI.line + '" stroke-width="1"/>' +
-           '<text x="' + (CH.l-7) + '" y="' + (y(v)+4).toFixed(1) + '" fill="' + UI.faint +
+           '<text x="' + (LPAD-7) + '" y="' + (y(v)+4).toFixed(1) + '" fill="' + UI.faint +
            '" font-size="10.5" text-anchor="end" font-family="IBM Plex Mono,monospace">' + v + '</text>';
     }
   }
@@ -1078,7 +1114,7 @@ function drawProfile(packs){
   for(const j of ticks){
     const r = D.cpgs.rel[j], px = x(j);
     // the labels at the two ends would otherwise hang off the panel
-    const anchor = px < CH.l + 14 ? 'start' : (px > CH.w - CH.r - 14 ? 'end' : 'middle');
+    const anchor = px < LPAD + 14 ? 'start' : (px > CH.w - CH.r - 14 ? 'end' : 'middle');
     g += '<text x="' + px.toFixed(1) + '" y="' + (H-10) + '" fill="' + UI.faint +
          '" font-size="10" text-anchor="' + anchor + '" font-family="IBM Plex Mono,monospace">' +
          (r > 0 ? '+' : '') + r + '</text>';
@@ -1096,7 +1132,7 @@ function drawProfile(packs){
         if(run.length > 1){
           let d = 'M' + run.map(j => x(j).toFixed(1) + ' ' + y(a[j]).toFixed(1)).join(' L');
           for(let i = run.length - 1; i >= 0; i--) d += ' L' + x(run[i]).toFixed(1) + ' ' + y(b[run[i]]).toFixed(1);
-          g += '<path d="' + d + ' Z" fill="' + CAT[k].col + '" opacity="0.16" stroke="none"/>';
+          g += '<path d="' + d + ' Z" fill="' + col(k) + '" opacity="0.16" stroke="none"/>';
         }
         run = [];
       };
@@ -1155,14 +1191,21 @@ function drawProfile(packs){
              '" width="' + Math.max(1.2, step).toFixed(2) + '" height="' + (rh - 2).toFixed(1) +
              '" fill="' + ramp(s.vals[j]) + '"/>';
       }
-      g += '<rect x="' + (CH.l - 5) + '" y="' + yy.toFixed(1) + '" width="3" height="' +
-           (rh - 2).toFixed(1) + '" fill="' + s.col + '"/>';
+      // Rows carry their own name here. With many series the colour cannot stay
+      // unique, and on a strip it does not have to: the name is the identity.
+      g += '<rect x="' + (LPAD - 7) + '" y="' + yy.toFixed(1) + '" width="3" height="' +
+           (rh - 2).toFixed(1) + '" fill="' + s.col + '"/>' +
+           '<text x="' + (LPAD - 12) + '" y="' + (yy + rh / 2 + 2.5).toFixed(1) +
+           '" fill="' + UI.dim + '" font-size="9.5" text-anchor="end"' +
+           ' font-family="IBM Plex Mono,monospace">' +
+           shortLabel(s.key).slice(0, 18) +
+           (s.slot ? ' ' + thrText(s.thr) : '') + '</text>';
     });
   }
 
   g += '<line class="cursor" x1="0" y1="' + CH.t + '" x2="0" y2="' + plotBottom.toFixed(1) +
        '" stroke="' + UI.dim + '" stroke-width="1" opacity="0"/>' +
-       '<rect class="hit" x="' + CH.l + '" y="' + CH.t + '" width="' + (CH.w-CH.l-CH.r) +
+       '<rect class="hit" x="' + LPAD + '" y="' + CH.t + '" width="' + (CH.w-LPAD-CH.r) +
        '" height="' + bandH.toFixed(1) + '" fill="transparent"/>';
 
   const svg = document.getElementById('prof-svg');
@@ -1173,11 +1216,12 @@ function drawProfile(packs){
   const swatch = s => S.form === 'line'
     ? '<i style="border-top-color:' + s.col + ';border-top-style:' + penStyle(s) + '"></i>'
     : '<i class="sq" style="background:' + s.col + (s.slot ? ';opacity:.5' : '') + '"></i>';
-  let leg = series.map(s => '<span>' + swatch(s) + s.name + '</span>').join('');
-  if(S.form === 'strip'){
-    leg = series.map(s => '<span><i class="sq" style="background:' + s.col + '"></i>' + s.name + '</span>').join('') +
-      '<span class="rampkey">0%<i class="rampbar"></i>100%</span>';
-  }
+  // On the strip each row already carries its name, and with many rows the colours
+  // repeat, so listing them again would only mislead: the scale is the legend.
+  let leg = S.form === 'strip'
+    ? '<span class="rampkey">' + (en ? 'methylation' : 'метилирование') +
+      ' 0%<i class="rampbar"></i>100%</span>'
+    : series.map(s => '<span>' + swatch(s) + s.name + '</span>').join('');
   leg += '<span><i class="sq" style="background:#56B4E9;opacity:.35"></i>' +
     (en ? 'EM-seq amplicon' : 'ампликон EM-seq') + '</span>' +
     '<span><i class="sq" style="background:#E69F00;opacity:.5"></i>' +
@@ -1200,6 +1244,26 @@ function drawProfile(packs){
   hit.addEventListener('mouseleave', () => { cur.setAttribute('opacity', '0'); });
 }
 
+/* Seven is as many colours as stay apart from each other, here and for a colourblind
+   reader; past that the palette repeats and the picture has to be read another way. */
+const MAX_COLOURS = 7;
+
+function crowdNote(n, en){
+  const msg = [];
+  if((S.form === 'bars' || S.form === 'lolli') && n > 3){
+    msg.push(en ? 'Over three series there is less than a pixel per bar at 137 positions.'
+                : 'Больше трёх серий — на 137 позиций приходится меньше пикселя на столбик.');
+  }
+  if(S.form !== 'strip' && n > MAX_COLOURS){
+    msg.push(en ? n + ' series share ' + MAX_COLOURS + ' colours, so colours repeat here.'
+                : n + ' серий на ' + MAX_COLOURS + ' цветов, так что цвета повторяются.');
+  }
+  if(!msg.length) return '';
+  msg.push(en ? 'The heat strip names every row and reads all of them at once.'
+              : 'Тепловая полоса подписывает каждую строку и читает их все сразу.');
+  return '<div class="crowd">' + msg.join(' ') + '</div>';
+}
+
 const FORM_NAME = {
   line:  ['линии', 'lines'],
   bars:  ['столбики', 'bars'],
@@ -1220,11 +1284,7 @@ function renderProfile(packs){
                (en ? ' dashed' : ' пунктир') + '</span>' : '') +
       '</h4>' +
       '<div class="setline">' + settingsLine(cmp ? null : packs[0].thr) + '</div>' +
-      (((S.form === 'bars' || S.form === 'lolli') && profileSeries(packs).length > 3)
-        ? '<div class="crowd">' + (en
-            ? 'Over three series there is less than a pixel per bar at 137 positions: the heat strip reads better.'
-            : 'Больше трёх серий — на 137 позиций приходится меньше пикселя на столбик; тепловая полоса читается лучше.') +
-          '</div>' : '') +
+      crowdNote(profileSeries(packs).length, en) +
       '<svg id="prof-svg" viewBox="0 0 ' + CH.w + ' ' + CH.h + '"></svg>' +
       '<div class="readout" id="prof-read">' +
         (en ? 'Hover the chart to read the values at one CpG.'
@@ -1255,7 +1315,7 @@ function renderHist(packs){
         const bh = (h - 14) * bins[b] / top;
         g += '<rect x="' + (b * bw).toFixed(1) + '" y="' + (h - 14 - bh).toFixed(1) +
              '" width="' + (bw - 0.8).toFixed(1) + '" height="' + bh.toFixed(1) +
-             '" fill="' + CAT[k].col + '" opacity="' + (pi ? 0.5 : 0.9) + '"/>';
+             '" fill="' + col(k) + '" opacity="' + (pi ? 0.5 : 0.9) + '"/>';
       }
       g += '<line x1="0" y1="' + (h - 14) + '" x2="' + w + '" y2="' + (h - 14) +
            '" stroke="' + UI.line + '"/>' +
@@ -1266,7 +1326,7 @@ function renderHist(packs){
       // how many molecules sit at the two ends
       const lowN = bins[0] + bins[1], hiN = bins[HB-1] + bins[HB-2];
       cells.push('<div class="hcell"><div class="hname"><i class="dot" style="background:' +
-        CAT[k].col + '"></i>' + shortLabel(k) +
+        col(k) + '"></i>' + shortLabel(k) +
         (packs.length > 1 ? ' <span class="tag-thr ' + (pi ? 'tag-b' : 'tag-a') + '">' +
           '<i class="rule' + (pi ? ' dash' : '') + '"></i>' + thrText(packs[pi].thr) + '</span>' : '') +
         '</div><svg viewBox="0 0 ' + w + ' ' + h + '"></svg>'.replace('>', '>' + g) +
@@ -1292,7 +1352,7 @@ function renderMols(packs){
     }
   }
   document.getElementById('mols').innerHTML = cells.map(c =>
-    '<div class="mol"><h4><i class="dot" style="background:' + CAT[c.k].col + '"></i>' + label(c.k) +
+    '<div class="mol"><h4><i class="dot" style="background:' + col(c.k) + '"></i>' + label(c.k) +
       (packs.length > 1 ? ' <span class="tag-thr ' + (c.i ? 'tag-b' : 'tag-a') + '">' +
                    '<i class="rule' + (c.i ? ' dash' : '') + '"></i>' +
                    thrText(c.thr) + '</span>' : '') + '</h4>' +
@@ -1356,9 +1416,10 @@ function refresh(){
   requestAnimationFrame(() => {
     pending = false;
     if(!D.samples[S.funnel]){
-      const o = groupOnt();
+      const o = loadedOnt();
       S.funnel = o.length ? o[0] : S.funnel;
     }
+    COLOF = assignColours(shown());
     const packs = thrList().map(t => ({ thr: t, res: computeAll(t) }));
     renderCosts();
     renderFunnel();
@@ -1384,40 +1445,52 @@ function setThrB(v){
     b.classList.toggle('on', Math.abs(parseFloat(b.dataset.thrb) - v) < 1e-9));
 }
 
-function renderGroupChips(){
+function renderPresetChips(){
   const host = document.getElementById('group-pick');
-  host.innerHTML = GROUPS.map(g =>
-    '<button class="chip neutral' + (g.id === S.group ? ' on' : '') + '" data-group="' + g.id + '">' +
-    (lang0() ? g.en : g.ru) + '</button>').join('');
+  host.innerHTML = PRESETS.map(g =>
+    '<button class="chip neutral' + (g.id === S.preset ? ' on' : '') + '" data-group="' + g.id + '">' +
+    (lang0() ? g.en : g.ru) + '</button>').join('') +
+    '<button class="chip neutral" data-group="none">' +
+    (lang0() ? 'clear' : 'снять все') + '</button>';
   host.querySelectorAll('[data-group]').forEach(b =>
-    b.addEventListener('click', () => selectGroup(b.dataset.group)));
+    b.addEventListener('click', () => applyPreset(b.dataset.group)));
 }
 
 function renderSeriesChips(){
   const host = document.getElementById('series-chips');
-  host.innerHTML = group().series.map(k => {
-    const c = CAT[k];
-    const missing = c.kind === 'ont' && !(D.samples && D.samples[k]);
-    return '<button class="chip series' + (S.series[k] ? ' on' : '') + (missing ? ' gone' : '') +
-      '" data-series="' + k + '" style="--sc:' + c.col + '">' +
-      '<i class="dot" style="background:' + c.col + '"></i>' + shortLabel(k) +
-      (c.kind === 'ref' ? '<span class="kindtag">' + (lang0() ? 'ref' : 'эталон') + '</span>' : '') +
-      '</button>';
-  }).join('');
+  const en = lang0();
+  host.innerHTML = SECTIONS.map(sec =>
+    '<div class="ctrl-label">' + (en ? sec.en : sec.ru) + '</div><div class="chip-row">' +
+    sec.keys.map(k => {
+      const c = CAT[k];
+      const on = !!S.series[k];
+      const shade = on ? col(k) : c.col;
+      return '<button class="chip series' + (on ? ' on' : '') +
+        '" data-series="' + k + '" style="--sc:' + shade + '">' +
+        '<i class="dot" style="background:' + shade + '"></i>' + shortLabel(k) +
+        (c.kind === 'ref' ? '<span class="kindtag">' + (en ? 'ref' : 'эталон') + '</span>' : '') +
+        '</button>';
+    }).join('') + '</div>').join('');
   host.querySelectorAll('[data-series]').forEach(b =>
-    b.addEventListener('click', () => {
-      const k = b.dataset.series;
-      S.series[k] = !S.series[k];
-      b.classList.toggle('on', S.series[k]);
-      refresh();
-    }));
+    b.addEventListener('click', () => toggleSeries(b.dataset.series)));
+}
+
+/* Ticking a series may need a pack that has not been fetched yet. */
+function toggleSeries(k){
+  S.series[k] = !S.series[k];
+  S.preset = null;
+  document.querySelectorAll('[data-group]').forEach(x => x.classList.remove('on'));
+  const pack = CAT[k].pack;
+  const after = () => { renderSeriesChips(); renderFunnelPicker(); refresh(); };
+  if(S.series[k] && pack && !window.EXPL.packs[pack]) ensurePacks([pack], after);
+  else after();
 }
 
 function renderFunnelPicker(){
   const host = document.getElementById('funnel-pick');
-  host.innerHTML = groupOnt().map(k =>
+  host.innerHTML = loadedOnt().map(k =>
     '<button class="chip series' + (k === S.funnel ? ' on' : '') + '" data-funnel="' + k +
-    '" style="--sc:' + CAT[k].col + '"><i class="dot" style="background:' + CAT[k].col + '"></i>' +
+    '" style="--sc:' + col(k) + '"><i class="dot" style="background:' + col(k) + '"></i>' +
     shortLabel(k) + '</button>').join('');
   host.querySelectorAll('[data-funnel]').forEach(b =>
     b.addEventListener('click', () => {
@@ -1474,15 +1547,18 @@ function ensurePacks(ids, done){
   }
 }
 
-function selectGroup(id){
-  S.group = id;
-  const g = group();
+function applyPreset(id){
+  S.preset = id;
+  const g = PRESETS.find(x => x.id === id);
   S.series = {};
-  for(const k of g.series) S.series[k] = g.on.includes(k);
-  S.funnel = g.funnel;
+  if(g){
+    for(const k of g.on) S.series[k] = true;
+    S.funnel = g.funnel;
+  }
   document.querySelectorAll('[data-group]').forEach(b =>
     b.classList.toggle('on', b.dataset.group === id));
-  ensurePacks(g.packs, () => {
+  const need = g ? ALL_PACKS.filter(pk => g.on.some(k => CAT[k].pack === pk)) : [];
+  ensurePacks(need, () => {
     renderSeriesChips();
     renderFunnelPicker();
     refresh();
@@ -1556,11 +1632,11 @@ function boot(){
   N = D.cpgs.index.length;
   document.getElementById('app').style.display = 'none';
   document.getElementById('main-ui').style.display = '';
-  renderGroupChips();
+  renderPresetChips();
   wire();
   setThrA(0.70);
   setThrB(0.995);
-  selectGroup('day35');
+  applyPreset('day35');
 }
 
 /* ============================================================
@@ -1588,8 +1664,9 @@ const I18N = {
     'preset-all': 'Clear all', 'preset-pipeline': 'Our pipeline',
     'ctrl-call-h': '5mC call threshold',
     'thrA-label': 'Threshold A', 'thrB-label': 'Threshold B',
-    'encode-hint': 'Colour names the series and nothing else. The threshold is carried by line style: solid is A, dashed is B, and a dotted line is a reference track, which has no threshold at all. The seven colours were chosen to stay apart for a colourblind reader too, which is why no set here holds more than seven series.',
-    'ctrl-group-h': 'Dataset',
+    'encode-hint': 'Colour names the series and nothing else. The threshold is carried by line style: solid is A, dashed is B, and a dotted line is a reference track, which has no threshold at all. There are seven colours, as many as stay apart for a colourblind reader as well, and they are handed out afresh to whatever is switched on, so up to seven series never share one. Switch on more and the page says so: then read the heat strip, where every row is named.',
+    'ctrl-group-h': 'Ready-made sets',
+    'preset-hint': 'These are only shortcuts. Every series is listed below under “What to show”, and any of them can be switched on together — compare anything against anything, all of it at once if you like.',
     'ctrl-view-h': 'Chart form',
     'form-hint': 'Methylation is measured at CpGs and nowhere between them. A line draws a connection the data does not have; bars and lollipops are honest about it, and the heat strip is the one to use when there are many series.',
     'form-line': 'lines', 'form-bars': 'bars', 'form-lolli': 'lollipops', 'form-strip': 'heat strip',
