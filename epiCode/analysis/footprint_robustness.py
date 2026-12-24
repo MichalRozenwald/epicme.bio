@@ -101,6 +101,15 @@ def main() -> None:
               if r["read_set"] == "filtered, NoFullyUnmeth" and r["threshold"] == "0.7"
               and r["summary"] == "floor"]
 
+    def detail(rs):
+        return {r["day"]: {"fold": r["dip_fold"],
+                           "footprint_pp": r["footprint_median_gain_pp"],
+                           "neighbour_pp": r["neighbour_median_gain_pp"]} for r in rs}
+
+    strict = [r for r in out
+              if r["read_set"] == "filtered, NoFullyUnmeth" and r["threshold"] == "0.995"
+              and r["summary"] == "floor"]
+
     facts = {
         "definition": {
             "footprint_cpgs": FOOTPRINT,
@@ -112,13 +121,19 @@ def main() -> None:
         "n_variants_showing_a_dip": sum(1 for f in folds if f > 1),
         "fold_range": {"min": min(folds), "max": max(folds)},
         "per_day": per_day,
-        "manuscript_named_statistic": {
-            "label": "all reads, 0.7, counted",
-            "by_day": {r["day"]: r["dip_fold"] for r in named},
+        "counted_statistic": {
+            "label": "every aligned read, counted calls at a 0.7 threshold",
+            "by_day": detail(named),
         },
         "stored_array_statistic": {
-            "label": "filtered + NoFullyUnmeth, 0.7, floor",
-            "by_day": {r["day"]: r["dip_fold"] for r in stored},
+            "label": ("quality-filtered reads at a 0.7 threshold, uncalled positions "
+                      "counted as unmethylated"),
+            "by_day": detail(stored),
+        },
+        "strict_floor_statistic": {
+            "label": ("quality-filtered reads at a 0.995 threshold, uncalled positions "
+                      "counted as unmethylated"),
+            "by_day": detail(strict),
         },
         "read_depth": reads,
     }
@@ -136,7 +151,7 @@ def main() -> None:
     for day, v in per_day.items():
         print(f"  {day:<12} median {v['median_fold']:.2f}x  "
               f"range {v['min_fold']:.2f}-{v['max_fold']:.2f}x  ({v['n_variants']} variants)")
-    print("\nthe statistic the manuscript names (all reads, 0.7, counted):")
+    print("\ncounted calls, all reads, 0.7:")
     for r in named:
         print(f"  {r['day']:<12} {r['dip_fold']:.2f}x   footprint {r['footprint_median_gain_pp']:+.1f} pp"
               f"   neighbours {r['neighbour_median_gain_pp']:+.1f} pp")

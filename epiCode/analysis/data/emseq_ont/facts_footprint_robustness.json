@@ -54,22 +54,79 @@
       "median_fold": 3.45
     }
   },
-  "manuscript_named_statistic": {
-    "label": "all reads, 0.7, counted",
+  "counted_statistic": {
+    "label": "every aligned read, counted calls at a 0.7 threshold",
     "by_day": {
-      "day6": 3.546,
-      "day28": 3.09,
-      "day35": 2.728,
-      "day35_rep2b": 3.132
+      "day6": {
+        "fold": 3.546,
+        "footprint_pp": 22.98,
+        "neighbour_pp": 81.51
+      },
+      "day28": {
+        "fold": 3.09,
+        "footprint_pp": 26.18,
+        "neighbour_pp": 80.91
+      },
+      "day35": {
+        "fold": 2.728,
+        "footprint_pp": 30.66,
+        "neighbour_pp": 83.63
+      },
+      "day35_rep2b": {
+        "fold": 3.132,
+        "footprint_pp": 26.7,
+        "neighbour_pp": 83.62
+      }
     }
   },
   "stored_array_statistic": {
-    "label": "filtered + NoFullyUnmeth, 0.7, floor",
+    "label": "quality-filtered reads at a 0.7 threshold, uncalled positions counted as unmethylated",
     "by_day": {
-      "day6": 4.972,
-      "day28": 5.575,
-      "day35": 3.376,
-      "day35_rep2b": 3.768
+      "day6": {
+        "fold": 4.972,
+        "footprint_pp": 12.79,
+        "neighbour_pp": 63.62
+      },
+      "day28": {
+        "fold": 5.575,
+        "footprint_pp": 11.5,
+        "neighbour_pp": 64.14
+      },
+      "day35": {
+        "fold": 3.376,
+        "footprint_pp": 21.88,
+        "neighbour_pp": 73.88
+      },
+      "day35_rep2b": {
+        "fold": 3.768,
+        "footprint_pp": 19.82,
+        "neighbour_pp": 74.68
+      }
+    }
+  },
+  "strict_floor_statistic": {
+    "label": "quality-filtered reads at a 0.995 threshold, uncalled positions counted as unmethylated",
+    "by_day": {
+      "day6": {
+        "fold": 10.603,
+        "footprint_pp": 2.43,
+        "neighbour_pp": 25.77
+      },
+      "day28": {
+        "fold": 7.004,
+        "footprint_pp": 2.63,
+        "neighbour_pp": 18.42
+      },
+      "day35": {
+        "fold": 5.283,
+        "footprint_pp": 7.24,
+        "neighbour_pp": 38.25
+      },
+      "day35_rep2b": {
+        "fold": 4.732,
+        "footprint_pp": 7.46,
+        "neighbour_pp": 35.27
+      }
     }
   },
   "read_depth": {

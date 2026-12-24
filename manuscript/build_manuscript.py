@@ -32,6 +32,7 @@ NATEDIT = FIGDIR / "facts_natural_vs_edited.json"   # 46 ENCODE samples joined t
 EMONT = HERE.parent / "epiCode/analysis/data/emseq_ont"
 DAYSJSON = EMONT / "facts_days_thresholds.json"
 EMSEQJSON = EMONT / "facts_emseq_libraries.json"
+FPROB = EMONT / "facts_footprint_robustness.json"   # the dip under every processing variant
 TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupancy source over the same CpGs
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs              # every public K562 occupancy source over the same CpGs
@@ -74,6 +75,13 @@ def content(cm: dict) -> list[tuple]:
     amp_bp = f'{EM["amplicon"]["length_bp"]:,}'                       # verified against the genome, not the old 1,341
     dip6 = DT["days"]["day6"]["gain 0.7"]["footprint_dip_fold"]
     dip35 = DT["days"]["day35"]["gain 0.7"]["footprint_dip_fold"]
+    FR = json.loads(FPROB.read_text(encoding="utf-8"))   # dip re-derived under every variant
+    fr_n = FR["n_variants_tested"]                       # day x variant combinations
+    fr_hit = FR["n_variants_showing_a_dip"]
+    fr_lo, fr_hi = FR["fold_range"]["min"], FR["fold_range"]["max"]
+    fr_cnt = FR["counted_statistic"]["by_day"]
+    fr_str = FR["strict_floor_statistic"]["by_day"]
+    fr_var = fr_n // len(fr_cnt)                         # processing variants per comparison
     _sig = sorted(int(s["rel"]) for s in NE["strongest"] if s["q"] < 0.05)
     sig_up = " and ".join(f"{abs(r):,}" for r in _sig if r < 0)
     sig_down = " and ".join(f"{r:,}" for r in _sig if r > 0)
@@ -115,7 +123,8 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Two results follow from reading single molecules rather than averages. First, the "
             f"differential signal is positional: it peaks 58–84 bp downstream of the transcription "
             "start site, immediately beyond a measured protection footprint in which the CpGs "
-            f"under the protospacer and PAM gain about {dip6:.0f}-fold less methylation than their neighbours. "
+            f"under the protospacer and PAM gain about {dip6:.0f}-fold less methylation than their "
+            f"neighbours, a dip present in all {fr_var} ways of counting the reads that we tested. "
             "Second, methylation state is coupled along one molecule only at short range — the "
             "distance-dependent correlation halves within "
             f"{min(halfs):.0f}–{max(halfs):.0f} bp and is gone by about 1 kb — while correlation "
@@ -664,12 +673,21 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Four CpGs fall inside that footprint — CpG_74, CpG_75, CpG_76 and CpG_77, at +39, +44, "
             "+47 and +55, the last being the PAM's own cytosine. Measured on the Day 6 T-cell "
             "comparison, these four gained far less methylation than their neighbours in the "
-            "surrounding 240 bp. On the statistic used throughout this work — every aligned read, "
-            "counted calls at a 0.7 modification threshold — the gap is "
+            "surrounding 240 bp. On the statistic the stored arrays use — quality-filtered reads at a "
+            "0.7 modification threshold, with uncalled positions counted as unmethylated — the gap is "
             f"{dip6:.1f}-fold at Day 6 and has narrowed to {dip35:.1f}-fold by Day 35, the editor's "
-            "shadow filling in once the editor is gone (Fig 7C). Filtered floor arrays at the strict "
-            "threshold make the same gap look about elevenfold, which is why the statistic has to be "
-            "stated with the number. The peak resumes at +58, "
+            "shadow filling in once the editor is gone (Fig 7C). The dip is not an artefact of that "
+            f"choice. Re-derived under all {fr_var} combinations of read set, call threshold and summary "
+            "rule that the processing audit rebuilds from the aligned reads, every one of the "
+            f"{fr_hit} day-by-variant combinations shows a dip, from {fr_lo:.1f}-fold to {fr_hi:.1f}-fold. "
+            "Counting only the positions that were actually called puts Day 6 at "
+            f"{fr_cnt['day6']['fold']:.1f}-fold, and raising the threshold to 0.995 puts it at "
+            f"{fr_str['day6']['fold']:.1f}-fold, which is why the statistic has to be stated with the "
+            "number. What narrows between Day 6 and Day 35 is the footprint itself and not its "
+            "surroundings: on counted calls the four footprint CpGs rise from "
+            f"{fr_cnt['day6']['footprint_pp']:+.1f} to {fr_cnt['day35']['footprint_pp']:+.1f} percentage "
+            f"points while the six neighbours hold at {fr_cnt['day6']['neighbour_pp']:+.1f} and "
+            f"{fr_cnt['day35']['neighbour_pp']:+.1f}. The peak resumes at +58, "
             "one base pair after the PAM ends. This is the "
             "signature predicted for dCas9–DNMT3A fusions: the 20–30 bp held by dCas9 and its "
             "R-loop stay comparatively unmethylated, while the tethered catalytic module acts on "
@@ -812,7 +830,8 @@ def content(cm: dict) -> list[tuple]:
             "established when CRISPRoff was described, but that reading it per molecule turns a "
             "silencing experiment into a measurement of where a tool acts and how far its mark "
             "travels on one chromosome. The four CpGs under the dCas9 footprint gain several-fold less "
-            f"methylation than their neighbours — {dip6:.1f}-fold at Day 6, {dip35:.1f}-fold by Day 35 — "
+            f"methylation than their neighbours — {dip6:.1f}-fold at Day 6, {dip35:.1f}-fold by Day 35, a "
+            f"dip that survives all {fr_var} ways of counting the reads at every timepoint — "
             "and the peak resumes one base pair past the PAM. "
             "Read this way, part of the unevenness that looks like locus biology is the shadow of "
             "the editor, and because ZFPoff presents a different footprint on a different "
@@ -1054,8 +1073,10 @@ def content(cm: dict) -> list[tuple]:
                f"amplicon is {amp_bp} bp, located against the genome, rather than "
                f'{EM["amplicon"]["length_bp_claimed_elsewhere"]:,} bp; and the editor-footprint dip is '
                f"quoted on one statistic throughout ({dip6:.1f}-fold at Day 6, {dip35:.1f}-fold at "
-               "Day 35, counted calls at threshold 0.7), replacing three incompatible definitions "
-               "that were in circulation. The recomputed values are the ones used throughout."))
+               "Day 35, quality-filtered reads at threshold 0.7 with uncalled positions counted as "
+               "unmethylated), replacing three incompatible definitions that were in circulation, and "
+               f"checked against the other {fr_var - 1} processing variants, all of which show a dip "
+               "as well. The recomputed values are the ones used throughout."))
 
     a(("h2", "Supplementary figures"))
     a(("p", "Each main figure carries its legend directly beneath it. The panels below exist as "
