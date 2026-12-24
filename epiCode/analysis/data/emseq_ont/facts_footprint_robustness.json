@@ -1,0 +1,84 @@
+{
+  "definition": {
+    "footprint_cpgs": [
+      74,
+      75,
+      76,
+      77
+    ],
+    "footprint_rel_to_tss": [
+      39,
+      44,
+      47,
+      55
+    ],
+    "neighbour_cpgs": [
+      71,
+      72,
+      73,
+      78,
+      79,
+      80
+    ],
+    "statistic": "median neighbour gain / median footprint gain, in pp"
+  },
+  "n_variants_tested": 72,
+  "n_variants_showing_a_dip": 72,
+  "fold_range": {
+    "min": 2.213,
+    "max": 13.996
+  },
+  "per_day": {
+    "day6": {
+      "n_variants": 18,
+      "min_fold": 3.235,
+      "max_fold": 10.603,
+      "median_fold": 4.68
+    },
+    "day28": {
+      "n_variants": 18,
+      "min_fold": 2.213,
+      "max_fold": 13.996,
+      "median_fold": 4.87
+    },
+    "day35": {
+      "n_variants": 18,
+      "min_fold": 2.643,
+      "max_fold": 5.283,
+      "median_fold": 3.04
+    },
+    "day35_rep2b": {
+      "n_variants": 18,
+      "min_fold": 2.898,
+      "max_fold": 4.735,
+      "median_fold": 3.45
+    }
+  },
+  "manuscript_named_statistic": {
+    "label": "all reads, 0.7, counted",
+    "by_day": {
+      "day6": 3.546,
+      "day28": 3.09,
+      "day35": 2.728,
+      "day35_rep2b": 3.132
+    }
+  },
+  "stored_array_statistic": {
+    "label": "filtered + NoFullyUnmeth, 0.7, floor",
+    "by_day": {
+      "day6": 4.972,
+      "day28": 5.575,
+      "day35": 3.376,
+      "day35_rep2b": 3.768
+    }
+  },
+  "read_depth": {
+    "d6_control": 3110,
+    "d6_croff": 8789,
+    "d28_control": 46,
+    "d28_croff": 25,
+    "d35_control": 277,
+    "d35_croff_rep1": 492,
+    "d35_croff_rep2b": 393
+  }
+}
