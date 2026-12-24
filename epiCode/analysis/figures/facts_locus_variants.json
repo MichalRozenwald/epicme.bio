@@ -1,0 +1,433 @@
+{
+ "genetics": {
+  "n_variants": 712,
+  "n_tissues": 22,
+  "n_in_roi": 9,
+  "n_in_island": 1,
+  "n_in_window": 1,
+  "n_in_protospacer": 0,
+  "n_in_pam": 0,
+  "n_on_cpg": 2,
+  "n_destroying_cpg": 2,
+  "median_dist_to_cpg_in_roi": 11.0,
+  "null_median_dist": 31.5,
+  "null_p": 0.1044,
+  "null_description": "same number of positions drawn uniformly from the 6.5 kb region",
+  "closest_variant_bp": 0,
+  "on_cpg_rows": [
+   {
+    "variantId": "chr1_207322082_G_T_b38",
+    "rel": 404,
+    "ref": "G",
+    "alt": "T",
+    "tissues": 21,
+    "best_p": 1.5199200000000003e-18,
+    "max_abs_nes": 0.415207,
+    "cpg_effect": "destroys CpG",
+    "in_island": false,
+    "in_window": false
+   },
+   {
+    "variantId": "chr1_207320873_C_A_b38",
+    "rel": -805,
+    "ref": "C",
+    "alt": "A",
+    "tissues": 20,
+    "best_p": 3.72322e-17,
+    "max_abs_nes": 0.384224,
+    "cpg_effect": "destroys CpG",
+    "in_island": false,
+    "in_window": true
+   }
+  ],
+  "in_roi_top": [
+   {
+    "variantId": "chr1_207321071_T_C_b38",
+    "rel": -607,
+    "ref": "T",
+    "alt": "C",
+    "tissues": 14,
+    "best_p": 1.35363e-56,
+    "max_abs_nes": 0.4417,
+    "dist_to_cpg": 38
+   },
+   {
+    "variantId": "chr1_207323654_T_G_b38",
+    "rel": 1976,
+    "ref": "T",
+    "alt": "G",
+    "tissues": 14,
+    "best_p": 1.35363e-56,
+    "max_abs_nes": 0.4417,
+    "dist_to_cpg": 40
+   },
+   {
+    "variantId": "chr1_207318144_T_C_b38",
+    "rel": -3534,
+    "ref": "T",
+    "alt": "C",
+    "tissues": 14,
+    "best_p": 4.10011e-54,
+    "max_abs_nes": 0.405773,
+    "dist_to_cpg": 51
+   },
+   {
+    "variantId": "chr1_207321139_T_TTAGTTACTTCCCCTCCTTCCC_b38",
+    "rel": -539,
+    "ref": "T",
+    "alt": "TTAGTTACTTCCCCTCCTTCCC",
+    "tissues": 14,
+    "best_p": 4.10011e-54,
+    "max_abs_nes": 0.405773,
+    "dist_to_cpg": 11
+   },
+   {
+    "variantId": "chr1_207321334_A_G_b38",
+    "rel": -344,
+    "ref": "A",
+    "alt": "G",
+    "tissues": 11,
+    "best_p": 6.58562e-21,
+    "max_abs_nes": 0.666617,
+    "dist_to_cpg": 1
+   },
+   {
+    "variantId": "chr1_207322784_C_T_b38",
+    "rel": 1106,
+    "ref": "C",
+    "alt": "T",
+    "tissues": 10,
+    "best_p": 7.36784e-20,
+    "max_abs_nes": 0.664323,
+    "dist_to_cpg": 9
+   },
+   {
+    "variantId": "chr1_207323551_G_T_b38",
+    "rel": 1873,
+    "ref": "G",
+    "alt": "T",
+    "tissues": 10,
+    "best_p": 7.36784e-20,
+    "max_abs_nes": 0.664323,
+    "dist_to_cpg": 62
+   },
+   {
+    "variantId": "chr1_207322082_G_T_b38",
+    "rel": 404,
+    "ref": "G",
+    "alt": "T",
+    "tissues": 21,
+    "best_p": 1.5199200000000003e-18,
+    "max_abs_nes": 0.415207,
+    "dist_to_cpg": 0
+   },
+   {
+    "variantId": "chr1_207320873_C_A_b38",
+    "rel": -805,
+    "ref": "C",
+    "alt": "A",
+    "tissues": 20,
+    "best_p": 3.72322e-17,
+    "max_abs_nes": 0.384224,
+    "dist_to_cpg": 0
+   }
+  ],
+  "on_cpg_detail": [
+   {
+    "variantId": "chr1_207320873_C_A_b38",
+    "cpg_index": 24,
+    "rel_cpg": -805,
+    "ref": "C",
+    "alt": "A",
+    "cpg_effect": "destroys CpG",
+    "tissues": 20,
+    "best_p": 3.72322e-17,
+    "max_abs_nes": 0.384224,
+    "gain": 55.19727891156463,
+    "in_window_cpg": true,
+    "in_footprint": false
+   },
+   {
+    "variantId": "chr1_207322082_G_T_b38",
+    "cpg_index": 113,
+    "rel_cpg": 403,
+    "ref": "G",
+    "alt": "T",
+    "cpg_effect": "destroys CpG",
+    "tissues": 21,
+    "best_p": 1.5199200000000003e-18,
+    "max_abs_nes": 0.415207,
+    "gain": 72.4,
+    "in_window_cpg": false,
+    "in_footprint": false
+   }
+  ]
+ },
+ "motifs": {
+  "n_hits": 35,
+  "by_tf": {
+   "CREB1": {
+    "hits": 1,
+    "with_cpg": 0,
+    "in_window": 0,
+    "in_island": 0,
+    "overlapping_footprint": 0,
+    "closest_to_tss": 2627,
+    "best": {
+     "rel": -2627,
+     "score": 421,
+     "strand": "-",
+     "n_cpg": 0,
+     "cpgs": ""
+    }
+   },
+   "CTCF": {
+    "hits": 1,
+    "with_cpg": 0,
+    "in_window": 0,
+    "in_island": 0,
+    "overlapping_footprint": 0,
+    "closest_to_tss": 491,
+    "best": {
+     "rel": -491,
+     "score": 478,
+     "strand": "+",
+     "n_cpg": 0,
+     "cpgs": ""
+    }
+   },
+   "JUNB": {
+    "hits": 2,
+    "with_cpg": 0,
+    "in_window": 0,
+    "in_island": 0,
+    "overlapping_footprint": 0,
+    "closest_to_tss": 2419,
+    "best": {
+     "rel": 2419,
+     "score": 441,
+     "strand": "+",
+     "n_cpg": 0,
+     "cpgs": ""
+    }
+   },
+   "KLF4": {
+    "hits": 12,
+    "with_cpg": 1,
+    "in_window": 0,
+    "in_island": 7,
+    "overlapping_footprint": 0,
+    "closest_to_tss": 45,
+    "best": {
+     "rel": -1158,
+     "score": 481,
+     "strand": "-",
+     "n_cpg": 0,
+     "cpgs": ""
+    }
+   },
+   "KLF5": {
+    "hits": 8,
+    "with_cpg": 1,
+    "in_window": 0,
+    "in_island": 5,
+    "overlapping_footprint": 0,
+    "closest_to_tss": 45,
+    "best": {
+     "rel": -246,
+     "score": 524,
+     "strand": "+",
+     "n_cpg": 0,
+     "cpgs": ""
+    }
+   },
+   "MAFF": {
+    "hits": 2,
+    "with_cpg": 0,
+    "in_window": 0,
+    "in_island": 0,
+    "overlapping_footprint": 0,
+    "closest_to_tss": 1465,
+    "best": {
+     "rel": -2592,
+     "score": 494,
+     "strand": "-",
+     "n_cpg": 0,
+     "cpgs": ""
+    }
+   },
+   "RELA": {
+    "hits": 3,
+    "with_cpg": 0,
+    "in_window": 0,
+    "in_island": 1,
+    "overlapping_footprint": 0,
+    "closest_to_tss": 214,
+    "best": {
+     "rel": 2522,
+     "score": 459,
+     "strand": "-",
+     "n_cpg": 0,
+     "cpgs": ""
+    }
+   },
+   "SP1": {
+    "hits": 6,
+    "with_cpg": 2,
+    "in_window": 1,
+    "in_island": 3,
+    "overlapping_footprint": 0,
+    "closest_to_tss": 44,
+    "best": {
+     "rel": -329,
+     "score": 494,
+     "strand": "-",
+     "n_cpg": 0,
+     "cpgs": ""
+    }
+   }
+  },
+  "klf4": {
+   "hits": 12,
+   "positions": [
+    -1192,
+    -1158,
+    -820,
+    -650,
+    -526,
+    -330,
+    -246,
+    -185,
+    -97,
+    -79,
+    -45,
+    229
+   ],
+   "scores": [
+    411,
+    481,
+    403,
+    403,
+    481,
+    411,
+    481,
+    411,
+    421,
+    403,
+    433,
+    403
+   ],
+   "with_cpg": 1,
+   "cpgs": [
+    67
+   ],
+   "in_window": 0,
+   "overlapping_footprint": 0,
+   "mean_gain_of_their_cpgs": 68.61048875611982
+  }
+ },
+ "our_donors": {
+  "n_donor_variants": 5,
+  "n_that_are_eqtl": 5,
+  "rows": [
+   {
+    "hg38": 207320873,
+    "rel": -805,
+    "ref": "C",
+    "alt": "A",
+    "libraries": 7,
+    "max_alt_frac": 0.521,
+    "is_eqtl": true,
+    "tissues": 20,
+    "best_p": 3.72322e-17,
+    "max_abs_nes": 0.384224,
+    "cpg_index": 24.0,
+    "cpg_effect": "destroys CpG",
+    "in_window": true
+   },
+   {
+    "hg38": 207321334,
+    "rel": -344,
+    "ref": "A",
+    "alt": "G",
+    "libraries": 7,
+    "max_alt_frac": 0.686,
+    "is_eqtl": true,
+    "tissues": 11,
+    "best_p": 6.58562e-21,
+    "max_abs_nes": 0.666617,
+    "cpg_index": NaN,
+    "cpg_effect": "",
+    "in_window": false
+   },
+   {
+    "hg38": 207322082,
+    "rel": 404,
+    "ref": "G",
+    "alt": "T",
+    "libraries": 7,
+    "max_alt_frac": 0.667,
+    "is_eqtl": true,
+    "tissues": 21,
+    "best_p": 1.5199200000000003e-18,
+    "max_abs_nes": 0.415207,
+    "cpg_index": 113.0,
+    "cpg_effect": "destroys CpG",
+    "in_window": false
+   },
+   {
+    "hg38": 207322784,
+    "rel": 1106,
+    "ref": "C",
+    "alt": "T",
+    "libraries": 7,
+    "max_alt_frac": 0.703,
+    "is_eqtl": true,
+    "tissues": 10,
+    "best_p": 7.36784e-20,
+    "max_abs_nes": 0.664323,
+    "cpg_index": NaN,
+    "cpg_effect": "",
+    "in_window": false
+   },
+   {
+    "hg38": 207323551,
+    "rel": 1873,
+    "ref": "G",
+    "alt": "T",
+    "libraries": 7,
+    "max_alt_frac": 0.714,
+    "is_eqtl": true,
+    "tissues": 10,
+    "best_p": 7.36784e-20,
+    "max_abs_nes": 0.664323,
+    "cpg_index": NaN,
+    "cpg_effect": "",
+    "in_window": false
+   }
+  ]
+ },
+ "regions": {
+  "roi": [
+   207318092,
+   207324452
+  ],
+  "island": [
+   207321199,
+   207322019
+  ],
+  "window31": [
+   207320867,
+   207320897
+  ],
+  "protospacer": [
+   207321713,
+   207321732
+  ],
+  "pam": [
+   207321733,
+   207321735
+  ],
+  "tss": 207321678
+ }
+}
