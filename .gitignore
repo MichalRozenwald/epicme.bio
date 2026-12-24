@@ -19,3 +19,7 @@ epiCode/analysis/data/emseq_ont/ont_read_qc.csv
 
 # throwaway browser profiles and screenshots from live-site checks
 docs/_shots/
+
+# Michal's own source documents. docs/ is the PUBLISHED site directory, so anything
+# committed here goes live on epicme.bio. Her QE proposal is hers to publish, not mine.
+docs/documents/
