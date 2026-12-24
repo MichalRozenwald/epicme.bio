@@ -78,6 +78,24 @@
   .readout{ display:flex; flex-wrap:wrap; gap:9px; margin-top:4px; }
   .split{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:16px; margin-top:16px; }
   @media (max-width:900px){ .split{ grid-template-columns:1fr; } }
+
+  /* ---- Figure 12 live: the dips at base resolution ---- */
+  #dip-figure{ cursor:grab; outline:none; }
+  #dip-figure.drag{ cursor:grabbing; }
+  #dip-figure svg{ width:100%; height:auto; display:block; overflow:visible; touch-action:pan-y; }
+  #dip-figure:focus-visible{ box-shadow:0 0 0 2px var(--blue); border-radius:8px; }
+  .dip-read{ display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr)); gap:8px; margin-top:14px; }
+  .dip-read .b{ background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:9px 12px; }
+  .dip-read .b .k{ font-size:10.4px; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-faint); }
+  .dip-read .b .v{ font-size:16px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; line-height:1.3; }
+  .dip-read .b .s{ font-size:11.3px; color:var(--ink-dim); }
+  .dip-insp{ margin-top:12px; background:var(--surface-2); border:1px solid var(--line); border-radius:10px;
+             padding:11px 14px; min-height:62px; font-size:12.8px; color:var(--ink-dim); }
+  .dip-insp .t{ color:var(--ink); font-weight:600; font-size:13.4px; }
+  .dip-insp .g{ display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:5px; font-variant-numeric:tabular-nums; }
+  .dip-insp .g span b{ color:var(--ink); font-weight:600; }
+  .dip-insp .idle{ color:var(--ink-faint); }
+  @media (max-width:760px){ #dip-figure{ overflow-x:auto; } #dip-figure svg{ width:880px; max-width:none; } }
   .tf-list{ max-height:540px; overflow-y:auto; border:1px solid var(--line); border-radius:11px; background:var(--surface-2); }
   .tf-row{ display:grid; grid-template-columns:96px 1fr 68px; gap:9px; align-items:center;
            padding:7px 11px; border-bottom:1px solid var(--line); cursor:pointer; }
@@ -454,8 +472,45 @@
 
     <p data-i18n="dp-p2"><strong>Первый провал — это сам dCas9.</strong> Пять CpG на <strong>+39…+58</strong> п.н. (протоспейсер плюс четыре основания за ним) набирают 0,11 на 6-й день и 0,24 на 35-й — против 0,38 в окружающих 200 п.н. и <strong>0,59</strong> в зеркальной точке по другую сторону от мишени. Белок закрывает собой ту ДНК, до которой должна дотянуться его же метилтрансфераза. Это ожидаемо — и это то, что надо вычесть, прежде чем смотреть на что-либо ещё.</p>
 
-    <div class="ella-fig"><img src="media/tcell/fig12_tcell_dip_zoom.png" alt="Два главных провала с разрешением до основания, со всеми названными факторами"></div>
-    <p class="ella-cap" data-i18n="dp-cap-12"><strong>Как читать.</strong> Сверху — прирост метилирования в каждом CpG: светлые столбики 6-й день, тёмные 35-й. Синий пунктир — средний прирост на том же расстоянии от мишени, но с другой стороны: это контроль на то, что редактор просто не дотянулся. Снизу — все сайты связывания в этом окне с названием фактора, цвет — источник. Число в углу — сколько ещё факторов имеют здесь мотив JASPAR внутри DNase-футпринта (их слишком много, чтобы подписать).</p>
+    <div class="chart-card">
+      <h3 data-i18n="dl-h3">Провалы вживую: прирост метилирования и всё, что сидит под ним</h3>
+      <p class="how" data-i18n="dl-how">Как читать: та же картинка, что выше, но её можно двигать. Сверху — прирост метилирования в каждом CpG: столбик на трек, тонкая чёрточка сверху — стандартная ошибка. Пунктирная линия — средний прирост на том же расстоянии от мишени, но с другой стороны: это контроль на то, что редактор просто не дотянулся, и провал, который до неё дотягивается, ничего не значит. Подсвеченные колонки — провалы: оранжевая скоба сверху отмечает тот, что на самой мишени, синяя — все остальные; штриховка внутри — протоспейсер. Снизу — все сайты связывания в текущем окне, по бару на фактор, цвет — источник; имена подписаны там, где хватает места. Наведите на столбик или на сайт, чтобы увидеть числа; колесом мыши с Ctrl (⌘) — приблизить, перетаскиванием — сдвинуть. Перед именем фактора стоит значок источника (● ■ ◆ ·), так что дорожки читаются и без цвета.</p>
+
+      <div class="order-bar">
+        <span class="ob-label" data-i18n="dl-view">Окно</span>
+        <div class="seg" id="dip-preset">
+          <button type="button" data-view="target" class="on" data-i18n="dl-v-target">На мишени</button>
+          <button type="button" data-view="down" data-i18n="dl-v-down">+114…+208</button>
+          <button type="button" data-view="island" data-i18n="dl-v-island">Весь островок</button>
+          <button type="button" data-view="all" data-i18n="dl-v-all">Всё окно ROI</button>
+        </div>
+      </div>
+      <div class="order-bar">
+        <span class="ob-label" data-i18n="dl-dips-label">Перейти к провалу</span>
+        <span class="chips" id="dip-jump"></span>
+      </div>
+      <div class="order-bar">
+        <span class="ob-label" data-i18n="dl-zoom">Масштаб</span>
+        <button type="button" id="dip-zin" class="ob-btn">+</button>
+        <button type="button" id="dip-zout" class="ob-btn">−</button>
+        <button type="button" id="dip-left" class="ob-btn">◀</button>
+        <button type="button" id="dip-right" class="ob-btn">▶</button>
+        <span class="ob-hint" id="dip-range"></span>
+      </div>
+      <div class="order-bar">
+        <span class="ob-label" data-i18n="dl-tracks">Треки</span>
+        <span class="chips" id="dip-tracks"></span>
+      </div>
+      <div class="order-bar">
+        <span class="ob-label" data-i18n="dl-src">Сайты связывания</span>
+        <span class="chips" id="dip-srcs"></span>
+      </div>
+
+      <div id="dip-figure" tabindex="0" role="group" aria-label="CD55 methylation dips"></div>
+      <div class="dip-insp" id="dip-insp"></div>
+      <div class="dip-read" id="dip-read"></div>
+    </div>
+    <p class="ella-cap" data-i18n="dp-cap-12"><strong>Как читать.</strong> Сверху — прирост метилирования в каждом CpG: светлые столбики 6-й день, тёмные 35-й. Синий пунктир — средний прирост на том же расстоянии от мишени, но с другой стороны: это контроль на то, что редактор просто не дотянулся. Снизу — все сайты связывания в этом окне с названием фактора, цвет — источник. Число в углу — сколько ещё факторов имеют здесь мотив JASPAR внутри DNase-футпринта (их слишком много, чтобы подписать). <a href="media/tcell/fig12_tcell_dip_zoom.png" target="_blank" rel="noopener">Статическая версия этой панели</a> — та, что идёт в отчёт.</p>
 
     <p data-i18n="dp-p3"><strong>Второй провал — не мишень.</strong> Восемь CpG на <strong>+114…+208</strong> п.н. набирают 0,16 и 0,27 против <strong>0,43</strong> на том же расстоянии вверх по течению. По всей полосе 60–210 п.н. асимметрия та же: 0,44 вверху против 0,23 внизу на 6-й день (9 CpG против 12) и 0,64 против 0,35 на 35-й. Расстоянием от мишени это не объясняется.</p>
 
@@ -558,6 +613,7 @@
 </main>
 
 <script src="data/mesmile_model.js"></script>
+<script src="data/mesmile_dips.js"></script>
 <script>
 /* ============================================================== engine ===
    The ddG model, recomputed in the browser.
@@ -1568,6 +1624,7 @@ function applyLang(lang){
   if (dir) dir.title = I18N[lang][sortDesc ? 'ob-dir-up' : 'ob-dir-down'];
   const hint = document.getElementById('order-hint');
   if (hint) hint.textContent = I18N[lang][manualOrder ? 'ob-hint-manual' : 'ob-hint'];
+  if (window.redrawDips) window.redrawDips();
   if (lastEval) recompute();
 }
 document.querySelectorAll('#lang-switch button').forEach(b =>
@@ -1676,6 +1733,435 @@ document.getElementById('window-figure').addEventListener('keydown', ev => {
 document.getElementById('show-others').addEventListener('change', e => {
   showOthers = e.target.checked; renderWindowFigure();
 });
+
+
+/* ======================================================= the dips, live === */
+/* Figure 12 in the report is two fixed panels. The data behind it covers 137
+   CpGs, six dips and 290 merged binding sites across the whole ROI, so here the
+   two panels become one view that pans over all of it: the same bars, the same
+   mirror control, the same site lanes, but you choose the window. */
+(function(){
+const DD = window.DIPDATA;
+if (!DD) return;
+
+const TRACKS = [
+  {k:'d6',   g:'g6',  se:'s6',  m:'m6',  b:'b6',  a:'a6',  c:'--orange', key:'dl-t6'},
+  {k:'d35',  g:'g35', se:'s35', m:'m35', b:'b35', a:'a35', c:'--yellow', key:'dl-t35'},
+  {k:'k562', g:'gk',  se:null,  m:'mk',  b:'bk',  a:'ak',  c:'--purple', key:'dl-tk'},
+];
+const SRCC  = ['--blue', '--blue-deep', '--green', '--ink-dim'];
+const SRCA  = [0.95, 0.95, 0.95, 0.55];   /* JASPAR is context, not a call */
+const SRCG  = ['\u25CF', '\u25A0', '\u25C6', '\u00B7'];   /* circle, square, diamond, dot */
+const VIEWS = {target: [-12, 96], down: [94, 252], island: [-520, 420], all: [-3620, 2810]};
+const YLO = -0.2, YHI = 0.95;
+const G = {W: 980, padL: 54, padR: 14, topH: 176, gap: 28, laneH: 15, axH: 26, ovH: 13, ovGap: 14};
+
+let V = {lo: -12, hi: 96, tr: {d6: true, d35: true, k562: false},
+         src: [true, true, true, false], sel: null, mir: true, se: true};
+
+/* ---------------------------------------------------------------- helpers */
+function T(k){ const d = I18N[LANG]; return (d && k in d) ? d[k] : k; }
+function num(v, n){
+  if (v === null || v === undefined || !isFinite(v)) return '—';
+  let s = Number(v).toFixed(n === undefined ? 2 : n);
+  if (LANG === 'ru') s = s.replace('.', ',');
+  return s.replace('-', '\u2212');
+}
+function bp(v){ return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v); }
+function actTracks(){ return TRACKS.filter(t => V.tr[t.k]); }
+function visCpG(){ return DD.cpg.filter(c => c.d >= V.lo && c.d <= V.hi); }
+function visSites(){ return DD.sites.filter(s => V.src[s.s] && s.d1 > V.lo && s.d0 < V.hi); }
+function mean(a){ const v = a.filter(x => x !== null && isFinite(x)); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; }
+
+/* ------------------------------------------------------------ lane layout */
+/* One bar per factor per place, names to the right of the bar. A name needs
+   room or it runs into the next bar, so the lane is chosen by where the name
+   ends, not where the bar does — the same rule the static figure uses. */
+function packLanes(sites, x, names){
+  const edge = [], rows = [];
+  sites.slice().sort((a, b) => (a.d0 - b.d0) || a.tf.localeCompare(b.tf)).forEach(s => {
+    const x0 = Math.max(x(s.d0), G.padL), x1 = Math.min(x(s.d1), G.W - G.padR);
+    const w = Math.max(x1 - x0, 2.5);
+    const need = w + (names ? 7 + (s.tf.length + 1.6) * 5.85 : 3);
+    let k = 0;
+    while (k < edge.length && edge[k] > x0 - 3) k++;
+    if (k === edge.length) edge.push(-1e9);
+    edge[k] = x0 + need;
+    rows.push({s: s, x0: x0, w: w, lane: k});
+  });
+  return {rows: rows, n: Math.max(edge.length, 1)};
+}
+
+/* ------------------------------------------------------------------- draw */
+function drawDip(){
+  const host = document.getElementById('dip-figure');
+  if (!host) return;
+  const INK = css('--ink'), DIM = css('--ink-dim'), FAINT = css('--ink-faint'), LINE = css('--line');
+  const plotW = G.W - G.padL - G.padR, span = V.hi - V.lo;
+  const x = d => G.padL + (d - V.lo) / span * plotW;
+  const y = v => 10 + (YHI - v) / (YHI - YLO) * G.topH;
+  const cpg = visCpG(), sites = visSites(), act = actTracks();
+
+  let names = sites.length <= 140;
+  let L = packLanes(sites, x, names);
+  if (L.n > 30 && names){ names = false; L = packLanes(sites, x, false); }
+  const laneY0 = 10 + G.topH + G.gap;
+  const axY = laneY0 + L.n * G.laneH + 8;
+  const ovY = axY + G.axH + G.ovGap;
+  const H = ovY + G.ovH + 16;
+
+  const svg = el('svg', {viewBox: `0 0 ${G.W} ${H}`, role: 'img',
+                         'aria-label': T('dl-aria')});
+  const defs = el('defs');
+  const pat = el('pattern', {id: 'dip-hatch', width: 7, height: 7,
+                             patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)'});
+  pat.appendChild(el('rect', {width: 7, height: 7, fill: 'none'}));
+  pat.appendChild(el('line', {x1: 0, y1: 0, x2: 0, y2: 7, stroke: css('--orange'),
+                              'stroke-width': 1.0, 'stroke-opacity': 0.3}));
+  defs.appendChild(pat);
+  svg.appendChild(defs);
+
+  const clipW = el('clipPath', {id: 'dip-clip'});
+  clipW.appendChild(el('rect', {x: G.padL, y: 0, width: plotW, height: H}));
+  defs.appendChild(clipW);
+  const gBack = el('g', {'clip-path': 'url(#dip-clip)'});   /* dip washes, behind everything */
+  svg.appendChild(gBack);
+
+  /* --- the dips, shaded, and the protospacer, hatched --- */
+  DD.clusters.forEach(c => {
+    const a = x(c.d0 - 12), b = x(c.d1 + 12);
+    if (b < G.padL || a > G.W - G.padR) return;
+    gBack.appendChild(el('rect', {x: a, y: 10, width: Math.max(b - a, 2), height: axY - 10,
+      fill: css(c.on ? '--orange' : '--blue'), 'fill-opacity': 0.055}));
+    gBack.appendChild(el('rect', {x: a, y: 10, width: Math.max(b - a, 2), height: 2.2,
+      fill: css(c.on ? '--orange' : '--blue'), 'fill-opacity': 0.9}));
+  });
+  gBack.appendChild(el('rect', {x: x(DD.proto[0]), y: 10,
+    width: Math.max(x(DD.proto[1]) - x(DD.proto[0]), 2), height: axY - 10,
+    fill: 'url(#dip-hatch)', stroke: css('--orange'), 'stroke-opacity': 0.35, 'stroke-width': 0.8}));
+
+  /* --- y axis --- */
+  for (let v = -0.2; v <= 0.801; v += 0.2){
+    const vv = Math.round(v * 10) / 10;
+    svg.appendChild(el('line', {x1: G.padL, y1: y(vv), x2: G.W - G.padR, y2: y(vv),
+      stroke: vv === 0 ? FAINT : LINE, 'stroke-width': vv === 0 ? 1 : 0.7,
+      'stroke-dasharray': vv === 0 ? '' : '2,4'}));
+    const tl = el('text', {x: G.padL - 7, y: y(vv) + 3.4, 'text-anchor': 'end',
+      'font-size': 10, fill: FAINT, 'font-variant-numeric': 'tabular-nums'});
+    tl.textContent = num(vv, 1);
+    svg.appendChild(tl);
+  }
+  const yl = el('text', {x: 12, y: 10 + G.topH / 2, 'font-size': 10.6, fill: DIM,
+    'text-anchor': 'middle', transform: `rotate(-90 12 ${10 + G.topH / 2})`});
+  yl.textContent = T('dl-ylab');
+  svg.appendChild(yl);
+
+  /* everything from here draws over the gridlines */
+  const gClip = el('g', {'clip-path': 'url(#dip-clip)'});
+  svg.appendChild(gClip);
+  DD.clusters.forEach(c => {
+    const a = x(c.d0 - 12), b = x(c.d1 + 12);
+    if (b < G.padL || a > G.W - G.padR) return;
+    const txt = c.on ? T('dl-ontarget') : String(c.c);
+    if (b - a < txt.length * 5.4 + 6) return;
+    const lab = el('text', {x: (a + b) / 2, y: 7, 'text-anchor': 'middle', 'font-size': 10,
+      fill: css(c.on ? '--orange' : '--blue'), 'font-weight': 600});
+    lab.textContent = txt;
+    gClip.appendChild(lab);
+  });
+
+  /* --- the TSS --- */
+  if (0 >= V.lo && 0 <= V.hi){
+    gClip.appendChild(el('line', {x1: x(0), y1: 10, x2: x(0), y2: axY,
+      stroke: INK, 'stroke-width': 0.8, 'stroke-dasharray': '4,3', 'stroke-opacity': 0.55}));
+  }
+
+  /* --- the bars: one group per CpG, one bar per active track --- */
+  const gw = Math.max(2, Math.min(18, plotW / Math.max(cpg.length, 1) * 0.74));
+  const bw = Math.max(1.2, gw / Math.max(act.length, 1) - 0.5);
+  cpg.forEach(c => {
+    act.forEach((t, i) => {
+      const v = c[t.g];
+      if (v === null || v === undefined) return;
+      const x0 = x(c.d) - gw / 2 + i * (gw / act.length);
+      const y0 = Math.min(y(v), y(0)), hh = Math.max(Math.abs(y(v) - y(0)), 0.8);
+      const r = el('rect', {x: x0, y: y0, width: bw, height: hh, fill: css(t.c),
+        'fill-opacity': 0.95, class: 'dipbar'});
+      const ti = el('title');
+      ti.textContent = `CpG ${c.i} · ${bp(c.d)} bp · ${T(t.key)}: ${num(v, 3)}`;
+      r.appendChild(ti);
+      r.addEventListener('mouseenter', () => inspectCpG(c, t));
+      gClip.appendChild(r);
+      if (V.se && t.se && c[t.se] !== null && bw >= 2){
+        const s = c[t.se];
+        gClip.appendChild(el('line', {x1: x0 + bw / 2, y1: y(v - s), x2: x0 + bw / 2, y2: y(v + s),
+          stroke: INK, 'stroke-width': 0.9, 'stroke-opacity': 0.55}));
+      }
+    });
+  });
+
+  /* --- the mirror control: same distance from the target, other side --- */
+  if (V.mir){
+    const BL = css('--blue'), used = [];
+    act.forEach((t, i) => {
+      const m = mean(cpg.map(c => c[t.m]));
+      if (m === null) return;
+      gClip.appendChild(el('line', {x1: G.padL, y1: y(m), x2: G.W - G.padR, y2: y(m),
+        stroke: BL, 'stroke-width': 1.3, 'stroke-dasharray': ['7,3', '2,3', '11,3'][i] || '5,3',
+        'stroke-opacity': 0.95}));
+      let ly = y(m) - 4;
+      while (used.some(q => Math.abs(q - ly) < 11)) ly -= 11;
+      used.push(ly);
+      const txt = `${T('dl-mirror-short')} · ${T(t.key)}: ${num(m, 2)}`;
+      gClip.appendChild(el('rect', {x: G.padL + 3, y: ly - 8, width: txt.length * 5.1 + 6,
+        height: 11, rx: 2, fill: css('--bg'), 'fill-opacity': 0.82}));
+      const lb = el('text', {x: G.padL + 6, y: ly, 'font-size': 9.6, fill: BL});
+      lb.textContent = txt;
+      gClip.appendChild(lb);
+    });
+  }
+
+  /* --- the binding sites --- */
+  L.rows.forEach(r => {
+    const yy = laneY0 + r.lane * G.laneH;
+    const on = !V.sel || V.sel === r.s.tf;
+    const col = css(SRCC[r.s.s]);
+    const rect = el('rect', {x: r.x0, y: yy, width: r.w, height: 7.5, rx: 2, fill: col,
+      'fill-opacity': on ? SRCA[r.s.s] : 0.18, style: 'cursor:pointer'});
+    const ti = el('title');
+    ti.textContent = `${r.s.tf} · ${T('dl-s' + r.s.s)} · ${bp(r.s.d0)}…${bp(r.s.d1)} bp`;
+    rect.appendChild(ti);
+    rect.addEventListener('mouseenter', () => inspectSite(r.s));
+    rect.addEventListener('click', () => { V.sel = (V.sel === r.s.tf) ? null : r.s.tf; drawDip(); });
+    gClip.appendChild(rect);
+    if (names){
+      const tx = el('text', {x: r.x0 + r.w + 5, y: yy + 7, 'font-size': 9.8, fill: col,
+        'fill-opacity': on ? (r.s.s === 3 ? 0.75 : 1) : 0.28, style: 'cursor:pointer'});
+      tx.textContent = SRCG[r.s.s] + ' ' + r.s.tf;
+      tx.addEventListener('mouseenter', () => inspectSite(r.s));
+      tx.addEventListener('click', () => { V.sel = (V.sel === r.s.tf) ? null : r.s.tf; drawDip(); });
+      gClip.appendChild(tx);
+    }
+  });
+  const sl = el('text', {x: 12, y: laneY0 + L.n * G.laneH / 2, 'font-size': 10.6, fill: DIM,
+    'text-anchor': 'middle', transform: `rotate(-90 12 ${laneY0 + L.n * G.laneH / 2})`});
+  sl.textContent = T('dl-sitelab');
+  svg.appendChild(sl);
+
+  /* the sources that are switched off are still counted, or the panel would
+     read as "nothing else binds here", which is the opposite of the truth */
+  const offTF = new Set();
+  DD.sites.forEach(s => { if (!V.src[s.s] && s.d1 > V.lo && s.d0 < V.hi) offTF.add(s.tf); });
+  if (offTF.size){
+    const nt = el('text', {x: G.W - G.padR, y: axY - 2, 'text-anchor': 'end',
+      'font-size': 9.8, fill: FAINT});
+    nt.textContent = T('dl-more').replace('{n}', offTF.size);
+    svg.appendChild(nt);
+  }
+
+  /* --- x axis --- */
+  svg.appendChild(el('line', {x1: G.padL, y1: axY, x2: G.W - G.padR, y2: axY,
+    stroke: FAINT, 'stroke-width': 0.9}));
+  const steps = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
+  const step = steps.find(s => plotW / (span / s) > 58) || 2000;
+  for (let v = Math.ceil(V.lo / step) * step; v <= V.hi; v += step){
+    svg.appendChild(el('line', {x1: x(v), y1: axY, x2: x(v), y2: axY + 4, stroke: FAINT, 'stroke-width': 0.9}));
+    const tl = el('text', {x: x(v), y: axY + 15, 'text-anchor': 'middle', 'font-size': 10,
+      fill: FAINT, 'font-variant-numeric': 'tabular-nums'});
+    tl.textContent = bp(v);
+    svg.appendChild(tl);
+  }
+  const xl = el('text', {x: G.padL + plotW / 2, y: axY + G.axH + 2, 'text-anchor': 'middle',
+    'font-size': 10.6, fill: DIM});
+  xl.textContent = T('dl-xlab');
+  svg.appendChild(xl);
+
+  /* --- the overview strip: where this view sits in the whole ROI --- */
+  const OV = VIEWS.all, ox = d => G.padL + (d - OV[0]) / (OV[1] - OV[0]) * plotW;
+  svg.appendChild(el('rect', {x: G.padL, y: ovY, width: plotW, height: G.ovH, rx: 3,
+    fill: css('--surface-2'), stroke: LINE, 'stroke-width': 0.8}));
+  DD.clusters.forEach(c => svg.appendChild(el('rect', {x: ox(c.d0 - 12), y: ovY,
+    width: Math.max(ox(c.d1 + 12) - ox(c.d0 - 12), 1.6), height: G.ovH,
+    fill: css(c.on ? '--orange' : '--blue'), 'fill-opacity': 0.5})));
+  svg.appendChild(el('rect', {x: ox(DD.island[0]), y: ovY,
+    width: ox(DD.island[1]) - ox(DD.island[0]), height: G.ovH, fill: 'none',
+    stroke: css('--ink-faint'), 'stroke-width': 0.8, 'stroke-dasharray': '3,3'}));
+  svg.appendChild(el('rect', {x: Math.max(ox(V.lo), G.padL), y: ovY - 1.5,
+    width: Math.max(ox(Math.min(V.hi, OV[1])) - Math.max(ox(V.lo), G.padL), 3),
+    height: G.ovH + 3, rx: 3, fill: css('--blue'), 'fill-opacity': 0.18,
+    stroke: css('--blue'), 'stroke-width': 1.2}));
+  const hit = el('rect', {x: G.padL, y: ovY - 4, width: plotW, height: G.ovH + 8,
+    fill: 'transparent', style: 'cursor:pointer'});
+  const ovt = el('title'); ovt.textContent = T('dl-ov'); hit.appendChild(ovt);
+  hit.addEventListener('click', e => {
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width * G.W;
+    const d = OV[0] + (px - G.padL) / plotW * (OV[1] - OV[0]);
+    const w = V.hi - V.lo;
+    setView(d - w / 2, d + w / 2);
+    document.querySelectorAll('#dip-preset button').forEach(b => b.classList.remove('on'));
+  });
+  svg.appendChild(hit);
+
+  host.innerHTML = '';
+  host.appendChild(svg);
+  updateDipReadout(cpg, sites, act);
+  const rng = document.getElementById('dip-range');
+  if (rng) rng.textContent = `${bp(V.lo)} … ${bp(V.hi)} ${T('dl-bp')} · ${span} ${T('dl-bp')} · ${cpg.length} CpG`;
+}
+
+/* --------------------------------------------------------------- readout */
+function inspectCpG(c, t){
+  const host = document.getElementById('dip-insp');
+  if (!host) return;
+  const g = act => `<span>${T(act.key)}: <b>${num(c[act.g], 3)}</b>${act.se && c[act.se] !== null ? ' ± ' + num(c[act.se], 3) : ''}</span>`;
+  const gap = (c[t.g] !== null && c[t.m] !== null) ? c[t.g] - c[t.m] : null;
+  host.innerHTML =
+    `<div class="t">CpG ${c.i} · ${bp(c.d)} ${T('dl-bp')} · chr1:${c.pos.toLocaleString(LANG === 'ru' ? 'ru-RU' : 'en-US')}` +
+    `${c.pro ? ' · ' + T('dl-inproto') : ''}${c.cl ? ' · ' + T('dl-indip').replace('{n}', c.cl) : ''}</div>` +
+    `<div class="g">${actTracks().map(g).join('')}</div>` +
+    `<div class="g"><span>${T('dl-before')} → ${T('dl-after')} (${T(t.key)}): <b>${num(c[t.b], 3)} → ${num(c[t.a], 3)}</b></span>` +
+    `<span>${T('dl-mirror-short')}: <b>${num(c[t.m], 3)}</b></span>` +
+    `<span>${T('dl-gap')}: <b>${num(gap, 3)}</b></span></div>`;
+}
+function inspectSite(s){
+  const host = document.getElementById('dip-insp');
+  if (!host) return;
+  const inDip = DD.clusters.find(c => s.d1 > c.d0 - 12 && s.d0 < c.d1 + 12);
+  host.innerHTML =
+    `<div class="t">${s.tf} · ${T('dl-s' + s.s)}</div>` +
+    `<div class="g"><span>${bp(s.d0)} … ${bp(s.d1)} ${T('dl-bp')} (${s.d1 - s.d0} ${T('dl-bp')})</span>` +
+    (s.n > 1 ? `<span>${T('dl-merged').replace('{n}', s.n)}</span>` : '') +
+    (inDip ? `<span>${inDip.on ? T('dl-ontarget') : T('dl-indip').replace('{n}', inDip.c)}</span>` : `<span>${T('dl-nodip')}</span>`) +
+    `</div><div class="g"><span>${s.det}</span></div>`;
+}
+function idleInsp(){
+  const host = document.getElementById('dip-insp');
+  if (host) host.innerHTML = `<span class="idle">${T('dl-idle')}</span>`;
+}
+function updateDipReadout(cpg, sites, act){
+  const host = document.getElementById('dip-read');
+  if (!host) return;
+  const box = (k, v, s) => `<div class="b"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || ''}</div></div>`;
+  let h = '';
+  act.forEach(t => {
+    const g = mean(cpg.map(c => c[t.g])), m = mean(cpg.map(c => c[t.m]));
+    h += box(T(t.key), num(g, 3),
+      `${T('dl-mirror-short')} ${num(m, 3)} · ${T('dl-gap')} ${g !== null && m !== null ? num(g - m, 3) : '—'}`);
+  });
+  const tf = new Set(sites.map(s => s.tf));
+  h += box(T('dl-r-sites'), String(sites.length), T('dl-r-tf').replace('{n}', tf.size));
+  host.innerHTML = h;
+}
+
+/* -------------------------------------------------------------- controls */
+function renderDipChips(){
+  const tr = document.getElementById('dip-tracks');
+  if (tr){
+    tr.innerHTML = TRACKS.map(t =>
+      `<span class="chip${V.tr[t.k] ? ' on' : ''}" data-t="${t.k}" style="${V.tr[t.k] ? 'border-color:' + css(t.c) + ';color:' + css(t.c) : ''}">${T(t.key)}</span>`).join('') +
+      `<span class="chip${V.mir ? ' on' : ''}" data-x="mir">${T('dl-mirror')}</span>` +
+      `<span class="chip${V.se ? ' on' : ''}" data-x="se">${T('dl-se')}</span>`;
+    tr.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+      if (ch.dataset.x === 'mir') V.mir = !V.mir;
+      else if (ch.dataset.x === 'se') V.se = !V.se;
+      else {
+        const k = ch.dataset.t;
+        if (V.tr[k] && Object.values(V.tr).filter(Boolean).length === 1) return;  /* keep one */
+        V.tr[k] = !V.tr[k];
+      }
+      renderDipChips(); drawDip();
+    }));
+  }
+  const sc = document.getElementById('dip-srcs');
+  if (sc){
+    sc.innerHTML = DD.sources.map((s, i) =>
+      `<span class="chip${V.src[i] ? ' on' : ''}" data-s="${i}" style="${V.src[i] ? 'border-color:' + css(SRCC[i]) + ';color:' + css(SRCC[i]) : ''}">${SRCG[i]} ${T('dl-s' + i)}</span>`).join('') +
+      (V.sel ? `<span class="chip on" data-x="clr" style="border-color:${css('--orange')};color:${css('--orange')}">${T('dl-clear').replace('{tf}', V.sel)}</span>` : '');
+    sc.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+      if (ch.dataset.x === 'clr') V.sel = null;
+      else V.src[+ch.dataset.s] = !V.src[+ch.dataset.s];
+      renderDipChips(); drawDip();
+    }));
+  }
+  const jm = document.getElementById('dip-jump');
+  if (jm){
+    jm.innerHTML = DD.clusters.map(c =>
+      `<span class="chip" data-c="${c.c}" style="${c.on ? 'border-color:' + css('--orange') + ';color:' + css('--orange') : ''}">${c.on ? T('dl-ontarget') : '#' + c.c} ${bp(c.d0)}${c.d1 !== c.d0 ? '…' + bp(c.d1) : ''}</span>`).join('');
+    jm.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
+      const c = DD.clusters.find(q => q.c === +ch.dataset.c);
+      const pad = Math.max(40, (c.d1 - c.d0) * 0.6);
+      setView(c.d0 - pad, c.d1 + pad);
+      document.querySelectorAll('#dip-preset button').forEach(b => b.classList.remove('on'));
+    }));
+  }
+}
+function setView(lo, hi){
+  const W = Math.max(28, Math.min(hi - lo, VIEWS.all[1] - VIEWS.all[0]));
+  let a = Math.round((lo + hi) / 2 - W / 2), b = a + W;
+  if (a < VIEWS.all[0]){ a = VIEWS.all[0]; b = a + W; }
+  if (b > VIEWS.all[1]){ b = VIEWS.all[1]; a = b - W; }
+  V.lo = a; V.hi = b;
+  renderDipChips(); drawDip();
+}
+function zoom(f, at){
+  const c = (at === undefined || !isFinite(at)) ? (V.lo + V.hi) / 2 : at;
+  setView(c - (c - V.lo) * f, c + (V.hi - c) * f);
+}
+function bindDip(){
+  const host = document.getElementById('dip-figure');
+  if (!host) return;
+  document.querySelectorAll('#dip-preset button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#dip-preset button').forEach(q => q.classList.toggle('on', q === b));
+    const v = VIEWS[b.dataset.view];
+    V.lo = v[0]; V.hi = v[1];
+    renderDipChips(); drawDip();
+  }));
+  const bz = (id, fn) => { const e = document.getElementById(id); if (e) e.addEventListener('click', fn); };
+  bz('dip-zin',  () => zoom(1 / 1.6));
+  bz('dip-zout', () => zoom(1.6));
+  bz('dip-left', () => { const w = V.hi - V.lo; setView(V.lo - w * 0.3, V.hi - w * 0.3); });
+  bz('dip-right',() => { const w = V.hi - V.lo; setView(V.lo + w * 0.3, V.hi + w * 0.3); });
+
+  host.addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey)) return;          /* plain wheel still scrolls the page */
+    e.preventDefault();
+    const r = host.getBoundingClientRect();
+    const frac = (e.clientX - r.left) / r.width * G.W;
+    const at = V.lo + (frac - G.padL) / (G.W - G.padL - G.padR) * (V.hi - V.lo);
+    zoom(e.deltaY > 0 ? 1.18 : 1 / 1.18, at);
+  }, {passive: false});
+
+  let drag = null;
+  host.addEventListener('pointerdown', e => {
+    drag = {x: e.clientX, lo: V.lo, hi: V.hi, w: host.getBoundingClientRect().width};
+    host.classList.add('drag'); host.setPointerCapture(e.pointerId);
+  });
+  host.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const perPx = (drag.hi - drag.lo) / (drag.w * (G.W - G.padL - G.padR) / G.W);
+    const d = (e.clientX - drag.x) * perPx;
+    setView(drag.lo - d, drag.hi - d);
+  });
+  const stop = e => { if (drag){ drag = null; host.classList.remove('drag'); } };
+  host.addEventListener('pointerup', stop);
+  host.addEventListener('pointercancel', stop);
+  host.addEventListener('mouseleave', () => { if (!drag) idleInsp(); });
+  host.addEventListener('keydown', e => {
+    const w = V.hi - V.lo;
+    if (e.key === 'ArrowLeft'){ setView(V.lo - w * 0.25, V.hi - w * 0.25); e.preventDefault(); }
+    else if (e.key === 'ArrowRight'){ setView(V.lo + w * 0.25, V.hi + w * 0.25); e.preventDefault(); }
+    else if (e.key === '+' || e.key === '='){ zoom(1 / 1.6); e.preventDefault(); }
+    else if (e.key === '-'){ zoom(1.6); e.preventDefault(); }
+  });
+}
+
+window.redrawDips = function(){ renderDipChips(); idleInsp(); drawDip(); };
+bindDip();
+renderDipChips();
+idleInsp();
+drawDip();
+})();
 
 /* ================================================================= boot === */
 const savedLang = (function(){ try { return localStorage.getItem('epicme_lang'); } catch(e){ return null; } })();

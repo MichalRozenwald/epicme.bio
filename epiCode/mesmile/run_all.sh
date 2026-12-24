@@ -121,6 +121,9 @@ echo "== 18 zoomed views of the dips"
 cp "$HERE/report/figures/fig11_tcell_island_zoom.png" \
    "$HERE/report/figures/fig12_tcell_dip_zoom.png" "$HERE/site/media/tcell/"
 
+echo "== 19 the dip data the page pans over"
+MESMILE_THRESHOLD="$THRESHOLD" "$PY" -I -W ignore "$HERE/19_export_dip_explorer.py"
+
 # --------------------------------------------------------------- 2. publish --
 cp "$WORK/out"/*.tsv "$WORK/out/overlap_summary.txt" "$HERE/results/"
 cp "$WORK/per_cpg.tsv" "$HERE/results/per_cpg_methylation.tsv"
@@ -173,7 +176,7 @@ for d in $SITE_DIRS; do
   if [ ! -d "$d" ]; then echo "   skipping missing site dir $d"; continue; fi
   mkdir -p "$d/data" "$d/media/ella" "$d/media/permol" "$d/media/tcell"
   cp "$WORK/mesmile-cd55.html" "$WORK/mesmile-explorer.html" "$d/"
-  cp "$HERE/site/data/mesmile_model.js" "$d/data/"
+  cp "$HERE/site/data/mesmile_model.js" "$HERE/site/data/mesmile_dips.js" "$d/data/"
   cp "$HERE"/site/media/ella/*.png "$d/media/ella/"
   cp "$HERE"/site/media/permol/*.png "$d/media/permol/"
   cp "$HERE"/site/media/tcell/*.png "$d/media/tcell/"
