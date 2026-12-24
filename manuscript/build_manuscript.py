@@ -776,6 +776,22 @@ def content(cm: dict) -> list[tuple]:
        "disagree: SLFN11 and PELI2 are kept in every resample yet correlate with CD55 at about zero on their own, while "
        "PTGS2 correlates at +0.41 and costs almost nothing to remove. A gene is kept for what it adds once the others "
        "are present, so this is a list of non-redundant reporters of cell state, not of regulators."))
+    a(("p", "Which transcription factors, then? The question has three answers and they are not the same set. By its "
+            "own abundance across the cell lines the leaders are AHR, KLF4 and MAFF (rho +0.42, +0.41, +0.40), with "
+            "KLF5, GATA6, VDR, ATF6, CEBPB and PPARG behind them. Requiring in addition a peak at the promoter and a "
+            "repeat across tissues leaves CEBPB, KLF4, FOSL1, JUNB, NFE2L2, AHR, VDR, MAFF, NCOA3, ZFHX2 and ZNF800 — "
+            "an AP-1, bZIP and nuclear-receptor programme, which is what a complement regulator answering to "
+            "inflammation and stress should look like. The factors a penalised model keeps when all genes compete are "
+            "different again — FOS, NR2F1, NR4A1, ZNF331, YBX3, SMAD9 — and share none of their members with the second "
+            "list (Fig 11). A factor is kept there for what it adds once the others are present, not for its own "
+            "correlation, so the three lists answer three different questions and only the second is a shortlist worth "
+            "taking to an experiment."))
+    a(("fig", F("fig11_factors.png"),
+       "Figure 11. Which transcription factors are predictive, under three meanings of the word. (A) The factors whose "
+       "own expression tracks CD55 most strongly across the cell lines, above the bar set by ordinary genes. (B) Those "
+       "that also have a peak at the promoter and clear the same bar across GTEx tissues. (C) Those an elastic net keeps "
+       "when all 20,150 genes compete, scored as the fraction of 200 resamples retaining them. (D) The size of each "
+       "pairwise overlap. A and B agree on ten factors; C shares none with B and three with A."))
     a(("p", "Accessibility, the measurement an epigenome-editing paper is most often asked for, does not carry it either. "
             f'In the {PR["table_b"]["n_samples"]} same-donor biosamples, calibrated DNase alone scores '
             f'{next(r["r2_alone"] for r in PR["table_b"]["ablation"] if r["layer"] == "DNase"):+.2f} and pooled '
