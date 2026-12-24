@@ -37,6 +37,7 @@ TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupanc
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
 TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types
+ALLELESM = EMONT / "facts_alleles_single_molecule.json"   # per-molecule allele facts, both donors
 PREDICT = FIGDIR / "facts_predict.json"             # models that predict CD55 from a cell type              # every public K562 occupancy source over the same CpGs
 STEM = "epicme_cd55_manuscript"
 DOC_FONT = "Red Hat Text"    # PDF and DOCX
@@ -86,6 +87,10 @@ def content(cm: dict) -> list[tuple]:
     dip6 = DT["days"]["day6"]["gain 0.7"]["footprint_dip_fold"]
     dip35 = DT["days"]["day35"]["gain 0.7"]["footprint_dip_fold"]
     FR = json.loads(FPROB.read_text(encoding="utf-8"))   # dip re-derived under every variant
+    AL = json.loads(ALLELESM.read_text(encoding="utf-8"))
+    ALL6, ALL6C = AL["libraries"]["d6_control"], AL["libraries"]["d6_croff"]
+    AL35A, AL35B = AL["libraries"]["d35_croff_rep1"], AL["libraries"]["d35_croff_rep2b"]
+    AL35N, AL28N = AL["libraries"]["d35_control"], AL["libraries"]["d28_control"]
     fr_n = FR["n_variants_tested"]                       # day x variant combinations
     fr_hit = FR["n_variants_showing_a_dip"]
     fr_lo, fr_hi = FR["fold_range"]["min"], FR["fold_range"]["max"]
@@ -442,6 +447,67 @@ def content(cm: dict) -> list[tuple]:
             "methylation pattern at <i>CD55</i> that is stable in both position and magnitude over "
             "35 days and across two restimulations, and that silencing of the surface protein "
             "tracks it throughout."))
+    a(("h3", "CRISPRoff methylates both copies of CD55 in essentially every cell, and does not favour "
+              "either haplotype"))
+    a(("p", "A cell carries two copies of <i>CD55</i>, and every percentage above pools them. The same "
+            "mean is produced by two copies each half methylated and by one copy fully methylated "
+            "beside one untouched, and for an epigenome editor those are different outcomes: the "
+            "second is an allelic mosaic, and a gene silenced on one copy is not silenced. Having "
+            "established that the mark is deposited and maintained, we next set out to determine "
+            "which of the two it is. A population assay cannot answer this, because it has already "
+            "added the copies together. To that end we phased the reads. Both donors are "
+            "heterozygous at several positions inside the sequenced window, and because a nanopore "
+            "read is a single molecule, every read belongs to one copy of the gene in one cell and "
+            "can be assigned to its haplotype by the variants it carries."))
+    a(("p", f"As shown in Fig 4G, the two haplotypes are indistinguishable wherever the editor acts. "
+            f"Over the six CpGs of the differential peak, Day 6 CRISPRoff cells carry "
+            f"{ALL6C['peak']['pct_hap1']:.1f}% methylation on one haplotype and "
+            f"{ALL6C['peak']['pct_hap2']:.1f}% on the other, a difference of "
+            f"{ALL6C['peak']['diff_pp']:+.2f} percentage points "
+            f"(95% CI {ALL6C['peak']['ci_pp'][0]:+.2f} to {ALL6C['peak']['ci_pp'][1]:+.2f}, "
+            f"p = {ALL6C['peak']['p']:.2f}, {ALL6C['peak']['n']:,} molecules), so an allelic "
+            f"preference larger than about one percentage point is excluded. The unedited control "
+            f"from the same donor and run shows the same absence "
+            f"({ALL6['peak']['diff_pp']:+.2f} points, p = {ALL6['peak']['p']:.2f})."))
+    a(("p", f"The mosaic itself is excluded by the marginal rate alone, without pairing the two "
+            f"copies of one cell, which long reads over a single locus cannot do. Taking the 95th "
+            f"percentile of that day's own unedited control as the threshold for a molecule carrying "
+            f"deposited methylation, {ALL6C['edited_molecules']['all']['pct']:.1f}% of Day 6 "
+            f"CRISPRoff molecules are above it "
+            f"({ALL6C['edited_molecules']['all']['k']:,} of {ALL6C['edited_molecules']['all']['n']:,}), "
+            f"against {ALL6['edited_molecules']['all']['pct']:.1f}% in the control. If the editor "
+            f"had acted on one copy per cell, at most half of all molecules could carry the mark, "
+            f"whichever copy each cell chose; the observed rate sits "
+            f"{ALL6C['edited_molecules']['sd_above_ceiling']:.0f} standard deviations above that "
+            f"ceiling. The two haplotypes are edited at the same rate "
+            f"({ALL6C['edited_molecules']['hap1']['pct']:.1f}% and "
+            f"{ALL6C['edited_molecules']['hap2']['pct']:.1f}%)."))
+    a(("p", f"The result repeats in the second donor and at the later timepoint. At Day 35 the two "
+            f"CRISPRoff replicates differ between haplotypes by "
+            f"{AL35A['peak']['diff_pp']:+.2f} and {AL35B['peak']['diff_pp']:+.2f} percentage points "
+            f"(p = {AL35A['peak']['p']:.2f} and {AL35B['peak']['p']:.2f}), and carry the mark on "
+            f"{AL35A['edited_molecules']['all']['pct']:.1f}% and "
+            f"{AL35B['edited_molecules']['all']['pct']:.1f}% of molecules, "
+            f"{AL35A['edited_molecules']['sd_above_ceiling']:.0f} and "
+            f"{AL35B['edited_molecules']['sd_above_ceiling']:.0f} standard deviations above the same "
+            f"ceiling. Those libraries are some twenty times shallower, so they exclude allelic "
+            f"differences above about seven percentage points rather than above one. Day 28 "
+            f"CRISPRoff is not included: it has too few reads at each variant for any read to be "
+            f"phased."))
+    a(("fig", F("fig4g_alleles.png"),
+       "Figure 4G-I. The editor against the two copies of the gene. (G) Methylation difference "
+       "between the two haplotypes at the differential peak, per library, with 95% confidence "
+       "intervals; a marker on the zero line means the two copies behave alike. (H) Fraction of "
+       "molecules carrying deposited methylation, against the 50% ceiling that monoallelic editing "
+       "could not exceed. (I) In unedited cells only, the allelic methylation difference over the "
+       "amplicon against how far apart the two haplotypes are at the (GC)n/(CA)n repeat."))
+    a(("p", "Taken together, these data demonstrate that CRISPRoff writes its mark on both copies of "
+            "<i>CD55</i> in essentially every cell it reaches, in two unrelated donors and at two "
+            "timepoints, and that the silencing read out by flow cytometry is therefore biallelic "
+            "rather than a mosaic of fully silenced and untouched chromosomes. Having established "
+            "that the editor treats the two copies alike, we next set out to determine whether the "
+            "same locus responds the same way to a different protein scaffold in a different cell "
+            "background."))
     a(("h3", "In K562 cells sorted on surface CD55 after ZFPoff, promoter methylation separates the "
               "fractions, and the per-CpG pattern reproduces the independent T-cell result"))
     a(("p", "Our results so far rest on one editor in one cell type. We next set out to determine "
@@ -1039,10 +1105,18 @@ def content(cm: dict) -> list[tuple]:
             f"experiments differ at {OURS['n_donor_variants']} positions inside the window, and "
             f"{OURS['n_that_are_eqtl']} of the {OURS['n_donor_variants']} are GTEx eQTLs of <i>CD55</i>. "
             "That is less surprising than it sounds, because variants a few kilobases apart are inherited "
-            "together and only one of them need be causal; but it does mean the allele-specific methylation "
-            "we measured in the unedited control sits on haplotypes that differ in <i>CD55</i> expression in "
-            "the population, and it means a per-CpG measurement at CpG 24 is a single-allele measurement in "
-            "any donor heterozygous there. Variants inside the region are not closer to our CpGs than "
+            "together and only one of them need be causal; but it does mean the haplotypes we phase "
+            "differ in <i>CD55</i> expression in the population, and it means a per-CpG measurement at "
+            "CpG 24 is a single-allele measurement in any donor heterozygous there. The allelic "
+            "methylation difference we see in the unedited control is confined to the CpGs around "
+            f"CpG 24 and we do not interpret it, because it tracks a length polymorphism rather than "
+            f"the variants above: at that repeat the Day 6 donor's haplotypes differ by "
+            f"{ALL6['repeat']['diff_bp']:.0f} bp and carry "
+            f"{abs(ALL6['amplicon']['diff_pp']):.1f} points of allelic methylation, while the second "
+            f"donor's differ by {AL35N['repeat']['diff_bp']:.0f} bp and carry "
+            f"{abs(AL35N['amplicon']['diff_pp']):.1f}, so methylation calls inside a contracted "
+            "microsatellite cannot yet be separated from the alignment that produced them. Variants "
+            "inside the region are not closer to our CpGs than "
             f"positions drawn at random from it (median {GEN['median_dist_to_cpg_in_roi']:.0f} bp against "
             f"{GEN['null_median_dist']:.0f} bp, p = {GEN['null_p']:.2f}), so this is proximity, not enrichment."))
     a(("p", "The named motifs fall in the same frame. KLF4, the factor reported to drive this promoter "
@@ -1086,6 +1160,17 @@ def content(cm: dict) -> list[tuple]:
             "Read this way, part of the unevenness that looks like locus biology is the shadow of "
             "the editor, and because ZFPoff presents a different footprint on a different "
             "recognition sequence, the two tools provide an internal control on that claim."))
+    a(("p", f"Reading per molecule also settles a question a population assay cannot reach at all. "
+            f"The mark is written on both copies of the gene in essentially every cell: "
+            f"{ALL6C['edited_molecules']['all']['pct']:.0f}% of molecules carry it at Day 6 and "
+            f"{AL35A['edited_molecules']['all']['pct']:.0f}% at Day 35 in an unrelated donor, where "
+            f"monoallelic editing could not have put more than half of them above the threshold. The "
+            f"editor also shows no preference between the two haplotypes at its target, to within "
+            f"about one percentage point. Silencing here is therefore biallelic rather than a mosaic "
+            f"of fully silenced and untouched chromosomes, which matters for any use of these tools "
+            f"where one unedited copy is enough to keep a gene on, and it is a statement only "
+            f"single-molecule data can make: a bulk measurement has added the two copies together "
+            f"before the question is asked."))
     a(("p", "The co-methylation measurement adds a second, independent scale. The mark is deposited "
             "across a kilobase-wide block, but the state of one CpG predicts the state of another "
             "on the same molecule only over tens of base pairs once a molecule's overall load is "
@@ -1470,10 +1555,16 @@ def content(cm: dict) -> list[tuple]:
         "Settled 24 December 2026: the prediction and cross-cell-type work stays in this paper, as part of the Learn "
         "arm (Results 7 and 8). What is still open is how much of it the final version keeps \u2014 three figures and two "
         "sections at present \u2014 and whether the accessibility negatives belong in the text or in the supplement.",
-        "Does the DNA-structure work (Z-DNA-prone tract, the (GC)9 polymorphism rs145228184, the "
-        "~84 kb convergent CTCF loop) stay as supplementary, or become separate?",
-        "Day 28 T cells: include as a third timepoint, or leave out? The data exist and no analysis "
-        "uses them.",
+        "Does the DNA-structure work (Z-DNA-prone tract, the ~84 kb convergent CTCF loop) stay as "
+        "supplementary, or become separate? The (GC)9 polymorphism rs145228184 has since become "
+        "load-bearing in the main text: it is the second, independent marker that confirms the "
+        "phasing, and it is why the allelic methylation difference in the unedited control is "
+        "reported and not interpreted. It may need a sentence of its own wherever the rest lands.",
+        "Day 28 T cells: include as a third timepoint, or leave out? The allele analysis now uses "
+        "the unedited library (41 phased molecules, consistent with the others) and cannot use the "
+        "CRISPRoff one at all, which has 13 to 18 reads at each variant and nothing phaseable. "
+        "Either it is deep enough for the per-CpG figures and should appear there, or it should be "
+        "dropped from the paper and named in the methods as a library that did not reach depth.",
         "FACS percentages per edited group — asked for on 2026-10-02, still not resolved. The "
         "November draft narrowed it: the K562 ZFPoff panel prints gate labels (CD55-negative "
         "3.85, CD55-positive 96.2) but does not say which histogram they belong to, and no "
@@ -1496,11 +1587,16 @@ def content(cm: dict) -> list[tuple]:
         "zinc-finger version?",
         "Confirm ZFP_CD55 clone B4 is the construct used in the K562 Day 16 experiment.",
         "All wet-lab parameters marked [fill] in Methods.",
-        "EM-seq's 91 amplicon positions have never been coordinate-mapped to the 137 nanopore CpGs; "
-        "doing so converts a negative result into a real cross-platform validation.",
+        "Settled, left here only so nobody redoes it: EM-seq's 91 amplicon positions are now "
+        "coordinate-mapped to the 137 nanopore CpGs (CpG 20 to CpG 110), the mapping is used in "
+        "Results, and it did convert the apparent disagreement into agreement once the uncovered "
+        "flanks were excluded. Delete this line at submission.",
         "ENCODE ChIP-seq peaks need re-deriving from bigBed before submission.",
-        "A single-donor time course is the one design change that would turn 'the mark is present at "
-        "Day 35' into a statement about establishment and maintenance.",
+        "A single-donor time course is still the one design change that would turn 'the mark is "
+        "present at Day 35' into a clean statement about establishment and maintenance in one "
+        "person. The allele analysis narrows what is missing rather than closing it: the mark is "
+        "biallelic at Day 6 in donor 1 and biallelic at Day 35 in donor 2, so the biallelic property "
+        "survives a change of donor, but no donor here was read at both timepoints.",
         "Author list and order, acknowledgements and funding.",
     ]:
         a(("task", t))
