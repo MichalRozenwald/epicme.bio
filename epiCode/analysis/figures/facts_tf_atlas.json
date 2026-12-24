@@ -1,0 +1,1288 @@
+{
+ "binding": {
+  "n_tf_any_peak_in_window": 1366,
+  "n_tf_at_promoter": 1170,
+  "n_cells_any": 1296,
+  "n_cells_with_promoter_peak": 1104,
+  "cells_by_source": {
+   "ChIP-Atlas": 831,
+   "ENCODE": 182,
+   "ReMap": 603,
+   "UniBind": 414
+  },
+  "tf_by_source": {
+   "ChIP-Atlas": 1030,
+   "ENCODE": 741,
+   "ReMap": 888,
+   "UniBind": 219
+  },
+  "most_cell_types": [
+   {
+    "tf": "CTCF",
+    "cells": 487,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap,UniBind"
+   },
+   {
+    "tf": "BRD4",
+    "cells": 115,
+    "source_list": "ChIP-Atlas,ReMap"
+   },
+   {
+    "tf": "EP300",
+    "cells": 73,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap"
+   },
+   {
+    "tf": "MYC",
+    "cells": 69,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap,UniBind"
+   },
+   {
+    "tf": "RUNX1",
+    "cells": 54,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap,UniBind"
+   },
+   {
+    "tf": "RAD21",
+    "cells": 52,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap"
+   },
+   {
+    "tf": "FOXA1",
+    "cells": 48,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap,UniBind"
+   },
+   {
+    "tf": "POLR2A",
+    "cells": 47,
+    "source_list": "ENCODE"
+   },
+   {
+    "tf": "SMARCA4",
+    "cells": 47,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap"
+   },
+   {
+    "tf": "SPI1",
+    "cells": 47,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap,UniBind"
+   },
+   {
+    "tf": "JUN",
+    "cells": 40,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap,UniBind"
+   },
+   {
+    "tf": "MED1",
+    "cells": 39,
+    "source_list": "ChIP-Atlas,ReMap"
+   },
+   {
+    "tf": "ESR1",
+    "cells": 38,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap,UniBind"
+   },
+   {
+    "tf": "RELA",
+    "cells": 38,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap,UniBind"
+   },
+   {
+    "tf": "STAT3",
+    "cells": 36,
+    "source_list": "ChIP-Atlas,ENCODE,ReMap,UniBind"
+   }
+  ],
+  "n_tf_single_cell_type": 550,
+  "n_tf_ten_plus_cell_types": 107
+ },
+ "expression_lines": {
+  "n_cell_lines": 1206,
+  "n_tf": 1619,
+  "cd55_median_ntpm": 42.150000000000006,
+  "cd55_min_ntpm": 0.1,
+  "cd55_max_ntpm": 2467.4,
+  "highest": {
+   "HPAF-II": 2467.4,
+   "Hs 766T": 1709.1,
+   "Lu-65": 1209.0,
+   "HMCB": 992.0,
+   "Panc 05.04": 933.8,
+   "AGS": 923.4,
+   "SNU-1040": 834.7,
+   "SNU-5": 672.4,
+   "NCI-H460": 660.5,
+   "HMC-1": 660.2
+  },
+  "lowest": {
+   "AF22": 0.1,
+   "COLO 704": 0.1,
+   "NCE-G 122": 0.1,
+   "NCI-H1770": 0.1,
+   "NCI-N417": 0.1,
+   "SK-PN-DW": 0.1,
+   "Fu97": 0.2,
+   "KD [Human abdomen rhabdoid tumor]": 0.2,
+   "KYM-1": 0.2,
+   "DU4475": 0.3
+  },
+  "n_tf_tested": 1619,
+  "n_tf_fdr5": 1117,
+  "n_background_genes": 2499,
+  "background_rho_median": 0.10238025758420921,
+  "background_rho_p95_abs": 0.2775213573204636,
+  "n_tf_above_background_p95": 63,
+  "top_positive": [
+   {
+    "tf": "AHR",
+    "n_lines": 1206,
+    "rho_lines": 0.41984299443864187,
+    "p_lines": 1.0961572064924287e-52,
+    "median_tpm_lines": 1.3219280948873624,
+    "q_lines": 1.7746785173112423e-49,
+    "background_p_lines": 0.0016006402561024036,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "KLF4",
+    "n_lines": 1206,
+    "rho_lines": 0.4094208252294158,
+    "p_lines": 6.018965702447386e-50,
+    "median_tpm_lines": -0.1240248904580421,
+    "q_lines": 4.872352736131159e-47,
+    "background_p_lines": 0.0016006402561024036,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "MAFF",
+    "n_lines": 1206,
+    "rho_lines": 0.4022929298263648,
+    "p_lines": 3.96356105960149e-48,
+    "median_tpm_lines": 1.6254807867666092,
+    "q_lines": 1.4029653280358525e-45,
+    "background_p_lines": 0.00200080032012806,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "FOXQ1",
+    "n_lines": 1206,
+    "rho_lines": 0.40213940451165314,
+    "p_lines": 4.332814478183609e-48,
+    "median_tpm_lines": -1.6571122864769914,
+    "q_lines": 1.4029653280358525e-45,
+    "background_p_lines": 0.00200080032012806,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "PLSCR1",
+    "n_lines": 1206,
+    "rho_lines": 0.38840818815150274,
+    "p_lines": 1.0363327544384938e-44,
+    "median_tpm_lines": 3.0915847095892603,
+    "q_lines": 2.7963712157265358e-42,
+    "background_p_lines": 0.004401760704281665,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "KLF5",
+    "n_lines": 1206,
+    "rho_lines": 0.38083315516260857,
+    "p_lines": 6.485471448956722e-43,
+    "median_tpm_lines": 1.3903434857977621,
+    "q_lines": 1.4999968965515617e-40,
+    "background_p_lines": 0.0056022408963585235,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "GATA6",
+    "n_lines": 1206,
+    "rho_lines": 0.3711876891026891,
+    "p_lines": 1.0757677896028754e-40,
+    "median_tpm_lines": -0.24392558288608912,
+    "q_lines": 2.1770850642088192e-38,
+    "background_p_lines": 0.006802721088435382,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "VDR",
+    "n_lines": 1206,
+    "rho_lines": 0.3707745943763091,
+    "p_lines": 1.333884277490402e-40,
+    "median_tpm_lines": 1.1229125579007853,
+    "q_lines": 2.399509605841068e-38,
+    "background_p_lines": 0.007202881152461038,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ATF6",
+    "n_lines": 1206,
+    "rho_lines": 0.36988052356282514,
+    "p_lines": 2.1222667386715766e-40,
+    "median_tpm_lines": 2.1626202008190787,
+    "q_lines": 2.9367765354906763e-38,
+    "background_p_lines": 0.007202881152461038,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZBED2",
+    "n_lines": 1206,
+    "rho_lines": 0.3675805341707858,
+    "p_lines": 6.961595679865696e-40,
+    "median_tpm_lines": -1.8875252707415875,
+    "q_lines": 8.66986415823274e-38,
+    "background_p_lines": 0.0076030412164865835,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "CEBPB",
+    "n_lines": 1206,
+    "rho_lines": 0.36207347350273833,
+    "p_lines": 1.1509206351364116e-38,
+    "median_tpm_lines": 2.6621549689538266,
+    "q_lines": 1.3309575059184646e-36,
+    "background_p_lines": 0.010804321728691502,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "PPARG",
+    "n_lines": 1206,
+    "rho_lines": 0.3607566565520887,
+    "p_lines": 2.2328022737244334e-38,
+    "median_tpm_lines": 0.19110305340573563,
+    "q_lines": 2.4099379207732385e-36,
+    "background_p_lines": 0.010804321728691502,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "MAFK",
+    "n_lines": 1206,
+    "rho_lines": 0.35215015965624363,
+    "p_lines": 1.5735030202597587e-36,
+    "median_tpm_lines": 2.5769237745753095,
+    "q_lines": 1.4985302292944407e-34,
+    "background_p_lines": 0.011604641856742703,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "NFE2L2",
+    "n_lines": 1206,
+    "rho_lines": 0.34586122935785374,
+    "p_lines": 3.2468907163368085e-35,
+    "median_tpm_lines": 4.052716185794823,
+    "q_lines": 2.5031981284520442e-33,
+    "background_p_lines": 0.012805122048819562,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "SP100",
+    "n_lines": 1206,
+    "rho_lines": 0.3436422207707656,
+    "p_lines": 9.293879809433997e-35,
+    "median_tpm_lines": 3.1599657486985393,
+    "q_lines": 6.839450641578927e-33,
+    "background_p_lines": 0.012805122048819562,
+    "beats_background_lines": true
+   }
+  ],
+  "top_negative": [
+   {
+    "tf": "SALL2",
+    "n_lines": 1206,
+    "rho_lines": -0.4077747949686489,
+    "p_lines": 1.597395733575891e-49,
+    "median_tpm_lines": -0.898120385980786,
+    "q_lines": 8.620612308864558e-47,
+    "background_p_lines": 0.0016006402561024036,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZNF709",
+    "n_lines": 1206,
+    "rho_lines": -0.3702798893827782,
+    "p_lines": 1.725006796200818e-40,
+    "median_tpm_lines": -1.3785116232537296,
+    "q_lines": 2.792786003049124e-38,
+    "background_p_lines": 0.007202881152461038,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZNF775",
+    "n_lines": 1206,
+    "rho_lines": -0.3698316548660096,
+    "p_lines": 2.1767336890604148e-40,
+    "median_tpm_lines": 0.7369655941662063,
+    "q_lines": 2.9367765354906763e-38,
+    "background_p_lines": 0.007202881152461038,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZNF713",
+    "n_lines": 1206,
+    "rho_lines": -0.3585951471994847,
+    "p_lines": 6.581881348032959e-38,
+    "median_tpm_lines": -1.1255308820838588,
+    "q_lines": 6.660041189040851e-36,
+    "background_p_lines": 0.010804321728691502,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "CBX2",
+    "n_lines": 1206,
+    "rho_lines": -0.34878178657937475,
+    "p_lines": 8.029632513284558e-36,
+    "median_tpm_lines": 1.4431611467431904,
+    "q_lines": 7.222208355004277e-34,
+    "background_p_lines": 0.012404961984793905,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "SOX12",
+    "n_lines": 1206,
+    "rho_lines": -0.3472741567599839,
+    "p_lines": 1.6547130049522025e-35,
+    "median_tpm_lines": 1.7402559877782162,
+    "q_lines": 1.4099896605355872e-33,
+    "background_p_lines": 0.012404961984793905,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZFP30",
+    "n_lines": 1206,
+    "rho_lines": -0.34671374570433444,
+    "p_lines": 2.1627901070121797e-35,
+    "median_tpm_lines": 0.6229896208270319,
+    "q_lines": 1.7507785916263594e-33,
+    "background_p_lines": 0.012404961984793905,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "TET1",
+    "n_lines": 1206,
+    "rho_lines": -0.3330197566729037,
+    "p_lines": 1.270160864054019e-32,
+    "median_tpm_lines": -1.468305646864259,
+    "q_lines": 8.94082799523242e-31,
+    "background_p_lines": 0.016406562625050025,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZNF682",
+    "n_lines": 1206,
+    "rho_lines": -0.3285719835596363,
+    "p_lines": 9.407587712889466e-32,
+    "median_tpm_lines": -0.30666133823405195,
+    "q_lines": 5.641068335988165e-30,
+    "background_p_lines": 0.017206882753101227,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "SMAD9",
+    "n_lines": 1206,
+    "rho_lines": -0.3263965146961837,
+    "p_lines": 2.475116661502029e-31,
+    "median_tpm_lines": -0.9410079634847446,
+    "q_lines": 1.3817978879213053e-29,
+    "background_p_lines": 0.017206882753101227,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZNF428",
+    "n_lines": 1206,
+    "rho_lines": -0.32478860100061374,
+    "p_lines": 5.034027255086892e-31,
+    "median_tpm_lines": 3.52148862642235,
+    "q_lines": 2.7166967086618927e-29,
+    "background_p_lines": 0.019207683073229287,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "PURG",
+    "n_lines": 1206,
+    "rho_lines": -0.3162328313600429,
+    "p_lines": 2.0483637326315235e-29,
+    "median_tpm_lines": -2.032421477692377,
+    "q_lines": 9.753826126854224e-28,
+    "background_p_lines": 0.02400960384153661,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZNF43",
+    "n_lines": 1206,
+    "rho_lines": -0.3142130971614408,
+    "p_lines": 4.828157937990655e-29,
+    "median_tpm_lines": 0.21224891426395498,
+    "q_lines": 2.23336791474482e-27,
+    "background_p_lines": 0.02601040416166467,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZNF71",
+    "n_lines": 1206,
+    "rho_lines": -0.3136957677488745,
+    "p_lines": 6.007566650334297e-29,
+    "median_tpm_lines": 0.22028629569299052,
+    "q_lines": 2.628716326186818e-27,
+    "background_p_lines": 0.02601040416166467,
+    "beats_background_lines": true
+   },
+   {
+    "tf": "ZNF821",
+    "n_lines": 1206,
+    "rho_lines": -0.30555624933986403,
+    "p_lines": 1.7679853821796515e-27,
+    "median_tpm_lines": -0.384663850235325,
+    "q_lines": 7.15592083437214e-26,
+    "background_p_lines": 0.029211684673869587,
+    "beats_background_lines": true
+   }
+  ]
+ },
+ "expression_tissues": {
+  "n_tissues": 68,
+  "cd55_min_tpm": 3.32896,
+  "cd55_max_tpm": 185.164,
+  "fold_range": 55.62217629529943,
+  "highest": {
+   "Whole_Blood": 185.2,
+   "Lung": 166.5,
+   "Adrenal_Gland": 85.5,
+   "Skin_Sun_Exposed_Lower_leg": 75.5,
+   "Skin_Not_Sun_Exposed_Suprapubic": 72.2,
+   "Ovary": 72.1,
+   "Artery_Aorta": 68.2,
+   "Adipose_Visceral_Omentum": 46.2
+  },
+  "lowest": {
+   "Brain_Nucleus_accumbens_basal_ganglia": 3.33,
+   "Pancreas_Acini": 3.44,
+   "Brain_Anterior_cingulate_cortex_BA24": 4.11,
+   "Brain_Cortex": 4.13,
+   "Brain_Amygdala": 4.47,
+   "Pancreas": 4.63,
+   "Brain_Caudate_basal_ganglia": 4.67,
+   "Liver": 4.78
+  },
+  "n_tf_tested": 1617,
+  "n_tf_fdr5": 826,
+  "n_background_genes": 2432,
+  "background_rho_median": -0.09920983318700613,
+  "background_rho_p95_abs": 0.5715196396533953,
+  "n_tf_above_background_p95": 82,
+  "top_positive": [
+   {
+    "tf": "NCOA3",
+    "n_tissues": 68,
+    "rho_tissues": 0.8281482612512882,
+    "p_tissues": 2.992208590161607e-18,
+    "median_tpm_tissues": 1.4689102517432069,
+    "q_tissues": 4.838401290291319e-15,
+    "background_p_tissues": 0.0,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "NFKB1",
+    "n_tissues": 68,
+    "rho_tissues": 0.7924571515822422,
+    "p_tissues": 8.245306386534118e-16,
+    "median_tpm_tissues": 1.8979984497552493,
+    "q_tissues": 6.666330213512834e-13,
+    "background_p_tissues": 0.0,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "TET2",
+    "n_tissues": 68,
+    "rho_tissues": 0.7740199259457189,
+    "p_tissues": 9.943507596348402e-15,
+    "median_tpm_tissues": -0.14407602458544733,
+    "q_tissues": 5.359550594431789e-12,
+    "background_p_tissues": 0.0,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "HBP1",
+    "n_tissues": 68,
+    "rho_tissues": 0.7675306332786196,
+    "p_tissues": 2.2607711618845622e-14,
+    "median_tpm_tissues": 1.8718075977097828,
+    "q_tissues": 9.139167421918342e-12,
+    "background_p_tissues": 0.0,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "ELF1",
+    "n_tissues": 68,
+    "rho_tissues": 0.7479100660380958,
+    "p_tissues": 2.324009180888014e-13,
+    "median_tpm_tissues": 2.2965332681725688,
+    "q_tissues": 7.515845690991837e-11,
+    "background_p_tissues": 0.00164473684210531,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "ETV3",
+    "n_tissues": 68,
+    "rho_tissues": 0.7434439057907394,
+    "p_tissues": 3.8346665589341444e-13,
+    "median_tpm_tissues": 0.5430863209309664,
+    "q_tissues": 1.0334426376327519e-10,
+    "background_p_tissues": 0.00164473684210531,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "SP1",
+    "n_tissues": 68,
+    "rho_tissues": 0.7299309081192502,
+    "p_tissues": 1.6421995391912297e-12,
+    "median_tpm_tissues": 2.3803135199525975,
+    "q_tissues": 3.551651461022559e-10,
+    "background_p_tissues": 0.0020559210526315264,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "SP3",
+    "n_tissues": 68,
+    "rho_tissues": 0.7292819788525402,
+    "p_tissues": 1.7571559485578524e-12,
+    "median_tpm_tissues": 1.0085372355766433,
+    "q_tissues": 3.551651461022559e-10,
+    "background_p_tissues": 0.0020559210526315264,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "STAT5A",
+    "n_tissues": 68,
+    "rho_tissues": 0.7087452761766614,
+    "p_tissues": 1.3591711208240389e-11,
+    "median_tpm_tissues": 1.925716123863712,
+    "q_tissues": 2.1977797023724708e-09,
+    "background_p_tissues": 0.0037006578947368363,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "NFATC3",
+    "n_tissues": 68,
+    "rho_tissues": 0.6919112875520096,
+    "p_tissues": 6.405173604804224e-11,
+    "median_tpm_tissues": 0.1900533971970053,
+    "q_tissues": 8.630971432473694e-09,
+    "background_p_tissues": 0.004934210526315819,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "ETS1",
+    "n_tissues": 68,
+    "rho_tissues": 0.6883230904302019,
+    "p_tissues": 8.793954457610893e-11,
+    "median_tpm_tissues": 1.814785240350321,
+    "q_tissues": 1.0938326429197548e-08,
+    "background_p_tissues": 0.005756578947368474,
+    "beats_background_tissues": true
+   },
+   {
+    "tf": "REL",
+    "n_tissues": 68,
+    "rho_tissues": 0.6866816811085238,
+    "p_tissues": 1.0150773761482665e-10,
+    "median_tpm_tissues": -0.9076900583417556,
+    "q_tissues": 1.172414369451248e-08,
+    "background_p_tissues": 0.00616776315789469,
+    "beats_background_tissues": true
+   }
+  ]
+ },
+ "knockdown": {
+  "n_experiments": 986,
+  "n_targets": 571,
+  "by_cell": {
+   "HepG2+": 407,
+   "K562": 536
+  },
+  "n_down": 25,
+  "n_up": 43,
+  "strongest_down": [
+   {
+    "cell": "HepG2+",
+    "target": "CNOT7",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": -1.2858750820159912,
+    "cd55_z": -5.777464866638184
+   },
+   {
+    "cell": "K562",
+    "target": "XRCC6",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": -1.172232985496521,
+    "cd55_z": -3.5046162605285645
+   },
+   {
+    "cell": "HepG2+",
+    "target": "EXOSC10",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": -0.5311972498893738,
+    "cd55_z": -3.4944260120391846
+   },
+   {
+    "cell": "HepG2+",
+    "target": "XPO1",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": -2.6076996326446533,
+    "cd55_z": -3.354687452316284
+   },
+   {
+    "cell": "HepG2+",
+    "target": "XRN1",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": -1.867681622505188,
+    "cd55_z": -3.2427258491516113
+   },
+   {
+    "cell": "HepG2+",
+    "target": "EIF3G",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": -0.9510247707366943,
+    "cd55_z": -3.1597628593444824
+   },
+   {
+    "cell": "HepG2+",
+    "target": "ACO2",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": -0.5082083940505981,
+    "cd55_z": -3.0902464389801025
+   },
+   {
+    "cell": "HepG2+",
+    "target": "RPS3A",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": -1.535045862197876,
+    "cd55_z": -3.02300763130188
+   },
+   {
+    "cell": "HepG2+",
+    "target": "CHTOP",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": -0.3947092592716217,
+    "cd55_z": -2.858096122741699
+   },
+   {
+    "cell": "HepG2+",
+    "target": "CSTF2",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": -0.9875426888465881,
+    "cd55_z": -2.7003159523010254
+   },
+   {
+    "cell": "HepG2+",
+    "target": "PRPF4",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": -1.2100409269332886,
+    "cd55_z": -2.6884632110595703
+   },
+   {
+    "cell": "HepG2+",
+    "target": "CCDC47",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": -0.4546615779399872,
+    "cd55_z": -2.6590240001678467
+   }
+  ],
+  "strongest_up": [
+   {
+    "cell": "HepG2+",
+    "target": "STAU2",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": 1.0891932249069214,
+    "cd55_z": 5.389188289642334
+   },
+   {
+    "cell": "HepG2+",
+    "target": "RRP9",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": 2.132875442504883,
+    "cd55_z": 3.695016860961914
+   },
+   {
+    "cell": "HepG2+",
+    "target": "SRSF3",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": 1.3575005531311035,
+    "cd55_z": 3.665334463119507
+   },
+   {
+    "cell": "HepG2+",
+    "target": "ATP5C1",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": 0.6833441853523254,
+    "cd55_z": 3.575265407562256
+   },
+   {
+    "cell": "HepG2+",
+    "target": "FIP1L1",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": 1.506916880607605,
+    "cd55_z": 3.312046766281128
+   },
+   {
+    "cell": "K562",
+    "target": "ZNF800",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": 0.5521199107170105,
+    "cd55_z": 3.1960747241973877
+   },
+   {
+    "cell": "HepG2+",
+    "target": "APEX1",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": 0.5234178900718689,
+    "cd55_z": 3.1524579524993896
+   },
+   {
+    "cell": "HepG2+",
+    "target": "U2AF1",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": 1.8350366353988647,
+    "cd55_z": 3.105916976928711
+   },
+   {
+    "cell": "K562",
+    "target": "TRNAU1AP",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": 0.6187280416488647,
+    "cd55_z": 3.015331983566284
+   },
+   {
+    "cell": "HepG2+",
+    "target": "DDX6",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": 1.8865747451782227,
+    "cd55_z": 2.9113545417785645
+   },
+   {
+    "cell": "HepG2+",
+    "target": "SCAF8",
+    "assay": "CRISPR RNA-seq",
+    "cd55_log2fc": 0.7026373147964478,
+    "cd55_z": 2.880533456802368
+   },
+   {
+    "cell": "HepG2+",
+    "target": "SUB1",
+    "assay": "shRNA RNA-seq",
+    "cd55_log2fc": 0.9265747666358948,
+    "cd55_z": 2.8451404571533203
+   }
+  ],
+  "bound_vs_not": {
+   "n_bound": 259,
+   "n_not_bound": 727,
+   "median_abs_z_bound": 0.6892916560173035,
+   "median_abs_z_not_bound": 0.7097205519676208,
+   "p": 0.3015126103217236
+  }
+ },
+ "elements": {
+  "score_threshold": 0.148,
+  "n_candidate_links": 166014,
+  "n_biosamples": 369,
+  "n_predicted_links": 5029,
+  "n_predicted_elements": 2446,
+  "median_candidates_per_biosample": 143.0,
+  "median_predictions_per_biosample": 5.0,
+  "best_element_median_rel": -162.0,
+  "best_element_min_rel": -879,
+  "best_element_max_rel": 418,
+  "n_biosamples_best_within_2kb": 369,
+  "n_biosamples_total": 369,
+  "predicted_within_15kb_pct": 86.29946311393915,
+  "furthest_predicted_kb": 641.654,
+  "n_predicted_in_roi": 1163,
+  "most_recurrent": [
+   {
+    "rel_to_tss": -168,
+    "width": 579,
+    "biosamples": 13,
+    "score_median": 0.9999973099438473,
+    "in_roi": true,
+    "in_promoter": true
+   },
+   {
+    "rel_to_tss": -165,
+    "width": 584,
+    "biosamples": 12,
+    "score_median": 0.999997495744313,
+    "in_roi": true,
+    "in_promoter": true
+   },
+   {
+    "rel_to_tss": -167,
+    "width": 581,
+    "biosamples": 11,
+    "score_median": 0.9999965723517135,
+    "in_roi": true,
+    "in_promoter": true
+   },
+   {
+    "rel_to_tss": -172,
+    "width": 571,
+    "biosamples": 10,
+    "score_median": 0.9999975924502547,
+    "in_roi": true,
+    "in_promoter": true
+   },
+   {
+    "rel_to_tss": -165,
+    "width": 585,
+    "biosamples": 10,
+    "score_median": 0.9999967718469597,
+    "in_roi": true,
+    "in_promoter": true
+   },
+   {
+    "rel_to_tss": -164,
+    "width": 586,
+    "biosamples": 10,
+    "score_median": 0.9999968324265083,
+    "in_roi": true,
+    "in_promoter": true
+   },
+   {
+    "rel_to_tss": -163,
+    "width": 589,
+    "biosamples": 10,
+    "score_median": 0.9999971897429412,
+    "in_roi": true,
+    "in_promoter": true
+   },
+   {
+    "rel_to_tss": -178,
+    "width": 559,
+    "biosamples": 9,
+    "score_median": 0.9999974054321363,
+    "in_roi": true,
+    "in_promoter": true
+   }
+  ]
+ },
+ "eqtl": {
+  "n_associations": 5846,
+  "n_tissues": 32,
+  "n_variants": 712,
+  "closest_to_tss": 344,
+  "n_in_roi": 128,
+  "n_in_promoter": 80,
+  "best_per_tissue": [
+   {
+    "tissueSiteDetailId": "Whole_Blood",
+    "variantId": "chr1_207315423_G_A_b38",
+    "rel_to_tss": -6255,
+    "pValue": 1.83539e-57,
+    "nes": 0.251161
+   },
+   {
+    "tissueSiteDetailId": "Thyroid",
+    "variantId": "chr1_207283129_T_C_b38",
+    "rel_to_tss": -38549,
+    "pValue": 5.38831e-25,
+    "nes": 0.329888
+   },
+   {
+    "tissueSiteDetailId": "Adrenal_Gland",
+    "variantId": "chr1_207247869_G_A_b38",
+    "rel_to_tss": -73809,
+    "pValue": 2.79572e-22,
+    "nes": -0.68312
+   },
+   {
+    "tissueSiteDetailId": "Adipose_Visceral_Omentum",
+    "variantId": "chr1_207292359_A_C_b38",
+    "rel_to_tss": -29319,
+    "pValue": 1.6349499999999998e-20,
+    "nes": 0.282642
+   },
+   {
+    "tissueSiteDetailId": "Esophagus_Mucosa",
+    "variantId": "chr1_207316974_A_G_b38",
+    "rel_to_tss": -4704,
+    "pValue": 1.20128e-18,
+    "nes": 0.292063
+   },
+   {
+    "tissueSiteDetailId": "Esophagus_Muscularis",
+    "variantId": "chr1_207322082_G_T_b38",
+    "rel_to_tss": 404,
+    "pValue": 4.05202e-17,
+    "nes": 0.2706
+   },
+   {
+    "tissueSiteDetailId": "Artery_Tibial",
+    "variantId": "chr1_207283802_A_G_b38",
+    "rel_to_tss": -37876,
+    "pValue": 1.64555e-15,
+    "nes": -0.250494
+   },
+   {
+    "tissueSiteDetailId": "Skin_Not_Sun_Exposed_Suprapubic",
+    "variantId": "chr1_207247703_A_G_b38",
+    "rel_to_tss": -73975,
+    "pValue": 6.47545e-14,
+    "nes": 0.226486
+   },
+   {
+    "tissueSiteDetailId": "Muscle_Skeletal",
+    "variantId": "chr1_207381973_CT_C_b38",
+    "rel_to_tss": 60295,
+    "pValue": 7.59349e-14,
+    "nes": -0.134083
+   },
+   {
+    "tissueSiteDetailId": "Cells_Cultured_fibroblasts",
+    "variantId": "chr1_207375834_T_C_b38",
+    "rel_to_tss": 54156,
+    "pValue": 1.00275e-11,
+    "nes": -0.18455
+   }
+  ]
+ },
+ "binding_informs": {
+  "n_bound": 726,
+  "n_not_bound": 893,
+  "median_abs_rho_bound": 0.0998814426180217,
+  "median_abs_rho_not_bound": 0.10648414589363246,
+  "p": 0.9687505741913992,
+  "frac_bound_above_background": 0.05371900826446281,
+  "frac_not_bound_above_background": 0.026875699888017916
+ },
+ "predict": {
+  "all_tfs": {
+   "n_features": 1619,
+   "r2_random_folds": 0.591522517585559,
+   "spearman_random_folds": 0.7570183234711133,
+   "r2_group_folds": 0.3918120392357083,
+   "spearman_group_folds": 0.632265702249549
+  },
+  "bound_only": {
+   "n_features": 726,
+   "r2_random_folds": 0.5710230858791372,
+   "spearman_random_folds": 0.7416407007797351,
+   "r2_group_folds": 0.38991596401977824,
+   "spearman_group_folds": 0.6098540813494361
+  },
+  "random_same_size": {
+   "n_features": 726,
+   "r2_random_folds": 0.5418291782546891,
+   "spearman_random_folds": 0.7205547250948633,
+   "r2_group_folds": 0.3193005700047242,
+   "spearman_group_folds": 0.5709399201737819
+  },
+  "n_cell_lines": 1206,
+  "n_groups": 12
+ },
+ "converge": {
+  "n_tf": 2452,
+  "n_two_or_more": 101,
+  "n_three_or_more": 11,
+  "n_all_four": 0,
+  "top": [
+   {
+    "tf": "CEBPB",
+    "evidence": 3,
+    "cells_with_promoter_peak": 30,
+    "rho_lines": 0.36207347350273833,
+    "q_lines": 1.3309575059184646e-36,
+    "rho_tissues": 0.596098789937779,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "KLF4",
+    "evidence": 3,
+    "cells_with_promoter_peak": 16,
+    "rho_lines": 0.4094208252294158,
+    "q_lines": 4.872352736131159e-47,
+    "rho_tissues": 0.6019773256479749,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "FOSL1",
+    "evidence": 3,
+    "cells_with_promoter_peak": 14,
+    "rho_lines": 0.3232909431116325,
+    "q_lines": 5.073502498546972e-29,
+    "rho_tissues": 0.5743405733480932,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "JUNB",
+    "evidence": 3,
+    "cells_with_promoter_peak": 14,
+    "rho_lines": 0.31831715014813894,
+    "q_lines": 4.119444449234551e-28,
+    "rho_tissues": 0.5827003091957094,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "NFE2L2",
+    "evidence": 3,
+    "cells_with_promoter_peak": 8,
+    "rho_lines": 0.34586122935785374,
+    "q_lines": 2.5031981284520442e-33,
+    "rho_tissues": 0.6443485895331525,
+    "kd_log2fc_K562": -0.002350767143070698,
+    "kd_z_K562": 0.42155128717422485,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "AHR",
+    "evidence": 3,
+    "cells_with_promoter_peak": 5,
+    "rho_lines": 0.41984299443864187,
+    "q_lines": 1.7746785173112423e-49,
+    "rho_tissues": 0.6360270259953429,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "VDR",
+    "evidence": 3,
+    "cells_with_promoter_peak": 5,
+    "rho_lines": 0.3707745943763091,
+    "q_lines": 2.399509605841068e-38,
+    "rho_tissues": 0.585448715501775,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "MAFF",
+    "evidence": 3,
+    "cells_with_promoter_peak": 2,
+    "rho_lines": 0.4022929298263648,
+    "q_lines": 1.4029653280358525e-45,
+    "rho_tissues": 0.6294613887086308,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "NCOA3",
+    "evidence": 3,
+    "cells_with_promoter_peak": 2,
+    "rho_lines": 0.3086427392559581,
+    "q_lines": 2.0612540616161972e-26,
+    "rho_tissues": 0.8281482612512882,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "ZFHX2",
+    "evidence": 3,
+    "cells_with_promoter_peak": 2,
+    "rho_lines": -0.28597628464495406,
+    "q_lines": 1.272855345294506e-22,
+    "rho_tissues": -0.6043058365461693,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "ZNF800",
+    "evidence": 3,
+    "cells_with_promoter_peak": 1,
+    "rho_lines": 0.11861024125589671,
+    "q_lines": 8.408138712918282e-05,
+    "rho_tissues": 0.6053364889109439,
+    "kd_log2fc_K562": 0.5521199107170105,
+    "kd_z_K562": 3.1960747241973877,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "CTCF",
+    "evidence": 2,
+    "cells_with_promoter_peak": 487,
+    "rho_lines": -0.1115883207584745,
+    "q_lines": 0.00022039010921807287,
+    "rho_tissues": 0.5977401992594571,
+    "kd_log2fc_K562": 0.1837030164897442,
+    "kd_z_K562": 0.8310158550739288,
+    "kd_log2fc_HepG2+": -0.010717597790062428,
+    "kd_z_HepG2+": 0.04988177865743637
+   },
+   {
+    "tf": "MYC",
+    "evidence": 2,
+    "cells_with_promoter_peak": 69,
+    "rho_lines": 0.12373987958537812,
+    "q_lines": 3.9634619254748005e-05,
+    "rho_tissues": 0.5970912699927472,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "RUNX1",
+    "evidence": 2,
+    "cells_with_promoter_peak": 54,
+    "rho_lines": 0.2310999161085188,
+    "q_lines": 4.827861942324241e-15,
+    "rho_tissues": 0.6428980417605068,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "RELA",
+    "evidence": 2,
+    "cells_with_promoter_peak": 38,
+    "rho_lines": 0.21167664469310993,
+    "q_lines": 9.035273308931902e-13,
+    "rho_tissues": 0.6647326029698056,
+    "kd_log2fc_K562": -0.09451135247945786,
+    "kd_z_K562": 0.045088257640600204,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "STAT3",
+    "evidence": 2,
+    "cells_with_promoter_peak": 36,
+    "rho_lines": 0.2093063370591355,
+    "q_lines": 1.6460465268623372e-12,
+    "rho_tissues": 0.6463335496430889,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "KLF5",
+    "evidence": 2,
+    "cells_with_promoter_peak": 26,
+    "rho_lines": 0.38083315516260857,
+    "q_lines": 1.4999968965515617e-40,
+    "rho_tissues": 0.29449937015688815,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "CREB1",
+    "evidence": 2,
+    "cells_with_promoter_peak": 21,
+    "rho_lines": -0.024115607551467525,
+    "q_lines": 0.4552661636345601,
+    "rho_tissues": 0.6384318815131502,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "TP53",
+    "evidence": 2,
+    "cells_with_promoter_peak": 19,
+    "rho_lines": -0.05186695182824503,
+    "q_lines": 0.09723911543200885,
+    "rho_tissues": 0.661487956636256,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "ETS1",
+    "evidence": 2,
+    "cells_with_promoter_peak": 16,
+    "rho_lines": 0.10537856165131626,
+    "q_lines": 0.0004993180828426446,
+    "rho_tissues": 0.6883230904302019,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "SMAD3",
+    "evidence": 2,
+    "cells_with_promoter_peak": 16,
+    "rho_lines": 0.28634028424533975,
+    "q_lines": 1.1315882677084815e-22,
+    "rho_tissues": 0.47032102912547236,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "SP1",
+    "evidence": 2,
+    "cells_with_promoter_peak": 16,
+    "rho_lines": 0.12436393293975513,
+    "q_lines": 3.6214288480059654e-05,
+    "rho_tissues": 0.7299309081192502,
+    "kd_log2fc_K562": 0.05409999191761017,
+    "kd_z_K562": 0.04914707690477371,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "FLI1",
+    "evidence": 2,
+    "cells_with_promoter_peak": 13,
+    "rho_lines": 0.09977935780434137,
+    "q_lines": 0.0010146085581062005,
+    "rho_tissues": 0.5811734168034508,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "TCF12",
+    "evidence": 2,
+    "cells_with_promoter_peak": 13,
+    "rho_lines": -0.2870552798841153,
+    "q_lines": 8.806345512496356e-23,
+    "rho_tissues": 0.3966484711989922,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   },
+   {
+    "tf": "FOXO1",
+    "evidence": 2,
+    "cells_with_promoter_peak": 11,
+    "rho_lines": 0.17290370084002082,
+    "q_lines": 6.5135280342448254e-09,
+    "rho_tissues": 0.5830820322937741,
+    "kd_log2fc_K562": NaN,
+    "kd_z_K562": NaN,
+    "kd_log2fc_HepG2+": NaN,
+    "kd_z_HepG2+": NaN
+   }
+  ]
+ }
+}

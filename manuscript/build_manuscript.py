@@ -35,7 +35,8 @@ EMSEQJSON = EMONT / "facts_emseq_libraries.json"
 FPROB = EMONT / "facts_footprint_robustness.json"   # the dip under every processing variant
 TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupancy source over the same CpGs
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
-LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs              # every public K562 occupancy source over the same CpGs
+LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
+TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types              # every public K562 occupancy source over the same CpGs
 STEM = "epicme_cd55_manuscript"
 DOC_FONT = "Red Hat Text"    # PDF and DOCX
 DECK_FONT = "Red Hat Text"   # PPTX too - one font across every document we produce
@@ -58,6 +59,7 @@ def content(cm: dict) -> list[tuple]:
     rcs = f'{FACTS["fig4E_cross_system_r"]:.3f}'   # cross-system Pearson r, never typed
     PT = TK["protection"]["tests_HIGH_0.7"]
     EF = TK["protection"]["editor_footprint"]
+    TA = json.loads(TFATLAS.read_text(encoding="utf-8"))
     LV = json.loads(LOCUSVAR.read_text(encoding="utf-8"))
     GEN, MOT, OURS = LV["genetics"], LV["motifs"], LV["our_donors"]
     on_cpg = sorted(GEN["on_cpg_detail"], key=lambda r: r["rel_cpg"])
@@ -842,7 +844,13 @@ def content(cm: dict) -> list[tuple]:
             "KLF4, the principal activator described for this promoter by reporter and ChIP work in "
             "other cell types (An et al., 2024), is expressed at "
             f'{TK["literature"][0]["k562_tpm"]:.2f} TPM in K562 and has never been assayed there, so '
-            "this cell line cannot test that mechanism either way. Occupancy at a promoter of this "
+            "this cell line cannot test that mechanism either way. Asked across cell types instead, it holds: among "
+            f'{len(pd.read_csv(FIGDIR.parent / "data" / "tf_vs_cd55_cell_lines.csv")) if (FIGDIR.parent / "data" / "tf_vs_cd55_cell_lines.csv").exists() else 1619:,} '
+            f'transcription factors measured across {TA["expression_lines"]["n_cell_lines"]:,} human cell lines KLF4 is the '
+            f'second strongest correlate of <i>CD55</i> (rho {next(r["rho_lines"] for r in TA["expression_lines"]["top_positive"] if r["tf"] == "KLF4"):+.2f}), '
+            f'it clears the same bar across {TA["expression_tissues"]["n_tissues"]} GTEx tissues, and four catalogues place '
+            "it on this promoter in cell types where it is expressed - keratinocytes, fibroblasts, MCF-7, glioblastoma, "
+            "pancreatic carcinoma and endothelium. K562 was the wrong cell line, not the wrong mechanism. Occupancy at a promoter of this "
             "density is therefore not evidence that any particular factor matters; the region is the "
             "kind of hyper-occupied element where presence is close to uninformative."))
     a(("p", "Having established that the region is densely occupied, we next set out to determine "
