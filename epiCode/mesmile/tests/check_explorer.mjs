@@ -289,36 +289,80 @@ want('entries that share a colour differ in shape, since blue and orange are reu
 want('nothing broke through all of that', errors.length === 0);
 
 // --- why a lane is empty ----------------------------------------------------
-const stateOf = {};
-for (const v of M.overlap.panel_assay_state) stateOf[v.tf] = v;
-const counts = {bound: 0, assayed: 0, untested: 0};
-for (const v of M.overlap.panel_assay_state) counts[v.state]++;
-want('every panel factor has an assay state',
-     M.overlap.panel_assay_state.length === 48,
-     `${counts.bound} bound, ${counts.assayed} assayed with no peak, ${counts.untested} untested`);
-want('a factor assayed in K562 with no peak here gets a dashed lane, not a blank one',
-     doc.querySelectorAll('#window-figure svg line[data-assayed]').length === counts.assayed,
+const ev = {};
+for (const v of M.evidence.factors) ev[v.tf] = v;
+const evCount = {};
+for (const v of M.evidence.factors) evCount[v.state] = (evCount[v.state] || 0) + 1;
+want('every panel factor has an evidence state from every source',
+     M.evidence.factors.length === 48,
+     Object.entries(evCount).map(([k, n]) => `${k} ${n}`).join(', '));
+want('the four states are all represented',
+     ['bound', 'no_peak', 'elsewhere', 'never'].every(k => evCount[k] > 0));
+want('each state is justified by counts, not asserted',
+     M.evidence.factors.every(v =>
+       v.state !== 'never' || (v.assays_anywhere === 0 && !v.k562_assays)) &&
+     M.evidence.factors.every(v =>
+       v.state !== 'elsewhere' || v.assays_anywhere > 0));
+
+// the badge is the thing that has to be legible, so it is checked by name
+const badgeOf = tf => {
+  const e = doc.querySelector(`#window-figure svg text[data-ev-tf="${tf}"]`);
+  return e && e.getAttribute('data-ev');
+};
+want('every row carries an evidence badge',
+     doc.querySelectorAll('#window-figure svg text[data-ev]').length === rows().length,
+     `${doc.querySelectorAll('#window-figure svg text[data-ev]').length} badges`);
+want('a factor with a peak here is badged as such', badgeOf('ZNF395') === 'bound');
+want('MBD1 is badged as a real negative — looked for in K562, not found',
+     badgeOf('MBD1') === 'no_peak' && ev['MBD1'].k562_assays > 0);
+want('a factor assayed only in other cell types is badged apart from both',
+     badgeOf('TET2') === 'elsewhere' && ev['TET2'].assays_anywhere > 0 &&
+     ev['TET2'].k562_assays === 0,
+     `TET2: ${ev['TET2'].assays_anywhere} experiments, ${ev['TET2'].cell_types_assayed} cell types`);
+want('a factor nobody has ever ChIP-ed is badged apart again',
+     badgeOf('ZNF831') === 'never' && ev['ZNF831'].assays_anywhere === 0);
+want('the four badges carry four different labels',
+     new Set(['ZNF395', 'MBD1', 'TET2', 'ZNF831'].map(tf =>
+       doc.querySelector(`#window-figure svg text[data-ev-tf="${tf}"]`).textContent)).size === 4,
+     ['ZNF395', 'MBD1', 'TET2', 'ZNF831'].map(tf =>
+       doc.querySelector(`#window-figure svg text[data-ev-tf="${tf}"]`).textContent).join(' / '));
+want('a real negative also gets a dashed lane',
+     doc.querySelectorAll('#window-figure svg line[data-assayed]').length === evCount.no_peak,
      `${doc.querySelectorAll('#window-figure svg line[data-assayed]').length} dashed lanes`);
-want('MBD1 is one of them — the largest predicted gain has been looked for here and not found',
-     stateOf['MBD1'].state === 'assayed' &&
-     !!doc.querySelector('#window-figure svg line[data-assayed="MBD1"]'));
-want('a factor that was never assayed gets no dashed lane',
-     !doc.querySelector('#window-figure svg line[data-assayed="ZHX2"]') &&
-     stateOf['ZHX2'].state === 'untested');
 want('an unexpressed factor is marked as such',
      doc.querySelector('#window-figure svg text[data-tf="POU5F1"]').getAttribute('font-style') === 'italic',
-     `POU5F1 at ${stateOf['POU5F1'].k562_tpm} TPM`);
+     `POU5F1 at ${ev['POU5F1'].k562_tpm} TPM`);
 want('peak quality is carried, so a weak peak can be told from a strong one',
-     stateOf['ZNF395'].best_q > stateOf['POU5F1'].best_q,
-     `ZNF395 q* ${stateOf['ZNF395'].best_q} vs POU5F1 q* ${stateOf['POU5F1'].best_q}`);
-const detailTxt = () => doc.getElementById('detail').textContent;
+     ev['ZNF395'].best_q > ev['POU5F1'].best_q,
+     `ZNF395 q* ${ev['ZNF395'].best_q} vs POU5F1 q* ${ev['POU5F1'].best_q}`);
 const mbd1Row = [...rows()].find(r => r.querySelector('.nm').textContent === 'MBD1');
 click(mbd1Row);
 want('the detail panel states the evidence, not just the prediction',
-     /assayed in K562, no peak here|профилирован в K562/.test(detailTxt()),
-     detailTxt().replace(/\s+/g, ' ').slice(0, 0) || 'ok');
+     /assayed in K562, no peak here|профилирован в K562/.test(doc.getElementById('detail').textContent));
 want('the legend gained an entry for the dashed lane',
      doc.querySelectorAll('#figure-legend > span').length === 7);
+
+// --- the wheel must not hijack the page scroll ------------------------------
+// the figure is redrawn on every interaction, so the SVG has to be re-queried:
+// dispatching on a detached node would make both of these pass for nothing
+const figSvg = () => doc.querySelector('#window-figure svg');
+const axisNow = () => [...doc.querySelectorAll('#window-figure svg text')]
+  .map(t => t.textContent).filter(x => /^\d[\d\u00a0 ]+$/.test(x)).join('|');
+const before3 = axisNow();
+const plainWheel = new window.Event('wheel', {bubbles: true, cancelable: true});
+Object.defineProperties(plainWheel, {deltaY: {value: 120}, clientX: {value: 400},
+                                     ctrlKey: {value: false}, metaKey: {value: false}});
+figSvg().dispatchEvent(plainWheel);
+want('a plain wheel scrolls the page instead of zooming', axisNow() === before3);
+want('and the event is not swallowed', !plainWheel.defaultPrevented);
+const ctrlWheel = new window.Event('wheel', {bubbles: true, cancelable: true});
+// scrolling up zooms in; scrolling down from the full extent would clamp back
+// to the whole window and look like nothing happened
+Object.defineProperties(ctrlWheel, {deltaY: {value: -120}, clientX: {value: 400},
+                                    ctrlKey: {value: true}, metaKey: {value: false}});
+figSvg().dispatchEvent(ctrlWheel);
+want('Ctrl plus the wheel does zoom', axisNow() !== before3);
+click(doc.getElementById('zoom-reset'));
 
 console.log();
 console.log(problems.length ? 'FAILED: ' + problems.join('; ') : 'explorer checks passed');

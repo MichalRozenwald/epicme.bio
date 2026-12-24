@@ -104,7 +104,16 @@ if [ -d "$TFK562" ]; then
     --sensitivity "${TFK562%/data/tfk562}/config/tf_methyl_sensitivity.csv" \
     --out "$HERE/data/encode_panel_overlap.json"
 else
-  echo "== 11 skipped: $TFK562 not found, keeping the committed overlap"
+  echo "== 11 and 12 skipped: $TFK562 not found, keeping the committed evidence"
+fi
+
+if [ -d "$TFK562" ]; then
+  echo "== 12 has anyone ever looked for each factor here, and where"
+  "$PY" -I "$HERE/12_export_assay_evidence.py" --tfk562-dir "$TFK562" \
+    --tfatlas-dir "${TFK562%/tfk562}/tfatlas" \
+    --classification "$HERE/data/mesmile_classification.tsv" \
+    --overlap "$HERE/data/encode_panel_overlap.json" \
+    --out "$HERE/data/assay_evidence.json"
 fi
 
 echo "== 10 exporting the model the page recomputes from"
@@ -113,6 +122,7 @@ echo "== 10 exporting the model the page recomputes from"
   --per-cpg "$WORK/per_cpg.tsv" --results "$HERE/results" \
   --classification "$HERE/data/mesmile_classification.tsv" \
   --overlap "$HERE/data/encode_panel_overlap.json" \
+  --evidence "$HERE/data/assay_evidence.json" \
   --out "$HERE/site/data/mesmile_model.js"
 
 # One page: the write-up and the live model are the same material, so they are the

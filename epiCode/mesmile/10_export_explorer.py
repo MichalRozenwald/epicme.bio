@@ -39,6 +39,7 @@ def main():
     ap.add_argument("--results", required=True)
     ap.add_argument("--classification", required=True)
     ap.add_argument("--overlap", help="encode_panel_overlap.json")
+    ap.add_argument("--evidence", help="assay_evidence.json from 12")
     ap.add_argument("--out", required=True)
     ap.add_argument("--digits", type=int, default=6)
     a = ap.parse_args()
@@ -90,11 +91,14 @@ def main():
 
     # which panel factors are actually ChIP-ed here, from the K562 binding catalogues
     overlap = json.load(open(a.overlap, encoding="utf-8")) if a.overlap else None
+    # has anyone ever looked for this factor here, and where
+    evidence = json.load(open(a.evidence, encoding="utf-8")) if a.evidence else None
 
     data = dict(
         alphabet=ALPHA,
         validation=validation,
         overlap=overlap,
+        evidence=evidence,
         window=dict(chrom="chr1", start=a.win_start, end=win_end, tss=207321678,
                     assembly="GRCh38/hg38", seq=seq),
         cpgs=[dict(i=int(x.cpg_index), off=int(x.off), pos=int(x.pos_hg38),
@@ -120,6 +124,7 @@ def main():
     print(f"wrote {a.out}: {len(motifs)} motifs, {len(data['cpgs'])} CpGs, "
           f"{len(seq)} bp, {len(validation)} validation rows, "
           f"{len(overlap['panel_factors_with_peaks']) if overlap else 0} factors with a peak, "
+          f"{len(evidence['factors']) if evidence else 0} evidence rows, "
           f"{os.path.getsize(a.out):,} bytes", file=sys.stderr)
 
 

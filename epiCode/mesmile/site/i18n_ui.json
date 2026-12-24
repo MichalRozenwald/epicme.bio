@@ -87,7 +87,17 @@
     "ev-tpm": "экспрессия, TPM",
     "ev-notexpr": "практически не экспрессируется",
     "d-evidence": "Измеренное связывание",
-    "lg-assayed": "строка фактора: профилирован, пика здесь нет"
+    "lg-assayed": "строка фактора: профилирован в K562, пика здесь нет",
+    "badge-bound": "пик",
+    "badge-nopeak": "нет",
+    "badge-elsewhere": "др.кл",
+    "badge-never": "—",
+    "ev-elsewhere": "в K562 не профилирован; профилирован в других линиях",
+    "ev-peak-elsewhere": "связывается с CD55 в стольких типах клеток:",
+    "ev-nopeak-anywhere": "пика на CD55 нет ни в одной линии",
+    "ev-never": "не профилирован ни в одной линии человека — доказательств быть не может",
+    "tt-exps": "экспериментов",
+    "tt-celltypes": "типов клеток"
   },
   "en": {
     "s-tf-smile": "TFs in SMiLE-seq",
@@ -177,6 +187,16 @@
     "ev-tpm": "expression, TPM",
     "ev-notexpr": "essentially not expressed",
     "d-evidence": "Measured binding",
-    "lg-assayed": "factor row: assayed, no peak here"
+    "lg-assayed": "factor row: assayed in K562, no peak here",
+    "badge-bound": "peak",
+    "badge-nopeak": "none",
+    "badge-elsewhere": "other",
+    "badge-never": "—",
+    "ev-elsewhere": "not assayed in K562; ChIP-ed in other lines",
+    "ev-peak-elsewhere": "binds CD55 in this many cell types:",
+    "ev-nopeak-anywhere": "no CD55 peak in any line",
+    "ev-never": "never ChIP-ed in any human cell type — no evidence can exist",
+    "tt-exps": "experiments",
+    "tt-celltypes": "cell types"
   }
 }
