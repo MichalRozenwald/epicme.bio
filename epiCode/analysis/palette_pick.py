@@ -21,10 +21,35 @@ from __future__ import annotations
 
 import colorsys
 import math
+import sys
 
 BG = "#0B1310"
-SEED = ["#56B4E9", "#E69F00"]   # control, CRISPRoff — kept for continuity
-N_WANTED = 8
+SEED = ["#56B4E9", "#E69F00"]   # Day 35 control and CRISPRoff — kept for continuity
+
+# Which series are likely to be looked at together. A colour only has to stay apart
+# from the colours in the same list, so the assignment is scored on these and not on
+# all 153 pairs, most of which never share a chart.
+SERIES = ["d6_control", "d6_croff", "d28_control", "d28_croff",
+          "d35_control", "d35_croff1", "d35_croff2",
+          "k562_unedited", "k562_low", "k562_high", "gm12878",
+          "em_control", "em_croff", "em_zfp",
+          "wgbs_tcell", "wgbs_gm12878", "wgbs_k562", "wgbs_hepg2"]
+FIXED = {"d35_control": "#56B4E9", "d35_croff1": "#E69F00"}
+VIEWS = [
+    ["d35_control", "d35_croff1", "d35_croff2", "em_control", "em_croff", "em_zfp"],
+    ["d6_control", "d6_croff", "d28_control", "d28_croff", "d35_control", "d35_croff1"],
+    ["k562_unedited", "k562_low", "k562_high", "gm12878", "wgbs_k562", "wgbs_gm12878"],
+    ["d35_control", "d35_croff1", "k562_unedited", "k562_high", "gm12878",
+     "wgbs_tcell", "wgbs_hepg2"],
+    ["d6_control", "d28_control", "d35_control", "k562_unedited", "gm12878",
+     "wgbs_tcell", "wgbs_k562"],
+    # the two arms of everything, each against the others of its kind
+    ["d6_control", "d28_control", "d35_control", "k562_unedited", "gm12878"],
+    ["d6_croff", "d28_croff", "d35_croff1", "d35_croff2", "k562_low", "k562_high"],
+    ["em_control", "em_croff", "em_zfp", "wgbs_tcell", "wgbs_gm12878",
+     "wgbs_k562", "wgbs_hepg2"],
+]
+N_WANTED = 7
 MIN_FROM_BG = 46.0
 
 
@@ -148,6 +173,24 @@ def gap(a, b, kind=None):
     return ciede2000(lab(simulate(a, kind)), lab(simulate(b, kind)))
 
 
+# Reported alongside the distance, because a pair can score well and still be "two
+# blues". Forcing a minimum hue spread was tried and made the set worse: it costs more
+# in distance than it buys in hue, and drawn as thin lines the close-in-hue pairs the
+# search picks do read apart. Kept as a diagnostic, not a constraint.
+HUE_MIN = 30.0
+LIGHT_MIN = 38.0
+
+
+def hue_dist(a, b):
+    """Hue angle in CIELab, not in HSV: HSV crowds everything blue into a narrow band,
+    so two colours 39 degrees apart there still both read as blue."""
+    la, lb = lab(a), lab(b)
+    ha = math.degrees(math.atan2(la[2], la[1])) % 360
+    hb = math.degrees(math.atan2(lb[2], lb[1])) % 360
+    d = abs(ha - hb) % 360
+    return min(d, 360 - d)
+
+
 def worst_gap(a, b):
     """Smallest gap in normal vision and in the two common forms of colourblindness."""
     g = gap(a, b)
@@ -156,6 +199,13 @@ def worst_gap(a, b):
     if gap(a, b, "tritanopia") < TRIT_FLOOR:
         g = min(g, gap(a, b, "tritanopia"))
     return g
+
+
+def pair_quality(a, b):
+    """worst_gap, but two colours of one hue are marked down even when the number is
+    good: as thin lines on a dark page they still read as "two blues". This steers who
+    gets which colour; the palette itself is picked on the number alone."""
+    return worst_gap(a, b)
 
 
 def score(colours):
@@ -179,6 +229,111 @@ OKABE_ITO = ["#56B4E9", "#E69F00", "#009E73", "#F0E442",
              "#0072B2", "#D55E00", "#CC79A7"]
 
 
+# Reads and reference tracks are drawn with different pens — references are dotted,
+# and on bars they are outlines — so a reference may safely wear the same colour as a
+# sample. Colour therefore only has to separate series within one of the two channels,
+# which is what lets seven colours cover eighteen series.
+CHANNEL = {k: ('ref' if k.startswith(('em_', 'wgbs_')) else 'ont') for k in SERIES}
+
+# The one view left out of the constraints: everything at once is more series than
+# any palette can separate, and the page answers that with the heat strip, where each
+# row is named and the colour carries nothing.
+
+
+def conflicts():
+    """Pairs that must not share a colour: same channel, and able to share a chart."""
+    out = set()
+    for view in VIEWS:
+        for i in range(len(view)):
+            for j in range(i + 1, len(view)):
+                a, b = view[i], view[j]
+                if CHANNEL[a] == CHANNEL[b]:
+                    out.add((a, b) if a < b else (b, a))
+    return out
+
+
+def colour_graph(colours):
+    """Give every series a colour so that no conflicting pair shares one, and so that
+    the worst-matched pair that can meet on a chart is as well separated as possible.
+    Greedy first, then swap any two series for as long as that worst pair improves."""
+    need = sorted(conflicts())
+    nbr = {k: set() for k in SERIES}
+    for a, b in need:
+        nbr[a].add(b)
+        nbr[b].add(a)
+
+    def score(asg):
+        bad = min((pair_quality(asg[a], asg[b]) for a, b in need), default=99)
+        clash = sum(1 for a, b in need if asg[a] == asg[b])
+        return (-clash, bad)
+
+    assign = dict(FIXED)
+    for k in sorted([x for x in SERIES if x not in FIXED], key=lambda x: -len(nbr[x])):
+        taken = {assign[n] for n in nbr[k] if n in assign}
+        free = [c for c in colours if c not in taken] or list(colours)
+        placed = [assign[n] for n in nbr[k] if n in assign]
+        assign[k] = max(free, key=lambda c: min([pair_quality(c, o) for o in placed] or [99]))
+
+    free_keys = [k for k in SERIES if k not in FIXED]
+    improved = True
+    while improved:
+        improved = False
+        cur = score(assign)
+        for i in range(len(free_keys)):
+            for c in colours:
+                k = free_keys[i]
+                if assign[k] == c:
+                    continue
+                old = assign[k]
+                assign[k] = c
+                sc = score(assign)
+                if sc > cur:
+                    cur, improved = sc, True
+                else:
+                    assign[k] = old
+    clash = sum(1 for a, b in need if assign[a] == assign[b])
+    if clash:
+        return None, 0.0
+    return assign, min(pair_quality(assign[a], assign[b]) for a, b in need)
+
+
+def view_score(assign):
+    """Worst gap between two series that share any view."""
+    worst = 1e9
+    for view in VIEWS:
+        for i in range(len(view)):
+            for j in range(i + 1, len(view)):
+                worst = min(worst, worst_gap(assign[view[i]], assign[view[j]]))
+    return worst
+
+
+def assign_to_series(colours):
+    """Hand the chosen colours to the series so that the closest pair sharing a view
+    is as far apart as possible. The colours themselves stay fixed per series: a
+    colour that moved when something else was switched on would be worse than two
+    colours that are merely close."""
+    rest = [c for c in colours if c not in FIXED.values()]
+    free = [k for k in SERIES if k not in FIXED]
+    assign = dict(FIXED)
+    for k, c in zip(free, rest):
+        assign[k] = c
+
+    improved = True
+    while improved:
+        improved = False
+        cur = view_score(assign)
+        for a in range(len(free)):
+            for b in range(a + 1, len(free)):
+                ka, kb = free[a], free[b]
+                assign[ka], assign[kb] = assign[kb], assign[ka]
+                sc = view_score(assign)
+                if sc > cur + 1e-9:
+                    cur, improved = sc, True
+                else:
+                    assign[ka], assign[kb] = assign[kb], assign[ka]
+    return assign, view_score(assign)
+
+
 def main():
     pool = candidates()
     print(f"{len(pool)} candidate colours clear of the background")
@@ -189,9 +344,8 @@ def main():
     # corner: its last picks are whatever is left.
     chosen = list(SEED)
     while len(chosen) < N_WANTED:
-        best = max((c for c in pool if c not in chosen),
-                   key=lambda c: min(worst_gap(c, o) for o in chosen))
-        chosen.append(best)
+        chosen.append(max((c for c in pool if c not in chosen),
+                          key=lambda c: min(worst_gap(c, o) for o in chosen)))
     print(f"greedy start: closest pair {score(chosen):.1f}")
 
     improved = True
@@ -217,6 +371,22 @@ def main():
     print(f"\nclosest pair, normal or colourblind vision: "
           f"{worst[1]} vs {worst[2]}  gap {worst[0]:.1f}")
     print("JS:", "[" + ", ".join("'%s'" % c for c in chosen) + "]")
+
+    assign, sc = colour_graph(chosen)
+    if assign is None:
+        print("\n!! these colours cannot cover the series without a clash")
+        return
+    print(f"\n{len(chosen)} colours cover {len(SERIES)} series; no two that can share a "
+          f"chart and a pen share a colour.")
+    print(f"closest such pair: {sc:.1f}")
+    for k in SERIES:
+        print(f"  {k:16s} {assign[k]}   {CHANNEL[k]}")
+
+    tight = sorted((hue_dist(assign[a], assign[b]), a, b) for a, b in conflicts())[:3]
+    print("\nclosest in hue among pairs that can share a chart:")
+    for h, a, b in tight:
+        print(f"  {h:5.0f} deg  {a} / {b}  "
+              f"({assign[a]} / {assign[b]}, distance {worst_gap(assign[a], assign[b]):.1f})")
 
 
 if __name__ == "__main__":

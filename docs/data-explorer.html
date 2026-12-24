@@ -366,7 +366,7 @@
         <h3 data-i18n="ctrl-filters-h">Фильтры прочтений</h3>
         <div class="filter-row" data-f="mapq">
           <input type="checkbox" id="f-mapq" checked>
-          <label for="f-mapq"><span data-i18n="f-mapq">Качество выравнивания</span> <span class="thr">mapQ &ge; 60</span></label>
+          <label for="f-mapq"><span data-i18n="f-mapq">Качество выравнивания</span> <span class="thr" id="mapq-cut">mapQ &ge; 60</span></label>
           <span class="cost" id="c-mapq">—</span>
         </div>
         <div class="filter-row" data-f="modeq">
@@ -400,7 +400,7 @@
         </div>
 
         <h3 data-i18n="ctrl-call-h">Порог вызова 5mC</h3>
-        <p class="encode-hint" data-i18n="encode-hint">Цвет означает серию и ничего больше. Порог показан типом линии: сплошная — A, пунктир — B, а точками рисуются эталоны, у которых порога нет вовсе. Цветов семь — столько остаётся различимыми, в том числе при дальтонизме; они раздаются включённым сериям заново при каждой перерисовке, так что до семи серий цвета не повторяются никогда. Если включить больше, страница об этом скажет: тогда читайте тепловую полосу, где каждая строка подписана.</p>
+        <p class="encode-hint" data-i18n="encode-hint">Цвет закреплён за серией навсегда и не меняется от того, что ещё включено. Тип линии говорит остальное: сплошная — порог A, пунктир — порог B, точки (а на столбиках — чёрточка, на лоллипопе — пустой квадрат) — эталон, у которого порога нет вовсе. Цветов семь, и этого хватает на все восемнадцать серий именно потому, что эталон можно красить как образец: их разводит перо. Внутри одного пера ни одна пара, способная попасть на общий график, цвет не делит. Если собрать такую пару вручную, страница назовёт её по именам.</p>
         <div class="slider-head">
           <span><i class="rule"></i><span data-i18n="thrA-label">Порог A</span></span><b id="thrA-val">0.70</b>
         </div>
@@ -518,7 +518,7 @@
       <div class="note" data-i18n="dead-note"><strong>Про цену фильтров.</strong> Рядом с каждым фильтром написано, сколько прочтений он убирает <em>дополнительно</em> к остальным включённым. Если там ноль — фильтр ничего не делает: всё, что он убрал бы, уже убрано другими. В нашем пайплайне так ведут себя четыре фильтра из шести.</div>
       <div class="note" data-i18n="mol-emseq"><strong>Почему нет отдельных молекул EM-seq.</strong> На этой странице EM-seq лежит только как профиль по позициям: доля метилирования в каждом CpG, усреднённая по покрытию внутри условия. Отдельные молекулы EM-seq у нас тоже есть — это прочтения конвертированного ампликона, — но они пока не выложены сюда.</div>
       <div class="note" data-i18n="read-note"><strong>Чего здесь нет.</strong> Страница меняет только то, что происходит <em>после</em> выравнивания. Для всех наших образцов базовый вызов (dorado, модель <code>dna_r9.4.1_e8_sup@v3.3</code>) и выравнивание на CHM13v2.0 одни и те же.</div>
-      <div class="note warm" data-i18n="gm-note"><strong>GM12878 стоит особняком.</strong> Это не наш эксперимент, а публичный полногеномный прогон DiMeLo-seq: в окне CD55 он даёт всего 45 прочтений, выровнен на CHM13 v1.0 (мы сдвинули координаты на 169 п.н., чтобы попасть на те же 137 CpG) и размечен другой моделью. Поэтому его вероятности метилирования живут не в той же шкале, что наши, и ползунок порога для него означает не совсем то же самое. Ещё две ловушки видны прямо на панели. В этих прочтениях нет качеств оснований, так что фильтр по моде качества к ним неприменим — страница показывает «нет», а не молча пропускает все прочтения. И выравнивал их другой инструмент, у которого mapQ упирается в 40, тогда как наш — в 60: фильтр «mapQ ≥ 60» выкашивает все 46 прочтений не по качеству, а по разнице шкал. Хороший пример того, что порог, перенесённый из чужого пайплайна, может ничего не значить. Для GM12878 надёжнее смотреть на трек WGBS.</div>
+      <div class="note warm" data-i18n="gm-note"><strong>GM12878 стоит особняком.</strong> Это не наш эксперимент, а публичный полногеномный прогон DiMeLo-seq: в окне CD55 он даёт всего 45 прочтений, выровнен на CHM13 v1.0 (мы сдвинули координаты на 169 п.н., чтобы попасть на те же 137 CpG) и размечен другой моделью. Поэтому его вероятности метилирования живут не в той же шкале, что наши, и ползунок порога для него означает не совсем то же самое. Ещё две ловушки видны прямо на панели. В этих прочтениях нет качеств оснований, так что фильтр по моде качества к ним неприменим — страница показывает «нет», а не молча пропускает все прочтения. И выравнивал их другой инструмент, у которого mapQ упирается в 40, тогда как у нашего потолок 60. Качество выравнивания вообще нельзя переносить между пайплайнами: это не величина, а место на шкале конкретного выравнивателя. Фильтр на самом деле спрашивает «прочтение на потолке шкалы», поэтому порог берётся как меньшее из 60 и лучшего, что этот прогон вообще выдаёт, — для GM12878 это 40, и панель показывает именно то число, которое применилось. Буквальный «mapQ ≥ 60» убрал бы все 46 прочтений не по качеству, а по разнице шкал. После полного каскада от GM12878 остаётся 16 молекул — мало, так что для него надёжнее трек WGBS.</div>
       <p data-i18n="read-src">Разбор целиком, с числами и статистикой: отчёт <code>ONT_READ_FILTERS.pdf</code> в репозитории проекта. Окна вырезает <code>epiCode/analysis/ont_roi_extract.bash</code>, метрики прочтений считает <code>ont_read_qc.py</code>, данные для страницы готовит <code>export_explorer_data.py</code>, палитру подбирает <code>palette_pick.py</code>, а арифметику повторяет <code>ont_filters_compare.py</code>.</p>
     </section>
   </div>
@@ -572,29 +572,29 @@ const CAT = {
   d35_croff1: { kind:'ont', ref:'em_croff', pack:'tcells_d35', col:P.orange, cond:'edited',
     ru:'T · Day 35 · CRISPRoff, реплика 1', en:'T · Day 35 · CRISPRoff replicate 1',
     sru:'D35 CRISPRoff 1', sen:'D35 CRISPRoff 1' },
-  d35_croff2: { kind:'ont', ref:'em_croff', pack:'tcells_d35', col:P.tan, cond:'edited',
+  d35_croff2: { kind:'ont', ref:'em_croff', pack:'tcells_d35', col:P.yellow, cond:'edited',
     ru:'T · Day 35 · CRISPRoff, реплика 2B', en:'T · Day 35 · CRISPRoff replicate 2B',
     sru:'D35 CRISPRoff 2B', sen:'D35 CRISPRoff 2B' },
   d6_control: { kind:'ont', ref:'wgbs_tcell', pack:'tcells_days', col:P.blue, cond:'control',
     ru:'T · Day 6 · контроль (донор 1)', en:'T · Day 6 · unedited (donor 1)',
     sru:'D6 контроль', sen:'D6 control' },
-  d6_croff: { kind:'ont', pack:'tcells_days', col:P.magenta, cond:'edited',
+  d6_croff: { kind:'ont', pack:'tcells_days', col:P.mint, cond:'edited',
     ru:'T · Day 6 · CRISPRoff (донор 1)', en:'T · Day 6 · CRISPRoff (donor 1)',
     sru:'D6 CRISPRoff', sen:'D6 CRISPRoff' },
-  d28_control: { kind:'ont', ref:'wgbs_tcell', pack:'tcells_days', col:P.mint, cond:'control',
+  d28_control: { kind:'ont', ref:'wgbs_tcell', pack:'tcells_days', col:P.yellow, cond:'control',
     ru:'T · Day 28 · контроль', en:'T · Day 28 · unedited',
     sru:'D28 контроль', sen:'D28 control' },
-  d28_croff: { kind:'ont', pack:'tcells_days', col:P.yellow, cond:'edited',
+  d28_croff: { kind:'ont', pack:'tcells_days', col:P.magenta, cond:'edited',
     ru:'T · Day 28 · CRISPRoff', en:'T · Day 28 · CRISPRoff',
     sru:'D28 CRISPRoff', sen:'D28 CRISPRoff' },
-  k562_unedited: { kind:'ont', ref:'wgbs_k562', pack:'k562', col:P.blue, cond:'control',
+  k562_unedited: { kind:'ont', ref:'wgbs_k562', pack:'k562', col:P.magenta, cond:'control',
     ru:'K562 · без редактирования', en:'K562 · unedited',
     sru:'K562 контроль', sen:'K562 unedited' },
-  k562_low: { kind:'ont', pack:'k562', col:P.yellow, cond:'edited',
+  k562_low: { kind:'ont', pack:'k562', col:P.sky, cond:'edited',
     ru:'K562 · ZFPoff, фракция CD55-LOW (низкое метилирование)',
     en:'K562 · ZFPoff, CD55-LOW fraction (low methylation)',
     sru:'K562 LOW', sen:'K562 LOW' },
-  k562_high: { kind:'ont', pack:'k562', col:P.magenta, cond:'edited',
+  k562_high: { kind:'ont', pack:'k562', col:P.blue, cond:'edited',
     ru:'K562 · ZFPoff, фракция CD55-HIGH (высокое метилирование)',
     en:'K562 · ZFPoff, CD55-HIGH fraction (high methylation)',
     sru:'K562 HIGH', sen:'K562 HIGH' },
@@ -603,25 +603,25 @@ const CAT = {
     en:'GM12878 · unedited (public ONT)',
     sru:'GM12878 ONT', sen:'GM12878 ONT' },
 
-  em_control: { kind:'ref', src:'emseq', field:'control', col:P.blue, cond:'control',
+  em_control: { kind:'ref', src:'emseq', field:'control', col:P.sky, cond:'control',
     ru:'EM-seq · контроль (Day 35)', en:'EM-seq · control (Day 35)',
     sru:'EM-seq контроль', sen:'EM-seq control' },
-  em_croff: { kind:'ref', src:'emseq', field:'crisproff', col:P.magenta, cond:'edited',
+  em_croff: { kind:'ref', src:'emseq', field:'crisproff', col:P.yellow, cond:'edited',
     ru:'EM-seq · CRISPRoff (Day 35)', en:'EM-seq · CRISPRoff (Day 35)',
     sru:'EM-seq CRISPRoff', sen:'EM-seq CRISPRoff' },
-  em_zfp: { kind:'ref', src:'emseq', field:'zfpoff', col:P.mint, cond:'edited',
+  em_zfp: { kind:'ref', src:'emseq', field:'zfpoff', col:P.magenta, cond:'edited',
     ru:'EM-seq · ZFPoff (Day 35)', en:'EM-seq · ZFPoff (Day 35)',
     sru:'EM-seq ZFPoff', sen:'EM-seq ZFPoff' },
-  wgbs_tcell: { kind:'ref', src:'wgbs', field:'wgbs_tcell', col:P.tan, cond:'control',
+  wgbs_tcell: { kind:'ref', src:'wgbs', field:'wgbs_tcell', col:P.mint, cond:'control',
     ru:'WGBS · первичные T-клетки (ENCODE)', en:'WGBS · primary T cells (ENCODE)',
     sru:'WGBS T-клетки', sen:'WGBS T cells' },
-  wgbs_gm12878: { kind:'ref', src:'wgbs', field:'wgbs_gm12878', col:P.tan, cond:'control',
+  wgbs_gm12878: { kind:'ref', src:'wgbs', field:'wgbs_gm12878', col:P.blue, cond:'control',
     ru:'WGBS · GM12878 (ENCODE)', en:'WGBS · GM12878 (ENCODE)',
     sru:'WGBS GM12878', sen:'WGBS GM12878' },
-  wgbs_k562: { kind:'ref', src:'wgbs', field:'wgbs_k562', col:P.sky, cond:'control',
+  wgbs_k562: { kind:'ref', src:'wgbs', field:'wgbs_k562', col:P.tan, cond:'control',
     ru:'WGBS · K562 (ENCODE)', en:'WGBS · K562 (ENCODE)',
     sru:'WGBS K562', sen:'WGBS K562' },
-  wgbs_hepg2: { kind:'ref', src:'wgbs', field:'wgbs_hepg2', col:P.yellow, cond:'control',
+  wgbs_hepg2: { kind:'ref', src:'wgbs', field:'wgbs_hepg2', col:P.orange, cond:'control',
     ru:'WGBS · HepG2 (ENCODE)', en:'WGBS · HepG2 (ENCODE)',
     sru:'WGBS HepG2', sen:'WGBS HepG2' },
 };
@@ -649,7 +649,7 @@ const PRESETS = [
   { id:'days', ru:'T-клетки · дни 6 / 28 / 35', en:'T cells · days 6 / 28 / 35',
     on:['d6_control','d6_croff','d35_control','d35_croff1'], funnel:'d6_croff' },
   { id:'lines', ru:'K562 и GM12878', en:'K562 and GM12878',
-    on:['k562_unedited','k562_low','k562_high','wgbs_gm12878'], funnel:'k562_high' },
+    on:['k562_unedited','k562_low','k562_high','gm12878','wgbs_gm12878'], funnel:'k562_high' },
   { id:'systems', ru:'Сравнение систем', en:'Across systems',
     on:['d35_control','d35_croff1','k562_unedited','gm12878'], funnel:'d35_croff1' },
   { id:'controls', ru:'Только контроли', en:'Unedited only',
@@ -689,27 +689,31 @@ function loadedOnt(){
   return ALL_KEYS.filter(k => CAT[k].kind === 'ont' && D.samples && D.samples[k]);
 }
 
-/* Colour is handed out at draw time, not fixed in the catalogue, because any set of
-   series can now be shown together and a fixed table would collide. Each series asks
-   for the colour it prefers and keeps it whenever it is free, so the usual views look
-   the same every time; a clash takes the next free colour instead. Past seven the
-   palette has to repeat — the page says so, and points at the heat strip, where the
-   rows are labelled and the colour carries nothing. */
-let COLOF = {};
-function assignColours(keys){
-  const used = new Set(), out = {};
-  for(const k of keys) if(!used.has(CAT[k].col)){ out[k] = CAT[k].col; used.add(CAT[k].col); }
-  const pool = Object.keys(P).map(n => P[n]);
-  let next = 0;
+/* A colour that moved when something else was switched on turned out to be worse
+   than two colours that merely sit close, so every series keeps one colour for good.
+   Seven of them are enough for eighteen series because colour has help: reads are
+   drawn with a solid or dashed pen and reference tracks with a dotted one, outlined
+   where the form is bars, so a reference may share a colour with a sample without
+   ambiguity. Within one pen, epiCode/analysis/palette_pick.py checked that no two
+   series able to share a chart share a colour — the closest such pair is as far
+   apart as the palette allows. */
+function pen(k){ return CAT[k].kind === 'ref' ? 'ref' : 'ont'; }
+function col(k){ return CAT[k].col; }
+
+/* Any combination can still be built by hand, and a hand-built one can put two
+   same-pen series on the same colour. Say which, rather than let them blur. */
+function clashNote(keys, en){
+  const seen = {}, bad = [];
   for(const k of keys){
-    if(out[k]) continue;
-    let c = pool.find(x => !used.has(x));
-    if(!c){ c = pool[next % pool.length]; next++; }
-    out[k] = c; used.add(c);
+    const sig = pen(k) + col(k);
+    if(seen[sig]) bad.push([seen[sig], k]); else seen[sig] = k;
   }
-  return out;
+  if(!bad.length) return '';
+  return '<div class="crowd">' + (en ? 'Same colour and same pen: ' : 'Один цвет и одна линия: ') +
+    bad.map(pr => shortLabel(pr[0]) + ' / ' + shortLabel(pr[1])).join(', ') +
+    '. ' + (en ? 'The heat strip names every row instead.'
+               : 'В тепловой полосе каждая строка подписана.') + '</div>';
 }
-function col(k){ return COLOF[k] || CAT[k].col; }
 
 function refProfile(k){
   const c = CAT[k];
@@ -734,23 +738,35 @@ function maxQ(key){
   return m;
 }
 
-/* A threshold copied from one pipeline can be meaningless in another. The public
-   GM12878 run was aligned by a different tool whose mapping quality tops out at 40,
-   so our mapQ >= 60 removes every one of its reads on a difference of scale rather
-   than of quality. Worth saying out loud wherever that sample's numbers appear. */
+/* A mapping quality is not a quantity you can carry between pipelines: it is capped
+   by the aligner, and different aligners cap it differently. 60 is minimap2's and
+   dorado's ceiling, and what the filter really asks for is a read at the ceiling —
+   confidently, uniquely placed. The public GM12878 run was aligned by a tool that
+   stops at 40, so a literal "mapQ >= 60" would throw away all of its reads on a
+   difference of scale rather than of quality.
+   So the cut is the lower of 60 and the best this run actually produces, and the
+   panel shows the number it ended up using instead of hiding the adjustment. */
+const CUT_CACHE = {};
+function mapqCut(key){
+  if(CUT_CACHE[key] === undefined) CUT_CACHE[key] = Math.min(60, maxQ(key));
+  return CUT_CACHE[key];
+}
+
 function sampleWarn(key){
   if(!D.samples[key]) return null;
-  const en = lang0(), m = maxQ(key);
-  if(S.filters.mapq && m < 60){
-    return en ? 'mapQ in this run tops out at ' + m + ', so the mapQ 60 filter removes every read'
-              : 'mapQ в этом прогоне не выше ' + m + ', поэтому фильтр mapQ 60 убирает все прочтения';
+  const en = lang0(), c = mapqCut(key);
+  if(S.filters.mapq && c < 60){
+    return en ? 'this run never exceeds mapQ ' + c + ', so the filter asks for ' + c +
+                ' here — the top of its aligner\'s scale, not of ours'
+              : 'в этом прогоне mapQ не бывает выше ' + c + ', поэтому фильтр требует ' + c +
+                ' — потолок его выравнивателя, а не нашего';
   }
   return null;
 }
 
 /* ---------------------------------------------------------------- compute */
-function passes(s, i, f){
-  if(f.mapq && s.q[i] < 60) return false;
+function passes(s, i, f, cut){
+  if(f.mapq && s.q[i] < cut) return false;
   if(f.modeq && s.m[i] >= 0 && s.m[i] < 10) return false;
   if(f.overlap && s.o[i] < 0.9) return false;
   if(f.mismatch && s.x[i] > 0.7) return false;
@@ -769,9 +785,9 @@ function hasMeth(key, i, thr){
 }
 
 function keptRows(key, f, thr){
-  const s = D.samples[key], out = [];
+  const s = D.samples[key], out = [], cut = mapqCut(key);
   for(let i = 0; i < s.n_reads; i++){
-    if(!passes(s, i, f)) continue;
+    if(!passes(s, i, f, cut)) continue;
     if(f.nofully && !hasMeth(key, i, thr)) continue;
     out.push(i);
   }
@@ -865,6 +881,8 @@ function settingsLine(thr){
 /* ---------------------------------------------------------------- filters */
 function renderCosts(){
   const key = S.funnel, thr = S.thrA;
+  const cutEl = document.getElementById('mapq-cut');
+  if(cutEl) cutEl.textContent = 'mapQ \u2265 ' + mapqCut(key);
   const base = keptRows(key, S.filters, thr).length;
   const na = !hasModeQ(key);
   for(const f of FILTERS){
@@ -888,7 +906,7 @@ function renderCosts(){
 
 const STAGE_NAMES = {
   start: ['все прочтения', 'all reads'],
-  mapq: ['+ mapQ 60', '+ mapQ 60'],
+  mapq: ['+ mapQ', '+ mapQ'],
   modeq: ['+ мода base Q 10', '+ mode base Q 10'],
   overlap: ['+ покрытие 0.9', '+ 0.9 of window'],
   mismatch: ['+ несовпадения 0.7', '+ mismatch 0.7'],
@@ -1163,10 +1181,21 @@ function drawProfile(packs){
         const bw = Math.max(0.7, (step * 0.82) / nS);
         const cx = x(j) - (step * 0.41) + bw * (si + 0.5);
         const yy = y(s.vals[j]);
+        // A reference carries no reads, so it gets a mark of its own rather than a
+        // bar or a filled dot: colour alone no longer separates it from a sample.
         if(S.form === 'bars'){
-          g += '<rect x="' + (cx - bw / 2).toFixed(2) + '" y="' + yy.toFixed(1) +
-               '" width="' + bw.toFixed(2) + '" height="' + Math.max(0.6, y0 - yy).toFixed(1) +
-               '" fill="' + s.col + '" opacity="' + (s.slot ? 0.5 : (s.ref ? 0.45 : 0.9)) + '"/>';
+          g += s.ref
+            ? '<line x1="' + (cx - bw * 0.9).toFixed(2) + '" y1="' + yy.toFixed(1) +
+              '" x2="' + (cx + bw * 0.9).toFixed(2) + '" y2="' + yy.toFixed(1) +
+              '" stroke="' + s.col + '" stroke-width="1.8"/>'
+            : '<rect x="' + (cx - bw / 2).toFixed(2) + '" y="' + yy.toFixed(1) +
+              '" width="' + bw.toFixed(2) + '" height="' + Math.max(0.6, y0 - yy).toFixed(1) +
+              '" fill="' + s.col + '" opacity="' + (s.slot ? 0.5 : 0.9) + '"/>';
+        } else if(s.ref){
+          const r = Math.min(2.4, Math.max(1.2, bw * 0.8));
+          g += '<rect x="' + (cx - r).toFixed(2) + '" y="' + (yy - r).toFixed(2) +
+               '" width="' + (2 * r).toFixed(2) + '" height="' + (2 * r).toFixed(2) +
+               '" fill="none" stroke="' + s.col + '" stroke-width="1.2"/>';
         } else {
           g += '<line x1="' + cx.toFixed(2) + '" y1="' + y0.toFixed(1) + '" x2="' + cx.toFixed(2) +
                '" y2="' + yy.toFixed(1) + '" stroke="' + s.col + '" stroke-width="' +
@@ -1215,7 +1244,9 @@ function drawProfile(packs){
   const penStyle = s => s.ref ? 'dotted' : (s.slot ? 'dashed' : 'solid');
   const swatch = s => S.form === 'line'
     ? '<i style="border-top-color:' + s.col + ';border-top-style:' + penStyle(s) + '"></i>'
-    : '<i class="sq" style="background:' + s.col + (s.slot ? ';opacity:.5' : '') + '"></i>';
+    : (s.ref
+        ? '<i class="sq" style="background:transparent;box-shadow:inset 0 0 0 1.5px ' + s.col + '"></i>'
+        : '<i class="sq" style="background:' + s.col + (s.slot ? ';opacity:.5' : '') + '"></i>');
   // On the strip each row already carries its name, and with many rows the colours
   // repeat, so listing them again would only mislead: the scale is the legend.
   let leg = S.form === 'strip'
@@ -1244,24 +1275,15 @@ function drawProfile(packs){
   hit.addEventListener('mouseleave', () => { cur.setAttribute('opacity', '0'); });
 }
 
-/* Seven is as many colours as stay apart from each other, here and for a colourblind
-   reader; past that the palette repeats and the picture has to be read another way. */
-const MAX_COLOURS = 7;
-
 function crowdNote(n, en){
-  const msg = [];
+  if(S.form === 'strip') return '';
   if((S.form === 'bars' || S.form === 'lolli') && n > 3){
-    msg.push(en ? 'Over three series there is less than a pixel per bar at 137 positions.'
-                : 'Больше трёх серий — на 137 позиций приходится меньше пикселя на столбик.');
+    return '<div class="crowd">' + (en
+      ? 'Over three series there is less than a pixel per bar at 137 positions. The heat strip reads all of them at once.'
+      : 'Больше трёх серий — на 137 позиций приходится меньше пикселя на столбик. Тепловая полоса читает их все сразу.') +
+      '</div>';
   }
-  if(S.form !== 'strip' && n > MAX_COLOURS){
-    msg.push(en ? n + ' series share ' + MAX_COLOURS + ' colours, so colours repeat here.'
-                : n + ' серий на ' + MAX_COLOURS + ' цветов, так что цвета повторяются.');
-  }
-  if(!msg.length) return '';
-  msg.push(en ? 'The heat strip names every row and reads all of them at once.'
-              : 'Тепловая полоса подписывает каждую строку и читает их все сразу.');
-  return '<div class="crowd">' + msg.join(' ') + '</div>';
+  return '';
 }
 
 const FORM_NAME = {
@@ -1284,7 +1306,7 @@ function renderProfile(packs){
                (en ? ' dashed' : ' пунктир') + '</span>' : '') +
       '</h4>' +
       '<div class="setline">' + settingsLine(cmp ? null : packs[0].thr) + '</div>' +
-      crowdNote(profileSeries(packs).length, en) +
+      crowdNote(profileSeries(packs).length, en) + clashNote(shown(), en) +
       '<svg id="prof-svg" viewBox="0 0 ' + CH.w + ' ' + CH.h + '"></svg>' +
       '<div class="readout" id="prof-read">' +
         (en ? 'Hover the chart to read the values at one CpG.'
@@ -1419,7 +1441,6 @@ function refresh(){
       const o = loadedOnt();
       S.funnel = o.length ? o[0] : S.funnel;
     }
-    COLOF = assignColours(shown());
     const packs = thrList().map(t => ({ thr: t, res: computeAll(t) }));
     renderCosts();
     renderFunnel();
@@ -1468,7 +1489,7 @@ function renderSeriesChips(){
       return '<button class="chip series' + (on ? ' on' : '') +
         '" data-series="' + k + '" style="--sc:' + shade + '">' +
         '<i class="dot" style="background:' + shade + '"></i>' + shortLabel(k) +
-        (c.kind === 'ref' ? '<span class="kindtag">' + (en ? 'ref' : 'эталон') + '</span>' : '') +
+        (c.kind === 'ref' ? '<span class="kindtag">' + (en ? 'ref · dotted' : 'эталон · точки') + '</span>' : '') +
         '</button>';
     }).join('') + '</div>').join('');
   host.querySelectorAll('[data-series]').forEach(b =>
@@ -1664,7 +1685,7 @@ const I18N = {
     'preset-all': 'Clear all', 'preset-pipeline': 'Our pipeline',
     'ctrl-call-h': '5mC call threshold',
     'thrA-label': 'Threshold A', 'thrB-label': 'Threshold B',
-    'encode-hint': 'Colour names the series and nothing else. The threshold is carried by line style: solid is A, dashed is B, and a dotted line is a reference track, which has no threshold at all. There are seven colours, as many as stay apart for a colourblind reader as well, and they are handed out afresh to whatever is switched on, so up to seven series never share one. Switch on more and the page says so: then read the heat strip, where every row is named.',
+    'encode-hint': 'A colour belongs to a series for good and does not change with whatever else is switched on. The pen says the rest: solid is threshold A, dashed is threshold B, and dotted — a tick on bars, an open square on lollipops — is a reference track, which has no threshold at all. Seven colours cover all eighteen series precisely because a reference may wear a sample\'s colour: the pen tells them apart. Within one pen, no pair that can meet on a chart shares a colour. Build such a pair by hand and the page names it.',
     'ctrl-group-h': 'Ready-made sets',
     'preset-hint': 'These are only shortcuts. Every series is listed below under “What to show”, and any of them can be switched on together — compare anything against anything, all of it at once if you like.',
     'ctrl-view-h': 'Chart form',
@@ -1673,7 +1694,7 @@ const I18N = {
     'x-label': 'X axis', 'x-order': 'by CpG order', 'x-coord': 'by coordinate',
     'h2-hist': 'The spread over molecules',
     'hist-lede': 'A percentage for a sample is a mean, and the same mean comes out whether every molecule is half methylated or half the molecules are methylated end to end and the rest are clean. This shows, for each series, how its molecules are spread across the fraction of CpGs they carry methylated: one bar is five percentage points.',
-    'gm-note': '<strong>GM12878 stands apart.</strong> It is not our experiment but a public whole-genome DiMeLo-seq run: it leaves only 45 reads in the CD55 window, it is aligned to CHM13 v1.0 (we shift the coordinates by 169 bp so it lands on the same 137 CpGs), and it was called by a different model. Its methylation probabilities therefore do not live on our scale, and the threshold slider does not mean quite the same thing for it. Two traps show up on the panel itself. The reads carry no base qualities, so the mode base quality filter cannot be applied at all — the page reports it as unavailable rather than quietly passing every read. And they were aligned by a different tool whose mapping quality tops out at 40 where ours tops out at 60, so the mapQ 60 filter removes all 46 reads on a difference of scale, not of quality: a neat demonstration that a threshold carried over from somebody else\'s pipeline can mean nothing at all. For GM12878 the WGBS track is the one to trust.',
+    'gm-note': '<strong>GM12878 stands apart.</strong> It is not our experiment but a public whole-genome DiMeLo-seq run: it leaves only 45 reads in the CD55 window, it is aligned to CHM13 v1.0 (we shift the coordinates by 169 bp so it lands on the same 137 CpGs), and it was called by a different model. Its methylation probabilities therefore do not live on our scale, and the threshold slider does not mean quite the same thing for it. Two traps show up on the panel itself. The reads carry no base qualities, so the mode base quality filter cannot be applied at all — the page reports it as unavailable rather than quietly passing every read. And they were aligned by a different tool whose mapping quality tops out at 40 where ours tops out at 60. A mapping quality does not carry between pipelines: it is a place on one aligner\'s scale, not a quantity. What the filter really asks is whether a read sits at the top of that scale, so the cut is the lower of 60 and the best the run actually produces — 40 for GM12878 — and the panel shows the number it used. A literal mapQ 60 would have removed all 46 reads on a difference of scale, not of quality. Sixteen molecules survive the full cascade, which is few, so the WGBS track is still the one to trust for GM12878.',
     'thr-none': 'no threshold', 'thr-none2': 'no threshold',
     'cmp-label': 'Compare with a second threshold',
     'ctrl-sum-h': 'Summary',
