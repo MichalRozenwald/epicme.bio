@@ -68,6 +68,25 @@ want('no element shows its translation key', raw.length === 0,
      raw.slice(0, 4).map(e => e.getAttribute('data-i18n')).join(','));
 want('nothing broke after the switch', errors.length === 0);
 
+// --- the per-molecule section ----------------------------------------------
+want('the per-molecule section is present', !!doc.getElementById('permol'));
+const pmFigs = [...doc.querySelectorAll('#permol img')];
+want('both per-molecule figures are embedded', pmFigs.length === 2,
+     pmFigs.map(i => i.getAttribute('src').replace('media/permol/', '')).join(' '));
+want('each has a how-to-read caption and alt text',
+     doc.querySelectorAll('#permol .ella-cap').length === 2 &&
+     pmFigs.every(i => (i.getAttribute('alt') || '').length > 10));
+const pmTxt = doc.getElementById('permol').textContent;
+want('it states that averaging understates the effect',
+     /understates|занижает/.test(pmTxt));
+want('it answers the subpopulation question with a number',
+     /21% to 43%|21 % до 43 %/.test(pmTxt), 'share of HIGH molecules like LOW');
+want('it says the live model above is still averaged',
+     /live model above|Живая модель выше/.test(pmTxt));
+want('it reports the mixture test as uninformative rather than hiding it',
+     /prefers two components|предпочитает две компоненты/.test(pmTxt));
+want('the table of contents links to it', !!doc.querySelector('.toc a[href="#permol"]'));
+
 // --- Ella's section ---------------------------------------------------------
 want("Ella's section is present", !!doc.getElementById('ella'));
 const figs = [...doc.querySelectorAll('#ella img')];

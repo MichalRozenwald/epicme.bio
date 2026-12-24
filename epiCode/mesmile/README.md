@@ -124,6 +124,35 @@ These are predicted shifts at sites of moderate quality. The matrices are in vit
 scored here against population-average methylation, treating CpGs as independent,
 and expression in K562 was not checked.
 
+## Per molecule
+
+`13_per_molecule.py` scores every nanopore read on its own instead of feeding the
+model a population average, which was the page's largest stated caveat. 2,170
+CD55-LOW and 1,435 CD55-HIGH molecules, each with its own CpG states.
+
+Averaging understates the effect systematically, and most where it is largest:
+MBD1 is +0.95 by population average and **+1.60** per molecule, ZHX2 +0.38 against
++0.85; losses shrink slightly the other way. Almost all of that correction comes
+from scoring molecules at all rather than from co-methylation — the comparison
+against a null that permutes each CpG column independently (keeping every CpG's
+rate, breaking the combinations) puts co-methylation at +0.10 of MBD1's +0.66.
+
+And the average hides the spread entirely. Real molecules are 1.1–4.4x more spread
+out than that null, and for every moving factor **21–43% of CD55-HIGH molecules
+are indistinguishable from CD55-LOW ones** — the editing did not land the same way
+on every molecule. Figures 5 and 6 on the page show both.
+
+Two notes on method. A two-component mixture test is useless here: the
+distributions are sums of a few discrete contributions and the test prefers two
+components for all 43 motifs, including ones that do not move, so it is reported
+as uninformative rather than used. And the input matrices code only "methylated"
+and NaN, so a CpG a read does not span counts as unmethylated — every estimate is
+biased towards too little methylation.
+
+The sparse per-read scorer is a third implementation of the same model; it is
+cross-checked against `mesmile_lib.score_all_sites` and agrees to 2e-15 in log
+occupancy.
+
 ## Ella's section
 
 The page also carries Ella's parallel analysis (`site/media/ella/`, figures 7A-7E

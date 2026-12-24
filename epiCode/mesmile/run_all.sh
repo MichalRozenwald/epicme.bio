@@ -88,6 +88,17 @@ echo "== 05 export the site data and build the benchmark probes"
   --encode-json "$WORK/encode_window.json" \
   --bench-dir "$HERE/data/benchmark"
 
+echo "== 13 predicted binding on each molecule, not on an average"
+"$PY" -I "$HERE/13_per_molecule.py" --psam-dir "$PSAM" --fasta "$WORK/cd55_window.fa" \
+  --win-start "$WIN_START" --per-cpg "$WORK/per_cpg.tsv" --threshold "$THRESHOLD" \
+  --out "$HERE/results/per_molecule.tsv"
+
+echo "== 14 per-molecule figures"
+"$PY" -I "$HERE/14_per_molecule_figures.py" --table "$HERE/results/per_molecule.tsv" \
+  --npz "$HERE/results/per_molecule_distributions.npz" --out-dir "$HERE/report/figures"
+cp "$HERE/report/figures/fig5_per_molecule_decomposition.png" \
+   "$HERE/report/figures/fig6_per_molecule_spread.png" "$HERE/site/media/permol/"
+
 # --------------------------------------------------------------- 2. publish --
 cp "$WORK/out"/*.tsv "$WORK/out/overlap_summary.txt" "$HERE/results/"
 cp "$WORK/per_cpg.tsv" "$HERE/results/per_cpg_methylation.tsv"
@@ -138,10 +149,11 @@ cp "$HERE/site/mesmile-explorer.redirect.html" "$WORK/mesmile-explorer.html"
 SITE_DIRS="${MESMILE_SITE_DIRS:-$HERE/../../docs /home/michalula/code/tellmemore/docs}"
 for d in $SITE_DIRS; do
   if [ ! -d "$d" ]; then echo "   skipping missing site dir $d"; continue; fi
-  mkdir -p "$d/data" "$d/media/ella"
+  mkdir -p "$d/data" "$d/media/ella" "$d/media/permol"
   cp "$WORK/mesmile-cd55.html" "$WORK/mesmile-explorer.html" "$d/"
   cp "$HERE/site/data/mesmile_model.js" "$d/data/"
   cp "$HERE"/site/media/ella/*.png "$d/media/ella/"
+  cp "$HERE"/site/media/permol/*.png "$d/media/permol/"
   echo "   published to $d"
 done
 
