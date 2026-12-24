@@ -138,6 +138,36 @@ want('the section does not claim the lead as a result',
      !/proven|доказан|establishes/i.test(tct));
 want('the table of contents links to it', !!doc.querySelector('.toc a[href="#tcell"]'));
 
+// ---- the gaps in the methylation -----------------------------------------
+const dp = doc.getElementById('dips');
+want('the dip section is present', !!dp);
+const dfigs = [...doc.querySelectorAll('#dips img')];
+want('both zoom figures are embedded', dfigs.length === 2, `${dfigs.length} images`);
+want('they point at media/tcell',
+     dfigs.every(i => /^media\/tcell\/fig(11|12)_tcell_.+\.png$/.test(i.getAttribute('src'))),
+     dfigs.map(i => i.getAttribute('src').replace('media/tcell/', '')).join(' '));
+want('each zoom figure has a how-to-read caption',
+     doc.querySelectorAll('#dips .ella-cap').length === dfigs.length + 1,
+     `${doc.querySelectorAll('#dips .ella-cap').length} captions`);
+want('all six dips are tabulated',
+     doc.querySelectorAll('#dips table.data-table tbody tr').length === 6,
+     `${doc.querySelectorAll('#dips table.data-table tbody tr').length} rows`);
+const dpt = dp ? dp.textContent : '';
+want('the target dip is named as dCas9, not as a finding',
+     /dCas9/.test(dpt) && /\+39/.test(dpt) && /\+58/.test(dpt));
+want('the off-target dip is given with its mirror control',
+     /\+114/.test(dpt) && /\+208/.test(dpt) && /0[.,]43/.test(dpt) &&
+     /зеркал|mirror/i.test(dpt));
+want('what sits in it is named',
+     /REST/.test(dpt) && /ZNF395/.test(dpt) && /NFKB1/.test(dpt));
+want('the K562 replication is stated',
+     /K562/.test(dpt) && /ZFPoff/.test(dpt));
+want('the nucleosome alternative is given its own callout',
+     /нуклеосом|nucleosome/i.test(doc.querySelector('#dips .callout.warn').textContent));
+want('the section does not claim REST as the cause',
+     !/REST holds the|is caused by REST/i.test(dpt));
+want('the table of contents links to it', !!doc.querySelector('.toc a[href="#dips"]'));
+
 console.log();
 console.log(problems.length ? 'FAILED: ' + problems.join('; ') : 'page checks passed');
 process.exit(problems.length ? 1 : 0);

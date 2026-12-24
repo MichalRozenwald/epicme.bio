@@ -101,6 +101,7 @@ cp "$HERE/report/figures/fig5_per_molecule_decomposition.png" \
 
 echo "== 15 T-cell methylation hills, single-molecule footprints and TF locations"
 cp "$WORK/out/window_hits.tsv" "$HERE/results/" 2>/dev/null || true
+cp "$WORK/per_cpg.tsv" "$HERE/results/per_cpg_methylation.tsv"
 MESMILE_THRESHOLD="$THRESHOLD" "$PY" -I -W ignore "$HERE/15_tcell_footprints.py"
 
 echo "== 16 T-cell figures"
@@ -110,6 +111,15 @@ cp "$HERE/report/figures/fig7_tcell_window.png" \
    "$HERE/report/figures/fig8_tcell_aggregate.png" \
    "$HERE/report/figures/fig9_tcell_footprints.png" \
    "$HERE/report/figures/fig10_tcell_factors.png" "$HERE/site/media/tcell/"
+
+echo "== 17 where CRISPRoff did not methylate, and what sits there"
+MESMILE_THRESHOLD="$THRESHOLD" "$PY" -I -W ignore "$HERE/17_tcell_dips.py"
+
+echo "== 18 zoomed views of the dips"
+"$PY" -I -W ignore "$HERE/18_tcell_dip_figures.py" --results "$HERE/results" \
+  --out-dir "$HERE/report/figures"
+cp "$HERE/report/figures/fig11_tcell_island_zoom.png" \
+   "$HERE/report/figures/fig12_tcell_dip_zoom.png" "$HERE/site/media/tcell/"
 
 # --------------------------------------------------------------- 2. publish --
 cp "$WORK/out"/*.tsv "$WORK/out/overlap_summary.txt" "$HERE/results/"

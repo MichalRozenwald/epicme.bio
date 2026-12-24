@@ -206,6 +206,29 @@ across CpGs (is this *set* special), and a permutation restricted to CpGs matche
 on neighbour count and distance to the protospacer (the two ways a site could look
 protected without a protein). `16_tcell_figures.py` draws figures 7 to 10.
 
+## Where the editor missed
+
+`17_tcell_dips.py` asks the opposite question of the same reads: not where the
+methylation is, but where CRISPRoff failed to put it. A dip is a CpG whose gain
+falls more than 0.10 below the mean of its neighbours within 200 bp, at day 6 and
+at day 35 both. Twenty CpGs in six places qualify.
+
+Each dip gets a mirror control — the average gain at the same distance from the
+protospacer on the other side — because the obvious confound is simply that the
+editor reaches less far. One dip is the protospacer itself, the five CpGs dCas9
+is sitting on, which gain 0.11 against 0.59 at their mirror. Two more are
+explained by the mirror and are kept in the table so the rest can be judged
+against them.
+
+The one worth the next experiment is +114 to +208 from the TSS: 0.16 against 0.43
+at its mirror, the same asymmetry across the whole 60-210 bp band, and the same
+direction in K562 edited with ZFPoff rather than CRISPRoff. In it sit a REST site
+called in CD4+ T cells and Jurkat, an ERG site, four of our own panel's best
+sites including ZNF395 and TET2, and twenty more factors with a JASPAR motif
+inside a DNase footprint. A nucleosome would also explain it and is not excluded;
+there is no MNase map for this locus in the project. `18_tcell_dip_figures.py`
+draws figures 11 and 12.
+
 ## Running it
 
 ```bash
@@ -247,6 +270,8 @@ Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
 | `14_per_molecule_figures.py` | figures 5 and 6, the decomposition and the spread across molecules |
 | `15_tcell_footprints.py` | T-cell methylation hills, the single-molecule footprint statistic, T-lineage TF site tracks, and the enrichment test against three nulls |
 | `16_tcell_figures.py` | figures 7 to 10: the window, the CpGs each test rests on, the footprint track, and the two results |
+| `17_tcell_dips.py` | where CRISPRoff failed to methylate, with a mirror control for distance from the target, a K562 replication, and every binding site in each gap |
+| `18_tcell_dip_figures.py` | figures 11 and 12: the island at base resolution, and the two dips zoomed with every factor named |
 | `report/` | the built report and its figures |
 | `site/` | page template, the RU/EN translation files, `data/mesmile_model.js` and the redirect stub for the old explorer URL |
 | `psam/` | the 101 released matrices, vendored (MIT) so the analysis runs offline |
@@ -274,6 +299,10 @@ Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
 | `tcell_enrichment_methylation.tsv` | the same test run on the methylation level rather than the footprint |
 | `tcell_per_tf.tsv` | footprint depth and methylation gained under each T-cell factor's CpGs |
 | `tcell_facts.json` | the numbers the page and the report quote |
+| `tcell_dips.tsv` | per-CpG methylation gained at each time point, its binomial error, the local dip score and the mirror control |
+| `tcell_dip_clusters.tsv` | the six dips, what each gains against its mirror and in K562, and what sits in it |
+| `tcell_dip_annotation.tsv` | one row per binding site overlapping a dip, with its source |
+| `tcell_dip_facts.json` | the dip numbers the page and the report quote |
 
 ## Method notes
 

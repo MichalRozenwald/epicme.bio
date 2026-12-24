@@ -254,6 +254,57 @@ def main():
           (isl_t["diff"] < 0).all() and len(isl_t) == 2,
           ", ".join(f"{r['sample']} {r['diff']:+.3f}" for _, r in isl_t.iterrows()))
 
+    # ---- where CRISPRoff did not write, and what sits there ----
+    dp = json.load(open(f"{R}/tcell_dip_facts.json"))
+    dcl = {r["cluster"]: r for r in dp["clusters"]}
+    dips = pd.read_csv(f"{R}/tcell_dips.tsv", sep="\t")
+    ann = pd.read_csv(f"{R}/tcell_dip_annotation.tsv", sep="\t")
+
+    check("a dip has to hold at both time points, not just one",
+          ((dips.is_dip) == ((dips.dip_D6 >= dp["dip_cut"]) &
+                             (dips.dip_D35 >= dp["dip_cut"]) & dips.in_island)).all())
+    check("the gains the dips are called from are far above their own noise",
+          max(r["max_se"] for r in dp["clusters"]) < 0.05,
+          f"largest standard error {max(r['max_se'] for r in dp['clusters']):.3f}")
+    tgt = [r for r in dp["clusters"] if r["on_target"]]
+    check("exactly one dip is the protospacer, and it is the deepest against its mirror",
+          len(tgt) == 1 and tgt[0]["gap_to_mirror_D6"] ==
+          min(r["gap_to_mirror_D6"] for r in dp["clusters"]
+              if r["mirror_gain_D6"] == r["mirror_gain_D6"]),
+          f"TSS {tgt[0]['tss_from']:+d}..{tgt[0]['tss_to']:+d}, "
+          f"{tgt[0]['gain_D6']:.2f} against {tgt[0]['mirror_gain_D6']:.2f}")
+    dn = dcl[5]
+    check("the downstream dip is well away from the target",
+          dn["offset_from"] >= 55 and not dn["on_target"],
+          f"offsets {dn['offset_from']}..{dn['offset_to']} bp from the protospacer")
+    check("it is below its mirror at both time points, so distance does not explain it",
+          dn["gap_to_mirror_D6"] < -0.15 and dn["gap_to_mirror_D35"] < -0.1,
+          f"D6 {dn['gap_to_mirror_D6']:+.3f}, D35 {dn['gap_to_mirror_D35']:+.3f}")
+    a_ = dp["asymmetry"]
+    check("the same asymmetry holds over the whole 60-210 bp band, both days",
+          a_["downstream_D6"] < a_["upstream_D6"] and a_["downstream_D35"] < a_["upstream_D35"]
+          and a_["n_upstream"] >= 5 and a_["n_downstream"] >= 5,
+          f"D6 {a_['upstream_D6']:.2f} up vs {a_['downstream_D6']:.2f} down "
+          f"({a_['n_upstream']}/{a_['n_downstream']} CpG)")
+    check("and it reproduces in K562 with a different effector",
+          dn["gain_K562"] < dn["mirror_gain_K562"]
+          and a_["downstream_K562"] < a_["upstream_K562"],
+          f"K562 {dn['gain_K562']:.2f} against {dn['mirror_gain_K562']:.2f} at its mirror")
+    c5 = ann[ann.cluster == 5]
+    check("the downstream dip carries a T-cell-called site and our own ZNF395 site",
+          "REST" in set(c5[c5.source == "UniBind T-cell"].tf)
+          and any("ZNF395" in t for t in c5[c5.source == "meSMiLE panel best site"].tf),
+          f"{c5.tf.nunique()} factors over {len(c5)} sites")
+    check("every dip's annotation really overlaps it",
+          all(((ann.cluster == c).sum() == 0) or
+              (ann[ann.cluster == c].end.min() >= r["start"] - 40 and
+               ann[ann.cluster == c].start0.max() <= r["end"] + 40)
+              for c, r in dcl.items()))
+    check("the dips that the mirror explains are kept and shown, not dropped",
+          any(r["gap_to_mirror_D6"] > -0.05 for r in dp["clusters"]),
+          ", ".join(str(r["cluster"]) for r in dp["clusters"]
+                    if r["gap_to_mirror_D6"] > -0.05))
+
     # ---- the report must not still propose work that is already done ----
     # The deck duplicates prose that also lives in the note, so it has twice
     # fallen behind it. These are the sentences that were stale; a blocklist is
@@ -274,6 +325,8 @@ def main():
          "the test is seven CpGs with K562 footprints, reported as a lead"),
         ("bound factors attract the editor",
          "that reading is confounded with the protospacer and is not claimed"),
+        ("REST holds the", "a nucleosome explains the same dip and is not excluded"),
+        ("is caused by REST", "a nucleosome explains the same dip and is not excluded"),
     ]
     rep = os.path.join(HERE, "..", "report", "epicme_mesmile_cd55_report")
     texts = {}

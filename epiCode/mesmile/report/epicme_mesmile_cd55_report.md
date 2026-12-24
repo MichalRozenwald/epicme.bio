@@ -175,6 +175,45 @@ The K562 work above asks what methylation does to binding. The reverse question 
 
 > How to read Figure 10: on the left, one point per library, placed by how methylated that library is outside the island; the rising orange line is the gradient described above and the flat blue one is the motif-site comparison that does not show it. On the right, each row is one factor's CpGs inside the island, with the number of CpGs in brackets, after CRISPRoff. Rows to the right of zero are protected, to the left over-methylated. The two blue rows, CTCF and REST, are the only T-cell UniBind factors with three or more CpGs, and both sit on top of the protospacer.
 
+## Where CRISPRoff did not write, and what sits there
+
+CRISPRoff methylates the island, but not evenly, and the gaps are the most informative part of the profile. Taking the methylation each CpG gained, at day 6 and again at day 35, and asking where that gain falls more than 0.10 below the mean of the CpGs within 200 bp at *both* time points, gives 20 CpGs in 6 places. The read depth makes these safe to look at: the largest standard error on any gain quoted here is 0.031.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/mesmile/report/figures/fig11_tcell_island_zoom.png@@
+
+***Figure 11.** The CpG island at base resolution: what each CpG gained at day 6 and at day 35, the dips, and every binding site underneath.*
+
+> How to read Figure 11: each lollipop is one CpG; the blue circle is its methylation before editing, the orange triangle after, and the grey stem between them is what CRISPRoff added. The hatched band is the protospacer. Shaded columns are the dips, numbered along the top, cream where the dip is on the target and blue where it is not. The lower panel is every binding site in the same window, one row per source; a site is drawn solid if it falls inside a dip and pale otherwise, and the solid ones are named.
+
+**The first dip is dCas9 itself.** The five CpGs at +39 to +58 bp &#8212; the protospacer and four base pairs past it &#8212; gain 0.11 at day 6 and 0.24 at day 35, against 0.38 in the surrounding 200 bp and 0.59 at the mirror-image position on the other side of the target. The protein is holding the DNA its own methyltransferase would have to reach. This is the expected result and it is the thing to subtract before looking at anything else.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/mesmile/report/figures/fig12_tcell_dip_zoom.png@@
+
+***Figure 12.** The two dips that matter, at base resolution, with every factor named.*
+
+> How to read Figure 12: above, the methylation each CpG gained, light bars for day 6 and dark for day 35; the dashed blue line is the average gain at the same distance from the target on the other side, which is the control for the editor simply reaching less far. Below, every binding site in that window with its factor named, coloured by where the site comes from. The count in the corner is how many further factors have a JASPAR motif inside a DNase footprint there, too many to name.
+
+**The second dip is not the target.** Eight CpGs from +114 to +208 bp gain 0.16 and 0.27, against 0.43 at the matching distance upstream. Across the whole 60 to 210 bp band the asymmetry is the same: 0.44 upstream against 0.23 downstream at day 6 (9 CpGs against 12), and 0.64 against 0.35 at day 35. Distance from the target does not explain it.
+
+What is there. A **REST** site, called in T cells themselves &#8212; UniBind in CD4+ T cells and Jurkat &#8212; sitting at the upstream edge of the dip. An **ERG** site beside it. Four of our own meSMiLE panel's best sites, including **ZNF395** at +167, which is the one factor in the whole panel where measured methylation aversion, a predicted loss and demonstrated binding at this locus all meet, and **TET2**, a demethylase. And 20 further factors with a JASPAR motif inside a DNase footprint, dominated by a dense NFKB1/RELA/MAZ/PATZ1/ZNF148 cluster. Any of those could hold the position; this says which to test, not which is right.
+
+**It is not a T-cell peculiarity.** The same stretch in K562 edited with ZFPoff &#8212; a different cell type, a different effector protein, aimed within twenty base pairs of the same place &#8212; gains 0.43 against 0.56 at its mirror. Smaller than in T cells, same direction. Whatever is there belongs to the locus rather than to one experiment.
+
+| Dip | From the TSS | CpGs | Gain D6 / D35 | Mirror D6 | K562 ZFPoff / mirror | Named sites inside it |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | -437 | 1 | 0.23 / 0.39 | 0.24 | 0.26 / 0.36 | K562: WT1; panel: FAM200B, TTF1 |
+| 2 | -393 to -374 | 2 | 0.17 / 0.40 | 0.15 | 0.39 / 0.25 | K562: BHLHE40, E2F6, MAX, MITF, MXI1, REST, TFDP1, THAP1; panel: TTF1 |
+| 3 | -204 to -156 | 3 | 0.28 / 0.48 | 0.37 | 0.46 / 0.50 | T cells: REST; K562: CREB1, FOXK2, JUN, KLF16, NR2F2, NR2F6, PLAG1, SPI1, ZNF263 |
+| on the target | +39 to +58 | 5 | 0.11 / 0.24 | 0.59 | 0.48 / 0.61 | T cells: CTCF; K562: CTCF, CTCFL, NFE2L2; panel: ZNF831, ZNF8 |
+| 5 | +114 to +208 | 8 | 0.16 / 0.27 | 0.43 | 0.43 / 0.56 | T cells: REST; K562: ERG; panel: TET2, ZBTB46, ZNF395, ZNF777 |
+| 6 | +297 | 1 | 0.12 / 0.27 | 0.23 | 0.21 / 0.54 | K562: E2F6 |
+
+*Table 3. Every dip, what it gains against its mirror, and what sits in it.*
+
+> How to read Table 3: the mirror column is the average gain at the same distance from the protospacer on the opposite side, within 30 bp. A dip whose gain is close to its mirror is explained by distance from the target and means nothing; dips 1 and 2 are in that position and are listed only so that the ones that are not can be judged against them. The named sites are UniBind calls and our own panel's best sites; the JASPAR motifs inside DNase footprints are in *results/tcell_dip_annotation.tsv*, which lists every site in every dip.
+
+> The competing explanation, which these data cannot rule out, is a nucleosome. A stretch of 100 or so base pairs starting roughly 110 bp into the transcript is where the +1 nucleosome normally sits, and DNMT3A reaches nucleosomal DNA less easily than free DNA. No MNase or nucleosome map for this locus is in the project, so the distinction stays open. What would settle it: a nucleosome map, or ChIP for REST in edited and unedited cells.
+
 ## What this does not show
 
 1. **It is an in vitro prediction transferred onto a genome.** The matrices were measured on naked DNA. The authors themselves note that methylation sensitivity does not guarantee the same behaviour in a cell, where chromatin, cofactors and competition with methyl-binding proteins intervene. Their own cell-level validation is in HEK293 and HEK293T; there is no K562 experiment anywhere in the paper.
@@ -191,10 +230,11 @@ The K562 work above asks what methylation does to binding. The reverse question 
 ## What to do next
 
 1. **Explain the molecules that did not move.** The per-molecule pass says a fifth to two fifths of CD55-HIGH molecules carry no methylation at a given factor's sites. Whether that is one unedited subpopulation shared across factors, or a different set of molecules each time, is answerable from the same reads and decides whether this is incomplete editing or position-specific resistance.
-2. **Get DNase or ATAC footprints in these T cells.** The one positive signal in our own reads &#8212; CpGs under a footprint being less methylated than their flanks, by more as more methylation is available &#8212; currently borrows its footprint positions from K562 and rests on seven CpGs. T-cell footprints would both widen the test and make it about the right cell type.
-3. **Ask Ella which step drops CTCF** from her fourteen, given its 20 footprint-backed sites here. CTCF is half of the standing hypothesis.
-4. **CUT&amp;RUN on the sorted fractions, starting with ZNF395.** It is the one factor where measured methylation aversion, a predicted loss and demonstrated binding here all meet. This is also what the existing CTCF and NRF1 hypothesis lacks, since the ENCODE catalogue was generated on an unsorted population.
-5. **Use the assay as an external test for MethylSeqNet.** meSMiLE-seq measures the sign and size of the effect of methylating a CpG, which is what a methylation-conditioned sequence model claims to predict. A probe set built from the released matrices &#8212; 78 sequence pairs differing only in their methylation mask &#8212; is in the repository with a scoring protocol.
+2. **Find out what holds the +114 to +208 dip.** It is the one gap in the CRISPRoff profile that distance from the target does not explain, it reproduces in K562 with a different effector, and it contains a REST site called in T cells, a ZNF395 site and a nucleosome-sized stretch. ChIP for REST in edited and unedited cells separates the first from the last; a nucleosome map separates both from the third.
+3. **Get DNase or ATAC footprints in these T cells.** The one positive signal in our own reads &#8212; CpGs under a footprint being less methylated than their flanks, by more as more methylation is available &#8212; currently borrows its footprint positions from K562 and rests on seven CpGs. T-cell footprints would both widen the test and make it about the right cell type.
+4. **Ask Ella which step drops CTCF** from her fourteen, given its 20 footprint-backed sites here. CTCF is half of the standing hypothesis.
+5. **CUT&amp;RUN on the sorted fractions, starting with ZNF395.** It is the one factor where measured methylation aversion, a predicted loss and demonstrated binding here all meet. This is also what the existing CTCF and NRF1 hypothesis lacks, since the ENCODE catalogue was generated on an unsorted population.
+6. **Use the assay as an external test for MethylSeqNet.** meSMiLE-seq measures the sign and size of the effect of methylating a CpG, which is what a methylation-conditioned sequence model claims to predict. A probe set built from the released matrices &#8212; 78 sequence pairs differing only in their methylation mask &#8212; is in the repository with a scoring protocol.
 
 ## Definitions and concepts
 

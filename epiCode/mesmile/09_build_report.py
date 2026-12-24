@@ -522,6 +522,110 @@ def content():
        "over-methylated. The two blue rows, CTCF and REST, are the only T-cell UniBind factors "
        "with three or more CpGs, and both sit on top of the protospacer."))
 
+    # ------------------------------------------- where the editor missed ----
+    dp = json.loads((HERE / "results" / "tcell_dip_facts.json").read_text())
+    dcl = {r["cluster"]: r for r in dp["clusters"]}
+    asym = dp["asymmetry"]
+    tgt = next(r for r in dp["clusters"] if r["on_target"])
+    down = dcl[5]
+
+    a(("h2", "Where CRISPRoff did not write, and what sits there"))
+    a(("p",
+       "CRISPRoff methylates the island, but not evenly, and the gaps are the most "
+       "informative part of the profile. Taking the methylation each CpG gained, at day 6 "
+       f"and again at day 35, and asking where that gain falls more than {dp['dip_cut']:.2f} "
+       "below the mean of the CpGs within 200 bp at <i>both</i> time points, gives "
+       f"{dp['n_dip_cpg']} CpGs in {dp['n_clusters']} places. The read depth makes these "
+       "safe to look at: the largest standard error on any gain quoted here is "
+       f"{max(r['max_se'] for r in dp['clusters']):.3f}."))
+    a(("fig", str(FIGS / "fig11_tcell_island_zoom.png"),
+       "<b>Figure 11.</b> The CpG island at base resolution: what each CpG gained at day 6 "
+       "and at day 35, the dips, and every binding site underneath."))
+    a(("note",
+       "How to read Figure 11: each lollipop is one CpG; the blue circle is its methylation "
+       "before editing, the orange triangle after, and the grey stem between them is what "
+       "CRISPRoff added. The hatched band is the protospacer. Shaded columns are the dips, "
+       "numbered along the top, cream where the dip is on the target and blue where it is "
+       "not. The lower panel is every binding site in the same window, one row per source; "
+       "a site is drawn solid if it falls inside a dip and pale otherwise, and the solid "
+       "ones are named."))
+    a(("p",
+       "<b>The first dip is dCas9 itself.</b> The five CpGs at "
+       f"{tgt['tss_from']:+d} to {tgt['tss_to']:+d} bp &#8212; the protospacer and four base "
+       f"pairs past it &#8212; gain {tgt['gain_D6']:.2f} at day 6 and {tgt['gain_D35']:.2f} "
+       f"at day 35, against {tgt['local_gain_D6']:.2f} in the surrounding 200 bp and "
+       f"{tgt['mirror_gain_D6']:.2f} at the mirror-image position on the other side of the "
+       "target. The protein is holding the DNA its own methyltransferase would have to "
+       "reach. This is the expected result and it is the thing to subtract before looking at "
+       "anything else."))
+    a(("fig", str(FIGS / "fig12_tcell_dip_zoom.png"),
+       "<b>Figure 12.</b> The two dips that matter, at base resolution, with every factor "
+       "named."))
+    a(("note",
+       "How to read Figure 12: above, the methylation each CpG gained, light bars for day 6 "
+       "and dark for day 35; the dashed blue line is the average gain at the same distance "
+       "from the target on the other side, which is the control for the editor simply "
+       "reaching less far. Below, every binding site in that window with its factor named, "
+       "coloured by where the site comes from. The count in the corner is how many further "
+       "factors have a JASPAR motif inside a DNase footprint there, too many to name."))
+    a(("p",
+       "<b>The second dip is not the target.</b> Eight CpGs from "
+       f"{down['tss_from']:+d} to {down['tss_to']:+d} bp gain {down['gain_D6']:.2f} and "
+       f"{down['gain_D35']:.2f}, against {down['mirror_gain_D6']:.2f} at the matching "
+       "distance upstream. Across the whole 60 to 210 bp band the asymmetry is the same: "
+       f"{asym['upstream_D6']:.2f} upstream against {asym['downstream_D6']:.2f} downstream "
+       f"at day 6 ({asym['n_upstream']} CpGs against {asym['n_downstream']}), and "
+       f"{asym['upstream_D35']:.2f} against {asym['downstream_D35']:.2f} at day 35. Distance "
+       "from the target does not explain it."))
+    a(("p",
+       "What is there. A <b>REST</b> site, called in T cells themselves &#8212; UniBind in "
+       "CD4+ T cells and Jurkat &#8212; sitting at the upstream edge of the dip. An "
+       "<b>ERG</b> site beside it. Four of our own meSMiLE panel's best sites, including "
+       "<b>ZNF395</b> at +167, which is the one factor in the whole panel where measured "
+       "methylation aversion, a predicted loss and demonstrated binding at this locus all "
+       f"meet, and <b>TET2</b>, a demethylase. And {down['n_factors'] - 6} further factors "
+       "with a JASPAR motif inside a DNase footprint, dominated by a dense "
+       "NFKB1/RELA/MAZ/PATZ1/ZNF148 cluster. Any of those could hold the position; this "
+       "says which to test, not which is right."))
+    a(("p",
+       "<b>It is not a T-cell peculiarity.</b> The same stretch in K562 edited with ZFPoff "
+       "&#8212; a different cell type, a different effector protein, aimed within twenty "
+       f"base pairs of the same place &#8212; gains {down['gain_K562']:.2f} against "
+       f"{down['mirror_gain_K562']:.2f} at its mirror. Smaller than in T cells, same "
+       "direction. Whatever is there belongs to the locus rather than to one experiment."))
+    a(("table",
+       "<b>Table 3.</b> Every dip, what it gains against its mirror, and what sits in it.",
+       ["Dip", "From the TSS", "CpGs", "Gain D6 / D35", "Mirror D6", "K562 ZFPoff / mirror",
+        "Named sites inside it"],
+       [[("<b>on the target</b>" if r["on_target"] else str(r["cluster"])),
+         f"{r['tss_from']:+d} to {r['tss_to']:+d}" if r["tss_from"] != r["tss_to"]
+         else f"{r['tss_from']:+d}",
+         str(r["n_cpg"]),
+         f"{r['gain_D6']:.2f} / {r['gain_D35']:.2f}",
+         f"{r['mirror_gain_D6']:.2f}" if r["mirror_gain_D6"] == r["mirror_gain_D6"] else "&#8212;",
+         f"{r['gain_K562']:.2f} / {r['mirror_gain_K562']:.2f}",
+         ("; ".join(x for x in [
+             ("T cells: " + r["tcell_sites"]) if r["tcell_sites"] else "",
+             ("K562: " + r["k562_sites"]) if r["k562_sites"] else "",
+             ("panel: " + r["mesmile_sites"].replace("_DBD", "").replace("_FL", ""))
+             if r["mesmile_sites"] else ""] if x) or "&#8212;")]
+        for r in dp["clusters"]]))
+    a(("note",
+       "How to read Table 3: the mirror column is the average gain at the same distance from "
+       "the protospacer on the opposite side, within 30 bp. A dip whose gain is close to its "
+       "mirror is explained by distance from the target and means nothing; dips 1 and 2 are "
+       "in that position and are listed only so that the ones that are not can be judged "
+       "against them. The named sites are UniBind calls and our own panel's best sites; the "
+       "JASPAR motifs inside DNase footprints are in "
+       "<i>results/tcell_dip_annotation.tsv</i>, which lists every site in every dip."))
+    a(("note",
+       "The competing explanation, which these data cannot rule out, is a nucleosome. A "
+       "stretch of 100 or so base pairs starting roughly 110 bp into the transcript is where "
+       "the +1 nucleosome normally sits, and DNMT3A reaches nucleosomal DNA less easily than "
+       "free DNA. No MNase or nucleosome map for this locus is in the project, so the "
+       "distinction stays open. What would settle it: a nucleosome map, or ChIP for REST in "
+       "edited and unedited cells."))
+
     a(("h2", "What this does not show"))
     a(("ol", [
         "<b>It is an in vitro prediction transferred onto a genome.</b> The matrices were "
@@ -565,6 +669,11 @@ def content():
         "Whether that is one unedited subpopulation shared across factors, or a different set of "
         "molecules each time, is answerable from the same reads and decides whether this is "
         "incomplete editing or position-specific resistance.",
+        "<b>Find out what holds the +114 to +208 dip.</b> It is the one gap in the CRISPRoff "
+        "profile that distance from the target does not explain, it reproduces in K562 with "
+        "a different effector, and it contains a REST site called in T cells, a ZNF395 site "
+        "and a nucleosome-sized stretch. ChIP for REST in edited and unedited cells "
+        "separates the first from the last; a nucleosome map separates both from the third.",
         "<b>Get DNase or ATAC footprints in these T cells.</b> The one positive signal in our "
         "own reads &#8212; CpGs under a footprint being less methylated than their flanks, by "
         "more as more methylation is available &#8212; currently borrows its footprint "
@@ -828,6 +937,36 @@ def build_deck(path, pm):
                   "lie 4 to 176 bp from the protospacer. Confounded with where the editor "
                   "writes, so not reported as a finding."])
 
+    dpd = json.loads((HERE / "results" / "tcell_dip_facts.json").read_text())
+    dcd = {r["cluster"]: r for r in dpd["clusters"]}
+    tg = next(r for r in dpd["clusters"] if r["on_target"])
+    dw = dcd[5]
+    ay = dpd["asymmetry"]
+
+    figure_slide("Where CRISPRoff did not write", "the gaps in the profile",
+                 "fig11_tcell_island_zoom.png",
+                 ["Blue circle before editing, orange triangle after; the stem is what "
+                  "CRISPRoff added.",
+                  f"{dpd['n_dip_cpg']} CpGs in {dpd['n_clusters']} dips, each one below its "
+                  "own 200 bp neighbourhood at day 6 AND day 35.",
+                  "Shaded cream: the dip on the protospacer. Shaded blue: the rest."])
+
+    figure_slide("One of them is dCas9. One of them is not.", "what the dips map to",
+                 "fig12_tcell_dip_zoom.png",
+                 [f"On the target ({tg['tss_from']:+d} to {tg['tss_to']:+d}): gain "
+                  f"{tg['gain_D6']:.2f}, against {tg['mirror_gain_D6']:.2f} at the mirror "
+                  "position. The protein is sitting on the DNA its own enzyme must reach.",
+                  f"Downstream ({dw['tss_from']:+d} to {dw['tss_to']:+d}): gain "
+                  f"{dw['gain_D6']:.2f} against {dw['mirror_gain_D6']:.2f} at the mirror. "
+                  f"Across the 60-210 bp band, {ay['upstream_D6']:.2f} upstream against "
+                  f"{ay['downstream_D6']:.2f} downstream. Distance does not explain it.",
+                  "In it: a REST site called in CD4+ T cells and Jurkat, an ERG site, our "
+                  "own ZNF395 and TET2 sites, and a dense NFKB1/RELA/MAZ motif cluster.",
+                  f"K562 with ZFPoff, a different effector at the same place: "
+                  f"{dw['gain_K562']:.2f} against {dw['mirror_gain_K562']:.2f}. Same "
+                  "direction. It belongs to the locus.",
+                  "Still open: the +1 nucleosome would sit in exactly that stretch."])
+
     s = slide("Two honest negatives", "what this is not")
     textbox(s, [
         "Seven of the 48 panel factors have a real K562 peak in this window. ZNF395 lines up on "
@@ -848,6 +987,9 @@ def build_deck(path, pm):
         "CD55-HIGH molecules carry no methylation at a given factor's sites. One unedited "
         "subpopulation shared across factors, or a different set each time? The same reads "
         "answer it, and it decides between incomplete editing and position-specific resistance.",
+        "Find out what holds the +114 to +208 dip: ChIP for REST in edited and unedited "
+        "cells, and a nucleosome map. It is the one gap distance from the target does not "
+        "explain, and it reproduces in K562 with a different effector.",
         "Get DNase or ATAC footprints in these T cells. The one positive signal in our own "
         "reads borrows its footprint positions from K562 and rests on seven CpGs.",
         "Ask Ella which step drops CTCF from her fourteen, given its 20 footprint-backed sites "
