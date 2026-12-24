@@ -139,7 +139,7 @@
       <a href="day6.html">Day 6</a>
       <a href="day35.html">Day 35</a>
       <a href="day35-emseq.html" data-i18n="nav-emseq">EM-seq · Day 35</a>
-      <a href="day35-explorer.html" data-i18n="nav-explorer">Обработка · интерактив</a>
+      <a href="data-explorer.html" data-i18n="nav-explorer">Данные · интерактив</a>
       <a href="allele-specific.html" class="active" data-i18n="nav-alleles">Аллели · интерактив</a>
       <a href="day6VSday35.html">Day 35 vs Day 6</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
@@ -302,7 +302,7 @@
 
 <footer>
   <div class="wrap" data-i18n="footer">
-    epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley. <a href="day35-explorer.html">← Обработка · интерактив</a> · <a href="index.html">← на главную</a>
+    epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley. <a href="data-explorer.html">← Данные · интерактив</a> · <a href="index.html">← на главную</a>
   </div>
 </footer>
 
@@ -1038,7 +1038,7 @@ const I18N = {
     title: 'epicme.bio — allele-specific editing at CD55',
     'brand-sub': 'epigenome · cytosine · methylation',
     'nav-home':'Home', 'nav-about':'About', 'nav-emseq':'EM-seq · Day 35',
-    'nav-explorer':'Processing · interactive', 'nav-alleles':'Alleles · interactive',
+    'nav-explorer':'Data · interactive', 'nav-alleles':'Alleles · interactive',
     'nav-k562':'K562', 'nav-chipseq':'ChIP-seq',
     'nav-about':'About', 'nav-emseq':'EM-seq · Day 35', 'nav-alleles':'Alleles · interactive',
     'nav-chipseq':'ChIP-seq',
@@ -1093,7 +1093,7 @@ const I18N = {
     'read-p4':'<b>EM-seq</b> is a different chemistry over the same locus: enzymatic conversion of unmethylated cytosines followed by amplicon sequencing. It covers 91 of the 137 CpGs and serves as an independent check on the profile. It is not split by allele here, because short amplicon reads rarely cover a heterozygous position and a CpG at the same time.',
     'read-note':'<strong>What is not here.</strong> The pairing of two alleles within one cell. Long reads over a single locus do not say which second copy sat in the same cell as a given molecule. That is why the mosaic question is settled through the 50% ceiling rather than by direct observation. Day 28 CRISPRoff is also absent: no phaseable reads survived in that library.',
     'read-src':'The data for this page is packed by <code>epiCode/analysis/export_alleles_browser.py</code>, the phasing is <code>epiCode/analysis/allele_analysis.py</code>, and the Day 6 single-molecule and repeat analysis is <code>epiCode/haplotype_phasing/allele_specific_editing/</code> in the epiCausality repository.',
-    footer: 'epicme.bio — an open science project and the PhD work of Michal (Misha) Rozenwald, Aaron Streets &amp; Fyodor Urnov labs, UC Berkeley. <a href="day35-explorer.html">← Processing · interactive</a> · <a href="index.html">← home</a>',
+    footer: 'epicme.bio — an open science project and the PhD work of Michal (Misha) Rozenwald, Aaron Streets &amp; Fyodor Urnov labs, UC Berkeley. <a href="data-explorer.html">← Data · interactive</a> · <a href="index.html">← home</a>',
   }
 };
 (function(){

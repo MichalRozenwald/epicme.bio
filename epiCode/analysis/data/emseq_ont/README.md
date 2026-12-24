@@ -123,3 +123,33 @@ is wrong.
 
 Every number quoted in the report is a key in `facts_emseq_ont.json` or
 `facts_emseq_libraries.json`; none is typed into the prose.
+
+## Every sample the explorer can open
+
+`ont_roi_extract.bash` is the one place that records which aligned BAM each sample
+comes from; `ont_read_qc.py` turns those into one row per read, and
+`export_explorer_data.py` packs them for `docs/data-explorer.html`.
+
+| key | cells | arm | reads in the window |
+|---|---|---|---|
+| `d6_control`, `d6_croff` | T cells, donor 1 | unedited / CRISPRoff | 3 539 / 10 130 |
+| `d28_control`, `d28_croff` | T cells, donor 2 | unedited / CRISPRoff | 53 / 28 |
+| `d35_control`, `d35_croff_rep1`, `d35_croff_rep2b` | T cells, donor 2 | unedited / CRISPRoff ×2 | 290 / 510 / 444 |
+| `k562_unedited` | K562, day 2 | unedited | 358 |
+| `k562_zfpoff_low`, `k562_zfpoff_high` | K562, day 16 | ZFPoff, sorted CD55-LOW / CD55-HIGH | 3 965 / 2 921 |
+| `gm12878_deepctcf` | GM12878 | unedited, public DiMeLo-seq | 45 |
+
+LOW and HIGH follow the convention of the K562 page: they name the **methylation**
+level, read out by CD55 on the cell surface, so HIGH is the more methylated fraction.
+
+Two things about GM12878 are worth keeping in mind, because neither is visible in the
+numbers themselves. It is aligned to CHM13 **v1.0**, which runs exactly 169 bp ahead of
+v2.0 across this window — the scripts shift it back so it lands on the same 137 CpGs —
+and it was basecalled by a different model, so its call probabilities are not on our
+scale. Its reads also carry no base qualities (the mode base quality filter cannot be
+applied) and its aligner caps mapping quality at 40 where ours caps at 60, so a
+`mapQ >= 60` filter removes all of them on a difference of scale rather than of quality.
+
+Four ENCODE whole-genome bisulphite tracks are packed alongside as per-CpG references
+for unedited cells: primary T cells, GM12878, K562 and HepG2. They all cover the full
+137 CpGs; median coverage runs from 8x (HepG2) to 43x (T cells).

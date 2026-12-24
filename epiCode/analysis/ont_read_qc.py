@@ -21,7 +21,7 @@ Metrics, copied from count_indels_and_mismatches():
 The mismatch count here fetches the reference span once per read instead of once per
 base; it is the same number, computed faster.
 
-Inputs   /home/michalula/data/ont_roi_calls/<sample>.roi.bam
+Inputs   /home/michalula/data/ont_roi_calls/<sample>.roi.bam  (ont_roi_extract.bash)
          /home/michalula/data/ref_genomes/t2t_v2_0/chm13v2.0.fa
 Output   epiCode/analysis/data/emseq_ont/ont_read_qc.csv
 
@@ -39,12 +39,22 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "data" / "emseq_ont"
 BAMS = Path("/home/michalula/data/ont_roi_calls")
 REF = Path("/home/michalula/data/ref_genomes/t2t_v2_0/chm13v2.0.fa")
+REF_V1 = Path("/home/michalula/data/ref_genomes/t2t_v1_0/chm13.draft_v1.0.fasta")
 
 # The window the project's own notebook uses, verbatim.
 CHROM, START, END = "chr1", 206583354, 206589854
 
-SAMPLES = ["d6_control", "d6_croff", "d28_control", "d28_croff",
-           "d35_control", "d35_croff_rep1", "d35_croff_rep2b"]
+# sample -> (reference, how far that reference's coordinates run ahead of CHM13v2.0)
+# Everything of ours is aligned to v2.0. The public GM12878 run is aligned to CHM13 v1.0,
+# which sits exactly 169 bp ahead across this window, so it is read in its own
+# coordinates and written out in ours.
+SAMPLES = [
+    ("d6_control", REF, 0), ("d6_croff", REF, 0),
+    ("d28_control", REF, 0), ("d28_croff", REF, 0),
+    ("d35_control", REF, 0), ("d35_croff_rep1", REF, 0), ("d35_croff_rep2b", REF, 0),
+    ("k562_unedited", REF, 0), ("k562_zfpoff_low", REF, 0), ("k562_zfpoff_high", REF, 0),
+    ("gm12878_deepctcf", REF_V1, 169),
+]
 
 FIELDS = ["sample", "read_name_str", "read_lengths", "mapping_qualities",
           "mode_base_qualities", "num_overlap_aligned_bases", "fraction_overlap_aligned",
@@ -52,10 +62,12 @@ FIELDS = ["sample", "read_name_str", "read_lengths", "mapping_qualities",
           "spans_region", "is_reverse"]
 
 
-def metrics(sample: str, fa: pysam.FastaFile) -> list[dict]:
+def metrics(sample: str, fa: pysam.FastaFile, shift: int = 0) -> list[dict]:
+    """shift is how far this BAM's reference runs ahead of CHM13v2.0 in this window."""
+    start, end = START + shift, END + shift
     rows = []
     with pysam.AlignmentFile(str(BAMS / f"{sample}.roi.bam"), "rb") as bam:
-        for read in bam.fetch(CHROM, START, END):
+        for read in bam.fetch(CHROM, start, end):
             if read.is_unmapped or read.query_sequence is None:
                 continue
             if read.is_secondary or read.is_supplementary:
@@ -71,7 +83,7 @@ def metrics(sample: str, fa: pysam.FastaFile) -> list[dict]:
                 top = max(c.values())
                 mode_q = min(q for q, n in c.items() if n == top)
 
-            overlap = read.get_overlap(START, END) or 0
+            overlap = read.get_overlap(start, end) or 0
 
             # mismatches over the whole read, reference fetched once
             ref = fa.fetch(CHROM, read.reference_start, read.reference_end).upper()
@@ -92,25 +104,28 @@ def metrics(sample: str, fa: pysam.FastaFile) -> list[dict]:
                 "fraction_overlap_aligned": overlap / (END - START),
                 "num_mismatches": mism,
                 "fraction_mismatches": mism / qlen if qlen else "",
-                "reference_start": read.reference_start,
-                "reference_end": read.reference_end,
-                "spans_region": int(read.reference_start <= START and read.reference_end >= END),
+                "reference_start": read.reference_start - shift,
+                "reference_end": read.reference_end - shift,
+                "spans_region": int(read.reference_start <= start and read.reference_end >= end),
                 "is_reverse": int(read.is_reverse),
             })
     return rows
 
 
 def main() -> None:
-    fa = pysam.FastaFile(str(REF))
+    refs: dict[Path, pysam.FastaFile] = {}
     all_rows: list[dict] = []
-    for s in SAMPLES:
+    for s, ref, shift in SAMPLES:
         if not (BAMS / f"{s}.roi.bam").exists():
             print(f"  {s}: no ROI bam, skipped")
             continue
-        rows = metrics(s, fa)
+        if ref not in refs:
+            refs[ref] = pysam.FastaFile(str(ref))
+        rows = metrics(s, refs[ref], shift)
         all_rows += rows
-        print(f"  {s:16s} {len(rows):6d} reads over {CHROM}:{START}-{END}")
-    fa.close()
+        print(f"  {s:18s} {len(rows):6d} reads over {CHROM}:{START}-{END}")
+    for fa in refs.values():
+        fa.close()
 
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / "ont_read_qc.csv").open("w", newline="") as fh:

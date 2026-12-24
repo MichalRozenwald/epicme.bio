@@ -243,7 +243,7 @@
       <a href="day6.html">Day 6</a>
       <a href="day35.html">Day 35</a>
       <a href="day35-emseq.html" data-i18n="nav-emseq">EM-seq · Day 35</a>
-      <a href="day35-explorer.html" data-i18n="nav-explorer">Обработка · интерактив</a>
+      <a href="data-explorer.html" data-i18n="nav-explorer">Данные · интерактив</a>
       <a href="allele-specific.html" data-i18n="nav-alleles">Аллели · интерактив</a>
       <a href="day6VSday35.html">Day 35 vs Day 6</a>
       <a href="k562.html" data-i18n="nav-k562">K562</a>
@@ -323,10 +323,10 @@
         <p data-i18n="emseq-p">Тот же донор и тот же день, что на странице Day 35, но другая химия — EM-seq вместо Nanopore. Один донор на все условия и реплики: цифры и буквы в именах образцов (NT_1B, ZFP_3A и т.д.) — это биологические и технические реплики, не разные доноры.</p>
         <span class="go"><span data-i18n="emseq-go">Смотреть EM-seq</span> <span class="arrow">→</span></span>
       </a>
-      <a class="page-card" href="day35-explorer.html">
-        <span class="tag blue" data-i18n="explorer-tag">Метод · интерактив</span>
-        <h3 data-i18n="explorer-h3">Обработка нанопоры — покрутить руками</h3>
-        <p data-i18n="explorer-p">Те же прочтения Day 35, но решения об обработке вынесены на панель: фильтры прочтений, порог вызова 5mC, способ подсчёта. Видно, как меняются общий процент, профиль по каждому CpG и картина отдельных молекул, и насколько далеко результат уходит от EM-seq.</p>
+      <a class="page-card" href="data-explorer.html">
+        <span class="tag blue" data-i18n="explorer-tag">Данные · интерактив</span>
+        <h3 data-i18n="explorer-h3">Все данные — покрутить руками</h3>
+        <p data-i18n="explorer-p">Одиннадцать нанопоровых образцов — T-клетки на днях 6, 28 и 35, K562 и GM12878 — плюс EM-seq и WGBS как эталоны. Решения об обработке вынесены на панель: фильтры прочтений, порог вызова 5mC, способ подсчёта, вид графика. Видно, как от них меняются профиль по каждому CpG, распределение по молекулам и общий процент.</p>
         <span class="go"><span data-i18n="explorer-go">Открыть интерактив</span> <span class="arrow">→</span></span>
       </a>
       <a class="page-card" href="k562.html">
@@ -563,11 +563,11 @@ const I18N = {
     'tfraw-p': 'Четыре каталога связывания прочитаны целиком, 3 217 экспериментов в K562, и всё сопоставлено с метилированием ZFPoff на одиночных молекулах. Пять факторов, которых не было в прежнем списке, нашлись; NRF1 не удержал свой сайт.',
     'tfraw-go': 'Смотреть проверку',
     'nav-tfraw': 'ТФ: сырые данные',
-    'nav-explorer': 'Обработка · интерактив',
+    'nav-explorer': 'Данные · интерактив',
     'nav-alleles': 'Alleles · interactive',
-    'explorer-tag': 'Метод · интерактив',
-    'explorer-h3': 'Обработка нанопоры — покрутить руками',
-    'explorer-p': 'Те же прочтения Day 35, но решения об обработке вынесены на панель: фильтры прочтений, порог вызова 5mC, способ подсчёта. Видно, как меняются общий процент, профиль по каждому CpG и картина отдельных молекул, и насколько далеко результат уходит от EM-seq.',
+    'explorer-tag': 'Данные · интерактив',
+    'explorer-h3': 'Все данные — покрутить руками',
+    'explorer-p': 'Одиннадцать нанопоровых образцов — T-клетки на днях 6, 28 и 35, K562 и GM12878 — плюс EM-seq и WGBS как эталоны. Решения об обработке вынесены на панель: фильтры прочтений, порог вызова 5mC, способ подсчёта, вид графика. Видно, как от них меняются профиль по каждому CpG, распределение по молекулам и общий процент.',
     'explorer-go': 'Открыть интерактив',
     'nav-research': 'Research Ideas/Todos',
     'research-tag': 'Рабочие заметки',
@@ -710,10 +710,10 @@ const I18N = {
     'tfraw-p': 'Four binding catalogues read in full, 3,217 K562 experiments, all of it set against the ZFPoff methylation on single molecules. Five factors missing from the earlier list are there; NRF1 did not hold its site.',
     'tfraw-go': 'See the check',
     'nav-tfraw': 'TFs: raw data',
-    'nav-explorer': 'Processing · interactive',
-    'explorer-tag': 'Method · interactive',
-    'explorer-h3': 'Nanopore processing, with the dials exposed',
-    'explorer-p': 'The same Day 35 reads, with the processing decisions moved onto a panel: read filters, the 5mC call threshold, the summary convention. Watch the overall percentage, the per-CpG profile and the single-molecule picture move together, and see how far the result drifts from EM-seq.',
+    'nav-explorer': 'Data · interactive',
+    'explorer-tag': 'Data · interactive',
+    'explorer-h3': 'All the data, with the dials exposed',
+    'explorer-p': 'Eleven nanopore samples — T cells at days 6, 28 and 35, K562 and GM12878 — with EM-seq and WGBS beside them as references. The processing decisions sit on a panel: read filters, the 5mC call threshold, the summary convention, the form of the chart. Watch the per-CpG profile, the spread over molecules and the overall percentage move together.',
     'explorer-go': 'Open the explorer',
     'nav-research': 'Research Ideas/Todos',
     'research-tag': 'Working notes',
