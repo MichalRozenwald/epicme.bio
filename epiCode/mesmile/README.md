@@ -22,7 +22,11 @@ one row per factor carrying the site the matrix finds and, in neutral grey, the
 ChIP-seq peak measured there. One drawing rather than two means the alignment is
 structural instead of depending on two paddings staying in step. Rows follow the
 sort selector, can be reversed, and can be dragged into any order; the x axis
-zooms with the wheel and pans by dragging the methylation track.
+zooms with Ctrl (or Cmd) plus the wheel — the wheel alone still scrolls the page —
+and moves along the DNA four ways: the arrow buttons, the arrow keys when the
+figure has focus, dragging the methylation track, and an overview strip that
+appears once zoomed, showing where the view sits in the whole window and taking a
+click or a drag to go elsewhere.
 
 An empty lane is ambiguous, so every row carries a badge saying why it is empty,
 decided by `12_export_assay_evidence.py` from every source available: ENCODE,

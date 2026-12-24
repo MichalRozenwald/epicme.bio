@@ -114,7 +114,7 @@
   "ob-hint": "follows the Sort selector above; a row can also be dragged into place",
   "zoom-label-t": "Zoom",
   "zoom-reset": "Whole window",
-  "zoom-hint": "Ctrl (⌘) + wheel zooms; the top track can be dragged",
+  "zoom-hint": "Ctrl (⌘) + wheel zooms; ◀ ▶ and the arrow keys move along the DNA; an overview strip appears below",
   "ob-others": "show the factors with no matrix (CTCF, SP1, NRF1 and others)",
   "cr-key-p2": "Two of the seven should not be read as binding. <strong>POU5F1</strong>'s peak is not significant (q* = 0.7, the bottom 10% of peaks in this window) and the factor is essentially unexpressed in K562 at 0.21 TPM — it is a pluripotency factor with no business in an erythroleukemia line. <strong>ZNF133</strong>'s q* is −0.4, which does not clear the threshold at all. And in the other direction: <strong>MBD1</strong>, which has the largest predicted gain, has been assayed three times in K562 and has no peak in this window — a prediction with no confirmation. The same holds for ZNF445."
 }

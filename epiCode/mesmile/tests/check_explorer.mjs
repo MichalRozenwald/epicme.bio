@@ -364,6 +364,65 @@ figSvg().dispatchEvent(ctrlWheel);
 want('Ctrl plus the wheel does zoom', axisNow() !== before3);
 click(doc.getElementById('zoom-reset'));
 
+// --- moving along the DNA ---------------------------------------------------
+const axisPair = () => [...doc.querySelectorAll('#window-figure svg text')]
+  .map(t => t.textContent).filter(x => /^\d[\d\u00a0 ]+$/.test(x))
+  .map(x => +x.replace(/[^\d]/g, ''));
+const panL = doc.getElementById('pan-left'), panR = doc.getElementById('pan-right');
+const zoomReset2 = doc.getElementById('zoom-reset');
+want('the pan arrows are disabled at full extent', panL.disabled && panR.disabled);
+want('there is no overview strip when the whole window is shown',
+     !doc.querySelector('#window-figure svg rect[data-viewport]'));
+
+click(doc.getElementById('zoom-in'));
+click(doc.getElementById('zoom-in'));
+const [s1, e1] = axisPair();
+want('zoomed in, the overview strip appears',
+     !!doc.querySelector('#window-figure svg rect[data-viewport]'));
+want('and the arrows become usable', !panL.disabled && !panR.disabled);
+
+click(panR);
+const [s2, e2] = axisPair();
+want('the right arrow moves towards the end of the window', s2 > s1 && e2 > e1,
+     `${s1}-${e1} -> ${s2}-${e2}`);
+want('it moves by half the visible span, not a random jump',
+     Math.abs((s2 - s1) - (e1 - s1) / 2) <= 2, `${s2 - s1} bp of ${e1 - s1}`);
+click(panL);
+const [s3] = axisPair();
+want('the left arrow brings it back', Math.abs(s3 - s1) <= 2);
+
+// the keyboard
+const key = k => {
+  const ev = new window.KeyboardEvent('keydown', {key: k, bubbles: true, cancelable: true});
+  doc.getElementById('window-figure').dispatchEvent(ev);
+  return ev;
+};
+const [s4] = axisPair();
+key('ArrowRight');
+want('the right arrow key pans too', axisPair()[0] > s4);
+key('ArrowLeft');
+want('the left arrow key pans back', Math.abs(axisPair()[0] - s4) <= 2);
+const spanBefore = (p => p[1] - p[0])(axisPair());
+key('ArrowUp');
+want('the up key zooms in', (p => p[1] - p[0])(axisPair()) < spanBefore);
+key('Home');
+want('Home returns to the whole window', zoomReset2.hidden && panL.disabled);
+
+// panning must stop at the ends rather than running off the chromosome
+click(doc.getElementById('zoom-in'));
+for (let i = 0; i < 40; i++) click(panL);
+const [sMin] = axisPair();
+want('panning left stops at the start of the window',
+     sMin === M.window.start && panL.disabled, `${sMin} vs ${M.window.start}`);
+for (let i = 0; i < 80; i++) click(panR);
+const [, eMax] = axisPair();
+want('panning right stops at the end of the window',
+     eMax === M.window.end && panR.disabled, `${eMax} vs ${M.window.end}`);
+want('every factor row survives panning',
+     rows().length === 43 && otherRows().length === expectedOther);
+click(zoomReset2);
+want('nothing broke while moving about', errors.length === 0);
+
 console.log();
 console.log(problems.length ? 'FAILED: ' + problems.join('; ') : 'explorer checks passed');
 process.exit(problems.length ? 1 : 0);

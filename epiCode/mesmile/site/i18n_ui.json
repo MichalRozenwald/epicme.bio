@@ -97,7 +97,9 @@
     "ev-nopeak-anywhere": "пика на CD55 нет ни в одной линии",
     "ev-never": "не профилирован ни в одной линии человека — доказательств быть не может",
     "tt-exps": "экспериментов",
-    "tt-celltypes": "типов клеток"
+    "tt-celltypes": "типов клеток",
+    "fig-cap-overview": "обзор",
+    "tt-overview": "перетащите, чтобы двигаться по ДНК; клик по полосе — перейти туда"
   },
   "en": {
     "s-tf-smile": "TFs in SMiLE-seq",
@@ -197,6 +199,8 @@
     "ev-nopeak-anywhere": "no CD55 peak in any line",
     "ev-never": "never ChIP-ed in any human cell type — no evidence can exist",
     "tt-exps": "experiments",
-    "tt-celltypes": "cell types"
+    "tt-celltypes": "cell types",
+    "fig-cap-overview": "overview",
+    "tt-overview": "drag to move along the DNA; click the strip to jump there"
   }
 }
