@@ -81,7 +81,11 @@ def fig_distributions(df, npz, out, n=6):
         lim = (min(lo.min(), hi.min()), max(lo.max(), hi.max()))
         bins = np.linspace(lim[0], lim[1], 70)
         ax.hist(lo, bins=bins, color=GREY, alpha=0.55, density=True, label="CD55-LOW")
-        ax.hist(hi, bins=bins, color=col, alpha=0.8, density=True, label="CD55-HIGH")
+        ax.hist(hi, bins=bins, color=col, alpha=0.55, density=True, label="CD55-HIGH")
+        # the same distribution again as an outline at full strength: it is the
+        # shape cue that tells the two apart without colour, and it puts the hue
+        # itself on the page, which a translucent fill never does
+        ax.hist(hi, bins=bins, histtype="step", color=col, lw=0.9, density=True)
         ax.axvline(r.log2fc_population_average + np.log2(1), color=GREY, lw=0, alpha=0)
         ax.set_yticks([])
         ax.set_ylabel(r.tf, rotation=0, ha="right", va="center", fontsize=8.5,

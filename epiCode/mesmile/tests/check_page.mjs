@@ -108,6 +108,36 @@ want('NRF1 and SP1 are named, the factors our matrices cannot reach',
      /SP1/.test(doc.getElementById('ella').textContent));
 want('the table of contents links to it', !!doc.querySelector('.toc a[href="#ella"]'));
 
+// ---- T cells: hills, footprints and where the factors sit ----------------
+const tc = doc.getElementById('tcell');
+want('the T-cell section is present', !!tc);
+const tfigs = [...doc.querySelectorAll('#tcell img')];
+want('all four T-cell figures are embedded', tfigs.length === 4, `${tfigs.length} images`);
+want('every T-cell figure points at a file under media/tcell',
+     tfigs.every(i => /^media\/tcell\/fig(7|8|9|10)_tcell_.+\.png$/.test(i.getAttribute('src'))),
+     tfigs.map(i => i.getAttribute('src').replace('media/tcell/', '')).join(' '));
+want('every T-cell figure has alt text',
+     tfigs.every(i => (i.getAttribute('alt') || '').length > 10));
+want('each T-cell figure has a how-to-read caption',
+     doc.querySelectorAll('#tcell .ella-cap').length === tfigs.length,
+     `${doc.querySelectorAll('#tcell .ella-cap').length} captions`);
+want('the four libraries are tabulated',
+     doc.querySelectorAll('#tcell table.data-table tbody tr').length === 4,
+     `${doc.querySelectorAll('#tcell table.data-table tbody tr').length} rows`);
+const tct = tc ? tc.textContent : '';
+want('it says the island cannot be footprinted before editing, and why',
+     /0[.,]07/.test(tct) && /0[.,]67/.test(tct) &&
+     /ограничение измерения|limit of the measurement/i.test(tct));
+want('the protection result carries its sample size on the page',
+     /\b7\b/.test(tct) && /0[.,]032/.test(tct) && /0[.,]159/.test(tct));
+want('the confound is stated, not buried',
+     /протоспейсер|protospacer/i.test(tct) && /176/.test(tct));
+want('the borrowed footprints are named as K562, not claimed as T-cell',
+     /K562/.test(doc.querySelector('#tcell .callout.warn').textContent));
+want('the section does not claim the lead as a result',
+     !/proven|доказан|establishes/i.test(tct));
+want('the table of contents links to it', !!doc.querySelector('.toc a[href="#tcell"]'));
+
 console.log();
 console.log(problems.length ? 'FAILED: ' + problems.join('; ') : 'page checks passed');
 process.exit(problems.length ? 1 : 0);

@@ -99,6 +99,18 @@ echo "== 14 per-molecule figures"
 cp "$HERE/report/figures/fig5_per_molecule_decomposition.png" \
    "$HERE/report/figures/fig6_per_molecule_spread.png" "$HERE/site/media/permol/"
 
+echo "== 15 T-cell methylation hills, single-molecule footprints and TF locations"
+cp "$WORK/out/window_hits.tsv" "$HERE/results/" 2>/dev/null || true
+MESMILE_THRESHOLD="$THRESHOLD" "$PY" -I -W ignore "$HERE/15_tcell_footprints.py"
+
+echo "== 16 T-cell figures"
+"$PY" -I "$HERE/16_tcell_figures.py" --results "$HERE/results" \
+  --out-dir "$HERE/report/figures"
+cp "$HERE/report/figures/fig7_tcell_window.png" \
+   "$HERE/report/figures/fig8_tcell_aggregate.png" \
+   "$HERE/report/figures/fig9_tcell_footprints.png" \
+   "$HERE/report/figures/fig10_tcell_factors.png" "$HERE/site/media/tcell/"
+
 # --------------------------------------------------------------- 2. publish --
 cp "$WORK/out"/*.tsv "$WORK/out/overlap_summary.txt" "$HERE/results/"
 cp "$WORK/per_cpg.tsv" "$HERE/results/per_cpg_methylation.tsv"
@@ -149,11 +161,12 @@ cp "$HERE/site/mesmile-explorer.redirect.html" "$WORK/mesmile-explorer.html"
 SITE_DIRS="${MESMILE_SITE_DIRS:-$HERE/../../docs /home/michalula/code/tellmemore/docs}"
 for d in $SITE_DIRS; do
   if [ ! -d "$d" ]; then echo "   skipping missing site dir $d"; continue; fi
-  mkdir -p "$d/data" "$d/media/ella" "$d/media/permol"
+  mkdir -p "$d/data" "$d/media/ella" "$d/media/permol" "$d/media/tcell"
   cp "$WORK/mesmile-cd55.html" "$WORK/mesmile-explorer.html" "$d/"
   cp "$HERE/site/data/mesmile_model.js" "$d/data/"
   cp "$HERE"/site/media/ella/*.png "$d/media/ella/"
   cp "$HERE"/site/media/permol/*.png "$d/media/permol/"
+  cp "$HERE"/site/media/tcell/*.png "$d/media/tcell/"
   echo "   published to $d"
 done
 

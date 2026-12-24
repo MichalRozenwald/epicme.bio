@@ -176,6 +176,84 @@ def main():
           ov["counts"]["factors_with_peak_in_window"] > 300,
           f'{ov["counts"]["factors_with_peak_in_window"]} factors bind the window')
 
+    # ---- T cells: hills, footprints and where the factors sit ----
+    tc = json.load(open(f"{R}/tcell_facts.json"))
+    tsm, ttr = tc["samples"], tc["tracks"]
+    tper = pd.read_csv(f"{R}/tcell_per_cpg.tsv", sep="\t")
+    ten = pd.read_csv(f"{R}/tcell_enrichment.tsv", sep="\t")
+
+    check("all four T-cell libraries were read, and the day-6 ones are the deep ones",
+          sorted(tsm) == ["D35_CRISPRoff", "D35_unedited", "D6_CRISPRoff", "D6_unedited"]
+          and tsm["D6_unedited"]["reads"] > 1000 and tsm["D6_CRISPRoff"]["reads"] > 2000,
+          ", ".join(f"{k} {v['reads']}" for k, v in sorted(tsm.items())))
+    check("in unedited T cells the island is an order of magnitude below its flanks",
+          all(tsm[k]["island_meth"] < 0.05 < 0.3 < tsm[k]["outside_meth"]
+              for k in ("D6_unedited", "D35_unedited")),
+          f"D6 {tsm['D6_unedited']['island_meth']:.3f} vs "
+          f"{tsm['D6_unedited']['outside_meth']:.3f}")
+    check("CRISPRoff puts methylation into the island in both time points",
+          all(tsm[k]["island_meth"] > 0.3 for k in ("D6_CRISPRoff", "D35_CRISPRoff")),
+          f"D6 {tsm['D6_CRISPRoff']['island_meth']:.3f}, "
+          f"D35 {tsm['D35_CRISPRoff']['island_meth']:.3f}")
+    # the claim the page rests its honesty on: unedited island cannot be footprinted
+    check("a footprint is not measurable in the unedited island, and is after editing",
+          (not tsm["D6_unedited"]["measurable"]) and (not tsm["D35_unedited"]["measurable"])
+          and tsm["D6_CRISPRoff"]["measurable"] and tsm["D35_CRISPRoff"]["measurable"]
+          and tsm["D6_unedited"]["island_fp_span"] < 0.2 < tsm["D6_CRISPRoff"]["island_fp_span"],
+          f"span {tsm['D6_unedited']['island_fp_span']:.2f} unedited, "
+          f"{tsm['D6_CRISPRoff']['island_fp_span']:.2f} after CRISPRoff")
+    check("outside the island there is enough methylation to footprint without editing",
+          all(tsm[k]["measurable_outside"] for k in tsm),
+          ", ".join(f"{k} {tsm[k]['outside_methylation']:.2f}" for k in sorted(tsm)))
+
+    check("no CpG under a T-cell factor site sits on a methylation hill",
+          ttr["UniBind T-cell"]["cpgs_on_a_hill"] == 0
+          and ttr["ChIP-Atlas T-cell centre"]["cpgs_on_a_hill"] == 0,
+          f"{ttr['UniBind T-cell']['cpgs_covered']} UniBind and "
+          f"{ttr['ChIP-Atlas T-cell centre']['cpgs_covered']} ChIP-Atlas CpGs, all in the valley")
+    check("the T-cell site sets really are T-cell, not borrowed from K562",
+          ttr["UniBind T-cell"]["tfs"] >= 8 and ttr["ChIP-Atlas T-cell"]["tfs"] >= 50
+          and not any("K562" in c for c in ttr["ChIP-Atlas T-cell"]["cells"]),
+          f"{ttr['UniBind T-cell']['tfs']} UniBind factors, "
+          f"{ttr['ChIP-Atlas T-cell']['tfs']} ChIP-Atlas antigens")
+
+    OUT = "outside the island (natural methylation)"
+    dn = ten[(ten.scope == OUT) & (ten.track == "DNase footprint K562")].set_index("sample")
+    order = ["D6_unedited", "D35_unedited", "D6_CRISPRoff", "D35_CRISPRoff"]
+    diffs = [float(dn.loc[k, "diff"]) for k in order]
+    meths = [tsm[k]["outside_methylation"] for k in order]
+    check("CpGs under a DNase footprint are protected in all four libraries",
+          all(d > 0 for d in diffs), ", ".join(f"{d:+.3f}" for d in diffs))
+    check("and the protection grows with how much methylation there is to exclude",
+          all(b > a for a, b in zip(diffs, diffs[1:]))
+          and all(b > a for a, b in zip(meths, meths[1:])),
+          " < ".join(f"{m:.2f}" for m in meths) + "  ->  " +
+          " < ".join(f"{d:.3f}" for d in diffs))
+    check("the test rests on seven CpGs, and the page says so",
+          set(dn["n_cpg_under"]) == {7}, f"n = {sorted(set(dn['n_cpg_under']))}")
+    check("three nulls are reported for every row, not just the convenient one",
+          ten[["p_circular_shift", "p_label_permutation"]].notna().all().all()
+          and ten["p_stratified"].notna().mean() > 0.9)
+
+    # the confound the page refuses to publish around
+    ub = pd.read_csv(f"{R}/tcell_tf_sites.tsv", sep="\t")
+    ub = ub[ub.track == "UniBind T-cell"]
+    pos = tper.pos_hg38.to_numpy()
+    hit = np.zeros(len(tper), bool)
+    for a_, b_ in zip(ub.start0, ub.end):
+        hit |= (pos >= a_) & (pos < b_)
+    isl = tper.in_island.to_numpy()
+    far = tper.dist_to_protospacer.to_numpy()
+    check("every island CpG under a T-cell site is on top of the CRISPRoff target",
+          (hit & isl).sum() == 13 and far[hit & isl].max() < 300,
+          f"{int((hit & isl).sum())} CpGs, {int(far[hit & isl].min())}-"
+          f"{int(far[hit & isl].max())} bp from the protospacer")
+    isl_t = ten[(ten.scope == "CpG island only") & (ten.track == "UniBind T-cell")
+                & ten.measurable]
+    check("the island result is reported with its sign, which is anti-protection",
+          (isl_t["diff"] < 0).all() and len(isl_t) == 2,
+          ", ".join(f"{r['sample']} {r['diff']:+.3f}" for _, r in isl_t.iterrows()))
+
     # ---- the report must not still propose work that is already done ----
     # The deck duplicates prose that also lives in the note, so it has twice
     # fallen behind it. These are the sentences that were stale; a blocklist is
@@ -191,6 +269,11 @@ def main():
         ("None of the 48 factors with a meSMiLE-seq model has an",
          "seven panel factors do have a peak here"),
         ("In both sets", "the old zero-overlap table row"),
+        # the T-cell footprint result must never be written up as established
+        ("factors here are protected from methylation",
+         "the test is seven CpGs with K562 footprints, reported as a lead"),
+        ("bound factors attract the editor",
+         "that reading is confounded with the protospacer and is not claimed"),
     ]
     rep = os.path.join(HERE, "..", "report", "epicme_mesmile_cd55_report")
     texts = {}

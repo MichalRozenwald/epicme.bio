@@ -83,6 +83,12 @@ REDUNDANT = {
     "fig2_cd55_ranked.png": "bar direction left vs right of zero, hatching on the gain bars, and a text class label per bar",
     "fig3_percpg_track.png": "marker shape: triangle up / circle down, and the sign of the stem",
     "fig4_ddg_vs_delta.png": "marker shape: triangle / circle, and position above or below zero",
+    "fig5_per_molecule_decomposition.png": "one row per factor with its name, and three distinct marks per row: dash, open circle, filled circle",
+    "fig6_per_molecule_spread.png": "one panel per factor with its name, and the two distributions are drawn filled versus outlined",
+    "fig7_tcell_window.png": "marker shape: circle for unedited, triangle for CRISPRoff, plus a dashed line for one and solid for the other; each factor track is a separate labelled row",
+    "fig8_tcell_aggregate.png": "marker shape: triangle under a site, circle elsewhere, and the two are separate labelled columns",
+    "fig9_tcell_footprints.png": "marker shape: triangle where the dip holds, circle where it does not, and the two sit on opposite sides of zero",
+    "fig10_tcell_factors.png": "marker shape: triangle for the footprint track, circle for the motif track, plus solid versus dashed lines and a per-factor text label",
 }
 
 THRESHOLD = 20.0

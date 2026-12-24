@@ -127,6 +127,56 @@ def main():
     check("extended consensus shows 'mg' when methylation is preferred",
           e2s == "mg", e2s)
 
+    # ---- the single-molecule footprint statistic ----
+    import importlib.util as _il
+    _sp = _il.spec_from_file_location(
+        "tcf", os.path.join(HERE, "..", "15_tcell_footprints.py"))
+    TC = _il.module_from_spec(_sp)
+    _sp.loader.exec_module(TC)
+    rng = np.random.default_rng(1)
+
+    # 41 CpGs 50 bp apart, so the +/- 200 bp neighbourhood is four CpGs each side,
+    # plus one CpG parked 5 kb away with no neighbours at all. CpG 20 is never
+    # methylated, its eight neighbours always are, everything else is a coin flip
+    # so that a read lands inside the 10-90 % band and is kept.
+    pos = np.concatenate([np.arange(41) * 50.0, [10000.0]])
+    M = rng.random((600, 42)) < 0.5
+    M[:, 16:25] = True
+    M[:, 20] = False
+    sc, lo, hi, _, nmol = TC.footprint_scores(M, pos, rng, n_boot=80)
+    check("a CpG kept clear on every molecule scores a full footprint",
+          abs(sc[20] - 1.0) < 1e-9 and nmol == 600, f"{sc[20]:.6f}, {nmol} molecules")
+    check("its neighbours take the mirror-image hit, never a footprint of their own",
+          sc[19] < -0.05 and sc[21] < -0.05, f"{sc[19]:.3f} / {sc[21]:.3f}")
+    check("the bootstrap interval on a deterministic footprint has no width",
+          abs(hi[20] - lo[20]) < 1e-9)
+    check("a CpG with no neighbours is refused rather than guessed",
+          not np.isfinite(sc[41]) and np.isfinite(sc[:41]).all(),
+          f"{int(np.isfinite(sc).sum())} of 42 CpGs scored")
+
+    # one uniform methylation rate everywhere leaves no footprint anywhere
+    M2 = rng.random((4000, 42)) < 0.5
+    sc2, _, _, _, _ = TC.footprint_scores(M2, pos, rng, n_boot=40)
+    worst = np.nanmax(np.abs(sc2))
+    check("random methylation at one rate leaves no footprint at any CpG",
+          worst < 0.05, f"largest |score| {worst:.4f}")
+
+    # molecules outside 10-90 % are dropped: all-methylated reads must not count
+    M3 = np.concatenate([M, np.ones((2000, 42), bool)])
+    sc3, _, _, _, nmol3 = TC.footprint_scores(M3, pos, rng, n_boot=20)
+    check("fully methylated molecules are excluded, so they cannot dilute a footprint",
+          nmol3 == 600 and abs(sc3[20] - 1.0) < 1e-9, f"{nmol3} molecules kept")
+
+    # the circular shift is a real shift: a track moved by the window length returns
+    iv = [(TC.W0 + 100, TC.W0 + 160), (TC.W0 + 900, TC.W0 + 980)]
+    cov = TC.cover_array(iv)
+    L_ = TC.W1 - TC.W0
+    rel = np.array([120, 500, 940]) 
+    check("shifting a track by a whole window is the identity",
+          (cov[(rel - L_) % L_] == cov[rel]).all())
+    check("and shifting it by 50 bp moves the covered set",
+          not (cov[(rel - 50) % L_] == cov[rel]).all())
+
     print()
     if failures:
         print(f"{len(failures)} FAILED: {failures}")

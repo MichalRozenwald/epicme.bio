@@ -171,6 +171,41 @@ site in the 30 bp differentially methylated region — independent support for t
 hypothesis on the ChIP-seq page. Her own caveat is on the page too: a called peak
 does not place binding at that exact base.
 
+## T cells: hills, footprints and where the factors sit
+
+`15_tcell_footprints.py` turns the question around. Instead of asking what
+methylation does to binding, it asks how the methylation in our own T-cell
+nanopore reads is arranged around the places where factors are known to sit. Four
+libraries over the same 137 CpGs — unedited and CRISPRoff, day 6 and day 35 — and
+factor positions taken from T-cell experiments rather than K562 ones: UniBind
+sites (a motif match inside a T-cell ChIP peak) and ChIP-Atlas peaks from Jurkat,
+CD4+ and CD8+ T cells, DND-41, CUTLL1, MOLT-4, Loucy, PF-382, Th1, Th17, Treg,
+thymus and PBMC, sliced out of the catalogues the `cd55-multiomics` project
+assembled.
+
+Two scales, two different answers.
+
+At the scale of the locus the profile is two hills of methylation with a valley
+between them, and not one CpG under a T-cell factor site lands on a hill. The
+island is 3 % methylated in unedited cells against 36 % outside it.
+
+At the scale of a single protein, the footprint statistic — this CpG against its
+own neighbours within 200 bp *on the same molecule*, over molecules that are 10 to
+90 % methylated — needs methylation to be there at all. In the unedited island
+there is none to exclude, so the test is not applicable rather than negative, and
+the script says so by reporting the span of the statistic alongside it. Where it
+does apply, outside the island, the seven CpGs under a DNase footprint come out
+protected in all four libraries and more strongly the more methylation surrounds
+them. Inside the island after CRISPRoff the sign reverses, but every one of those
+CpGs lies within 176 bp of the protospacer, so that result is confounded with the
+editor's own geometry and is published as such.
+
+Three nulls are reported for every comparison: a circular shift of the whole site
+set around the window (is this *place* special), a free permutation of the scores
+across CpGs (is this *set* special), and a permutation restricted to CpGs matched
+on neighbour count and distance to the protospacer (the two ways a site could look
+protected without a protein). `16_tcell_figures.py` draws figures 7 to 10.
+
 ## Running it
 
 ```bash
@@ -208,6 +243,10 @@ Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
 | `10_export_explorer.py` | the model itself — sequence, 43 PSAMs, measured methylation, the validation rows and the binding overlap — for the page to recompute from |
 | `12_export_assay_evidence.py` | the four-way assay state per panel factor, from the K562 tables, the full ChIP-Atlas hg38 experiment list and the cross-cell-type binding catalogue |
 | `11_export_binding_overlap.py` | the binding evidence from `cd55-multiomics`: the panel's peaks and their intervals, each panel factor's assay state, K562 expression and peak quality, and the factors with only a literature call |
+| `13_per_molecule.py` | predicted occupancy of every nanopore read on its own, against a column-shuffled null |
+| `14_per_molecule_figures.py` | figures 5 and 6, the decomposition and the spread across molecules |
+| `15_tcell_footprints.py` | T-cell methylation hills, the single-molecule footprint statistic, T-lineage TF site tracks, and the enrichment test against three nulls |
+| `16_tcell_figures.py` | figures 7 to 10: the window, the CpGs each test rests on, the footprint track, and the two results |
 | `report/` | the built report and its figures |
 | `site/` | page template, the RU/EN translation files, `data/mesmile_model.js` and the redirect stub for the old explorer URL |
 | `psam/` | the 101 released matrices, vendored (MIT) so the analysis runs offline |
@@ -227,6 +266,14 @@ Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
 | `window_hits.tsv` | top 3 sites per motif with coordinates, strand, scores in every methylation state |
 | `tf_occupancy.tsv` | affinity sums per methylation state and the log2 ratios between them |
 | `overlap_summary.txt` | the ENCODE cross-reference, in words |
+| `per_molecule.tsv` | per-motif population average, column-shuffled and real-molecule occupancy, and the spread against the null |
+| `tcell_per_cpg.tsv` | the 137 CpGs in four T-cell libraries, with the smoothed profile, hill membership and distance to the protospacer |
+| `tcell_footprints.tsv` | footprint depth per CpG per library, with 95 % bootstrap intervals over molecules |
+| `tcell_tf_sites.tsv` | every TF site used, with its track, factor, cell type and source |
+| `tcell_enrichment.tsv` | the footprint-versus-site test for every library, site set and region, with all three nulls and BH q |
+| `tcell_enrichment_methylation.tsv` | the same test run on the methylation level rather than the footprint |
+| `tcell_per_tf.tsv` | footprint depth and methylation gained under each T-cell factor's CpGs |
+| `tcell_facts.json` | the numbers the page and the report quote |
 
 ## Method notes
 

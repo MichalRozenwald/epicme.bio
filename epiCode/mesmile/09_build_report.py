@@ -383,6 +383,145 @@ def content():
        "Her figures are on the project page rather than reproduced here, since the manuscript is "
        "unpublished: epicme.bio and tellmemore.bio, mesmile-cd55.html."))
 
+    # --------------------------------------------------- T cells: hills ----
+    tc = json.loads((HERE / "results" / "tcell_facts.json").read_text())
+    tcen = {(r["sample"], r["track"], r["scope"]): r for r in tc["enrichment_footprint"]}
+    sm = tc["samples"]
+    hl = tc["hills"]["D6_unedited"]["hills"]
+    big = [h for h in hl if h["n_cpg"] >= 3]
+    TSSP = tc["tss"]
+
+    a(("h2", "Our own T cells: where the methylation sits, and where the proteins sit"))
+    a(("p",
+       "The K562 work above asks what methylation does to binding. The reverse question is "
+       "answerable from our own nanopore reads: given where the factors are known to sit, is "
+       "the methylation arranged around them? Four T-cell libraries over the same 137 CpGs "
+       "carry it &#8212; unedited and CRISPRoff cells at day 6 and at day 35 &#8212; and the "
+       "factor positions come from T-cell experiments rather than K562 ones: "
+       f"{tc['tracks']['UniBind T-cell']['sites']} UniBind sites over "
+       f"{tc['tracks']['UniBind T-cell']['tfs']} factors (a motif match inside a T-cell ChIP "
+       f"peak) and {tc['tracks']['ChIP-Atlas T-cell']['sites']} ChIP-Atlas peaks over "
+       f"{tc['tracks']['ChIP-Atlas T-cell']['tfs']} antigens, from Jurkat, CD4+ and CD8+ T "
+       "cells, DND-41, CUTLL1, MOLT-4, Loucy, PF-382, Th1, Th17, Treg, thymus and PBMC."))
+    a(("fig", str(FIGS / "fig7_tcell_window.png"),
+       "<b>Figure 7.</b> The window in T cells: two hills of methylation, a valley between "
+       "them, and every mapped factor inside the valley."))
+    a(("note",
+       "How to read Figure 7: the top panel is one point per CpG, the fraction of reads calling "
+       "it methylated &#8212; blue circles unedited, orange triangles after CRISPRoff, with the "
+       "lines a Gaussian smoothing in base pairs so that CpG density does not set the scale. "
+       "The cream bands are hills, meaning stretches where that smoothed profile sits above its "
+       "own median across the window. The grey band is the CpG island and the dashed line the "
+       "transcription start site. The lower panel puts each source of factor positions on its "
+       "own row, at the same horizontal scale, so a row can be read straight up into the "
+       "profile above it."))
+    a(("p",
+       "<b>At the scale of the locus the answer is immediate.</b> Unedited T cells carry "
+       f"{pct(sm['D6_unedited']['island_meth'])} methylation across the "
+       f"{tc['island'][1] - tc['island'][0]} bp CpG island and "
+       f"{pct(sm['D6_unedited']['outside_meth'])} outside it; at day 35 it is "
+       f"{pct(sm['D35_unedited']['island_meth'])} against "
+       f"{pct(sm['D35_unedited']['outside_meth'])}. The window is two hills with a valley "
+       f"between them: {int(big[0]['start']) - TSSP:+,} to {int(big[0]['end']) - TSSP:+,} bp "
+       f"with a crest of {pct(big[0]['crest_frac'])}, and "
+       f"{int(big[-1]['start']) - TSSP:+,} to {int(big[-1]['end']) - TSSP:+,} bp cresting at "
+       f"{pct(big[-1]['crest_frac'])}. Not one of the "
+       f"{tc['tracks']['UniBind T-cell']['cpgs_covered']} CpGs under a T-cell UniBind site "
+       f"lands on a hill, and neither does any of the "
+       f"{tc['tracks']['ChIP-Atlas T-cell centre']['cpgs_covered']} under a ChIP-Atlas T-cell "
+       "peak centre: every one of them is in the valley. Factors and methylation occupy "
+       "different parts of this locus, and the boundary is sharp."))
+    a(("p",
+       "<b>At the scale of a single protein the question needs methylation to be there at "
+       "all.</b> A footprint is a CpG left unmethylated while the same molecule's neighbours "
+       "within 200 bp are methylated. In the valley of unedited T cells there is nothing for a "
+       "bound protein to keep off: across the island CpGs the whole range of that statistic is "
+       f"{sm['D6_unedited']['island_fp_span']:.2f} at day 6, against "
+       f"{sm['D6_CRISPRoff']['island_fp_span']:.2f} once CRISPRoff has written methylation in. "
+       "That is a limit of the measurement and not a negative result, and it is worth stating "
+       "plainly, because a footprint analysis run there would return zero for a reason that has "
+       "nothing to do with any protein. Two places remain where the question can be put: "
+       "outside the island, where these cells are naturally methylated and no editing is "
+       "involved, and inside the island after CRISPRoff."))
+    a(("table",
+       "<b>Table 2.</b> The four T-cell libraries, and where a footprint can be measured in each.",
+       ["Library", "Reads", "Molecules 10-90% methylated", "CpG island", "Outside the island",
+        "Footprint measurable in the island"],
+       [[k.replace("_", " "), f"{sm[k]['reads']:,}", f"{sm[k]['partial_molecules']:,}",
+         pct(sm[k]["island_meth"]), pct(sm[k]["outside_meth"]),
+         "yes" if sm[k]["measurable"] else "no, 3% methylation"]
+        for k in ("D6_unedited", "D6_CRISPRoff", "D35_unedited", "D35_CRISPRoff")]))
+    a(("fig", str(FIGS / "fig8_tcell_aggregate.png"),
+       "<b>Figure 8.</b> The two tests, as the individual CpGs that go into them."))
+    a(("note",
+       "How to read Figure 8: each dot is one CpG and the black bar is the group mean; the "
+       "count under each column is how many CpGs it holds, which is the first thing to look at. "
+       "Positive means the CpG is less methylated than its own molecular neighbourhood &#8212; "
+       "protected. The left panel is outside the island, where methylation is natural; the "
+       "right panel is inside it, where only the CRISPRoff libraries have any."))
+    oD6 = tcen[("D6_unedited", "DNase footprint K562", "outside the island (natural methylation)")]
+    oD35 = tcen[("D35_unedited", "DNase footprint K562", "outside the island (natural methylation)")]
+    cD6 = tcen[("D6_CRISPRoff", "DNase footprint K562", "outside the island (natural methylation)")]
+    cD35 = tcen[("D35_CRISPRoff", "DNase footprint K562", "outside the island (natural methylation)")]
+    a(("p",
+       "<b>Outside the island there is a hint of real protection, and it behaves the way a "
+       f"footprint should.</b> The {oD6['n_cpg_under']} CpGs that fall inside a DNase footprint "
+       "there are less methylated than their own flanks on the same molecule in all four "
+       f"libraries: {oD6['diff']:+.3f} in unedited day 6, {oD35['diff']:+.3f} in unedited day "
+       f"35, {cD6['diff']:+.3f} in CRISPRoff day 6 and {cD35['diff']:+.3f} in CRISPRoff day 35. "
+       "The size follows how much methylation is available to exclude &#8212; "
+       f"{pct(sm['D6_unedited']['outside_methylation'])}, "
+       f"{pct(sm['D35_unedited']['outside_methylation'])}, "
+       f"{pct(sm['D6_CRISPRoff']['outside_methylation'])}, "
+       f"{pct(sm['D35_CRISPRoff']['outside_methylation'])} respectively &#8212; which is what a "
+       "protein occluding the DNA would produce and what a numerical artefact would not. "
+       "Against a null that matches CpGs on how many neighbours they have and how far they are "
+       f"from the editing target, p = {oD6['p_stratified']:.3f}, {oD35['p_stratified']:.3f}, "
+       f"{cD6['p_stratified']:.4f} and {cD35['p_stratified']:.4f}; correcting across the six "
+       f"site sets tested gives q = {oD6['q_strat_bh']:.2f}, {oD35['q_strat_bh']:.2f}, "
+       f"{cD6['q_strat_bh']:.3f} and {cD35['q_strat_bh']:.3f}."))
+    a(("note",
+       "What that paragraph is not. The four libraries share the same seven CpGs, so this is "
+       "one comparison measured four times, not four independent confirmations; the four "
+       "p-values are not multiplied. Seven CpGs is few. And the footprints are Vierstra's DNase "
+       "data in K562, not in T cells, so the claim being tested is that a position protected in "
+       "one cell type is protected here too. The sign is consistent and the gradient with "
+       "methylation is the kind of evidence worth following, but this is a lead, not a result."))
+    uD6 = tcen[("D6_CRISPRoff", "UniBind T-cell", "CpG island only")]
+    uD35 = tcen[("D35_CRISPRoff", "UniBind T-cell", "CpG island only")]
+    a(("fig", str(FIGS / "fig9_tcell_footprints.png"),
+       "<b>Figure 9.</b> Footprint depth at every CpG after CRISPRoff, against where the "
+       "factors sit."))
+    a(("note",
+       "How to read Figure 9: one point per CpG, how much less methylated it is than its own "
+       "neighbours within 200 bp on the same molecule, with the 95% bootstrap interval over "
+       "molecules behind it. Orange triangles are the CpGs whose dip survives the bootstrap; "
+       "grey circles are the rest, including the many that run the other way. The lower panel "
+       "is the same factor rows as Figure 7."))
+    a(("p",
+       "<b>Inside the island after CRISPRoff the sign is the opposite, and it cannot be "
+       f"trusted.</b> The {uD6['n_cpg_under']} island CpGs under a T-cell UniBind site come out "
+       f"<i>more</i> methylated than their own flanks, by {uD6['diff']:.3f} at day 6 and "
+       f"{uD35['diff']:.3f} at day 35 (matched null p = {uD6['p_stratified']:.3f} and "
+       f"{uD35['p_stratified']:.3f}; q = {uD6['q_strat_bh']:.2f} and "
+       f"{uD35['q_strat_bh']:.2f}). Taken at face value that would say bound factors here "
+       "attract the editor rather than block it. They do not sit far enough from it to tell: "
+       "all thirteen lie between 4 and 176 bp from the CRISPRoff protospacer, so the comparison "
+       "is confounded with the geometry of where CRISPRoff writes, and dropping the CpGs near "
+       "the target leaves too few to test. The honest reading is that this particular question "
+       "is not answerable in an edited sample at this locus."))
+    a(("fig", str(FIGS / "fig10_tcell_factors.png"),
+       "<b>Figure 10.</b> Left: protection against how much methylation there is to exclude. "
+       "Right: the same statistic factor by factor."))
+    a(("note",
+       "How to read Figure 10: on the left, one point per library, placed by how methylated "
+       "that library is outside the island; the rising orange line is the gradient described "
+       "above and the flat blue one is the motif-site comparison that does not show it. On the "
+       "right, each row is one factor's CpGs inside the island, with the number of CpGs in "
+       "brackets, after CRISPRoff. Rows to the right of zero are protected, to the left "
+       "over-methylated. The two blue rows, CTCF and REST, are the only T-cell UniBind factors "
+       "with three or more CpGs, and both sit on top of the protospacer."))
+
     a(("h2", "What this does not show"))
     a(("ol", [
         "<b>It is an in vitro prediction transferred onto a genome.</b> The matrices were "
@@ -403,6 +542,13 @@ def content():
         "perfect consensus somewhere in 6 kb by chance alone. Their rows need that discount.",
         "<b>Expression was not checked.</b> Whether these factors are present in K562 at all is "
         "unverified, and a factor with a perfect site and no expression is irrelevant.",
+        "<b>A footprint cannot be measured where there is no methylation.</b> The CD55 CpG "
+        "island in unedited T cells is 2 to 3% methylated, so the single-molecule footprint "
+        "test returns nothing there for a reason that has nothing to do with binding. Only the "
+        "flanks, and the island after CRISPRoff, carry enough methylation to test at all.",
+        "<b>The T-cell footprint result rests on seven CpGs</b>, called from DNase data in "
+        "K562 rather than in T cells, and the inside-island result is confounded with the "
+        "position of the CRISPRoff protospacer.",
        ]))
     a(("note",
        "One discrepancy inside the source paper is worth recording, since it affects any count "
@@ -419,6 +565,11 @@ def content():
         "Whether that is one unedited subpopulation shared across factors, or a different set of "
         "molecules each time, is answerable from the same reads and decides whether this is "
         "incomplete editing or position-specific resistance.",
+        "<b>Get DNase or ATAC footprints in these T cells.</b> The one positive signal in our "
+        "own reads &#8212; CpGs under a footprint being less methylated than their flanks, by "
+        "more as more methylation is available &#8212; currently borrows its footprint "
+        "positions from K562 and rests on seven CpGs. T-cell footprints would both widen the "
+        "test and make it about the right cell type.",
         "<b>Ask Ella which step drops CTCF</b> from her fourteen, given its 20 footprint-backed "
         "sites here. CTCF is half of the standing hypothesis.",
         "<b>CUT&amp;RUN on the sorted fractions, starting with ZNF395.</b> It is the one factor "
@@ -637,6 +788,46 @@ def build_deck(path, pm):
         "footprint-backed sites here and is half of the standing hypothesis.",
     ], 0.6, 1.9, 12.1, 4.8, 16, space=14)
 
+    tcd = json.loads((HERE / "results" / "tcell_facts.json").read_text())
+    tcl = {(r["sample"], r["track"], r["scope"]): r for r in tcd["enrichment_footprint"]}
+    smd = tcd["samples"]
+    OUT = "outside the island (natural methylation)"
+
+    figure_slide("In our own T cells, the factors sit where the methylation is not",
+                 "hills and valley", "fig7_tcell_window.png",
+                 [f"Unedited T cells: {pct(smd['D6_unedited']['island_meth'])} methylation "
+                  f"across the CpG island, {pct(smd['D6_unedited']['outside_meth'])} outside it.",
+                  "Two hills with a valley between them, and the boundary is sharp.",
+                  "Not one of the CpGs under a T-cell UniBind site or a ChIP-Atlas T-cell peak "
+                  "centre lands on a hill. All of them are in the valley.",
+                  "Factor positions here are from T cells, not from K562."])
+
+    figure_slide("A footprint needs methylation to be there in the first place",
+                 "the measurement limit", "fig8_tcell_aggregate.png",
+                 ["A footprint is a CpG left unmethylated while the same molecule's neighbours "
+                  "are methylated.",
+                  f"In the island of unedited T cells the whole statistic spans "
+                  f"{smd['D6_unedited']['island_fp_span']:.2f}; after CRISPRoff, "
+                  f"{smd['D6_CRISPRoff']['island_fp_span']:.2f}.",
+                  "So: test outside the island, where methylation is natural, and inside it "
+                  "only after editing.",
+                  "Running it on unedited island CpGs would return zero for the wrong reason."])
+
+    figure_slide("One lead worth following, one answer that cannot be trusted",
+                 "the two tests", "fig10_tcell_factors.png",
+                 [f"Outside the island, the "
+                  f"{tcl[('D6_unedited','DNase footprint K562',OUT)]['n_cpg_under']} CpGs under "
+                  "a DNase footprint are less methylated than their own flanks in all four "
+                  f"libraries: {tcl[('D6_unedited','DNase footprint K562',OUT)]['diff']:+.3f}, "
+                  f"{tcl[('D35_unedited','DNase footprint K562',OUT)]['diff']:+.3f}, "
+                  f"{tcl[('D6_CRISPRoff','DNase footprint K562',OUT)]['diff']:+.3f}, "
+                  f"{tcl[('D35_CRISPRoff','DNase footprint K562',OUT)]['diff']:+.3f}.",
+                  "The size grows with how much methylation there is to exclude, which is the "
+                  "signature a real footprint should have. Seven CpGs, K562 footprints: a lead.",
+                  "Inside the island after CRISPRoff the sign reverses, but all thirteen CpGs "
+                  "lie 4 to 176 bp from the protospacer. Confounded with where the editor "
+                  "writes, so not reported as a finding."])
+
     s = slide("Two honest negatives", "what this is not")
     textbox(s, [
         "Seven of the 48 panel factors have a real K562 peak in this window. ZNF395 lines up on "
@@ -657,6 +848,8 @@ def build_deck(path, pm):
         "CD55-HIGH molecules carry no methylation at a given factor's sites. One unedited "
         "subpopulation shared across factors, or a different set each time? The same reads "
         "answer it, and it decides between incomplete editing and position-specific resistance.",
+        "Get DNase or ATAC footprints in these T cells. The one positive signal in our own "
+        "reads borrows its footprint positions from K562 and rests on seven CpGs.",
         "Ask Ella which step drops CTCF from her fourteen, given its 20 footprint-backed sites "
         "here. CTCF is half of the standing hypothesis.",
         "CUT&RUN on the sorted fractions, starting with ZNF395: measured methylation aversion, "

@@ -128,6 +128,53 @@ It reaches exactly where the matrices cannot. None of her fourteen has a meSMiLE
 
 Her figures are on the project page rather than reproduced here, since the manuscript is unpublished: epicme.bio and tellmemore.bio, mesmile-cd55.html.
 
+## Our own T cells: where the methylation sits, and where the proteins sit
+
+The K562 work above asks what methylation does to binding. The reverse question is answerable from our own nanopore reads: given where the factors are known to sit, is the methylation arranged around them? Four T-cell libraries over the same 137 CpGs carry it &#8212; unedited and CRISPRoff cells at day 6 and at day 35 &#8212; and the factor positions come from T-cell experiments rather than K562 ones: 24 UniBind sites over 9 factors (a motif match inside a T-cell ChIP peak) and 267 ChIP-Atlas peaks over 64 antigens, from Jurkat, CD4+ and CD8+ T cells, DND-41, CUTLL1, MOLT-4, Loucy, PF-382, Th1, Th17, Treg, thymus and PBMC.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/mesmile/report/figures/fig7_tcell_window.png@@
+
+***Figure 7.** The window in T cells: two hills of methylation, a valley between them, and every mapped factor inside the valley.*
+
+> How to read Figure 7: the top panel is one point per CpG, the fraction of reads calling it methylated &#8212; blue circles unedited, orange triangles after CRISPRoff, with the lines a Gaussian smoothing in base pairs so that CpG density does not set the scale. The cream bands are hills, meaning stretches where that smoothed profile sits above its own median across the window. The grey band is the CpG island and the dashed line the transcription start site. The lower panel puts each source of factor positions on its own row, at the same horizontal scale, so a row can be read straight up into the profile above it.
+
+**At the scale of the locus the answer is immediate.** Unedited T cells carry 3.1% methylation across the 820 bp CpG island and 36.4% outside it; at day 35 it is 2.2% against 39.1%. The window is two hills with a valley between them: -3,561 to -1,351 bp with a crest of 87.9%, and +1,869 to +2,764 bp cresting at 65.7%. Not one of the 14 CpGs under a T-cell UniBind site lands on a hill, and neither does any of the 95 under a ChIP-Atlas T-cell peak centre: every one of them is in the valley. Factors and methylation occupy different parts of this locus, and the boundary is sharp.
+
+**At the scale of a single protein the question needs methylation to be there at all.** A footprint is a CpG left unmethylated while the same molecule's neighbours within 200 bp are methylated. In the valley of unedited T cells there is nothing for a bound protein to keep off: across the island CpGs the whole range of that statistic is 0.07 at day 6, against 0.67 once CRISPRoff has written methylation in. That is a limit of the measurement and not a negative result, and it is worth stating plainly, because a footprint analysis run there would return zero for a reason that has nothing to do with any protein. Two places remain where the question can be put: outside the island, where these cells are naturally methylated and no editing is involved, and inside the island after CRISPRoff.
+
+| Library | Reads | Molecules 10-90% methylated | CpG island | Outside the island | Footprint measurable in the island |
+| --- | --- | --- | --- | --- | --- |
+| D6 unedited | 1,134 | 1,058 | 3.1% | 36.4% | no, 3% methylation |
+| D6 CRISPRoff | 2,282 | 2,092 | 38.5% | 45.3% | yes |
+| D35 unedited | 202 | 198 | 2.2% | 39.1% | no, 3% methylation |
+| D35 CRISPRoff | 326 | 323 | 55.7% | 62.0% | yes |
+
+*Table 2. The four T-cell libraries, and where a footprint can be measured in each.*
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/mesmile/report/figures/fig8_tcell_aggregate.png@@
+
+***Figure 8.** The two tests, as the individual CpGs that go into them.*
+
+> How to read Figure 8: each dot is one CpG and the black bar is the group mean; the count under each column is how many CpGs it holds, which is the first thing to look at. Positive means the CpG is less methylated than its own molecular neighbourhood &#8212; protected. The left panel is outside the island, where methylation is natural; the right panel is inside it, where only the CRISPRoff libraries have any.
+
+**Outside the island there is a hint of real protection, and it behaves the way a footprint should.** The 7 CpGs that fall inside a DNase footprint there are less methylated than their own flanks on the same molecule in all four libraries: +0.032 in unedited day 6, +0.049 in unedited day 35, +0.100 in CRISPRoff day 6 and +0.159 in CRISPRoff day 35. The size follows how much methylation is available to exclude &#8212; 36.4%, 39.1%, 45.3%, 62.0% respectively &#8212; which is what a protein occluding the DNA would produce and what a numerical artefact would not. Against a null that matches CpGs on how many neighbours they have and how far they are from the editing target, p = 0.071, 0.032, 0.0024 and 0.0023; correcting across the six site sets tested gives q = 0.28, 0.19, 0.014 and 0.014.
+
+> What that paragraph is not. The four libraries share the same seven CpGs, so this is one comparison measured four times, not four independent confirmations; the four p-values are not multiplied. Seven CpGs is few. And the footprints are Vierstra's DNase data in K562, not in T cells, so the claim being tested is that a position protected in one cell type is protected here too. The sign is consistent and the gradient with methylation is the kind of evidence worth following, but this is a lead, not a result.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/mesmile/report/figures/fig9_tcell_footprints.png@@
+
+***Figure 9.** Footprint depth at every CpG after CRISPRoff, against where the factors sit.*
+
+> How to read Figure 9: one point per CpG, how much less methylated it is than its own neighbours within 200 bp on the same molecule, with the 95% bootstrap interval over molecules behind it. Orange triangles are the CpGs whose dip survives the bootstrap; grey circles are the rest, including the many that run the other way. The lower panel is the same factor rows as Figure 7.
+
+**Inside the island after CRISPRoff the sign is the opposite, and it cannot be trusted.** The 13 island CpGs under a T-cell UniBind site come out *more* methylated than their own flanks, by -0.185 at day 6 and -0.177 at day 35 (matched null p = 0.014 and 0.037; q = 0.06 and 0.11). Taken at face value that would say bound factors here attract the editor rather than block it. They do not sit far enough from it to tell: all thirteen lie between 4 and 176 bp from the CRISPRoff protospacer, so the comparison is confounded with the geometry of where CRISPRoff writes, and dropping the CpGs near the target leaves too few to test. The honest reading is that this particular question is not answerable in an edited sample at this locus.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/mesmile/report/figures/fig10_tcell_factors.png@@
+
+***Figure 10.** Left: protection against how much methylation there is to exclude. Right: the same statistic factor by factor.*
+
+> How to read Figure 10: on the left, one point per library, placed by how methylated that library is outside the island; the rising orange line is the gradient described above and the flat blue one is the motif-site comparison that does not show it. On the right, each row is one factor's CpGs inside the island, with the number of CpGs in brackets, after CRISPRoff. Rows to the right of zero are protected, to the left over-methylated. The two blue rows, CTCF and REST, are the only T-cell UniBind factors with three or more CpGs, and both sit on top of the protospacer.
+
 ## What this does not show
 
 1. **It is an in vitro prediction transferred onto a genome.** The matrices were measured on naked DNA. The authors themselves note that methylation sensitivity does not guarantee the same behaviour in a cell, where chromatin, cofactors and competition with methyl-binding proteins intervene. Their own cell-level validation is in HEK293 and HEK293T; there is no K562 experiment anywhere in the paper.
@@ -136,15 +183,18 @@ Her figures are on the project page rather than reproduced here, since the manus
 4. **CpGs are treated as independent.** The predicted score is linear in each CpG's methylation, with no interaction between neighbouring CpGs in a site.
 5. **Short motifs saturate.** CXXC4 and TET2 are six base pairs long and reach their perfect consensus somewhere in 6 kb by chance alone. Their rows need that discount.
 6. **Expression was not checked.** Whether these factors are present in K562 at all is unverified, and a factor with a perfect site and no expression is irrelevant.
+7. **A footprint cannot be measured where there is no methylation.** The CD55 CpG island in unedited T cells is 2 to 3% methylated, so the single-molecule footprint test returns nothing there for a reason that has nothing to do with binding. Only the flanks, and the island after CRISPRoff, carry enough methylation to test at all.
+8. **The T-cell footprint result rests on seven CpGs**, called from DNase data in K562 rather than in T cells, and the inside-island result is confounded with the position of the CRISPRoff protospacer.
 
 > One discrepancy inside the source paper is worth recording, since it affects any count quoted from it. The abstract says 11 factors prefer methylated DNA; the results section says 14. Supplementary Data 5 resolves it: 6 'methyl plus' plus 8 'weak methyl plus' make 14, and 7 plus 6 make the 13 on the averse side. The 11 appears to be the subset the authors validated in cells. This analysis uses the table throughout.
 
 ## What to do next
 
 1. **Explain the molecules that did not move.** The per-molecule pass says a fifth to two fifths of CD55-HIGH molecules carry no methylation at a given factor's sites. Whether that is one unedited subpopulation shared across factors, or a different set of molecules each time, is answerable from the same reads and decides whether this is incomplete editing or position-specific resistance.
-2. **Ask Ella which step drops CTCF** from her fourteen, given its 20 footprint-backed sites here. CTCF is half of the standing hypothesis.
-3. **CUT&amp;RUN on the sorted fractions, starting with ZNF395.** It is the one factor where measured methylation aversion, a predicted loss and demonstrated binding here all meet. This is also what the existing CTCF and NRF1 hypothesis lacks, since the ENCODE catalogue was generated on an unsorted population.
-4. **Use the assay as an external test for MethylSeqNet.** meSMiLE-seq measures the sign and size of the effect of methylating a CpG, which is what a methylation-conditioned sequence model claims to predict. A probe set built from the released matrices &#8212; 78 sequence pairs differing only in their methylation mask &#8212; is in the repository with a scoring protocol.
+2. **Get DNase or ATAC footprints in these T cells.** The one positive signal in our own reads &#8212; CpGs under a footprint being less methylated than their flanks, by more as more methylation is available &#8212; currently borrows its footprint positions from K562 and rests on seven CpGs. T-cell footprints would both widen the test and make it about the right cell type.
+3. **Ask Ella which step drops CTCF** from her fourteen, given its 20 footprint-backed sites here. CTCF is half of the standing hypothesis.
+4. **CUT&amp;RUN on the sorted fractions, starting with ZNF395.** It is the one factor where measured methylation aversion, a predicted loss and demonstrated binding here all meet. This is also what the existing CTCF and NRF1 hypothesis lacks, since the ENCODE catalogue was generated on an unsorted population.
+5. **Use the assay as an external test for MethylSeqNet.** meSMiLE-seq measures the sign and size of the effect of methylating a CpG, which is what a methylation-conditioned sequence model claims to predict. A probe set built from the released matrices &#8212; 78 sequence pairs differing only in their methylation mask &#8212; is in the repository with a scoring protocol.
 
 ## Definitions and concepts
 
