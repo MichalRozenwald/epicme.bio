@@ -176,6 +176,41 @@ def main():
           ov["counts"]["factors_with_peak_in_window"] > 300,
           f'{ov["counts"]["factors_with_peak_in_window"]} factors bind the window')
 
+    # ---- the report must not still propose work that is already done ----
+    # The deck duplicates prose that also lives in the note, so it has twice
+    # fallen behind it. These are the sentences that were stale; a blocklist is
+    # blunt but it catches exactly the mistake that actually happened.
+    STALE = [
+        ("Redo it per molecule", "the per-molecule pass is done"),
+        ("Redo the calculation per molecule", "the per-molecule pass is done"),
+        ("Filter candidates by expression", "K562 TPM is carried for every panel factor"),
+        ("Filter the candidates by expression", "K562 TPM is carried for every panel factor"),
+        ("Expression in K562 is unchecked", "expression is checked"),
+        # the phrase itself, not a fragment: the note legitimately says "which
+        # reported no overlap at all" when describing the correction it carries
+        ("None of the 48 factors with a meSMiLE-seq model has an",
+         "seven panel factors do have a peak here"),
+        ("In both sets", "the old zero-overlap table row"),
+    ]
+    rep = os.path.join(HERE, "..", "report", "epicme_mesmile_cd55_report")
+    texts = {}
+    if os.path.exists(rep + ".md"):
+        texts["note"] = open(rep + ".md", encoding="utf-8").read()
+    if os.path.exists(rep + ".pptx"):
+        try:
+            from pptx import Presentation
+            pr = Presentation(rep + ".pptx")
+            texts["deck"] = "\n".join(sh.text_frame.text for sl in pr.slides
+                                      for sh in sl.shapes if sh.has_text_frame)
+        except Exception as exc:                      # pragma: no cover
+            print(f"      (deck not read: {exc})")
+    for where, body in texts.items():
+        found = [(phrase, why) for phrase, why in STALE if phrase in body]
+        check(f"the {where} proposes nothing that is already done", not found,
+              "; ".join(f"{p!r} - {w}" for p, w in found) if found else f"{len(STALE)} phrases checked")
+    check("the note and the deck were both produced", set(texts) == {"note", "deck"},
+          ", ".join(sorted(texts)))
+
     print()
     if failures:
         print(f"{len(failures)} FAILED: {failures}")

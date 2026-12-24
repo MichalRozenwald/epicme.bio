@@ -646,20 +646,24 @@ def build_deck(path, pm):
         f"Only {f['n_sig_vs_background']} of {f['n_scored']} motifs beats a dinucleotide-preserving "
         "shuffle here, about the chance expectation. These are shifts at ordinary sites, not a "
         "strong binding site.",
-        "It is in vitro, on naked DNA, scored against methylation averaged over molecules, with "
-        "CpGs treated as independent. Expression in K562 is unchecked.",
+        "It is in vitro, on naked DNA, and CpGs are treated as independent. Expression is now "
+        f"checked: every panel factor carries its K562 TPM, and it disqualifies one of the "
+        f"seven \u2014 POU5F1 sits at 0.21 TPM with a peak that is not significant.",
     ], 0.6, 1.9, 12.1, 4.8, 17, space=18)
 
     s = slide("What follows", "next")
     textbox(s, [
-        "Redo it per molecule, from the nanopore reads, instead of a population average. "
-        "This removes the largest caveat.",
-        "Filter candidates by expression in K562 before any bench work.",
-        "CUT&RUN on the sorted fractions for what survives. The ENCODE catalogue behind the "
-        "current hypothesis was made on an unsorted population.",
+        f"Explain the molecules that did not move. {pm['like_lo']:.0%} to {pm['like_hi']:.0%} of "
+        "CD55-HIGH molecules carry no methylation at a given factor's sites. One unedited "
+        "subpopulation shared across factors, or a different set each time? The same reads "
+        "answer it, and it decides between incomplete editing and position-specific resistance.",
+        "Ask Ella which step drops CTCF from her fourteen, given its 20 footprint-backed sites "
+        "here. CTCF is half of the standing hypothesis.",
+        "CUT&RUN on the sorted fractions, starting with ZNF395: measured methylation aversion, "
+        "a predicted loss and demonstrated binding all meet on it.",
         "Use the assay as an external test for MethylSeqNet: 78 probe pairs differing only in "
         "their methylation mask are in the repository, with a scoring protocol.",
-    ], 0.6, 1.9, 12.1, 4.8, 17, space=16)
+    ], 0.6, 1.9, 12.1, 4.8, 16, space=14)
 
     prs.save(str(path))
     print(f"  DECK -> {path.name}  ({len(prs.slides.__iter__.__self__._sldIdLst)} slides)")
