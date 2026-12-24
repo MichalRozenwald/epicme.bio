@@ -115,6 +115,14 @@
   .ob-hint{ font-size:11.8px; color:var(--ink-faint); }
   #window-figure svg{ cursor:default; }
   #window-figure svg.dragging{ cursor:grabbing; }
+  .ella-fig{ background:#FFFFFF; border:1px solid var(--line); border-radius:10px;
+             padding:10px; margin:12px 0 6px; }
+  .ella-fig img{ width:100%; height:auto; display:block; border-radius:4px; }
+  .ella-fig.narrow{ max-width:430px; }
+  .ella-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .ella-cap{ font-size:12.6px; color:var(--ink-faint); margin:4px 0 0; }
+  .credit{ border-left:3px solid var(--orange); padding:10px 0 10px 14px; margin:18px 0 0;
+           font-size:13.2px; color:var(--ink-dim); }
   .warn{ background:var(--orange-dim); border:1.5px solid var(--orange); border-radius:11px;
          padding:12px 16px; margin:14px 0; font-size:13px; color:var(--ink); }
   .ok-note{ font-size:11.8px; color:var(--ink-faint); margin-top:10px; }
@@ -156,6 +164,7 @@
       <a href="#model" class="hot" data-i18n="toc-model">Модель вживую</a>
       <a href="#percpg" data-i18n="toc-percpg">Разбор по CpG</a>
       <a href="#crossref" data-i18n="toc-cross">Кто из них реально связывается</a>
+      <a href="#ella" data-i18n="toc-ella">Работа Эллы: футпринты + ChIP-seq</a>
       <a href="#caveats" data-i18n="toc-caveats">Оговорки</a>
       <a href="#next" data-i18n="toc-next">Что дальше</a>
       <a href="#defs" data-i18n="toc-defs">Определения</a>
@@ -314,6 +323,43 @@
     </div>
     <p data-i18n="cr-p2">Важно, чего это <em>не</em> даёт: CTCF и NRF1, на которых держится наша прежняя гипотеза, в панели meSMiLE-seq отсутствуют — она собрана намеренно из слабо охарактеризованных факторов. Про них эта страница по-прежнему не говорит ничего.</p>
     <p class="hint" data-i18n="cr-correction">Поправка к более ранней версии этой страницы: там утверждалось, что пересечения нет вовсе. Это было следствием узкого списка из 19 факторов, полученного через сводный API UCSC — тот список и на <a href="k562-chipseq.html">странице ChIP-seq</a> помечен как требующий перепроверки по сырым файлам. Полный каталог даёт семь факторов, а не ноль.</p>
+  </section>
+
+  <section id="ella">
+    <div class="kicker" data-i18n="el-kicker">Параллельная работа · Элла</div>
+    <h2 data-i18n="el-h2">Те же факторы, но по отдельным основаниям: футпринты плюс ChIP-seq</h2>
+    <p data-i18n="el-p1">Всё выше — предсказание по энергетическим матрицам, снятым in vitro. Элла подошла с другой стороны и ничего не предсказывала: она взяла <strong>реальные данные ChIP-seq</strong> и свела их с картой footprint-ов DNase, чтобы получить не пик шириной в сотни пар оснований, а позицию сайта с точностью до нуклеотида. Поверх этого легли наши же данные по метилированию — те самые 137 CpG до и после эпиредактирования.</p>
+    <p data-i18n="el-p2">Это важное дополнение именно там, где наша страница бессильна: матриц meSMiLE-seq для CTCF, NRF1 и SP1 не существует, и выше про них честно сказано «ничего сказать не можем». У Эллы NRF1 — главный результат.</p>
+
+    <div class="ella-fig narrow"><img src="media/ella/fig7a_method.png" alt="Схема метода: DNase-футпринты, база мотивов, проверка пиками ENCODE ChIP-seq"></div>
+    <p class="ella-cap" data-i18n="el-cap-a"><strong>7A. Как определялся сайт.</strong> Кандидатные сайты связывания брались из базы неизбыточных мотивов транскрипционных факторов, где футпринты DNase уже совмещены с мотивами узнавания. Дальше каждый кандидат проверялся по called-пикам в наборах ENCODE ChIP-seq для K562. Если у фактора несколько перекрывающихся кандидатных сайтов, в работу шли все.</p>
+
+    <div class="ella-fig"><img src="media/ella/fig7b_overview.png" alt="Метилирование по каждому CpG до и после ZFPoff с дорожкой сайтов связывания 14 факторов"></div>
+    <p class="ella-cap" data-i18n="el-cap-b"><strong>7B. Всё окно сразу.</strong> Как читать: каждый «леденец» — один CpG, высота есть доля вызванного метилирования после эпиредактирования ZFPoff в K562 (порог 0,7). Цвет точки — генотип по паре «после/до»: синий <code class="inline">+/−</code> метилирование появилось, оранжевый <code class="inline">?/−</code> промежуточный случай, красный <code class="inline">−/−</code> не изменилось. Пороги по изменению: <code class="inline">+</code> при Δ ≥ 0,4, <code class="inline">?</code> при 0,2 &lt; Δ &lt; 0,4, <code class="inline">−</code> при Δ ≤ 0,2. Под осью — дорожка сайтов 14 найденных факторов, каждый своим цветом. Метилированные границы за 2,5 т.п.н. до и после не показаны: кандидатов связывания там не нашлось.</p>
+    <p data-i18n="el-p3">Всего нашлось <strong>14 факторов</strong>: CREB3L1, E2F1, EGR1, FOXK2, KLF1, MAX, MXI1, NR2C2, NRF1, SP1, TAF1, THAP1, YY1, ZFX. Ни один из них не садится вдоль границ метилирования — чего и следовало ожидать.</p>
+
+    <div class="ella-fig narrow"><img src="media/ella/fig7c_nrf1.png" alt="NRF1 — единственный фактор с сайтом и подтверждением ChIP-seq в 30-нуклеотидной дифференциально метилированной области"></div>
+    <p class="ella-cap" data-i18n="el-cap-c"><strong>7C. NRF1 — единственный в дифференциально метилированной области.</strong> Как читать: тот же тип графика, но приближено на 30 пар оснований, где метилирование меняется сильнее всего. Синяя полоса под осью — сайт NRF1. Больше ни у одного фактора здесь нет одновременно и сайта, и подтверждения пиком ChIP-seq.</p>
+    <p data-i18n="el-p4">Это прямо пересекается с нашей гипотезой со <a href="k562-chipseq.html">страницы ChIP-seq</a>: NRF1 там назван кандидатом на механизм «метилирование мешает связыванию» — по литературе (Domcke et al. 2015). Здесь у него оказывается единственный сайт в той самой области, где метилирование и меняется. Энергетической матрицы для NRF1 нет, так что наш расчёт о нём молчит; эти два наблюдения независимы и указывают в одну сторону.</p>
+
+    <div class="ella-grid">
+      <div><div class="ella-fig"><img src="media/ella/fig7d_i_sp1.png" alt="SP1, CREB3L1 и FOXK2 у пика метилирования"></div>
+      <p class="ella-cap" data-i18n="el-cap-d1"><strong>7D (i).</strong> SP1 — известный активатор транскрипции CD55 — вместе с CREB3L1 и FOXK2 рядом с областью сильного изменения метилирования.</p></div>
+      <div><div class="ella-fig"><img src="media/ella/fig7d_ii_thap1_yy1_taf1.png" alt="THAP1, YY1, TAF1 и NRF1 у самого высокого пика метилирования"></div>
+      <p class="ella-cap" data-i18n="el-cap-d2"><strong>7D (ii).</strong> Комплекс THAP1/YY1 и TAF1 из комплекса TFIID — у самых высоких значений метилирования.</p></div>
+    </div>
+    <p data-i18n="el-p5">Закономерность получилась осмысленная: факторы, которые либо активируют CD55, либо собирают транскрипционные комплексы, оказались у вершин метилирования, а не на границах.</p>
+
+    <div class="ella-fig narrow"><img src="media/ella/fig7e_mxi1_max.png" alt="MXI1/MAX — единственный комплекс на метильном футпринте"></div>
+    <p class="ella-cap" data-i18n="el-cap-e"><strong>7E. Единственный комплекс на «метильном футпринте».</strong> Как читать: footprint здесь — это CpG с низким вызванным метилированием, зажатый между CpG с высоким. MXI1/MAX, комплекс репрессии генов, оказался единственным, кто связывается в такой точке.</p>
+    <p data-i18n="el-p6">Напрашивается проверка: нужен ChIP-seq на уже отредактированных клетках, чтобы понять, вызван ли провал метилирования именно присутствием этого репрессорного комплекса, и стоит ли кто-то за остальными футпринтами.</p>
+
+    <div class="callout warn">
+      <h3 data-i18n="el-cav-h">Ограничение, которое называет сама Элла</h3>
+      <p data-i18n="el-cav-p">Метод показывает все кандидатные позиции фактора, у которого в этом районе есть called-пик ChIP-seq. Но пик шириной в сотни пар оснований не гарантирует, что связывание происходит <em>именно</em> в этой точке. То есть разрешение здесь — разрешение мотива, а подтверждение — разрешение пика; это две разные вещи, и совпадение их не доказывает.</p>
+    </div>
+
+    <p class="credit" data-i18n="el-credit">Раздел целиком — работа <strong>Эллы</strong>: метод, расчёт и все пять графиков 7A–7E. Рукопись не опубликована; приведено с её ведома как часть общего проекта. Данные по метилированию — общие с остальной страницей (K562, ZFPoff, порог 0,7).</p>
   </section>
 
   <section id="caveats">

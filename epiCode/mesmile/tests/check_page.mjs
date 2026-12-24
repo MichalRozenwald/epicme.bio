@@ -68,6 +68,25 @@ want('no element shows its translation key', raw.length === 0,
      raw.slice(0, 4).map(e => e.getAttribute('data-i18n')).join(','));
 want('nothing broke after the switch', errors.length === 0);
 
+// --- Ella's section ---------------------------------------------------------
+want("Ella's section is present", !!doc.getElementById('ella'));
+const figs = [...doc.querySelectorAll('#ella img')];
+want('all five panels are embedded', figs.length === 6, `${figs.length} images`);
+want('every panel points at a file under media/ella',
+     figs.every(i => /^media\/ella\/.+\.png$/.test(i.getAttribute('src'))),
+     figs.map(i => i.getAttribute('src').replace('media/ella/', '')).join(' '));
+want('every panel has alt text', figs.every(i => (i.getAttribute('alt') || '').length > 10));
+want('each panel image has a how-to-read caption',
+     doc.querySelectorAll('#ella .ella-cap').length === figs.length,
+     `${doc.querySelectorAll('#ella .ella-cap').length} captions`);
+want('the work is credited to Ella', /Ella|Эллы/.test(doc.querySelector('#ella .credit').textContent));
+want('her own limitation is stated, not only her result',
+     /limitation|Ограничение/.test(doc.querySelector('#ella .callout.warn').textContent));
+want('NRF1 and SP1 are named, the factors our matrices cannot reach',
+     /NRF1/.test(doc.getElementById('ella').textContent) &&
+     /SP1/.test(doc.getElementById('ella').textContent));
+want('the table of contents links to it', !!doc.querySelector('.toc a[href="#ella"]'));
+
 console.log();
 console.log(problems.length ? 'FAILED: ' + problems.join('; ') : 'page checks passed');
 process.exit(problems.length ? 1 : 0);

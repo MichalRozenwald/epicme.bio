@@ -138,9 +138,10 @@ cp "$HERE/site/mesmile-explorer.redirect.html" "$WORK/mesmile-explorer.html"
 SITE_DIRS="${MESMILE_SITE_DIRS:-$HERE/../../docs /home/michalula/code/tellmemore/docs}"
 for d in $SITE_DIRS; do
   if [ ! -d "$d" ]; then echo "   skipping missing site dir $d"; continue; fi
-  mkdir -p "$d/data"
+  mkdir -p "$d/data" "$d/media/ella"
   cp "$WORK/mesmile-cd55.html" "$WORK/mesmile-explorer.html" "$d/"
   cp "$HERE/site/data/mesmile_model.js" "$d/data/"
+  cp "$HERE"/site/media/ella/*.png "$d/media/ella/"
   echo "   published to $d"
 done
 

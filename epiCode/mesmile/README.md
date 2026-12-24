@@ -124,6 +124,18 @@ These are predicted shifts at sites of moderate quality. The matrices are in vit
 scored here against population-average methylation, treating CpGs as independent,
 and expression in K562 was not checked.
 
+## Ella's section
+
+The page also carries Ella's parallel analysis (`site/media/ella/`, figures 7A-7E
+from her unpublished writeup, `~/code/Ella/TFs/`). She took ENCODE K562 ChIP-seq
+peaks and intersected them with DNase footprints from the nonredundant TF motif
+database, placing 14 factors to the nucleotide rather than inside a peak, and laid
+our own 137-CpG methylation on top. It reaches what the matrices cannot: there is
+no meSMiLE-seq model for CTCF, NRF1 or SP1, and NRF1 turns out to hold the only
+site in the 30 bp differentially methylated region — independent support for the
+hypothesis on the ChIP-seq page. Her own caveat is on the page too: a called peak
+does not place binding at that exact base.
+
 ## Running it
 
 ```bash
