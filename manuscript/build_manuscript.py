@@ -36,7 +36,8 @@ FPROB = EMONT / "facts_footprint_robustness.json"   # the dip under every proces
 TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupancy source over the same CpGs
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
-TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types              # every public K562 occupancy source over the same CpGs
+TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types
+PREDICT = FIGDIR / "facts_predict.json"             # models that predict CD55 from a cell type              # every public K562 occupancy source over the same CpGs
 STEM = "epicme_cd55_manuscript"
 DOC_FONT = "Red Hat Text"    # PDF and DOCX
 DECK_FONT = "Red Hat Text"   # PPTX too - one font across every document we produce
@@ -60,6 +61,13 @@ def content(cm: dict) -> list[tuple]:
     PT = TK["protection"]["tests_HIGH_0.7"]
     EF = TK["protection"]["editor_footprint"]
     TA = json.loads(TFATLAS.read_text(encoding="utf-8"))
+    PR = json.loads(PREDICT.read_text(encoding="utf-8"))
+    PRm = {(r["block"], r["model"]): r for r in PR["models"]}
+    ridge_all = PRm[("every gene", "ridge")]
+    ridge_tf = PRm[("transcription factors only", "ridge")]
+    ridge_notf = PRm[("no transcription factors", "ridge")]
+    nb_block = next(b for b, _ in PRm if b.startswith("no neighbours"))
+    ridge_nonb = PRm[(nb_block, "ridge")]
     LV = json.loads(LOCUSVAR.read_text(encoding="utf-8"))
     GEN, MOT, OURS = LV["genetics"], LV["motifs"], LV["our_donors"]
     on_cpg = sorted(GEN["on_cpg_detail"], key=lambda r: r["rel_cpg"])
@@ -693,6 +701,105 @@ def content(cm: dict) -> list[tuple]:
                "distributions over 10 CpG sites and predict cell type rather than expression. The "
                "analysis reported above uses the real 137-CpG window over 46 ENCODE biosamples and "
                "supersedes them."))
+    # ------------------------------------------------------------------ Learn, continued: across cell types
+    a(("h3", "Across human cell types, which factors occupy this promoter does not predict how much "
+              "CD55 a cell makes"))
+    a(("p", "The analysis above compares donors who all express <i>CD55</i> within a few fold of one another. "
+            "Between cell types the gene moves far more — across "
+            f'{TA["expression_lines"]["n_cell_lines"]:,} human cell lines it runs from '
+            f'{TA["expression_lines"]["cd55_min_ntpm"]:.1f} to {TA["expression_lines"]["cd55_max_ntpm"]:,.0f} normalised '
+            f'transcripts per million, and across {TA["expression_tissues"]["n_tissues"]} GTEx tissues from '
+            f'{TA["expression_tissues"]["cd55_min_tpm"]:.1f} to {TA["expression_tissues"]["cd55_max_tpm"]:.0f} '
+            f'(GTEx Consortium, 2020; Uhlen et al., 2015). To determine what differs, we assembled every public measurement of '
+            f'protein binding over this locus — ENCODE, ReMap, ChIP-Atlas and UniBind, {TA["binding"]["n_tf_at_promoter"]:,} '
+            f'factors with a peak at the promoter across {TA["binding"]["n_cells_with_promoter_peak"]:,} cell types — and '
+            "asked whether the factors present explain the level (Fig 8)."))
+    a(("p", "They do not. Factors with a peak at the <i>CD55</i> promoter track <i>CD55</i> expression across the cell "
+            f'lines no better than factors without one: median absolute Spearman rho '
+            f'{TA["binding_informs"]["median_abs_rho_bound"]:.3f} against '
+            f'{TA["binding_informs"]["median_abs_rho_not_bound"]:.3f}, p = {TA["binding_informs"]["p"]:.2f}. Depleting them '
+            f'does not move the gene either: across {TA["knockdown"]["n_experiments"]:,} ENCODE knockdown experiments in two '
+            "cell lines, factors bound here shift <i>CD55</i> no more than factors that are not "
+            f'(median |z| {TA["knockdown"]["bound_vs_not"]["median_abs_z_bound"]:.2f} against '
+            f'{TA["knockdown"]["bound_vs_not"]["median_abs_z_not_bound"]:.2f}, p = {TA["knockdown"]["bound_vs_not"]["p"]:.2f}); '
+            "the experiments that do move it deplete RNA export and splicing machinery. Nor does the gene switch enhancers: "
+            f'in {TA["elements"]["n_biosamples_best_within_2kb"]} of {TA["elements"]["n_biosamples_total"]} biosamples with an '
+            f'ENCODE-rE2G prediction, the top-scoring element lies within 2 kb of the start site, a median of '
+            f'{TA["elements"]["best_element_median_rel"]:+.0f} bp from it (Gschwind et al., 2023).'))
+    a(("fig", F("fig8_binding_vs_expression.png"),
+       "Figure 8. Binding does not predict how much CD55 a cell makes. (A) Cumulative distributions of the absolute "
+       "Spearman correlation between a transcription factor's own expression and CD55's, across the cell lines, for "
+       "factors with a peak at the CD55 promoter and for factors without one; the two are indistinguishable, and the "
+       "dotted line is the bar set by ordinary genes put through the same test. (B) The fraction of each group above "
+       "that bar. Both groups are sequence-specific transcription factors (Lambert et al., 2018) measured in the same "
+       "cell lines, each profile centred on its own sample median."))
+    a(("p", "Taken together, these data demonstrate that the occupancy of this promoter carries little information about "
+            "its output across human cell types, and that the element driving <i>CD55</i> is the same promoter everywhere. "
+            "Having established what does not explain the level, we next set out to determine what does."))
+
+    # ------------------------------------------------------------------ Learn, continued: prediction
+    a(("h3", "CD55 is predictable from a cell's transcriptome, but from no single factor and not from accessibility"))
+    a(("p", "To determine how much of <i>CD55</i> can be accounted for at all, we fitted models that take everything known "
+            f'about a cell line and predict its <i>CD55</i>: {PR["table_a"]["n_genes"]:,} genes across '
+            f'{PR["table_a"]["n_cell_lines"]:,} Human Protein Atlas cell lines, every profile centred on its own sample '
+            f'median, scored out of fold with all {PR["table_a"]["n_groups"]} clusters of similar cell lines hidden whole '
+            f'(Hoerl and Kennard, 1970). Ridge regression reaches an out-of-fold R² of '
+            f'{ridge_all["r2_group_folds"]:+.2f}, against a floor of {PR["baselines"]["mean only"]["r2"]:+.2f} and '
+            f'{PR["baselines"]["best single gene"]["r2"]:+.2f} for the best single gene chosen inside the training fold '
+            f'(Fig 9). Gradient boosting, random forests, nearest neighbours and a small network all score lower, so nothing '
+            "about this locus requires a non-linear model."))
+    a(("p", "The signature is not about culture. Applied unchanged to the "
+            f'{PR["external_gtex"]["n_tissues"]} GTEx tissues, over the {PR["external_gtex"]["n_shared_genes"]:,} genes both '
+            f'panels measure, the same model orders them at Spearman {PR["external_gtex"]["spearman"]:+.2f} without ever '
+            "having seen a tissue. What it does badly is the level rather than the order: the median miss is "
+            f'{PR["predictions"]["median_abs_error"]:.2f} on a log2 scale and the extremes are compressed at both ends.'))
+    a(("fig", F("fig9_predictions.png"),
+       "Figure 9. The prediction for every cell line, made while that line was hidden. (A) One point per cell line, the "
+       "model's prediction against the measured value, both as log2 against that sample's median gene; the dotted line is "
+       "perfect agreement and diamonds mark widely used lines. (B) The distribution of misses; 1.0 on this scale is a "
+       "factor of two in CD55. Every prediction was made with that cell line and its whole expression cluster out of the "
+       "training set, so neither it nor a near-duplicate of it was in the fit."))
+    a(("p", "What carries the prediction is not what the locus literature would suggest. Restricting the model to the "
+            f'{ridge_tf["n_features"]:,} sequence-specific transcription factors costs it ({ridge_tf["r2_group_folds"]:+.2f} '
+            f'against {ridge_all["r2_group_folds"]:+.2f}), while removing every one of them costs nothing '
+            f'({ridge_notf["r2_group_folds"]:+.2f}). Removing the {len(PR["neighbours"]["genes"])} genes within '
+            f'{PR["neighbours"]["within_mb"]:.0f} Mb of <i>CD55</i>, which share its copy number and local chromatin, leaves '
+            f'{ridge_nonb["r2_group_folds"]:+.2f}. Of {PR["table_a"]["n_genes"]:,} genes, {PR["n_selected_half"]} survive an '
+            f'elastic net in at least half of 200 resamples, transcription factors are not enriched among them '
+            f'({PR["enrichment_tf"]["in_set"]} of {PR["n_selected_half"]}, '
+            f'{PR["enrichment_tf"]["fold"]:.1f}-fold, p = {PR["enrichment_tf"]["p"]:.2f}), and no gene is indispensable: '
+            f'shuffling the strongest costs the model {PR["permutation_top"][0]["importance"]:.3f} of R² (Fig 10).'))
+    a(("fig", F("fig10_predictors.png"),
+       "Figure 10. The strongest predictors, and why none of them is a mechanism. The genes an elastic net keeps most "
+       "reliably across 200 resamples, with three measures side by side: how often the model keeps the gene (A), the "
+       "gene's own correlation with CD55 (B), and what the model loses when that gene alone is shuffled (C). The three "
+       "disagree: SLFN11 and PELI2 are kept in every resample yet correlate with CD55 at about zero on their own, while "
+       "PTGS2 correlates at +0.41 and costs almost nothing to remove. A gene is kept for what it adds once the others "
+       "are present, so this is a list of non-redundant reporters of cell state, not of regulators."))
+    a(("p", "Accessibility, the measurement an epigenome-editing paper is most often asked for, does not carry it either. "
+            f'In the {PR["table_b"]["n_samples"]} same-donor biosamples, calibrated DNase alone scores '
+            f'{next(r["r2_alone"] for r in PR["table_b"]["ablation"] if r["layer"] == "DNase"):+.2f} and pooled '
+            f'accessibility {next(r["r2_alone"] for r in PR["table_b"]["ablation"] if r["layer"] == "ACC"):+.2f}, while '
+            f'methylation scores {next(r["r2_alone"] for r in PR["table_b"]["ablation"] if r["layer"] == "METH"):+.2f} and '
+            f'H3K27ac {next(r["r2_alone"] for r in PR["table_b"]["ablation"] if r["layer"] == "H3K27ac"):+.2f}; removing the '
+            f'per-CpG methylation costs that model more than removing any other layer '
+            f'({next(r["cost_of_removing"] for r in PR["table_b"]["ablation"] if r["layer"] == "CpG"):.2f} of R²). On a third '
+            f'panel of {PR["table_c"]["n_cell_types"]} atlas cell types, ATAC over '
+            f'{PR["table_c"]["n_promoters"]:,} promoters predicts nothing '
+            f'({next(m["r2_loo"] for m in PR["table_c"]["models"] if m["features"] == "ATAC at every promoter"):+.2f} against '
+            f'a floor of {PR["table_c"]["floor_r2"]:+.2f}), and the accessibility of <i>CD55</i>\'s own promoter tracks its '
+            f'own activity at rho {PR["table_c"]["own_promoter"]["rho_atac_vs_cage_raw"]:+.2f} before per-track depth is '
+            f'removed and {PR["table_c"]["own_promoter"]["rho_atac_vs_cage_centred"]:+.2f} after. That panel has little power '
+            f'on its own — the same model on {PR["table_c"]["power_control"]["n"]} cell lines drawn at random reaches a '
+            f'median of {PR["table_c"]["power_control"]["median_r2"]:+.2f} — so it is reported beside the others, not instead '
+            "of them."))
+    a(("p", "Taken together, these data demonstrate that the amount of <i>CD55</i> a cell makes is largely a readout of its "
+            "whole transcriptional state rather than of any one regulator, any one neighbour, or the accessibility of its "
+            "own promoter. For the editing work this is the useful form of the result: there is no single factor whose "
+            "displacement needs to be invoked, and no reason to expect a cell type to resist the editor because its "
+            "promoter is closed. Having established what sets the level in unedited cells, we next set out to determine "
+            "what the editor's own geometry does to it."))
+
     a(("h3", "The route from aligned reads to a percentage moves the number by up to sixteen "
               "points and leaves the per-CpG shape intact"))
     a(("p", "Every percentage in this paper is the end of a chain of choices that sit between the "
@@ -1087,16 +1194,18 @@ def content(cm: dict) -> list[tuple]:
             "is the natural first, and a pair contrasting a strong CpG island against none "
             "\u2014 <i>B2M</i> against <i>CIITA</i> \u2014 would test whether the island "
             "architecture exploited here is required for any of it."))
-    a(("p", "Finally, the predictive arm sets the ceiling honestly. In unedited human samples, "
-            "regional methylation explains a real but modest share of <i>CD55</i> expression "
-            "(held-out R² = +0.28), and it is outranked by H3K27ac over the same interval (+0.68). "
-            "Per CpG the ceiling is lower still: only "
-            f'{NE["n_sig"]} of {NE["n_cpg"]} positions correlate with expression at a 5% false '
-            "discovery rate, none of them in the island. Promoter methylation at this locus is one "
-            f'layer among several, and the edited cells we characterise lie, at '
-            f'{NE["n_above_natural_max"]} of {NE["n_cpg"]} CpGs, above the highest value any unedited '
-            "sample reaches — which is precisely the regime epigenome editing creates and public "
-            "data cannot reach."))
+    a(("p", "Finally, the attempt to predict CD55 sets the ceiling honestly, and the ceiling has two heights. From a "
+            "cell's whole transcriptome the gene is largely predictable: out-of-fold R\u00b2 "
+            f'{ridge_all["r2_group_folds"]:+.2f} over {PR["table_a"]["n_cell_lines"]:,} cell lines with whole clusters '
+            f'hidden, and the ordering transfers to {PR["external_gtex"]["n_tissues"]} tissues the model never saw '
+            f'(Spearman {PR["external_gtex"]["spearman"]:+.2f}). From the layers an editor can actually change it is much '
+            f'lower: {PR["table_b"]["r2_upstream"]:+.2f} over the {PR["table_b"]["n_samples"]} same-donor biosamples, with '
+            "per-CpG methylation the single layer the model leans on. Those two numbers say different things. The first "
+            "is that <i>CD55</i> is a faithful readout of cell state, which is why no individual factor, neighbour or "
+            "accessibility measurement accounts for it. The second is that the editable layers explain a modest part of "
+            "the natural variation \u2014 and the edited cells we characterise lie, at "
+            f'{NE["n_above_natural_max"]} of {NE["n_cpg"]} CpGs, above the highest value any unedited sample reaches, '
+            "which is precisely the regime epigenome editing creates and public data cannot reach."))
 
     a(("h2", "Methods"))
     a(("note", "Items marked [fill] are wet-lab parameters not recorded in the analysis "
@@ -1307,7 +1416,7 @@ def content(cm: dict) -> list[tuple]:
 
     a(("h2", "References"))
     a(("p", "Every entry below was resolved against a source file in the project (<code>config/references.yaml</code>, <code>references.bib</code>), not typed from memory. Entries marked [verify] are cited in the text but have not yet been fetched and checked."))
-    a(("ol", ["Nuñez JK, Chen J, Pommier GC, et al. Genome-wide programmable transcriptional memory by CRISPR-based epigenome editing. <i>Cell</i>. 2021. doi:10.1016/j.cell.2021.03.025", "An F-Q, Zhou G, Harland MT, et al. KLF4 and CD55 expression and function depend on each other. <i>Front Immunol</i>. 2024;14:1290684. doi:10.3389/fimmu.2023.1290684", "Simpson JT, Workman RE, Zuzarte PC, et al. Detecting DNA cytosine methylation using nanopore sequencing. <i>Nat Methods</i>. 2017. doi:10.1038/nmeth.4184", "Vaisvila R, Ponnaluri VKC, Sun Z, et al. Enzymatic methyl sequencing detects DNA methylation at single-base resolution from picograms of DNA. <i>Genome Res</i>. 2021. doi:10.1101/gr.266551.120", "Domcke S, Bardet AF, Adrian Ginno P, et al. Competition between DNA methylation and transcription factors determines binding of NRF1. <i>Nature</i>. 2015. doi:10.1038/nature16462", "Kaluscha S, Domcke S, Wirbelauer C, et al. Evidence that direct inhibition of transcription factor binding is the prevailing mode of gene and repeat repression by DNA methylation. <i>Nat Genet</i>. 2022;54:1895-1906. doi:10.1038/s41588-022-01241-6", "Bird AP, Wolffe AP. Methylation-induced repression \u2014 belts, braces, and chromatin. <i>Cell</i>. 1999;99:451-454. doi:10.1016/S0092-8674(00)81532-9", "Hashimoto H, Wang D, Horton JR, et al. Structural basis for the versatile and methylation-dependent binding of CTCF to DNA. <i>Mol Cell</i>. 2017. doi:10.1016/j.molcel.2017.05.004", "Wang H, Maurano MT, Qu H, et al. Widespread plasticity in CTCF occupancy linked to DNA methylation. <i>Genome Res</i>. 2012. doi:10.1101/gr.136101.111", "Yin Y, Morgunova E, Jolma A, et al. Impact of cytosine methylation on DNA binding specificities of human transcription factors. <i>Science</i>. 2017;356:eaaj2239. doi:10.1126/science.aaj2239", "Deaton AM, Bird A. CpG islands and the regulation of transcription. <i>Genes Dev</i>. 2011. doi:10.1101/gad.2037511", "Jones PA. Functions of DNA methylation: islands, start sites, gene bodies and beyond. <i>Nat Rev Genet</i>. 2012. doi:10.1038/nrg3230", "Ewulonu UK, Ravi L, Medof ME. Characterization of the decay-accelerating factor gene promoter region. <i>PNAS</i>. 1991;88:4675. doi:10.1073/pnas.88.11.4675", "Post TW, Arce MA, Liszewski MK, et al. Structure of the gene for human complement protein decay accelerating factor. <i>J Immunol</i>. 1990;144:740. doi:10.4049/jimmunol.144.2.740", "Thomas DJ, Lublin DM. Identification of 5′-flanking regions affecting the expression of the human decay accelerating factor gene. <i>J Immunol</i>. 1993;150:151. doi:10.4049/jimmunol.150.1.151", "Liu Y, Fu W, Yang X, et al. The genetic and epigenetic regulation of CD55 and its pathway analysis in colon cancer. <i>Front Immunol</i>. 2023. doi:10.3389/fimmu.2022.947136", "Cheng Y, Clayton A, Acemel RD, et al. Regulatory architecture of the RCA gene cluster captures an intragenic TAD boundary, CTCF-mediated chromatin looping. <i>Front Immunol</i>. 2022;13:901747. doi:10.3389/fimmu.2022.901747", "Stergachis AB, Debo BM, Haugen E, et al. Single-molecule regulatory architectures captured by chromatin fiber sequencing. <i>Science</i>. 2020. doi:10.1126/science.aaz1646", "Vollger MR, Korlach J, Eldred KC, et al. Synchronized long-read genome, methylome, epigenome, and transcriptome for resolving a Mendelian condition. 2023. doi:10.1101/2023.09.26.559521", "Loyfer N, Magenheim J, Peretz A, et al. A DNA methylation atlas of normal human cell types. <i>Nature</i>. 2023. doi:10.1038/s41586-022-05580-6", "The ENCODE Project Consortium. An integrated encyclopedia of DNA elements in the human genome. <i>Nature</i>. 2012. doi:10.1038/nature11247", "The ENCODE Project Consortium, Abascal F, Acosta R, et al. Expanded encyclopaedias of DNA elements in the human and mouse genomes. <i>Nature</i>. 2020. doi:10.1038/s41586-020-2493-4", "Dixon-Luinenburg O, Bajwa G, Vollger MR, et al. Epigenetic conditioning improves sequence-based modeling of gene regulation across cell types and alleles. 2026. doi:10.64898/2026.06.02.729723", "Rauluseviciute I, Riudavets-Puig R, Blanc-Mathieu R, et al. JASPAR 2024: 20th anniversary of the open-access database of transcription factor binding profiles. <i>Nucleic Acids Res</i>. 2024. doi:10.1093/nar/gkad1059", "Hammal F, de Langen P, Bergon A, et al. ReMap 2022: a database of human, mouse, Drosophila and Arabidopsis regulatory regions. <i>Nucleic Acids Res</i>. 2022. doi:10.1093/nar/gkab996", "Pedregosa F, Varoquaux G, Gramfort A, et al. Scikit-learn: machine learning in Python. <i>JMLR</i>. 2011.", "Tibshirani R. Regression shrinkage and selection via the lasso. <i>J R Stat Soc B</i>. 1996. doi:10.1111/j.2517-6161.1996.tb02080.x", "Breiman L. Random forests. <i>Mach Learn</i>. 2001. doi:10.1023/A:1010933404324", "Friedman JH. Greedy function approximation: a gradient boosting machine. <i>Ann Stat</i>. 2001. doi:10.1214/aos/1013203451", "Wagner GP, Kin K, Lynch VJ. Measurement of mRNA abundance using RNA-seq data: RPKM measure is inconsistent among samples. <i>Theory Biosci</i>. 2012. doi:10.1007/s12064-012-0162-3", "Stepper P, Kungulovski G, Jurkowska RZ, et al. Efficient targeted DNA methylation with chimeric dCas9-Dnmt3a-Dnmt3L methyltransferase. <i>Nucleic Acids Res</i>. 2017;45:1703-1713. doi:10.1093/nar/gkw1112", "Vojta A, Dobrini\u0107 P, Tadi\u0107 V, et al. Repurposing the CRISPR-Cas9 system for targeted DNA methylation. <i>Nucleic Acids Res</i>. 2016;44:5615-5628. doi:10.1093/nar/gkw159", "Altemose N, Maslan A, Smith OK, et al. DiMeLo-seq: a long-read, single-molecule method for mapping protein-DNA interactions genome wide. <i>Nat Methods</i>. 2022;19:711-723. doi:10.1038/s41592-022-01475-6", "Kreibich E, Kleinendorst R, Barzaghi G, et al. Single-molecule footprinting identifies context-dependent regulation of enhancers by DNA methylation. <i>Mol Cell</i>. 2023. doi:10.1016/j.molcel.2023.01.017", "Dukatz M, Dittrich M, Stahl E, Adam S, et al. DNA methyltransferase DNMT3A forms interaction networks with the CpG site and flanking sequence elements. <i>J Biol Chem</i>. 2022. doi:10.1016/j.jbc.2022.102462", "Christenson JK, Xu C, Lubin J-B, Divekar DP, et al. DNA methylation dynamics induced by CRISPR-based epigenome editing in human cells. 2026 (preprint). doi:10.64898/2026.02.24.707761", "The GTEx Consortium. The GTEx Consortium atlas of genetic regulatory effects across human tissues. <i>Science</i>. 2020. doi:10.1126/science.aaz1776", "Uhl\u00e9n M, Fagerberg L, Hallstr\u00f6m BM, et al. Tissue-based map of the human proteome. <i>Science</i>. 2015. doi:10.1126/science.1260419"]))
+    a(("ol", ["Nuñez JK, Chen J, Pommier GC, et al. Genome-wide programmable transcriptional memory by CRISPR-based epigenome editing. <i>Cell</i>. 2021. doi:10.1016/j.cell.2021.03.025", "An F-Q, Zhou G, Harland MT, et al. KLF4 and CD55 expression and function depend on each other. <i>Front Immunol</i>. 2024;14:1290684. doi:10.3389/fimmu.2023.1290684", "Simpson JT, Workman RE, Zuzarte PC, et al. Detecting DNA cytosine methylation using nanopore sequencing. <i>Nat Methods</i>. 2017. doi:10.1038/nmeth.4184", "Vaisvila R, Ponnaluri VKC, Sun Z, et al. Enzymatic methyl sequencing detects DNA methylation at single-base resolution from picograms of DNA. <i>Genome Res</i>. 2021. doi:10.1101/gr.266551.120", "Domcke S, Bardet AF, Adrian Ginno P, et al. Competition between DNA methylation and transcription factors determines binding of NRF1. <i>Nature</i>. 2015. doi:10.1038/nature16462", "Kaluscha S, Domcke S, Wirbelauer C, et al. Evidence that direct inhibition of transcription factor binding is the prevailing mode of gene and repeat repression by DNA methylation. <i>Nat Genet</i>. 2022;54:1895-1906. doi:10.1038/s41588-022-01241-6", "Bird AP, Wolffe AP. Methylation-induced repression \u2014 belts, braces, and chromatin. <i>Cell</i>. 1999;99:451-454. doi:10.1016/S0092-8674(00)81532-9", "Hashimoto H, Wang D, Horton JR, et al. Structural basis for the versatile and methylation-dependent binding of CTCF to DNA. <i>Mol Cell</i>. 2017. doi:10.1016/j.molcel.2017.05.004", "Wang H, Maurano MT, Qu H, et al. Widespread plasticity in CTCF occupancy linked to DNA methylation. <i>Genome Res</i>. 2012. doi:10.1101/gr.136101.111", "Yin Y, Morgunova E, Jolma A, et al. Impact of cytosine methylation on DNA binding specificities of human transcription factors. <i>Science</i>. 2017;356:eaaj2239. doi:10.1126/science.aaj2239", "Deaton AM, Bird A. CpG islands and the regulation of transcription. <i>Genes Dev</i>. 2011. doi:10.1101/gad.2037511", "Jones PA. Functions of DNA methylation: islands, start sites, gene bodies and beyond. <i>Nat Rev Genet</i>. 2012. doi:10.1038/nrg3230", "Ewulonu UK, Ravi L, Medof ME. Characterization of the decay-accelerating factor gene promoter region. <i>PNAS</i>. 1991;88:4675. doi:10.1073/pnas.88.11.4675", "Post TW, Arce MA, Liszewski MK, et al. Structure of the gene for human complement protein decay accelerating factor. <i>J Immunol</i>. 1990;144:740. doi:10.4049/jimmunol.144.2.740", "Thomas DJ, Lublin DM. Identification of 5′-flanking regions affecting the expression of the human decay accelerating factor gene. <i>J Immunol</i>. 1993;150:151. doi:10.4049/jimmunol.150.1.151", "Liu Y, Fu W, Yang X, et al. The genetic and epigenetic regulation of CD55 and its pathway analysis in colon cancer. <i>Front Immunol</i>. 2023. doi:10.3389/fimmu.2022.947136", "Cheng Y, Clayton A, Acemel RD, et al. Regulatory architecture of the RCA gene cluster captures an intragenic TAD boundary, CTCF-mediated chromatin looping. <i>Front Immunol</i>. 2022;13:901747. doi:10.3389/fimmu.2022.901747", "Stergachis AB, Debo BM, Haugen E, et al. Single-molecule regulatory architectures captured by chromatin fiber sequencing. <i>Science</i>. 2020. doi:10.1126/science.aaz1646", "Vollger MR, Korlach J, Eldred KC, et al. Synchronized long-read genome, methylome, epigenome, and transcriptome for resolving a Mendelian condition. 2023. doi:10.1101/2023.09.26.559521", "Loyfer N, Magenheim J, Peretz A, et al. A DNA methylation atlas of normal human cell types. <i>Nature</i>. 2023. doi:10.1038/s41586-022-05580-6", "The ENCODE Project Consortium. An integrated encyclopedia of DNA elements in the human genome. <i>Nature</i>. 2012. doi:10.1038/nature11247", "The ENCODE Project Consortium, Abascal F, Acosta R, et al. Expanded encyclopaedias of DNA elements in the human and mouse genomes. <i>Nature</i>. 2020. doi:10.1038/s41586-020-2493-4", "Dixon-Luinenburg O, Bajwa G, Vollger MR, et al. Epigenetic conditioning improves sequence-based modeling of gene regulation across cell types and alleles. 2026. doi:10.64898/2026.06.02.729723", "Rauluseviciute I, Riudavets-Puig R, Blanc-Mathieu R, et al. JASPAR 2024: 20th anniversary of the open-access database of transcription factor binding profiles. <i>Nucleic Acids Res</i>. 2024. doi:10.1093/nar/gkad1059", "Hammal F, de Langen P, Bergon A, et al. ReMap 2022: a database of human, mouse, Drosophila and Arabidopsis regulatory regions. <i>Nucleic Acids Res</i>. 2022. doi:10.1093/nar/gkab996", "Pedregosa F, Varoquaux G, Gramfort A, et al. Scikit-learn: machine learning in Python. <i>JMLR</i>. 2011.", "Tibshirani R. Regression shrinkage and selection via the lasso. <i>J R Stat Soc B</i>. 1996. doi:10.1111/j.2517-6161.1996.tb02080.x", "Breiman L. Random forests. <i>Mach Learn</i>. 2001. doi:10.1023/A:1010933404324", "Friedman JH. Greedy function approximation: a gradient boosting machine. <i>Ann Stat</i>. 2001. doi:10.1214/aos/1013203451", "Wagner GP, Kin K, Lynch VJ. Measurement of mRNA abundance using RNA-seq data: RPKM measure is inconsistent among samples. <i>Theory Biosci</i>. 2012. doi:10.1007/s12064-012-0162-3", "Stepper P, Kungulovski G, Jurkowska RZ, et al. Efficient targeted DNA methylation with chimeric dCas9-Dnmt3a-Dnmt3L methyltransferase. <i>Nucleic Acids Res</i>. 2017;45:1703-1713. doi:10.1093/nar/gkw1112", "Vojta A, Dobrini\u0107 P, Tadi\u0107 V, et al. Repurposing the CRISPR-Cas9 system for targeted DNA methylation. <i>Nucleic Acids Res</i>. 2016;44:5615-5628. doi:10.1093/nar/gkw159", "Altemose N, Maslan A, Smith OK, et al. DiMeLo-seq: a long-read, single-molecule method for mapping protein-DNA interactions genome wide. <i>Nat Methods</i>. 2022;19:711-723. doi:10.1038/s41592-022-01475-6", "Kreibich E, Kleinendorst R, Barzaghi G, et al. Single-molecule footprinting identifies context-dependent regulation of enhancers by DNA methylation. <i>Mol Cell</i>. 2023. doi:10.1016/j.molcel.2023.01.017", "Dukatz M, Dittrich M, Stahl E, Adam S, et al. DNA methyltransferase DNMT3A forms interaction networks with the CpG site and flanking sequence elements. <i>J Biol Chem</i>. 2022. doi:10.1016/j.jbc.2022.102462", "Christenson JK, Xu C, Lubin J-B, Divekar DP, et al. DNA methylation dynamics induced by CRISPR-based epigenome editing in human cells. 2026 (preprint). doi:10.64898/2026.02.24.707761", "The GTEx Consortium. The GTEx Consortium atlas of genetic regulatory effects across human tissues. <i>Science</i>. 2020. doi:10.1126/science.aaz1776", "Gschwind AR, Mualim KS, Karbalayghareh A, et al. An encyclopedia of enhancer-gene regulatory interactions in the human genome. 2023 (preprint). doi:10.1101/2023.11.09.563812", "Lambert SA, Jolma A, Campitelli LF, et al. The human transcription factors. <i>Cell</i>. 2018;172:650-665. doi:10.1016/j.cell.2018.01.029", "Hoerl AE, Kennard RW. Ridge regression: biased estimation for nonorthogonal problems. <i>Technometrics</i>. 1970;12:55-67. doi:10.1080/00401706.1970.10488634", "Uhl\u00e9n M, Fagerberg L, Hallstr\u00f6m BM, et al. Tissue-based map of the human proteome. <i>Science</i>. 2015. doi:10.1126/science.1260419"]))
     a(("h3", "Still to settle before submission"))
     for t in ["<b>[verify]</b> Christenson et al. 2026 is a preprint: check for a journal version before submission, and read the methods in full rather than from the abstract.",
               "<b>[verify]</b> Confirm with the lab which ZFPoff clone was used in the Day 16 K562 experiment, and cite the construct's own source."]:
@@ -1342,8 +1451,9 @@ def content(cm: dict) -> list[tuple]:
     a(("h2", "Open questions for co-authors"))
     a(("p", "Everything below is something this draft could not settle from the files on disk."))
     for t in [
-        "Does the prediction arm (Results 6) belong here, in the Discussion in two sentences, or in "
-        "a companion paper? It is public data, no editing, regional rather than per-molecule.",
+        "Settled 24 December 2026: the prediction and cross-cell-type work stays in this paper, as part of the Learn "
+        "arm (Results 7 and 8). What is still open is how much of it the final version keeps \u2014 three figures and two "
+        "sections at present \u2014 and whether the accessibility negatives belong in the text or in the supplement.",
         "Does the DNA-structure work (Z-DNA-prone tract, the (GC)9 polymorphism rs145228184, the "
         "~84 kb convergent CTCF loop) stay as supplementary, or become separate?",
         "Day 28 T cells: include as a third timepoint, or leave out? The data exist and no analysis "

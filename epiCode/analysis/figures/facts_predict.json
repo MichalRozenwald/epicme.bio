@@ -1,0 +1,1350 @@
+{
+ "neighbours": {
+  "within_mb": 1.0,
+  "genes": [
+   "C1orf116",
+   "C4BPA",
+   "C4BPB",
+   "CD34",
+   "CD46",
+   "CR1",
+   "CR1L",
+   "CR2",
+   "DYRK3",
+   "EIF2D",
+   "FCAMR",
+   "FCMR",
+   "IKBKE",
+   "IL10",
+   "IL19",
+   "IL20",
+   "IL24",
+   "MAPKAPK2",
+   "PFKFB2",
+   "PIGR",
+   "PLXNA2",
+   "RASSF5",
+   "YOD1"
+  ],
+  "distances_kb": {
+   "C1orf116": 288.9,
+   "C4BPA": 217.4,
+   "C4BPB": 232.8,
+   "CD34": 589.4,
+   "CD46": 430.4,
+   "CR1": 174.5,
+   "CR1L": 323.5,
+   "CR2": 132.7,
+   "DYRK3": 686.1,
+   "EIF2D": 709.2,
+   "FCAMR": 351.2,
+   "FCMR": 399.7,
+   "IKBKE": 851.2,
+   "IL10": 549.2,
+   "IL19": 550.9,
+   "IL20": 456.1,
+   "IL24": 424.2,
+   "MAPKAPK2": 636.8,
+   "PFKFB2": 268.4,
+   "PIGR": 375.2,
+   "PLXNA2": 922.7,
+   "RASSF5": 814.1,
+   "YOD1": 270.5
+  }
+ },
+ "table_a": {
+  "n_cell_lines": 1206,
+  "n_genes": 20150,
+  "n_groups": 12,
+  "cd55_log_mean": 3.156181812286377,
+  "cd55_log_sd": 1.817886471748352
+ },
+ "baselines": {
+  "mean only": {
+   "r2": -0.0711995450413554
+  },
+  "best single gene": {
+   "r2": 0.021693027591824898,
+   "genes_chosen": [
+    "SALL2",
+    "SALL2",
+    "SALL2",
+    "GPRC5A",
+    "PRRT2"
+   ]
+  }
+ },
+ "models": [
+  {
+   "block": "every gene",
+   "model": "ridge",
+   "n_features": 20150,
+   "r2_random_folds": 0.6638243205465224,
+   "r2_group_folds": 0.5533358059288016,
+   "spearman_group_folds": 0.7553621970076495
+  },
+  {
+   "block": "every gene",
+   "model": "elastic net",
+   "n_features": 20150,
+   "r2_random_folds": 0.585228422957208,
+   "r2_group_folds": 0.4796391917391375,
+   "spearman_group_folds": 0.6839394868766012
+  },
+  {
+   "block": "every gene",
+   "model": "linear SVR",
+   "n_features": 20150,
+   "r2_random_folds": 0.41328755896632474,
+   "r2_group_folds": 0.21681572744112687,
+   "spearman_group_folds": 0.6446390713723497
+  },
+  {
+   "block": "every gene",
+   "model": "gradient boosting",
+   "n_features": 20150,
+   "r2_random_folds": 0.5436688362149505,
+   "r2_group_folds": 0.38865790645256126,
+   "spearman_group_folds": 0.5974623957913225
+  },
+  {
+   "block": "every gene",
+   "model": "random forest",
+   "n_features": 20150,
+   "r2_random_folds": 0.5230252287016315,
+   "r2_group_folds": 0.3564851261698867,
+   "spearman_group_folds": 0.5549581509342998
+  },
+  {
+   "block": "every gene",
+   "model": "nearest neighbours",
+   "n_features": 20150,
+   "r2_random_folds": 0.49257058865420944,
+   "r2_group_folds": 0.26788681940164993,
+   "spearman_group_folds": 0.48440961390578074
+  },
+  {
+   "block": "every gene",
+   "model": "small MLP",
+   "n_features": 20150,
+   "r2_random_folds": 0.5611342638675616,
+   "r2_group_folds": 0.3674757737028679,
+   "spearman_group_folds": 0.6502472162573851
+  },
+  {
+   "block": "transcription factors only",
+   "model": "ridge",
+   "n_features": 1619,
+   "r2_random_folds": 0.5767583487480679,
+   "r2_group_folds": 0.4150828306113967,
+   "spearman_group_folds": 0.6456016821674203
+  },
+  {
+   "block": "transcription factors only",
+   "model": "elastic net",
+   "n_features": 1619,
+   "r2_random_folds": 0.5457932317794587,
+   "r2_group_folds": 0.38779099120066585,
+   "spearman_group_folds": 0.6133439192209164
+  },
+  {
+   "block": "transcription factors only",
+   "model": "linear SVR",
+   "n_features": 1619,
+   "r2_random_folds": -0.030476398074141375,
+   "r2_group_folds": -0.5259582204250093,
+   "spearman_group_folds": 0.45009113710482196
+  },
+  {
+   "block": "transcription factors only",
+   "model": "gradient boosting",
+   "n_features": 1619,
+   "r2_random_folds": 0.5010120425629433,
+   "r2_group_folds": 0.3581427538947688,
+   "spearman_group_folds": 0.5598319797407577
+  },
+  {
+   "block": "transcription factors only",
+   "model": "random forest",
+   "n_features": 1619,
+   "r2_random_folds": 0.4615451745529612,
+   "r2_group_folds": 0.3285390890759543,
+   "spearman_group_folds": 0.5331280279472428
+  },
+  {
+   "block": "transcription factors only",
+   "model": "nearest neighbours",
+   "n_features": 1619,
+   "r2_random_folds": 0.47690024111488005,
+   "r2_group_folds": 0.14903798925318468,
+   "spearman_group_folds": 0.36413887415944146
+  },
+  {
+   "block": "transcription factors only",
+   "model": "small MLP",
+   "n_features": 1619,
+   "r2_random_folds": 0.4417287545334472,
+   "r2_group_folds": 0.09572905781191421,
+   "spearman_group_folds": 0.5610605124905805
+  },
+  {
+   "block": "no transcription factors",
+   "model": "ridge",
+   "n_features": 18531,
+   "r2_random_folds": 0.664052675741744,
+   "r2_group_folds": 0.5540570384012611,
+   "spearman_group_folds": 0.7519065798590795
+  },
+  {
+   "block": "no transcription factors",
+   "model": "elastic net",
+   "n_features": 18531,
+   "r2_random_folds": 0.5972913703576335,
+   "r2_group_folds": 0.47187291709375123,
+   "spearman_group_folds": 0.6754912380477568
+  },
+  {
+   "block": "no transcription factors",
+   "model": "linear SVR",
+   "n_features": 18531,
+   "r2_random_folds": 0.4165030668056482,
+   "r2_group_folds": 0.20757775983741888,
+   "spearman_group_folds": 0.630225865399373
+  },
+  {
+   "block": "no transcription factors",
+   "model": "gradient boosting",
+   "n_features": 18531,
+   "r2_random_folds": 0.5755419133607451,
+   "r2_group_folds": 0.3951183754282359,
+   "spearman_group_folds": 0.5886764835469974
+  },
+  {
+   "block": "no transcription factors",
+   "model": "random forest",
+   "n_features": 18531,
+   "r2_random_folds": 0.5338716715977792,
+   "r2_group_folds": 0.36480235990646825,
+   "spearman_group_folds": 0.5595277532574574
+  },
+  {
+   "block": "no transcription factors",
+   "model": "nearest neighbours",
+   "n_features": 18531,
+   "r2_random_folds": 0.48991513290507405,
+   "r2_group_folds": 0.270900925806952,
+   "spearman_group_folds": 0.4829284587196013
+  },
+  {
+   "block": "no transcription factors",
+   "model": "small MLP",
+   "n_features": 18531,
+   "r2_random_folds": 0.5542616601842503,
+   "r2_group_folds": 0.2922144574211203,
+   "spearman_group_folds": 0.6308498173674781
+  },
+  {
+   "block": "no neighbours within 1 Mb",
+   "model": "ridge",
+   "n_features": 20127,
+   "r2_random_folds": 0.6576339457125832,
+   "r2_group_folds": 0.5459542747920327,
+   "spearman_group_folds": 0.7491096890880823
+  },
+  {
+   "block": "no neighbours within 1 Mb",
+   "model": "elastic net",
+   "n_features": 20127,
+   "r2_random_folds": 0.5839265628145371,
+   "r2_group_folds": 0.47634687670019515,
+   "spearman_group_folds": 0.6784520501719015
+  },
+  {
+   "block": "no neighbours within 1 Mb",
+   "model": "linear SVR",
+   "n_features": 20127,
+   "r2_random_folds": 0.4108699549634872,
+   "r2_group_folds": 0.21240976189878713,
+   "spearman_group_folds": 0.6405012347669009
+  },
+  {
+   "block": "no neighbours within 1 Mb",
+   "model": "gradient boosting",
+   "n_features": 20127,
+   "r2_random_folds": 0.5455975157467656,
+   "r2_group_folds": 0.4035017000391029,
+   "spearman_group_folds": 0.6009236022951031
+  },
+  {
+   "block": "no neighbours within 1 Mb",
+   "model": "random forest",
+   "n_features": 20127,
+   "r2_random_folds": 0.5181663933381647,
+   "r2_group_folds": 0.3602100050316184,
+   "spearman_group_folds": 0.5584864262799485
+  },
+  {
+   "block": "no neighbours within 1 Mb",
+   "model": "nearest neighbours",
+   "n_features": 20127,
+   "r2_random_folds": 0.49297931967268327,
+   "r2_group_folds": 0.2669874464096883,
+   "spearman_group_folds": 0.4845385385066891
+  },
+  {
+   "block": "no neighbours within 1 Mb",
+   "model": "small MLP",
+   "n_features": 20127,
+   "r2_random_folds": 0.531724357523705,
+   "r2_group_folds": 0.41866411192663877,
+   "spearman_group_folds": 0.6650702273235594
+  }
+ ],
+ "best_model": {
+  "block": "no transcription factors",
+  "model": "ridge",
+  "n_features": 18531,
+  "r2_random_folds": 0.664052675741744,
+  "r2_group_folds": 0.5540570384012611,
+  "spearman_group_folds": 0.7519065798590795
+ },
+ "stability_top": [
+  {
+   "gene": "C4BPB",
+   "selected": 1.0,
+   "mean_sign": 1.0
+  },
+  {
+   "gene": "SLFN11",
+   "selected": 1.0,
+   "mean_sign": 1.0
+  },
+  {
+   "gene": "PELI2",
+   "selected": 0.995,
+   "mean_sign": 0.995
+  },
+  {
+   "gene": "PTGS2",
+   "selected": 0.995,
+   "mean_sign": 0.995
+  },
+  {
+   "gene": "IGFBP1",
+   "selected": 0.995,
+   "mean_sign": 0.995
+  },
+  {
+   "gene": "ST6GAL1",
+   "selected": 0.995,
+   "mean_sign": 0.995
+  },
+  {
+   "gene": "RAB26",
+   "selected": 0.995,
+   "mean_sign": -0.995
+  },
+  {
+   "gene": "SPOCK1",
+   "selected": 0.99,
+   "mean_sign": 0.99
+  },
+  {
+   "gene": "CGA",
+   "selected": 0.98,
+   "mean_sign": 0.98
+  },
+  {
+   "gene": "KCNK1",
+   "selected": 0.98,
+   "mean_sign": 0.98
+  },
+  {
+   "gene": "VCAN",
+   "selected": 0.975,
+   "mean_sign": 0.975
+  },
+  {
+   "gene": "CCN3",
+   "selected": 0.975,
+   "mean_sign": 0.975
+  },
+  {
+   "gene": "CALD1",
+   "selected": 0.97,
+   "mean_sign": -0.97
+  },
+  {
+   "gene": "PMP22",
+   "selected": 0.965,
+   "mean_sign": 0.965
+  },
+  {
+   "gene": "DHRS9",
+   "selected": 0.965,
+   "mean_sign": 0.965
+  },
+  {
+   "gene": "AADAC",
+   "selected": 0.965,
+   "mean_sign": 0.965
+  },
+  {
+   "gene": "CR2",
+   "selected": 0.96,
+   "mean_sign": 0.96
+  },
+  {
+   "gene": "GSTM4",
+   "selected": 0.955,
+   "mean_sign": -0.955
+  },
+  {
+   "gene": "CLIC3",
+   "selected": 0.95,
+   "mean_sign": 0.95
+  },
+  {
+   "gene": "PMAIP1",
+   "selected": 0.945,
+   "mean_sign": 0.945
+  },
+  {
+   "gene": "PFKFB2",
+   "selected": 0.945,
+   "mean_sign": 0.945
+  },
+  {
+   "gene": "DKK1",
+   "selected": 0.94,
+   "mean_sign": 0.94
+  },
+  {
+   "gene": "NLRP2",
+   "selected": 0.94,
+   "mean_sign": -0.94
+  },
+  {
+   "gene": "ALDH3B1",
+   "selected": 0.935,
+   "mean_sign": 0.935
+  },
+  {
+   "gene": "CFH",
+   "selected": 0.935,
+   "mean_sign": 0.935
+  },
+  {
+   "gene": "DNER",
+   "selected": 0.93,
+   "mean_sign": 0.93
+  },
+  {
+   "gene": "NOMO1",
+   "selected": 0.92,
+   "mean_sign": -0.92
+  },
+  {
+   "gene": "CRYAB",
+   "selected": 0.92,
+   "mean_sign": -0.92
+  },
+  {
+   "gene": "ABCC2",
+   "selected": 0.905,
+   "mean_sign": -0.905
+  },
+  {
+   "gene": "FOS",
+   "selected": 0.905,
+   "mean_sign": 0.905
+  }
+ ],
+ "n_selected_half": 268,
+ "n_selected_always": 19,
+ "permutation_top": [
+  {
+   "gene": "C4BPB",
+   "importance": 0.0071624326153331645,
+   "n_folds": 5
+  },
+  {
+   "gene": "ST6GAL1",
+   "importance": 0.0030228897052972494,
+   "n_folds": 5
+  },
+  {
+   "gene": "SLFN11",
+   "importance": 0.0028133441753874907,
+   "n_folds": 5
+  },
+  {
+   "gene": "GPR176",
+   "importance": 0.002389594492985352,
+   "n_folds": 5
+  },
+  {
+   "gene": "CCN3",
+   "importance": 0.0022060887390669493,
+   "n_folds": 5
+  },
+  {
+   "gene": "CALD1",
+   "importance": 0.002161548926582122,
+   "n_folds": 5
+  },
+  {
+   "gene": "CRYAB",
+   "importance": 0.0018459026825891288,
+   "n_folds": 5
+  },
+  {
+   "gene": "DNER",
+   "importance": 0.0015551685833060836,
+   "n_folds": 5
+  },
+  {
+   "gene": "NOMO1",
+   "importance": 0.0015359411926016,
+   "n_folds": 5
+  },
+  {
+   "gene": "CGA",
+   "importance": 0.0014839692502351288,
+   "n_folds": 5
+  },
+  {
+   "gene": "FCGR2A",
+   "importance": 0.0014479040091364625,
+   "n_folds": 5
+  },
+  {
+   "gene": "IGFBP1",
+   "importance": 0.0014246130455131522,
+   "n_folds": 5
+  },
+  {
+   "gene": "VCAN",
+   "importance": 0.0014244780942952717,
+   "n_folds": 5
+  },
+  {
+   "gene": "PMAIP1",
+   "importance": 0.0013555787799420615,
+   "n_folds": 5
+  },
+  {
+   "gene": "PELI2",
+   "importance": 0.001352102543394782,
+   "n_folds": 5
+  },
+  {
+   "gene": "IFITM3",
+   "importance": 0.0013399871465128357,
+   "n_folds": 5
+  },
+  {
+   "gene": "PMP22",
+   "importance": 0.001186357566027123,
+   "n_folds": 5
+  },
+  {
+   "gene": "PTGS2",
+   "importance": 0.001162538036352938,
+   "n_folds": 5
+  },
+  {
+   "gene": "NR4A1",
+   "importance": 0.0010974294995472222,
+   "n_folds": 5
+  },
+  {
+   "gene": "PFKFB2",
+   "importance": 0.0009660558682167463,
+   "n_folds": 5
+  }
+ ],
+ "predictions": {
+  "n": 1206,
+  "spearman": 0.7553621970076495,
+  "median_abs_error": 0.747427225112915,
+  "highest_observed": [
+   {
+    "cell_line": "HPAF-II",
+    "observed_ntpm": 2467.4,
+    "observed": 8.947432518005371,
+    "predicted": 6.100441932678223
+   },
+   {
+    "cell_line": "Hs 766T",
+    "observed_ntpm": 1709.1,
+    "observed": 8.417937278747559,
+    "predicted": 5.234071254730225
+   },
+   {
+    "cell_line": "Lu-65",
+    "observed_ntpm": 1209.0,
+    "observed": 8.27731704711914,
+    "predicted": 6.19672155380249
+   },
+   {
+    "cell_line": "AGS",
+    "observed_ntpm": 923.4,
+    "observed": 7.852373123168945,
+    "predicted": 4.750985145568848
+   },
+   {
+    "cell_line": "HMCB",
+    "observed_ntpm": 992.0,
+    "observed": 7.662868499755859,
+    "predicted": 5.304111957550049
+   },
+   {
+    "cell_line": "Panc 05.04",
+    "observed_ntpm": 933.8,
+    "observed": 7.490002632141113,
+    "predicted": 4.613210678100586
+   },
+   {
+    "cell_line": "HMC-1",
+    "observed_ntpm": 660.2,
+    "observed": 7.368943214416504,
+    "predicted": 3.0566563606262207
+   },
+   {
+    "cell_line": "SNU-1040",
+    "observed_ntpm": 834.7,
+    "observed": 7.356344223022461,
+    "predicted": 4.49896240234375
+   }
+  ],
+  "lowest_observed": [
+   {
+    "cell_line": "Fu97",
+    "observed_ntpm": 0.2,
+    "observed": -2.0,
+    "predicted": 1.4724853038787842
+   },
+   {
+    "cell_line": "DU4475",
+    "observed_ntpm": 0.3,
+    "observed": -2.0,
+    "predicted": 0.9466639757156372
+   },
+   {
+    "cell_line": "SK-PN-DW",
+    "observed_ntpm": 0.1,
+    "observed": -2.0,
+    "predicted": -0.1911313533782959
+   },
+   {
+    "cell_line": "AF22",
+    "observed_ntpm": 0.1,
+    "observed": -2.0641303062438965,
+    "predicted": -0.014437198638916016
+   },
+   {
+    "cell_line": "COLO 704",
+    "observed_ntpm": 0.1,
+    "observed": -2.0951571464538574,
+    "predicted": -0.09357285499572754
+   },
+   {
+    "cell_line": "NCE-G 122",
+    "observed_ntpm": 0.1,
+    "observed": -2.18442440032959,
+    "predicted": 0.24692261219024658
+   },
+   {
+    "cell_line": "NCI-H1770",
+    "observed_ntpm": 0.1,
+    "observed": -2.18442440032959,
+    "predicted": -0.10394549369812012
+   },
+   {
+    "cell_line": "NCI-N417",
+    "observed_ntpm": 0.1,
+    "observed": -2.2410080432891846,
+    "predicted": -0.4842047691345215
+   }
+  ],
+  "worst_missed": [
+   {
+    "cell_line": "KYM-1",
+    "observed_ntpm": 0.2,
+    "observed": -1.8413022756576538,
+    "predicted": 2.7937259674072266,
+    "residual": -4.63502824306488
+   },
+   {
+    "cell_line": "COLO 206F",
+    "observed_ntpm": 0.4,
+    "observed": -1.6520768404006958,
+    "predicted": 2.6877055168151855,
+    "residual": -4.339782357215881
+   },
+   {
+    "cell_line": "HMC-1",
+    "observed_ntpm": 660.2,
+    "observed": 7.368943214416504,
+    "predicted": 3.0566563606262207,
+    "residual": 4.312286853790283
+   },
+   {
+    "cell_line": "KD [Human abdomen rhabdoid tumor]",
+    "observed_ntpm": 0.2,
+    "observed": -1.8073548078536987,
+    "predicted": 2.4249677658081055,
+    "residual": -4.232322573661804
+   },
+   {
+    "cell_line": "Kuramochi",
+    "observed_ntpm": 1.6,
+    "observed": -0.9434164762496948,
+    "predicted": 2.9353747367858887,
+    "residual": -3.8787912130355835
+   },
+   {
+    "cell_line": "A-204",
+    "observed_ntpm": 1.2,
+    "observed": -1.0000001192092896,
+    "predicted": 2.6842665672302246,
+    "residual": -3.684266686439514
+   },
+   {
+    "cell_line": "TYK-nu",
+    "observed_ntpm": 5.5,
+    "observed": 0.7744402885437012,
+    "predicted": 4.364635944366455,
+    "residual": -3.590195655822754
+   },
+   {
+    "cell_line": "NCI-H522",
+    "observed_ntpm": 0.4,
+    "observed": -1.6520768404006958,
+    "predicted": 1.9336656332015991,
+    "residual": -3.585742473602295
+   }
+  ],
+  "named_lines": [
+   {
+    "cell_line": "HeLa",
+    "observed_ntpm": 641.9,
+    "observed": 7.095789432525635,
+    "predicted": 6.477644920349121
+   },
+   {
+    "cell_line": "K-562",
+    "observed_ntpm": 119.9,
+    "observed": 4.882046699523926,
+    "predicted": 3.4517736434936523
+   },
+   {
+    "cell_line": "MCF-7",
+    "observed_ntpm": 71.6,
+    "observed": 4.044394016265869,
+    "predicted": 2.9974300861358643
+   },
+   {
+    "cell_line": "A-549",
+    "observed_ntpm": 53.5,
+    "observed": 3.5665502548217773,
+    "predicted": 3.736354351043701
+   },
+   {
+    "cell_line": "HEK293",
+    "observed_ntpm": 23.6,
+    "observed": 2.4506614208221436,
+    "predicted": 1.5391792058944702
+   }
+  ]
+ },
+ "enrichment_tf": {
+  "in_set": 24,
+  "set_size": 268,
+  "in_background": 1619,
+  "background_size": 20150,
+  "fold": 1.1145630709946253,
+  "p": 0.3193545917496413
+ },
+ "enrichment_neighbours": {
+  "in_set": 3,
+  "set_size": 268,
+  "in_background": 23,
+  "background_size": 20150,
+  "fold": 9.806943543153796,
+  "p": 0.0033837281077458577
+ },
+ "neighbours_in_top40": [
+  "C4BPB",
+  "CR2",
+  "PFKFB2"
+ ],
+ "external_gtex": {
+  "n_tissues": 68,
+  "n_shared_genes": 19592,
+  "r2": 0.34492725133895874,
+  "spearman": 0.7801274955147536,
+  "note": "trained on all 1,206 cell lines, never fitted on a tissue"
+ },
+ "table_b": {
+  "n_samples": 46,
+  "n_features": 302,
+  "n_donors": 19,
+  "n_upstream_features": 263,
+  "r2_upstream": 0.23913197370223038,
+  "r2_with_readouts": 0.5426828731540903,
+  "readout_layers": [
+   "CAGE",
+   "POLR2A",
+   "POLR2AphosphoS5",
+   "RAMPAGE",
+   "RNA+"
+  ],
+  "ablation": [
+   {
+    "layer": "every upstream layer",
+    "n_features": 263,
+    "r2_alone": 0.23913197370223038,
+    "r2_without": NaN,
+    "cost_of_removing": NaN,
+    "kind": "model"
+   },
+   {
+    "layer": "upstream + transcription readouts",
+    "n_features": 302,
+    "r2_alone": 0.5426828731540903,
+    "r2_without": NaN,
+    "cost_of_removing": NaN,
+    "kind": "model"
+   },
+   {
+    "layer": "ACC",
+    "n_features": 13,
+    "r2_alone": -0.0012636864840394058,
+    "r2_without": 0.24573566036251737,
+    "cost_of_removing": -0.006603686660286989,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "CTCF",
+    "n_features": 13,
+    "r2_alone": -0.044394996693942756,
+    "r2_without": 0.22226328261781736,
+    "cost_of_removing": 0.016868691084413023,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "CpG",
+    "n_features": 137,
+    "r2_alone": 0.14509219674833684,
+    "r2_without": -0.059571654903799676,
+    "cost_of_removing": 0.29870362860603006,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "DNase",
+    "n_features": 13,
+    "r2_alone": -0.1539512739806066,
+    "r2_without": 0.26027392456384,
+    "cost_of_removing": -0.021141950861609637,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "H3K27ac",
+    "n_features": 13,
+    "r2_alone": 0.207468656454025,
+    "r2_without": 0.1709756234163171,
+    "cost_of_removing": 0.06815635028591327,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "H3K27me3",
+    "n_features": 13,
+    "r2_alone": -0.09832906947960307,
+    "r2_without": 0.24246069248504554,
+    "cost_of_removing": -0.0033287187828151543,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "H3K36me3",
+    "n_features": 13,
+    "r2_alone": -0.04553267846188591,
+    "r2_without": 0.2290064674146507,
+    "cost_of_removing": 0.010125506287579689,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "H3K4me1",
+    "n_features": 13,
+    "r2_alone": 0.07164700012100345,
+    "r2_without": 0.2542127932603524,
+    "cost_of_removing": -0.015080819558122016,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "H3K4me3",
+    "n_features": 13,
+    "r2_alone": -0.35818019823121605,
+    "r2_without": 0.24444583048777946,
+    "cost_of_removing": -0.005313856785549076,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "H3K9me3",
+    "n_features": 13,
+    "r2_alone": -0.37894559153226415,
+    "r2_without": 0.2654745083823672,
+    "cost_of_removing": -0.02634253468013681,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "METH",
+    "n_features": 9,
+    "r2_alone": 0.24308123543691285,
+    "r2_without": 0.23077101401760702,
+    "cost_of_removing": 0.00836095968462336,
+    "kind": "upstream layer"
+   },
+   {
+    "layer": "POLR2A",
+    "n_features": 13,
+    "r2_alone": -0.37438648984129896,
+    "r2_without": NaN,
+    "cost_of_removing": NaN,
+    "kind": "transcription readout"
+   },
+   {
+    "layer": "RAMPAGE",
+    "n_features": 13,
+    "r2_alone": -0.11266381340878517,
+    "r2_without": NaN,
+    "cost_of_removing": NaN,
+    "kind": "transcription readout"
+   },
+   {
+    "layer": "RNA+",
+    "n_features": 13,
+    "r2_alone": -1.7898140677836016,
+    "r2_without": NaN,
+    "cost_of_removing": NaN,
+    "kind": "transcription readout"
+   }
+  ]
+ },
+ "strongest_predictors": [
+  {
+   "gene": "C4BPB",
+   "selected": 1.0,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.3697670045880395,
+   "importance": 0.0071624326153331645,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": true
+  },
+  {
+   "gene": "SLFN11",
+   "selected": 1.0,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.024670625177977603,
+   "importance": 0.0028133441753874907,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "PTGS2",
+   "selected": 0.995,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.41021750347394914,
+   "importance": 0.001162538036352938,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "IGFBP1",
+   "selected": 0.995,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.20884676305870856,
+   "importance": 0.0014246130455131522,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "ST6GAL1",
+   "selected": 0.995,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.03338918240429877,
+   "importance": 0.0030228897052972494,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "PELI2",
+   "selected": 0.995,
+   "direction": "rises with CD55",
+   "rho_with_cd55": -0.07196079442735918,
+   "importance": 0.001352102543394782,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "RAB26",
+   "selected": 0.995,
+   "direction": "falls as CD55 rises",
+   "rho_with_cd55": -0.1023020682047742,
+   "importance": 0.0007489942491781321,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "SPOCK1",
+   "selected": 0.99,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.032801705482463285,
+   "importance": 0.00023061937225911307,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "KCNK1",
+   "selected": 0.98,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.3479326929240457,
+   "importance": 0.0004961807212897718,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "CGA",
+   "selected": 0.98,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.047723585882252284,
+   "importance": 0.0014839692502351288,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "CCN3",
+   "selected": 0.975,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.1676739117811916,
+   "importance": 0.0022060887390669493,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "VCAN",
+   "selected": 0.975,
+   "direction": "rises with CD55",
+   "rho_with_cd55": -0.03423905159043283,
+   "importance": 0.0014244780942952717,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "CALD1",
+   "selected": 0.97,
+   "direction": "falls as CD55 rises",
+   "rho_with_cd55": -0.029174554528217368,
+   "importance": 0.002161548926582122,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "DHRS9",
+   "selected": 0.965,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.3611053118306307,
+   "importance": 0.000857323925973401,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "AADAC",
+   "selected": 0.965,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.2890530846056758,
+   "importance": -3.089868896237743e-05,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "PMP22",
+   "selected": 0.965,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.10103753712596754,
+   "importance": 0.001186357566027123,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "CR2",
+   "selected": 0.96,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.13771665004607397,
+   "importance": 0.0009023235135662635,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": true
+  },
+  {
+   "gene": "GSTM4",
+   "selected": 0.955,
+   "direction": "falls as CD55 rises",
+   "rho_with_cd55": -0.0688785427496233,
+   "importance": 0.00023123897586502907,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "CLIC3",
+   "selected": 0.95,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.3444197426194535,
+   "importance": 0.0005858988025643753,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "PFKFB2",
+   "selected": 0.945,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.2428260367425194,
+   "importance": 0.0009660558682167463,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": true
+  },
+  {
+   "gene": "PMAIP1",
+   "selected": 0.945,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.10511381878094704,
+   "importance": 0.0013555787799420615,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "DKK1",
+   "selected": 0.94,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.31632818616335445,
+   "importance": -0.00013696030527441828,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "NLRP2",
+   "selected": 0.94,
+   "direction": "falls as CD55 rises",
+   "rho_with_cd55": -0.017378449127067527,
+   "importance": 0.00021203203415377293,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "ALDH3B1",
+   "selected": 0.935,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.3890796585682276,
+   "importance": 0.0009588520029606862,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "CFH",
+   "selected": 0.935,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.22633410898078746,
+   "importance": 0.00013839326034684518,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "DNER",
+   "selected": 0.93,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.03937960912857945,
+   "importance": 0.0015551685833060836,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "NOMO1",
+   "selected": 0.92,
+   "direction": "falls as CD55 rises",
+   "rho_with_cd55": -0.033352065265328724,
+   "importance": 0.0015359411926016,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "CRYAB",
+   "selected": 0.92,
+   "direction": "falls as CD55 rises",
+   "rho_with_cd55": -0.034998237694549496,
+   "importance": 0.0018459026825891288,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "FOS",
+   "selected": 0.905,
+   "direction": "rises with CD55",
+   "rho_with_cd55": 0.2059817680978723,
+   "importance": 9.670555766577053e-05,
+   "is_transcription_factor": true,
+   "is_neighbour_within_1mb": false
+  },
+  {
+   "gene": "WWC1",
+   "selected": 0.905,
+   "direction": "falls as CD55 rises",
+   "rho_with_cd55": 0.13962741568422524,
+   "importance": 0.000619436186352722,
+   "is_transcription_factor": false,
+   "is_neighbour_within_1mb": false
+  }
+ ],
+ "table_c": {
+  "n_cell_types": 21,
+  "n_promoters": 19330,
+  "cells": [
+   "Adipocytes",
+   "Lung-Alveolar-Epithel",
+   "Lung-Alveolar-Macrophages",
+   "Breast-Basal-Epithel",
+   "Lung-Bronchus-Epithel",
+   "Bronchus-Smooth-Muscle",
+   "Heart-Cardiomyocyte",
+   "Aorta-Endothel",
+   "Heart-Fibroblasts",
+   "Liver-Hepatocytes",
+   "Lung-Interstitial-Macrophages",
+   "Pancreas-Islet-Endothel",
+   "Epidermal-Keratinocytes",
+   "Breast-Luminal-Epithel",
+   "Liver-Macrophages",
+   "Skeletal-Muscle",
+   "Blood-NK",
+   "Neuron",
+   "Blood-T-Naive-CD4",
+   "Saphenous-Vein-Endothel",
+   "Small-int-Epithel"
+  ],
+  "target": "CAGE at the CD55 promoter, sample-centred",
+  "own_promoter": {
+   "rho_atac_vs_cage_raw": 0.44907278151889,
+   "rho_atac_vs_cage_centred": 0.1581517187088265,
+   "note": "raw is an artefact of per-track depth; centred is the honest figure"
+  },
+  "models": [
+   {
+    "features": "ATAC at every promoter",
+    "n_features": 19329,
+    "r2_loo": -0.04528355399918582,
+    "spearman_loo": 0.2231621928346396,
+    "reduced_to_loo_mean": false,
+    "inside_power_spread": true
+   },
+   {
+    "features": "ATAC, CD55's own promoter only",
+    "n_features": 1,
+    "r2_loo": -0.16961614508241962,
+    "spearman_loo": -0.5372364825657184,
+    "reduced_to_loo_mean": false,
+    "inside_power_spread": false
+   },
+   {
+    "features": "CAGE at every other promoter",
+    "n_features": 19329,
+    "r2_loo": -0.16350270513829002,
+    "spearman_loo": -0.020162628280311463,
+    "reduced_to_loo_mean": false,
+    "inside_power_spread": false
+   },
+   {
+    "features": "ATAC and CAGE together",
+    "n_features": 38658,
+    "r2_loo": -0.06981774868319857,
+    "spearman_loo": -0.04552851547167105,
+    "reduced_to_loo_mean": false,
+    "inside_power_spread": true
+   }
+  ],
+  "floor_r2": -0.1025000810623169,
+  "power_control": {
+   "n": 21,
+   "n_repeats": 40,
+   "median_r2": 0.14622031589048923,
+   "p10": -0.13606078353045253,
+   "p90": 0.41665845192896994,
+   "fraction_above_zero": 0.725,
+   "note": "the cell-line table cut to the same n, leave-one-out: the yardstick for table C"
+  }
+ },
+ "table_d": {
+  "n_cell_types": 15,
+  "cells": [
+   "Adipocytes",
+   "Aorta-Endothel",
+   "Saphenous-Vein-Endothel",
+   "Pancreas-Islet-Endothel",
+   "Heart-Fibroblasts",
+   "Skeletal-Muscle",
+   "Heart-Cardiomyocyte",
+   "Neuron",
+   "Liver-Hepatocytes",
+   "Blood-T-Naive-CD4",
+   "Blood-NK",
+   "Liver-Macrophages",
+   "Lung-Alveolar-Macrophages",
+   "Lung-Interstitial-Macrophages",
+   "Epidermal-Keratinocytes"
+  ],
+  "n_cpgs": 137,
+  "island_cpgs": 72,
+  "models": [
+   {
+    "features": "the 137-CpG profile",
+    "n_features": 137,
+    "r2_loo": -0.6214768206308745,
+    "spearman_loo": -0.9964221709983889,
+    "reduced_to_loo_mean": true,
+    "inside_power_spread": false
+   },
+   {
+    "features": "mean over the CpG island",
+    "n_features": 1,
+    "r2_loo": -0.1479591841547454,
+    "spearman_loo": -0.9964221709983889,
+    "reduced_to_loo_mean": true,
+    "inside_power_spread": true
+   },
+   {
+    "features": "mean over the whole region",
+    "n_features": 1,
+    "r2_loo": -0.17684404720484914,
+    "spearman_loo": -0.9964221709983889,
+    "reduced_to_loo_mean": true,
+    "inside_power_spread": true
+   }
+  ],
+  "floor_r2": -0.14795923233032227,
+  "island_mean_across_cells": 0.029401009902358055,
+  "island_sd_across_cells": 0.004936232231557369,
+  "sd_island_cpgs_median": 0.024558259174227715,
+  "sd_other_cpgs_median": 0.12135429680347443,
+  "best_single_cpg_abs_rho": 0.7562772592829499,
+  "rho_island_vs_cage": 0.19354963033781655,
+  "rho_roi_vs_cage": 0.2939086979203881,
+  "note": "methylation is a read fraction, comparable between samples, so it is not sample-centred",
+  "power_control": {
+   "n": 15,
+   "n_repeats": 40,
+   "median_r2": -0.016399104825345123,
+   "p10": -0.2571749829963456,
+   "p90": 0.3896214228931471,
+   "fraction_above_zero": 0.475,
+   "note": "the cell-line table cut to the same n, leave-one-out: the yardstick for table C"
+  }
+ }
+}

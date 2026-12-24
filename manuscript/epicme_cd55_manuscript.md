@@ -223,6 +223,38 @@ Taken together, these data demonstrate that methylation over the *CD55* region i
 
 > Section 6 of the source draft points at a CS294 class project with Jeremy as the material for this figure. Those slides are kept in figures_experimental/ but are not used in the text, because they are built on synthetic data sampled from marginal distributions over 10 CpG sites and predict cell type rather than expression. The analysis reported above uses the real 137-CpG window over 46 ENCODE biosamples and supersedes them.
 
+### Across human cell types, which factors occupy this promoter does not predict how much CD55 a cell makes
+
+The analysis above compares donors who all express *CD55* within a few fold of one another. Between cell types the gene moves far more — across 1,206 human cell lines it runs from 0.1 to 2,467 normalised transcripts per million, and across 68 GTEx tissues from 3.3 to 185 (GTEx Consortium, 2020; Uhlen et al., 2015). To determine what differs, we assembled every public measurement of protein binding over this locus — ENCODE, ReMap, ChIP-Atlas and UniBind, 1,170 factors with a peak at the promoter across 1,104 cell types — and asked whether the factors present explain the level (Fig 8).
+
+They do not. Factors with a peak at the *CD55* promoter track *CD55* expression across the cell lines no better than factors without one: median absolute Spearman rho 0.100 against 0.106, p = 0.97. Depleting them does not move the gene either: across 986 ENCODE knockdown experiments in two cell lines, factors bound here shift *CD55* no more than factors that are not (median |z| 0.69 against 0.71, p = 0.30); the experiments that do move it deplete RNA export and splicing machinery. Nor does the gene switch enhancers: in 369 of 369 biosamples with an ENCODE-rE2G prediction, the top-scoring element lies within 2 kb of the start site, a median of -162 bp from it (Gschwind et al., 2023).
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/fig8_binding_vs_expression.png@@
+
+*Figure 8. Binding does not predict how much CD55 a cell makes. (A) Cumulative distributions of the absolute Spearman correlation between a transcription factor's own expression and CD55's, across the cell lines, for factors with a peak at the CD55 promoter and for factors without one; the two are indistinguishable, and the dotted line is the bar set by ordinary genes put through the same test. (B) The fraction of each group above that bar. Both groups are sequence-specific transcription factors (Lambert et al., 2018) measured in the same cell lines, each profile centred on its own sample median.*
+
+Taken together, these data demonstrate that the occupancy of this promoter carries little information about its output across human cell types, and that the element driving *CD55* is the same promoter everywhere. Having established what does not explain the level, we next set out to determine what does.
+
+### CD55 is predictable from a cell's transcriptome, but from no single factor and not from accessibility
+
+To determine how much of *CD55* can be accounted for at all, we fitted models that take everything known about a cell line and predict its *CD55*: 20,150 genes across 1,206 Human Protein Atlas cell lines, every profile centred on its own sample median, scored out of fold with all 12 clusters of similar cell lines hidden whole (Hoerl and Kennard, 1970). Ridge regression reaches an out-of-fold R² of +0.55, against a floor of -0.07 and +0.02 for the best single gene chosen inside the training fold (Fig 9). Gradient boosting, random forests, nearest neighbours and a small network all score lower, so nothing about this locus requires a non-linear model.
+
+The signature is not about culture. Applied unchanged to the 68 GTEx tissues, over the 19,592 genes both panels measure, the same model orders them at Spearman +0.78 without ever having seen a tissue. What it does badly is the level rather than the order: the median miss is 0.75 on a log2 scale and the extremes are compressed at both ends.
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/fig9_predictions.png@@
+
+*Figure 9. The prediction for every cell line, made while that line was hidden. (A) One point per cell line, the model's prediction against the measured value, both as log2 against that sample's median gene; the dotted line is perfect agreement and diamonds mark widely used lines. (B) The distribution of misses; 1.0 on this scale is a factor of two in CD55. Every prediction was made with that cell line and its whole expression cluster out of the training set, so neither it nor a near-duplicate of it was in the fit.*
+
+What carries the prediction is not what the locus literature would suggest. Restricting the model to the 1,619 sequence-specific transcription factors costs it (+0.42 against +0.55), while removing every one of them costs nothing (+0.55). Removing the 23 genes within 1 Mb of *CD55*, which share its copy number and local chromatin, leaves +0.55. Of 20,150 genes, 268 survive an elastic net in at least half of 200 resamples, transcription factors are not enriched among them (24 of 268, 1.1-fold, p = 0.32), and no gene is indispensable: shuffling the strongest costs the model 0.007 of R² (Fig 10).
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/fig10_predictors.png@@
+
+*Figure 10. The strongest predictors, and why none of them is a mechanism. The genes an elastic net keeps most reliably across 200 resamples, with three measures side by side: how often the model keeps the gene (A), the gene's own correlation with CD55 (B), and what the model loses when that gene alone is shuffled (C). The three disagree: SLFN11 and PELI2 are kept in every resample yet correlate with CD55 at about zero on their own, while PTGS2 correlates at +0.41 and costs almost nothing to remove. A gene is kept for what it adds once the others are present, so this is a list of non-redundant reporters of cell state, not of regulators.*
+
+Accessibility, the measurement an epigenome-editing paper is most often asked for, does not carry it either. In the 46 same-donor biosamples, calibrated DNase alone scores -0.15 and pooled accessibility -0.00, while methylation scores +0.24 and H3K27ac +0.21; removing the per-CpG methylation costs that model more than removing any other layer (0.30 of R²). On a third panel of 21 atlas cell types, ATAC over 19,330 promoters predicts nothing (-0.05 against a floor of -0.10), and the accessibility of *CD55*'s own promoter tracks its own activity at rho +0.45 before per-track depth is removed and +0.16 after. That panel has little power on its own — the same model on 21 cell lines drawn at random reaches a median of +0.15 — so it is reported beside the others, not instead of them.
+
+Taken together, these data demonstrate that the amount of *CD55* a cell makes is largely a readout of its whole transcriptional state rather than of any one regulator, any one neighbour, or the accessibility of its own promoter. For the editing work this is the useful form of the result: there is no single factor whose displacement needs to be invoked, and no reason to expect a cell type to resist the editor because its promoter is closed. Having established what sets the level in unedited cells, we next set out to determine what the editor's own geometry does to it.
+
 ### The route from aligned reads to a percentage moves the number by up to sixteen points and leaves the per-CpG shape intact
 
 Every percentage in this paper is the end of a chain of choices that sit between the aligned reads and the number: which reads are kept, how confident a modification call must be, and what the denominator is. None of these is recorded in the figure, and different published pipelines make them differently. Because the positional claims below rest on per-CpG values, we rebuilt every nanopore sample from its aligned reads under all 18 combinations of the three choices and measured what each one costs.
@@ -311,7 +343,7 @@ The experiment that closes that gap is a joint single-molecule readout of methyl
 
 Returning to the three questions. The patterns are specific rather than merely quantitative: the same CpGs move, in the same order, across two cell types and two editors, and four CpGs under the editor footprint resist while their neighbours do not. They track occupancy only weakly, and in the direction that argues against steric protection, since bound factors do not shield their own sites from the editor. Generalisation is the one question a second analysis cannot answer; it needs a second gene. *CD81*, which the same tools already silence in primary T cells, is the natural first, and a pair contrasting a strong CpG island against none — *B2M* against *CIITA* — would test whether the island architecture exploited here is required for any of it.
 
-Finally, the predictive arm sets the ceiling honestly. In unedited human samples, regional methylation explains a real but modest share of *CD55* expression (held-out R² = +0.28), and it is outranked by H3K27ac over the same interval (+0.68). Per CpG the ceiling is lower still: only 4 of 137 positions correlate with expression at a 5% false discovery rate, none of them in the island. Promoter methylation at this locus is one layer among several, and the edited cells we characterise lie, at 97 of 137 CpGs, above the highest value any unedited sample reaches — which is precisely the regime epigenome editing creates and public data cannot reach.
+Finally, the attempt to predict CD55 sets the ceiling honestly, and the ceiling has two heights. From a cell's whole transcriptome the gene is largely predictable: out-of-fold R² +0.55 over 1,206 cell lines with whole clusters hidden, and the ordering transfers to 68 tissues the model never saw (Spearman +0.78). From the layers an editor can actually change it is much lower: +0.24 over the 46 same-donor biosamples, with per-CpG methylation the single layer the model leans on. Those two numbers say different things. The first is that *CD55* is a faithful readout of cell state, which is why no individual factor, neighbour or accessibility measurement accounts for it. The second is that the editable layers explain a modest part of the natural variation — and the edited cells we characterise lie, at 97 of 137 CpGs, above the highest value any unedited sample reaches, which is precisely the regime epigenome editing creates and public data cannot reach.
 
 ## Methods
 
@@ -451,7 +483,10 @@ Every entry below was resolved against a source file in the project (<code>confi
 35. Dukatz M, Dittrich M, Stahl E, Adam S, et al. DNA methyltransferase DNMT3A forms interaction networks with the CpG site and flanking sequence elements. *J Biol Chem*. 2022. doi:10.1016/j.jbc.2022.102462
 36. Christenson JK, Xu C, Lubin J-B, Divekar DP, et al. DNA methylation dynamics induced by CRISPR-based epigenome editing in human cells. 2026 (preprint). doi:10.64898/2026.02.24.707761
 37. The GTEx Consortium. The GTEx Consortium atlas of genetic regulatory effects across human tissues. *Science*. 2020. doi:10.1126/science.aaz1776
-38. Uhlén M, Fagerberg L, Hallström BM, et al. Tissue-based map of the human proteome. *Science*. 2015. doi:10.1126/science.1260419
+38. Gschwind AR, Mualim KS, Karbalayghareh A, et al. An encyclopedia of enhancer-gene regulatory interactions in the human genome. 2023 (preprint). doi:10.1101/2023.11.09.563812
+39. Lambert SA, Jolma A, Campitelli LF, et al. The human transcription factors. *Cell*. 2018;172:650-665. doi:10.1016/j.cell.2018.01.029
+40. Hoerl AE, Kennard RW. Ridge regression: biased estimation for nonorthogonal problems. *Technometrics*. 1970;12:55-67. doi:10.1080/00401706.1970.10488634
+41. Uhlén M, Fagerberg L, Hallström BM, et al. Tissue-based map of the human proteome. *Science*. 2015. doi:10.1126/science.1260419
 
 ### Still to settle before submission
 
@@ -473,7 +508,7 @@ The proposal (*Deciphering human gene control via epigenome editing and machine 
 
 Everything below is something this draft could not settle from the files on disk.
 
-- Does the prediction arm (Results 6) belong here, in the Discussion in two sentences, or in a companion paper? It is public data, no editing, regional rather than per-molecule.
+- Settled 24 December 2026: the prediction and cross-cell-type work stays in this paper, as part of the Learn arm (Results 7 and 8). What is still open is how much of it the final version keeps — three figures and two sections at present — and whether the accessibility negatives belong in the text or in the supplement.
 - Does the DNA-structure work (Z-DNA-prone tract, the (GC)9 polymorphism rs145228184, the ~84 kb convergent CTCF loop) stay as supplementary, or become separate?
 - Day 28 T cells: include as a third timepoint, or leave out? The data exist and no analysis uses them.
 - FACS percentages per edited group — asked for on 2026-10-02, still not resolved. The November draft narrowed it: the K562 ZFPoff panel prints gate labels (CD55-negative 3.85, CD55-positive 96.2) but does not say which histogram they belong to, and no T-cell panel prints a percentage at all. One number per group per timepoint would close this.
