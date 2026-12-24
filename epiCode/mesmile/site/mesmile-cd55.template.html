@@ -243,7 +243,7 @@
 
     <div class="chart-card">
       <h3 data-i18n="track-h">Окно CD55: метилирование и факторы на одной оси</h3>
-      <p class="how" data-i18n="track-how">Как читать: единая картинка в координатах окна. Сверху — 136 CpG, высота штриха есть текущая доля метилирования от нуля до единицы; оранжевым отмечены те, что попадают внутрь лучшего сайта выбранного фактора, а в ручном режиме штрих можно кликнуть. Ниже, вплотную и по той же оси, по строке на фактор: плотный прямоугольник — лучший сайт, который матрица находит в окне, его цвет и насыщенность показывают предсказанное изменение связывания (синий — вытесняется, оранжевый — привлекается); широкая серая полоса — настоящий пик ChIP-seq в K562, если он есть, так что видно, совпадает ли предсказанное место с измеренным. Пунктир — точка старта транскрипции, светлая полоса — значимый кластер CpG со страницы K562. Колесо мыши приближает, верхнюю дорожку можно таскать вбок. <strong>Ниже отдельным блоком</strong> — ещё 51 фактор, который на этом участке связывается и чья чувствительность к метилированию известна из литературы, но матрицы meSMiLE-seq для него нет: CTCF, SP1, NRF1 и другие. У них показано только измеренное связывание — предсказывать не из чего.</p>
+      <p class="how" data-i18n="track-how">Как читать: единая картинка в координатах окна. Сверху — 136 CpG, высота штриха есть текущая доля метилирования от нуля до единицы; оранжевым отмечены те, что попадают внутрь лучшего сайта выбранного фактора, а в ручном режиме штрих можно кликнуть. Ниже, вплотную и по той же оси, по строке на фактор: плотный прямоугольник — лучший сайт, который матрица находит в окне, его цвет и насыщенность показывают предсказанное изменение связывания (синий — вытесняется, оранжевый — привлекается); широкая серая полоса — настоящий пик ChIP-seq в K562, если он есть, так что видно, совпадает ли предсказанное место с измеренным. Пунктир — точка старта транскрипции, светлая полоса — значимый кластер CpG со страницы K562. Колесо мыши приближает, верхнюю дорожку можно таскать вбок. <strong>Ниже отдельным блоком</strong> — ещё 51 фактор, который на этом участке связывается и чья чувствительность к метилированию известна из литературы, но матрицы meSMiLE-seq для него нет: CTCF, SP1, NRF1 и другие. У них показано только измеренное связывание — предсказывать не из чего. <strong>Пустая строка значит две разные вещи</strong>, поэтому они различены: пунктирная линия вдоль строки — фактор в K562 профилировали, но пика здесь нет (это настоящий отрицательный результат); совсем пустая строка с приглушённым именем — в K562 его не профилировали вовсе, и данных нет ни за, ни против. Курсив в имени означает, что в K562 фактор практически не экспрессируется.</p>
       <div class="order-bar">
         <span class="ob-label" data-i18n="ob-label">Порядок строк</span>
         <button type="button" id="order-dir" class="ob-btn" title="">↓</button>
@@ -305,7 +305,8 @@
     </div>
     <div class="callout">
       <h3 data-i18n="cr-key-h">Один фактор сходится по всем трём признакам</h3>
-      <p data-i18n="cr-key-p"><strong>ZNF395</strong> классифицирован в статье как «methyl minus», то есть измеренно избегает метилированную ДНК; по нашей модели он <em>второй из 43</em> по предсказанной потере связывания; его лучший сайт лежит на +167 п.н. внутри значимого кластера; и у него есть реальные пики ChIP-seq прямо здесь — три в ENCODE (ENCSR462QZZ) плюс подтверждение в ChIP-Atlas. Измеренная чувствительность, предсказанная потеря и доказанное связывание сошлись на одном белке. Рядом стоит <strong>RFX5</strong> — «methyl plus», предсказан прирост, сайт на −76 п.н., пики в ENCODE и ReMap.</p>
+      <p data-i18n="cr-key-p"><strong>ZNF395</strong> классифицирован в статье как «methyl minus», то есть измеренно избегает метилированную ДНК; по нашей модели он <em>второй из 43</em> по предсказанной потере связывания; его лучший сайт лежит на +167 п.н. внутри значимого кластера; и у него есть реальные пики ChIP-seq прямо здесь — три в ENCODE (ENCSR462QZZ) плюс подтверждение в ChIP-Atlas. Измеренная чувствительность, предсказанная потеря и доказанное связывание сошлись на одном белке. Рядом стоит <strong>RFX5</strong> — «methyl plus», предсказан прирост, сайт на −76 п.н., пики в ENCODE и ReMap, но пик слабее (q* = 1,4 против 3,0 у ZNF395).</p>
+      <p data-i18n="cr-key-p2">Два из семи читать как связывание не стоит. У <strong>POU5F1</strong> пик незначим (q* = 0,7, это нижние 10 % всех пиков окна), а сам фактор в K562 практически не экспрессируется — 0,21 TPM; это плюрипотентный фактор, которому в эритролейкозной линии взяться неоткуда. У <strong>ZNF133</strong> q* = −0,4, то есть порога он не проходит вовсе. И в обратную сторону: <strong>MBD1</strong>, у которого предсказан самый большой прирост, в K562 профилирован трижды и пика в этом окне не имеет — предсказание есть, подтверждения нет. То же у ZNF445.</p>
     </div>
     <p data-i18n="cr-p2">Важно, чего это <em>не</em> даёт: CTCF и NRF1, на которых держится наша прежняя гипотеза, в панели meSMiLE-seq отсутствуют — она собрана намеренно из слабо охарактеризованных факторов. Про них эта страница по-прежнему не говорит ничего.</p>
     <p class="hint" data-i18n="cr-correction">Поправка к более ранней версии этой страницы: там утверждалось, что пересечения нет вовсе. Это было следствием узкого списка из 19 факторов, полученного через сводный API UCSC — тот список и на <a href="k562-chipseq.html">странице ChIP-seq</a> помечен как требующий перепроверки по сырым файлам. Полный каталог даёт семь факторов, а не ноль.</p>
@@ -496,6 +497,11 @@ function siteText(k, st, o, f){
 const CPGS = M ? M.cpgs : [];
 const PEAK_BY_TF = {};
 if (M && M.overlap) for (const v of M.overlap.panel_factors_with_peaks) PEAK_BY_TF[v.tf] = v;
+/* A blank lane means two different things, and the figure has to say which:
+   'assayed' is a real negative — ChIP was done in K562 and found nothing in this
+   window — while 'untested' is no evidence at all, which is most of the panel. */
+const STATE_BY_TF = {};
+if (M && M.overlap) for (const v of (M.overlap.panel_assay_state || [])) STATE_BY_TF[v.tf] = v;
 let mode = 'measured', alpha = 1.0;
 let manual = new Float64Array(N);
 let selected = 0;
@@ -558,6 +564,22 @@ const MINUS_CLASSES = ['methyl minus', 'weak methyl minus'];
 function isPlus(c){ return PLUS_CLASSES.indexOf(c) >= 0 || String(c).indexOf('Z-DNA') >= 0; }
 function isMinus(c){ return MINUS_CLASSES.indexOf(c) >= 0; }
 function classLabel(c){ return I18N[LANG]['cls-' + String(c).replace(/ /g, '-')] || c; }
+
+/* One phrasing of the binding evidence, so the figure, the list and the detail
+   panel cannot describe the same factor differently. */
+function evidenceText(tf){
+  const t = I18N[LANG], st = STATE_BY_TF[tf], peak = PEAK_BY_TF[tf];
+  if (!st) return '';
+  const bits = [];
+  if (st.state === 'bound')
+    bits.push(`${t['ev-bound']}: ${peak ? peak.catalogues.join(', ') : ''}` +
+      (st.best_q !== null && st.best_q !== undefined ? `, q* = ${st.best_q}` : ''));
+  else if (st.state === 'assayed') bits.push(`${t['ev-assayed']} (${st.n_assays})`);
+  else bits.push(t['ev-untested']);
+  if (st.k562_tpm !== null && st.k562_tpm !== undefined)
+    bits.push(`${t['ev-tpm']} ${st.k562_tpm}` + (st.k562_tpm < 1 ? ` — ${t['ev-notexpr']}` : ''));
+  return bits.join(' · ');
+}
 
 function renderStats(t){
   const box = (v, k) => `<div class="stat-box"><div class="v">${v}</div><div class="k">${k}</div></div>`;
@@ -825,7 +847,15 @@ function renderWindowFigure(){
       y1: y + FIG.rowH/2, y2: y + FIG.rowH/2, stroke: LINE, 'stroke-width': 0.6}));
 
     const peak = PEAK_BY_TF[mo.tf];
+    const st = STATE_BY_TF[mo.tf] || {state: 'untested'};
     drawPeaks(plot, mo.tf, peak && peak.peaks, y);
+    if (st.state === 'assayed')      // looked for, not found: say so, do not leave it blank
+      plot.appendChild(el('line', {'data-assayed': mo.tf, x1: FIG.padL + 1,
+        x2: FIG.W - FIG.padR - 1, y1: y + FIG.rowH / 2, y2: y + FIG.rowH / 2,
+        stroke: DIM, 'stroke-width': 1.1, 'stroke-dasharray': '2 3', opacity: 0.55}));
+    if (st.state === 'untested') nm.setAttribute('opacity', 0.55);
+    if (st.k562_tpm !== null && st.k562_tpm !== undefined && st.k562_tpm < 1)
+      nm.setAttribute('font-style', 'italic');
 
     const [a, b] = siteSpan(k, r.bestStrand, r.bestOff);
     if (R.start + b >= v.s && R.start + a <= v.e){
@@ -837,8 +867,7 @@ function renderWindowFigure(){
       const ti2 = el('title');
       ti2.textContent = `${mo.tf} (${classLabel(mo.cls)}) — ${t['tt-site']} ` +
         `chr1:${(R.start + a).toLocaleString('ru-RU')}–${(R.start + b).toLocaleString('ru-RU')} ` +
-        `(${r.bestStrand}), ${t['tt-change']} ${fmt(d, 3)}` +
-        (peak ? ` · ChIP: ${peak.catalogues.join(', ')}` : '');
+        `(${r.bestStrand}), ${t['tt-change']} ${fmt(d, 3)} · ${evidenceText(mo.tf)}`;
       site.appendChild(ti2); plot.appendChild(site);
     }
 
@@ -906,6 +935,7 @@ function renderFigureLegend(){
     item(block(BLUE), t['lg-site-lost']) +
     item(block(ORANGE), t['lg-site-gain']) +
     item(band, t['lg-peak']) +
+    item(sw(`<line x1="1" y1="7" x2="21" y2="7" stroke="${DIM}" stroke-width="1.4" stroke-dasharray="2 3" opacity="0.7"/>`), t['lg-assayed']) +
     item(wash, t['lg-cluster']);
 }
 
@@ -1152,8 +1182,10 @@ function renderDetail(){
       <td style="color:${x.ddg < 0 ? css('--blue') : css('--orange')}">${fmt(x.ddg, 2)}</td>
       <td>${fmt(x.ddg*x.f, 2)}</td></tr>`).join('') + '</tbody></table>'
     : `<p class="hint">${t['no-cpg']}</p>`;
-  const pk = PEAK_BY_TF[mo.tf];
-  const pkLine = pk ? `<dt>${t['d-peak']}</dt><dd style="color:${css('--orange')}">${pk.catalogues.join(', ')}</dd>` : '';
+  const st = STATE_BY_TF[mo.tf] || {state: 'untested'};
+  const stCol = st.state === 'bound' ? css('--orange')
+              : (st.state === 'assayed' ? css('--blue') : css('--ink-faint'));
+  const pkLine = `<dt>${t['d-evidence']}</dt><dd style="color:${stCol}">${evidenceText(mo.tf)}</dd>`;
   document.getElementById('detail').innerHTML = `
     <div id="motif-card"></div>
     <dl class="kv">

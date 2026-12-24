@@ -61,7 +61,6 @@
     "th-peaks": "пиков",
     "th-near": "ближайший пик от TSS",
     "th-pred": "наше предсказание",
-    "d-peak": "Пик ChIP-seq",
     "lg-site-lost": "строка фактора: сайт, фактор вытесняется",
     "lg-site-gain": "строка фактора: сайт, фактор привлекается",
     "lg-peak": "строка фактора: измеренный пик ChIP-seq",
@@ -81,7 +80,14 @@
     "zoom-whole": "всё окно",
     "tt-peaks": "пиков",
     "tt-nopred": "матрицы нет, предсказания тоже",
-    "fig-band-other": "Связываются здесь, чувствительность известна из литературы, но матрицы нет — предсказание невозможно ({n})"
+    "fig-band-other": "Связываются здесь, чувствительность известна из литературы, но матрицы нет — предсказание невозможно ({n})",
+    "ev-bound": "есть пик ChIP-seq",
+    "ev-assayed": "профилирован в K562, пика здесь нет",
+    "ev-untested": "в K562 не профилирован — данных нет",
+    "ev-tpm": "экспрессия, TPM",
+    "ev-notexpr": "практически не экспрессируется",
+    "d-evidence": "Измеренное связывание",
+    "lg-assayed": "строка фактора: профилирован, пика здесь нет"
   },
   "en": {
     "s-tf-smile": "TFs in SMiLE-seq",
@@ -145,7 +151,6 @@
     "th-peaks": "peaks",
     "th-near": "nearest peak to the TSS",
     "th-pred": "our prediction",
-    "d-peak": "ChIP-seq peak",
     "lg-site-lost": "factor row: site, factor displaced",
     "lg-site-gain": "factor row: site, factor recruited",
     "lg-peak": "factor row: measured ChIP-seq peak",
@@ -165,6 +170,13 @@
     "zoom-whole": "whole window",
     "tt-peaks": "peaks",
     "tt-nopred": "no matrix, so no prediction",
-    "fig-band-other": "Bind here, sensitivity known from the literature, but no matrix — no prediction possible ({n})"
+    "fig-band-other": "Bind here, sensitivity known from the literature, but no matrix — no prediction possible ({n})",
+    "ev-bound": "ChIP-seq peak",
+    "ev-assayed": "assayed in K562, no peak here",
+    "ev-untested": "never assayed in K562 — no evidence",
+    "ev-tpm": "expression, TPM",
+    "ev-notexpr": "essentially not expressed",
+    "d-evidence": "Measured binding",
+    "lg-assayed": "factor row: assayed, no peak here"
   }
 }

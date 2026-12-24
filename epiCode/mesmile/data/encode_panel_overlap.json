@@ -3869,5 +3869,343 @@
    "n_peaks": 1,
    "nearest_tss_bp": 259
   }
+ ],
+ "panel_assay_state": [
+  {
+   "tf": "CAMTA1",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "CXXC4",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "FAM200B",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "MBD1",
+   "state": "assayed",
+   "n_assays": 3,
+   "k562_tpm": 19.3,
+   "best_q": null
+  },
+  {
+   "tf": "MSANTD1",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "POU5F1",
+   "state": "bound",
+   "n_assays": 4,
+   "k562_tpm": 0.21,
+   "best_q": 0.7
+  },
+  {
+   "tf": "PRDM10",
+   "state": "bound",
+   "n_assays": 3,
+   "k562_tpm": 7.18,
+   "best_q": 4.47
+  },
+  {
+   "tf": "PRDM13",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "PRDM5",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "RFX5",
+   "state": "bound",
+   "n_assays": 3,
+   "k562_tpm": 12.11,
+   "best_q": 1.39
+  },
+  {
+   "tf": "TET2",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "TIGD4",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "TIGD5",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "TPRX1",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "TTF1",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "USF3",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZBED4",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZBTB46",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZBTB5",
+   "state": "assayed",
+   "n_assays": 8,
+   "k562_tpm": 28.87,
+   "best_q": null
+  },
+  {
+   "tf": "ZFP1",
+   "state": "assayed",
+   "n_assays": 3,
+   "k562_tpm": 3.24,
+   "best_q": null
+  },
+  {
+   "tf": "ZFP14",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZHX2",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZKSCAN4",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF131",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF133",
+   "state": "bound",
+   "n_assays": 3,
+   "k562_tpm": 4.26,
+   "best_q": -0.38
+  },
+  {
+   "tf": "ZNF18",
+   "state": "bound",
+   "n_assays": 1,
+   "k562_tpm": 1.67,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF23",
+   "state": "assayed",
+   "n_assays": 3,
+   "k562_tpm": 3.55,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF248",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF263",
+   "state": "bound",
+   "n_assays": 6,
+   "k562_tpm": 5.82,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF333",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF367",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF395",
+   "state": "bound",
+   "n_assays": 3,
+   "k562_tpm": 8.38,
+   "best_q": 3.0
+  },
+  {
+   "tf": "ZNF445",
+   "state": "assayed",
+   "n_assays": 3,
+   "k562_tpm": 4.46,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF468",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF503",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF518B",
+   "state": "assayed",
+   "n_assays": 3,
+   "k562_tpm": 11.4,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF614",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF648",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF680",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF695",
+   "state": "assayed",
+   "n_assays": 3,
+   "k562_tpm": 6.27,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF716",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF75D",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF777",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF793",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF8",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF831",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZNF891",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  },
+  {
+   "tf": "ZXDB",
+   "state": "untested",
+   "n_assays": 0,
+   "k562_tpm": null,
+   "best_q": null
+  }
  ]
 }

@@ -8,6 +8,12 @@ ReMap 2022, names harmonised to HGNC symbols); this reads its intersected peak
 tables and writes the panel's share of them, with the peak intervals so the page
 can draw measured binding next to the predicted site.
 
+A blank row is ambiguous unless the figure says why it is blank, so every panel
+factor also gets its assay state: bound here, assayed in K562 with no peak in this
+window (a real negative), or never assayed at all (no evidence either way, which is
+most of them). Expression in K562 and the best peak quality come along too, because
+a peak from an unexpressed factor at q near 1 is not binding.
+
 It also writes a second group: factors that bind here and whose methylation
 sensitivity is known from somewhere else — CTCF, SP1, NRF1 and 48 others, from
 Yin et al. 2017 methyl-SELEX and from single-factor literature. They have no ddG
@@ -37,6 +43,10 @@ def main():
     ap.add_argument("--tfk562-dir", required=True,
                     help="cd55-multiomics/data/tfk562")
     ap.add_argument("--classification", required=True)
+    ap.add_argument("--catalogue",
+                    help="cd55-multiomics/data/tfk562/tf_catalogue.csv: per-factor assay "
+                         "counts and K562 expression, used to tell 'tested and absent' "
+                         "from 'never tested'")
     ap.add_argument("--sensitivity",
                     help="cd55-multiomics/config/tf_methyl_sensitivity.csv: methylation "
                          "calls collected from the literature, used for the factors "
@@ -134,6 +144,43 @@ def main():
         print(f"  plus {len(other)} factors that bind here with a call from elsewhere "
               f"(CTCF, SP1, NRF1, ...)", file=sys.stderr)
 
+    # --- assay state and expression for every panel factor ---------------------
+    panel_state = []
+    if a.catalogue and os.path.exists(a.catalogue):
+        cat = pd.read_csv(a.catalogue)
+        cat["tf"] = cat.tf.astype(str).str.upper()
+        cat = cat.set_index("tf")
+        # best peak quality per factor, as ENCODE's -log10 q
+        bestq = {}
+        enc_path = os.path.join(a.tfk562_dir, "encode_peaks_roi.csv")
+        if os.path.exists(enc_path):
+            e = pd.read_csv(enc_path)
+            e["sym"] = e["symbol"].astype(str).str.upper()
+            bestq = e.groupby("sym")["q"].max().to_dict()
+        for tf in sorted(panel):
+            row = cat.loc[tf] if tf in cat.index else None
+            def num(col):
+                if row is None:
+                    return 0
+                v = row[col]
+                return 0 if pd.isna(v) else int(v)
+            assayed = num("encode_assayed") + num("remap_datasets") + num("chipatlas_total")
+            bound = tf in rows
+            tpm = None
+            if row is not None and not pd.isna(row["k562_tpm"]):
+                tpm = round(float(row["k562_tpm"]), 2)
+            panel_state.append({
+                "tf": tf,
+                "state": "bound" if bound else ("assayed" if assayed else "untested"),
+                "n_assays": assayed,
+                "k562_tpm": tpm,
+                "best_q": (round(float(bestq[tf]), 2) if tf in bestq else None),
+            })
+        n = {k: sum(1 for v in panel_state if v["state"] == k)
+             for k in ("bound", "assayed", "untested")}
+        print(f"  panel assay state: {n['bound']} bound here, {n['assayed']} assayed in "
+              f"K562 with no peak here, {n['untested']} never assayed", file=sys.stderr)
+
     out = {
         "window": {"chrom": "chr1", "start": a.win_start, "end": a.win_end, "tss": a.tss},
         "source": ("cd55-multiomics/data/tfk562: 770 ENCODE K562 TF ChIP-seq experiments, "
@@ -145,6 +192,7 @@ def main():
                    "other_factors_with_known_call": len(other)},
         "panel_factors_with_peaks": sorted(rows.values(), key=lambda x: x["tf"]),
         "other_factors_with_peaks": other,
+        "panel_assay_state": panel_state,
     }
     with open(a.out, "w") as fh:
         json.dump(out, fh, indent=1)

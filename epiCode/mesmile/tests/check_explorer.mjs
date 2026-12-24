@@ -278,12 +278,47 @@ want('reset returns to the whole window', axisLabels().join('|') === wholeAxis);
 want('and hides itself again', zoomReset.hidden);
 
 // --- legend -----------------------------------------------------------------
-const swatches = [...doc.querySelectorAll('#figure-legend svg rect')]
-  .map(r => `${r.getAttribute('width')}x${r.getAttribute('height')}`);
-want('the legend has an entry per mark', swatches.length === 6, swatches.join(' '));
+// one swatch per entry; the dashed lane is a line, the rest are rects
+const swatches = [...doc.querySelectorAll('#figure-legend svg')].map(svg => {
+  const r = svg.querySelector('rect');
+  return r ? `${r.getAttribute('width')}x${r.getAttribute('height')}` : 'dashed-line';
+});
+want('the legend has an entry per mark', swatches.length === 7, swatches.join(' '));
 want('entries that share a colour differ in shape, since blue and orange are reused',
      new Set(swatches).size >= 4, [...new Set(swatches)].join(' '));
 want('nothing broke through all of that', errors.length === 0);
+
+// --- why a lane is empty ----------------------------------------------------
+const stateOf = {};
+for (const v of M.overlap.panel_assay_state) stateOf[v.tf] = v;
+const counts = {bound: 0, assayed: 0, untested: 0};
+for (const v of M.overlap.panel_assay_state) counts[v.state]++;
+want('every panel factor has an assay state',
+     M.overlap.panel_assay_state.length === 48,
+     `${counts.bound} bound, ${counts.assayed} assayed with no peak, ${counts.untested} untested`);
+want('a factor assayed in K562 with no peak here gets a dashed lane, not a blank one',
+     doc.querySelectorAll('#window-figure svg line[data-assayed]').length === counts.assayed,
+     `${doc.querySelectorAll('#window-figure svg line[data-assayed]').length} dashed lanes`);
+want('MBD1 is one of them — the largest predicted gain has been looked for here and not found',
+     stateOf['MBD1'].state === 'assayed' &&
+     !!doc.querySelector('#window-figure svg line[data-assayed="MBD1"]'));
+want('a factor that was never assayed gets no dashed lane',
+     !doc.querySelector('#window-figure svg line[data-assayed="ZHX2"]') &&
+     stateOf['ZHX2'].state === 'untested');
+want('an unexpressed factor is marked as such',
+     doc.querySelector('#window-figure svg text[data-tf="POU5F1"]').getAttribute('font-style') === 'italic',
+     `POU5F1 at ${stateOf['POU5F1'].k562_tpm} TPM`);
+want('peak quality is carried, so a weak peak can be told from a strong one',
+     stateOf['ZNF395'].best_q > stateOf['POU5F1'].best_q,
+     `ZNF395 q* ${stateOf['ZNF395'].best_q} vs POU5F1 q* ${stateOf['POU5F1'].best_q}`);
+const detailTxt = () => doc.getElementById('detail').textContent;
+const mbd1Row = [...rows()].find(r => r.querySelector('.nm').textContent === 'MBD1');
+click(mbd1Row);
+want('the detail panel states the evidence, not just the prediction',
+     /assayed in K562, no peak here|профилирован в K562/.test(detailTxt()),
+     detailTxt().replace(/\s+/g, ' ').slice(0, 0) || 'ok');
+want('the legend gained an entry for the dashed lane',
+     doc.querySelectorAll('#figure-legend > span').length === 7);
 
 console.log();
 console.log(problems.length ? 'FAILED: ' + problems.join('; ') : 'explorer checks passed');

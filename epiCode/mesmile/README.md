@@ -24,6 +24,15 @@ structural instead of depending on two paddings staying in step. Rows follow the
 sort selector, can be reversed, and can be dragged into any order; the x axis
 zooms with the wheel and pans by dragging the methylation track.
 
+An empty lane is ambiguous, so the figure resolves it: a dashed line along a row
+means the factor was assayed in K562 and has no peak in this window — a real
+negative — while a wholly empty row with a dimmed name means it was never assayed,
+which covers 34 of the 48. An italic name means it is essentially unexpressed in
+K562. Of the 7 with a peak, two should not be read as binding: POU5F1's peak is
+not significant (q* = 0.7) and the factor sits at 0.21 TPM, and ZNF133's q* is
+−0.4. Against that, MBD1 and ZNF445 — the first and second largest predicted
+gains — have been assayed here and show no peak.
+
 A second band under the panel holds the 51 factors that bind this window and whose
 methylation sensitivity is known from the literature but which have no ddG matrix
 — CTCF, SP1, NRF1, CREB1 and the rest. They are drawn with their measured peaks
@@ -141,7 +150,7 @@ Note that the report font carries no Greek glyphs, so the prose writes `ddG` and
 | `08_check_figures_cvd.py` | simulates deuteranopia, protanopia, tritanopia and greyscale on the figures |
 | `09_build_report.py` | the report as PDF, DOCX and PPTX, Red Hat Text, from one content tree |
 | `10_export_explorer.py` | the model itself — sequence, 43 PSAMs, measured methylation, the validation rows and the binding overlap — for the page to recompute from |
-| `11_export_binding_overlap.py` | which factors have a real K562 ChIP-seq peak here, with the peak intervals: the panel's share, and the ones with only a literature call, from `cd55-multiomics` |
+| `11_export_binding_overlap.py` | the binding evidence from `cd55-multiomics`: the panel's peaks and their intervals, each panel factor's assay state, K562 expression and peak quality, and the factors with only a literature call |
 | `report/` | the built report and its figures |
 | `site/` | page template, the RU/EN translation files, `data/mesmile_model.js` and the redirect stub for the old explorer URL |
 | `psam/` | the 101 released matrices, vendored (MIT) so the analysis runs offline |
