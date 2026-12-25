@@ -37,6 +37,7 @@ TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupanc
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
 TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types
+TDIPS   = HERE.parent / "epiCode/mesmile/results/tcell_dip_facts.json"   # gaps in the CRISPRoff profile, T cells
 ALLELESM = EMONT / "facts_alleles_single_molecule.json"   # per-molecule allele facts, both donors
 PREDICT = FIGDIR / "facts_predict.json"             # models that predict CD55 from a cell type              # every public K562 occupancy source over the same CpGs
 STEM = "epicme_cd55_manuscript"
@@ -59,6 +60,10 @@ def content(cm: dict) -> list[tuple]:
     NE = json.loads(NATEDIT.read_text(encoding="utf-8"))     # natural variation against the written mark
     TK = json.loads(TFK562.read_text(encoding="utf-8"))      # K562 occupancy against the single molecules
     rcs = f'{FACTS["fig4E_cross_system_r"]:.3f}'   # cross-system Pearson r, never typed
+    TD = json.loads(TDIPS.read_text(encoding="utf-8"))
+    DIP = next(c for c in TD["clusters"] if c["cluster"] == 5)          # +114..+208, the gap distance does not explain
+    XED = TK["protection"]["cross_editor"]
+    GAP = TK["protection"]["gap_114_208"]
     PT = TK["protection"]["tests_HIGH_0.7"]
     EF = TK["protection"]["editor_footprint"]
     TA = json.loads(TFATLAS.read_text(encoding="utf-8"))
@@ -1019,8 +1024,14 @@ def content(cm: dict) -> list[tuple]:
             "transcription-factor ChIP-seq over the identical window in K562 and intersected called "
             "peaks with our per-CpG statistics (Fig 7E). Two of the confirmed factors are "
             "documented as directly blocked by CpG methylation of their recognition sites — CTCF "
-            "and NRF1 — and both sit inside the significant block, CTCF over CpG #43–86 and NRF1 "
-            "over CpG #13–43 (Domcke et al., 2015). RNA polymerase II, including its initiating "
+            "and NRF1 — and both are confirmed here by all four catalogues (Domcke et al., 2015). "
+            "Their peaks and their binding sites are not interchangeable, and only the latter place "
+            "a factor on a CpG: CTCF's base-resolution sites lie at −500 to −481 and +20 to +39 from "
+            "the transcription start site, NRF1's at −793 to −782 over CpG #29 to CpG #32, while the "
+            "peaks that contain them run several hundred base pairs. The distinction decides the "
+            "hypothesis for one of them: the better-supported CTCF site, −500 to −481, contains no "
+            "CpG at all, so methylation cannot displace CTCF there whatever else is true of the "
+            "locus. RNA polymerase II, including its initiating "
             "Ser5-phosphorylated form, EP300 and ATF1 also map within the window, confirming that "
             "the region is a transcriptionally engaged promoter module rather than inert sequence."))
     a(("p", "A first pass over summarised ChIP-seq calls had suggested that several factors named in "
@@ -1047,7 +1058,12 @@ def content(cm: dict) -> list[tuple]:
             "that bulk data do not: for every CpG on every partially methylated read we scored its own "
             "call against the mean of the CpGs within 200 bp on that same molecule, so that differences "
             "in how much methylation each molecule received cancel out, and a CpG that the deposited "
-            "mark keeps missing scores negative. Over the "
+            "mark keeps missing scores negative. Averaged over reads this score is algebraically the "
+            "CpG's own methylation level minus the mean level of those same neighbours measured on the "
+            "same reads, so what the molecules buy is the selection of partially methylated reads, a "
+            "tighter interval and the per-molecule picture rather than the signal itself; and it is a "
+            "local contrast, so a negative score cannot by itself separate a bound protein from a bend "
+            "in the methylation profile. Over the "
             f'{TK["protection"]["n_evaluable_cpgs"]} evaluable CpGs, no occupancy catalogue predicted '
             f'protection: UniBind sites p = {PT["unibind_site_vs_not"]["p"]:.2f}, consensus DNase '
             f'footprints p = {PT["footprint_vs_not"]["p"]:.2f}, and the number of ENCODE factors over a '
@@ -1059,7 +1075,30 @@ def content(cm: dict) -> list[tuple]:
             "vitro methyl-SELEX data predict it most strongly. The one structure the score does find is "
             f'the editor\'s own footprint: {sum(EF["protected_flags"])} of the {len(EF["cpg_idx"])} CpGs '
             f'spanning the protospacer and PAM (CpG_{min(EF["cpg_idx"])}-CpG_{max(EF["cpg_idx"])}) score as protected, the deepest at {min(EF["scores_HIGH_0.7"]):.2f}. '
-            "That doubles as the positive control showing the method can see a protein on DNA."))
+            "That doubles as the positive control showing the method can see a protein on DNA, and the "
+            "control is editor-specific rather than positional. Scored by the same statistic on "
+            f'CRISPRoff-edited T cells at Day 6 ({XED["n_molecules_tcell"]:,} molecules), the two profiles agree across the '
+            f'window at rho {XED["rho_k562_vs_tcell"]:+.2f}, but CpG_{XED["cpg_at_plus55"]["idx"]} at +55 does not: it lies inside the CRISPRoff '
+            f'footprint and outside the ZFPoff target, and it scores {XED["cpg_at_plus55"]["tcell_crisproff"]:+.2f} under CRISPRoff against '
+            f'{XED["cpg_at_plus55"]["k562_zfpoff"]:+.2f} under ZFPoff. The dip moves with the protein, not with the position. One '
+            "consequence has to be stated so that it is not rediscovered as a finding: the UniBind sites of "
+            f'{", ".join(TK["protection"]["tfs_on_editor_target"]["unibind"])} overlap that same target, so a per-factor version of this '
+            f'score credits the zinc finger\'s footprint to them. {TK["protection"]["tfs_on_editor_target"]["unibind"][-1]} is the only factor in the catalogue '
+            "whose protection reaches significance, and that is the entire reason."))
+    a(("p", "The deepest dip in the window is not the editor's, and it falls where an independent "
+            f'analysis had already pointed. CpG_{GAP["deepest"]["idx"]}, at +{GAP["deepest"]["rel"]}, scores {GAP["deepest"]["score"]:.2f}. It sits inside '
+            f'+{DIP["tss_from"]} to +{DIP["tss_to"]}, the one gap in the CRISPRoff methylation profile in T cells that distance from '
+            f'the target does not explain: it gains {DIP["gain_D6"]:.2f} at Day 6 and {DIP["gain_D35"]:.2f} at Day 35 against '
+            f'{DIP["mirror_gain_D6"]:.2f} and {DIP["mirror_gain_D35"]:.2f} at the mirror-image position on the other side of the target, and the '
+            f'same stretch gains {DIP["gain_K562"]:.2f} against {DIP["mirror_gain_K562"]:.2f} at its mirror in ZFPoff-edited K562. Scored on single '
+            f'molecules, {GAP["n_protected"]} of its {GAP["n_cpg"]} CpGs come out protected and the mean is {GAP["mean_in"]:+.3f} against '
+            f'{GAP["mean_out"]:+.3f} for the rest of the window (p = {GAP["test"]["p"]:.3f}), which is comparable to the editor '
+            f'footprint\'s own {GAP["editor_footprint_mean"]:+.3f}. Two statistics with nothing in common — a gain against a mirror '
+            "position in T cells, a within-molecule contrast in K562 — select the same 95 bp. What holds it is "
+            "not settled. No base-resolution binding site falls there in K562; the candidates are a REST site "
+            "called in T cells, an ERG site and a ZNF395 site; and a +1 nucleosome at that distance from the "
+            "start site is excluded by neither measurement. We report it as the one position in this locus "
+            "where the displacement hypothesis has a concrete address and a feasible experiment."))
     a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "
             "pyrimidine immediately 3' of its target CpG, which predicts that CpGs with C or T at "
             "position +2 should gain more methylation than those with A or G. Annotating all 137 "
@@ -1147,7 +1186,9 @@ def content(cm: dict) -> list[tuple]:
             "appreciably. The hypothesis these results leave standing is displacement rather than "
             "blocking — that methylation is written past bound factors and evicts them, rather than "
             "being excluded by them — and it is not testable with occupancy data from an unsorted, "
-            "unedited population."))
+            "unedited population. It does now have one address, however: the gap at +114 to +208, which "
+            "two independent statistics select, and which a ChIP or CUT&RUN for REST in edited and "
+            "unedited cells, or a nucleosome map, would separate into its competing explanations."))
 
     a(("h2", "Discussion"))
     a(("p", "The result we consider most useful is not that targeted methylation works, which was "

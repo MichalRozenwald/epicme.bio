@@ -2229,6 +2229,106 @@
     "n": 125
    }
   },
+  "tfs_on_editor_target": {
+   "unibind": [
+    "CTCF",
+    "CTCFL",
+    "NFE2L2"
+   ],
+   "encode_summit_pm50": [
+    "ARID4B",
+    "ATF1",
+    "ATF3",
+    "ATF7",
+    "CCNT2",
+    "CEBPB",
+    "CGGBP1",
+    "CHCHD3",
+    "CTCF",
+    "CTCFL",
+    "CXXC5",
+    "DACH1",
+    "E2F1",
+    "E2F4",
+    "E2F6",
+    "EGR1",
+    "ELF1",
+    "ETS1",
+    "FOXK1",
+    "FOXK2",
+    "FOXM1",
+    "GABPA",
+    "GATAD2A",
+    "GMEB1",
+    "GTF2F1",
+    "HCFC1",
+    "HDAC1",
+    "HDAC2",
+    "HNRNPLL",
+    "IRF1",
+    "KDM2B",
+    "KDM5B",
+    "KLF13",
+    "L3MBTL2",
+    "MAX",
+    "MBD2",
+    "MNT",
+    "MTA3",
+    "MXD1",
+    "MXI1",
+    "MYC",
+    "NFYA",
+    "NKRF",
+    "NRF1",
+    "PCBP1",
+    "PML",
+    "POLR2A",
+    "POLR2B",
+    "POLR2G",
+    "POLR2H",
+    "PRPF4",
+    "RAD21",
+    "RB1",
+    "RBFOX2",
+    "RBM14",
+    "REST",
+    "RFX5",
+    "RLF",
+    "RNF2",
+    "SIN3A",
+    "SKIL",
+    "SMAD1",
+    "SMAD5",
+    "SUPT5H",
+    "TAF1",
+    "TAF7",
+    "TARDBP",
+    "TBP",
+    "TFDP1",
+    "THAP1",
+    "THAP12",
+    "XRCC5",
+    "YY1",
+    "ZBED1",
+    "ZBTB1",
+    "ZBTB11",
+    "ZBTB43",
+    "ZFX",
+    "ZNF121",
+    "ZNF224",
+    "ZNF232",
+    "ZNF282",
+    "ZNF395",
+    "ZNF589",
+    "ZNF609",
+    "ZNF639",
+    "ZNF644"
+   ],
+   "editor_span_rel": [
+    29,
+    57
+   ]
+  },
   "by_unibind_tf_top": [
    {
     "tf": "NR2F1",
@@ -2236,7 +2336,8 @@
     "mean_score": -0.2798774904486771,
     "min_score": -0.2798774904486771,
     "mean_other": 0.0005778046523366152,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    },
    {
     "tf": "NFE2L2",
@@ -2244,7 +2345,8 @@
     "mean_score": -0.24812549267886927,
     "min_score": -0.31070889894419257,
     "mean_other": 0.004394645610472713,
-    "p": 0.0017246262785208498
+    "p": 0.0017246262785208498,
+    "on_editor_target": true
    },
    {
     "tf": "TCF7L2",
@@ -2252,7 +2354,8 @@
     "mean_score": -0.1525344952795928,
     "min_score": -0.1525344952795928,
     "mean_other": -0.0004491549861237405,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    },
    {
     "tf": "PLAG1",
@@ -2260,7 +2363,8 @@
     "mean_score": -0.11909949164851072,
     "min_score": -0.11909949164851072,
     "mean_other": -0.0007187921121808533,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    },
    {
     "tf": "MYC",
@@ -2268,7 +2372,8 @@
     "mean_score": -0.04471964224286229,
     "min_score": -0.11764705882352984,
     "mean_other": -0.0009657758461236759,
-    "p": 0.5579354838709677
+    "p": 0.5579354838709677,
+    "on_editor_target": false
    },
    {
     "tf": "WT1",
@@ -2276,7 +2381,8 @@
     "mean_score": -0.04458968772694202,
     "min_score": -0.16688453159041403,
     "mean_other": -0.0009678889276833555,
-    "p": 0.6580645161290323
+    "p": 0.6580645161290323,
+    "on_editor_target": false
    },
    {
     "tf": "RUNX1",
@@ -2284,7 +2390,8 @@
     "mean_score": 0.013206379945668329,
     "min_score": 0.013206379945668329,
     "mean_other": -0.001785774947617782,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    },
    {
     "tf": "TFDP1",
@@ -2292,7 +2399,8 @@
     "mean_score": 0.015630943735518845,
     "min_score": -0.025452156171110442,
     "mean_other": -0.0019470861872355639,
-    "p": 0.9602580645161289
+    "p": 0.9602580645161289,
+    "on_editor_target": false
    },
    {
     "tf": "CTCF",
@@ -2300,7 +2408,8 @@
     "mean_score": 0.016711356907435266,
     "min_score": -0.07687000726216424,
     "mean_other": -0.0021177359367314974,
-    "p": 0.885369000786782
+    "p": 0.885369000786782,
+    "on_editor_target": true
    },
    {
     "tf": "JUND",
@@ -2308,7 +2417,8 @@
     "mean_score": 0.02358186072783024,
     "min_score": 0.02358186072783024,
     "mean_other": -0.0018694481797319926,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    },
    {
     "tf": "RFX5",
@@ -2316,7 +2426,8 @@
     "mean_score": 0.02358186072783024,
     "min_score": 0.02358186072783024,
     "mean_other": -0.0018694481797319926,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    },
    {
     "tf": "CREM",
@@ -2324,7 +2435,8 @@
     "mean_score": 0.02358186072783024,
     "min_score": 0.02358186072783024,
     "mean_other": -0.0018694481797319926,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    }
   ],
   "by_encode_summit_top": [
@@ -2334,7 +2446,8 @@
     "mean_score": -0.3551198257080614,
     "min_score": -0.3551198257080614,
     "mean_other": 0.0011845976786219728,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    },
    {
     "tf": "CSDE1",
@@ -2342,7 +2455,8 @@
     "mean_score": -0.3551198257080614,
     "min_score": -0.3551198257080614,
     "mean_other": 0.0011845976786219728,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    },
    {
     "tf": "ADNP",
@@ -2350,7 +2464,8 @@
     "mean_score": -0.1738769581906838,
     "min_score": -0.1738769581906838,
     "mean_other": -0.0002770383497439763,
-    "p": NaN
+    "p": NaN,
+    "on_editor_target": false
    },
    {
     "tf": "ZNF740",
@@ -2358,7 +2473,8 @@
     "mean_score": -0.12565849385021494,
     "min_score": -0.2058420075849269,
     "mean_other": 0.006812292626006691,
-    "p": 0.0011096502457473207
+    "p": 0.0011096502457473207,
+    "on_editor_target": false
    },
    {
     "tf": "MAFK",
@@ -2366,7 +2482,8 @@
     "mean_score": -0.11976905988732937,
     "min_score": -0.2058420075849269,
     "mean_other": 0.005340285641121771,
-    "p": 0.0034692871357737583
+    "p": 0.0034692871357737583,
+    "on_editor_target": false
    },
    {
     "tf": "JUNB",
@@ -2374,7 +2491,8 @@
     "mean_score": -0.11420370617382754,
     "min_score": -0.16688453159041403,
     "mean_other": 0.005010137539473356,
-    "p": 0.004818219885348666
+    "p": 0.004818219885348666,
+    "on_editor_target": false
    },
    {
     "tf": "IKZF1",
@@ -2382,7 +2500,8 @@
     "mean_score": -0.11420370617382754,
     "min_score": -0.16688453159041403,
     "mean_other": 0.005010137539473356,
-    "p": 0.004818219885348666
+    "p": 0.004818219885348666,
+    "on_editor_target": false
    },
    {
     "tf": "ETV6",
@@ -2390,7 +2509,8 @@
     "mean_score": -0.11420370617382754,
     "min_score": -0.16688453159041403,
     "mean_other": 0.005010137539473356,
-    "p": 0.004818219885348666
+    "p": 0.004818219885348666,
+    "on_editor_target": false
    },
    {
     "tf": "ZNF316",
@@ -2398,7 +2518,8 @@
     "mean_score": -0.10776915330292239,
     "min_score": -0.2058420075849269,
     "mean_other": 0.007560537560611193,
-    "p": 0.0026327257251236883
+    "p": 0.0026327257251236883,
+    "on_editor_target": false
    },
    {
     "tf": "ZKSCAN8",
@@ -2406,7 +2527,8 @@
     "mean_score": -0.10038982421396536,
     "min_score": -0.4025140920565745,
     "mean_other": 0.006918856770267103,
-    "p": 0.022095088510567067
+    "p": 0.022095088510567067,
+    "on_editor_target": false
    },
    {
     "tf": "HBP1",
@@ -2414,7 +2536,8 @@
     "mean_score": -0.08813712105571474,
     "min_score": -0.4025140920565745,
     "mean_other": 0.003463814693483614,
-    "p": 0.12520635259312304
+    "p": 0.12520635259312304,
+    "on_editor_target": false
    },
    {
     "tf": "ZNF583",
@@ -2422,9 +2545,62 @@
     "mean_score": -0.08813712105571474,
     "min_score": -0.4025140920565745,
     "mean_other": 0.003463814693483614,
-    "p": 0.12520635259312304
+    "p": 0.12520635259312304,
+    "on_editor_target": false
    }
-  ]
+  ],
+  "cross_editor": {
+   "note": "same statistic on CRISPRoff T cells day 6; CRISPRoff covers +35..+57, ZFPoff +29..+48",
+   "n_reads_tcell": 2092,
+   "n_molecules_tcell": 2282,
+   "rho_k562_vs_tcell": 0.6201536098310291,
+   "footprint_cpg_idx": [
+    73,
+    74,
+    75,
+    76,
+    77
+   ],
+   "footprint_k562": [
+    0.044578515166750494,
+    -0.31070889894419257,
+    -0.24818445896877286,
+    -0.18548312012364232,
+    0.08861751328211552
+   ],
+   "footprint_tcell": [
+    0.2637520223562283,
+    -0.31819630337794735,
+    -0.33761950286806947,
+    -0.2988797372162571,
+    -0.2859514944148135
+   ],
+   "cpg_at_plus55": {
+    "idx": 77,
+    "k562_zfpoff": 0.08861751328211552,
+    "tcell_crisproff": -0.2859514944148135
+   }
+  },
+  "gap_114_208": {
+   "note": "boundaries from the T-cell CRISPRoff dip analysis (epiCode/mesmile), scored here on K562 ZFPoff molecules",
+   "n_cpg": 10,
+   "n_protected": 6,
+   "mean_in": -0.10038982421396536,
+   "mean_out": 0.006918856770267103,
+   "test": {
+    "n_in": 10,
+    "n_out": 115,
+    "median_in": -0.05552097382162753,
+    "median_out": 0.028124381065557934,
+    "p": 0.022095088510567067
+   },
+   "deepest": {
+    "idx": 93,
+    "rel": 132,
+    "score": -0.4025140920565745
+   },
+   "editor_footprint_mean": -0.12223608991754835
+  }
  },
  "occupancy_vs_methylation": {
   "all_cpgs": {
