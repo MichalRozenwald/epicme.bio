@@ -1293,8 +1293,10 @@ def content(cm: dict) -> list[tuple]:
        "between the sorted fractions at that CpG."))
     a(("p", "Scoring population averages understates the effect, and most where it is largest. "
             f'Repeating the calculation on each of the {MM["low_n"]:,} CD55-LOW and '
-            f'{MM["high_n"]:,} CD55-HIGH molecules separately, with that molecule\'s own CpG '
-            f'states rather than the population mean, raises {MS["top_gain"]} from '
+            f'{MM["high_n"]:,} CD55-HIGH molecules separately \u2014 these are the 0.7-threshold '
+            "libraries, a handful of molecules more than the strict-threshold counts given in "
+            "Methods, because this model needs every called CpG it can get \u2014 with that "
+            f'molecule\'s own CpG states rather than the population mean, raises {MS["top_gain"]} from '
             f'{float(MMtop["log2fc_population_average"]):+.2f} to '
             f'{float(MMtop["log2fc_mixture"]):+.2f}; of that correction, '
             f'{float(MMtop["molecule_resolution_gain"]):+.2f} comes from scoring molecules at all '
