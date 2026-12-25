@@ -16,6 +16,7 @@ Run:  ~/miniconda3/envs/cd55mo/bin/python build_manuscript.py
 """
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
@@ -25,6 +26,32 @@ FONTS = HERE / "fonts"
 FIGDIR = HERE.parent / "epiCode/analysis/figures"   # computed panels, rebuilt by manuscript_figures.py
 EXPDIR = HERE / "figures_experimental"               # wet-lab + browser panels from Michal's own drafts
 def F(name): return str(FIGDIR / name)
+def M(name): return str(MESFIG / name)
+
+
+def mesmile_molecules() -> dict:
+    """The per-molecule occupancy table, aggregated over the motifs that actually move.
+
+    A motif whose predicted change is near zero has no interpretable 'fraction of
+    CD55-HIGH molecules that look like CD55-LOW': nothing moved, so every molecule
+    looks like every other. The analysis therefore calls a motif a mover only above
+    0.1 in log2, and that threshold is read here rather than re-chosen, because
+    taking a fixed number of top motifs instead admits one that responds to nothing
+    and widens the reported range for no reason.
+    """
+    rows = list(csv.DictReader(MESMOL.open(encoding="utf-8"), delimiter="\t"))
+    mov = [r for r in rows if abs(float(r["log2fc_population_average"])) > 0.1]
+    fl = [float(r["HIGH_frac_like_LOW"]) for r in mov]
+    sp = [float(r["spread_ratio_HIGH"]) for r in mov]
+    return {
+        "n_motifs": len(rows),
+        "n_movers": len(mov),
+        "frac_like_low_min": min(fl), "frac_like_low_max": max(fl),
+        "spread_min": min(sp), "spread_max": max(sp),
+        "low_frac_like_low": sum(float(r["LOW_frac_like_LOW"]) for r in mov) / len(mov),
+        "low_n": int(rows[0]["LOW_n"]), "high_n": int(rows[0]["HIGH_n"]),
+        "by_tf": {r["tf"]: r for r in rows},
+    }
 def E(name): return str(EXPDIR / name)
 COMETH = FIGDIR / "facts_comethylation.json"
 FACTSJSON = FIGDIR / "facts_manuscript_figures.json"
@@ -38,6 +65,10 @@ REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the 
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
 TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types
 TDIPS   = HERE.parent / "epiCode/mesmile/results/tcell_dip_facts.json"   # gaps in the CRISPRoff profile, T cells
+MESMILE = HERE.parent / "epiCode/mesmile/report/figures/facts_report.json"  # meSMiLE-seq matrices on this window
+MESTCELL = HERE.parent / "epiCode/mesmile/results/tcell_facts.json"      # our reads scored around T-cell factor sites
+MESMOL  = HERE.parent / "epiCode/mesmile/results/per_molecule.tsv"       # predicted occupancy, one molecule at a time
+MESFIG  = HERE.parent / "epiCode/mesmile/report/figures"                 # that analysis's own figures
 ALLELESM = EMONT / "facts_alleles_single_molecule.json"   # per-molecule allele facts, both donors
 PREDICT = FIGDIR / "facts_predict.json"             # models that predict CD55 from a cell type              # every public K562 occupancy source over the same CpGs
 STEM = "epicme_cd55_manuscript"
@@ -61,6 +92,16 @@ def content(cm: dict) -> list[tuple]:
     TK = json.loads(TFK562.read_text(encoding="utf-8"))      # K562 occupancy against the single molecules
     rcs = f'{FACTS["fig4E_cross_system_r"]:.3f}'   # cross-system Pearson r, never typed
     TD = json.loads(TDIPS.read_text(encoding="utf-8"))
+    MS = json.loads(MESMILE.read_text(encoding="utf-8"))     # the matrices scored on our window
+    MT = json.loads(MESTCELL.read_text(encoding="utf-8"))    # our T-cell reads around T-lineage factor sites
+    MM = mesmile_molecules()                                 # the same prediction, one molecule at a time
+    MMtop = MM["by_tf"][MS["top_gain"]]
+    MTs = MT["samples"]
+    # the one track whose CpGs the score can be evaluated on outside the island
+    MTdn = {r["sample"]: r for r in MT["enrichment_footprint"]
+            if r["track"] == "DNase footprint K562" and r["scope"].startswith("outside")}
+    MTmeas = sum(1 for r in MT["enrichment_footprint"] if r["measurable"])
+    MTtot = len(MT["enrichment_footprint"])
     DIP = next(c for c in TD["clusters"] if c["cluster"] == 5)          # +114..+208, the gap distance does not explain
     XED = TK["protection"]["cross_editor"]
     GAP = TK["protection"]["gap_114_208"]
@@ -1064,15 +1105,18 @@ def content(cm: dict) -> list[tuple]:
             "tighter interval and the per-molecule picture rather than the signal itself; and it is a "
             "local contrast, so a negative score cannot by itself separate a bound protein from a bend "
             "in the methylation profile. Over the "
-            f'{TK["protection"]["n_evaluable_cpgs"]} evaluable CpGs, no occupancy catalogue predicted '
-            f'protection: UniBind sites p = {PT["unibind_site_vs_not"]["p"]:.2f}, consensus DNase '
+            f'{TK["protection"]["n_evaluable_cpgs"]} evaluable CpGs of this K562 comparison, no occupancy '
+            f'catalogue predicted protection: UniBind sites p = {PT["unibind_site_vs_not"]["p"]:.2f}, consensus DNase '
             f'footprints p = {PT["footprint_vs_not"]["p"]:.2f}, and the number of ENCODE factors over a '
             f'CpG rho = {PT["rho_vs_n_encode_tfs"]["rho"]:+.2f} (p = {PT["rho_vs_n_encode_tfs"]["p"]:.2f}). '
             "A pre-specified test asking whether CpGs inside the core motif of a methylation-sensitive "
             f'factor are protected returned p = {PT["core_methyl_minus_motif_vs_not"]["p"]:.3f} in the '
             "opposite direction and does not survive correction over the ten tests performed; we report "
             "it as failed. NRF1 in particular did not resist at the (GC)9 cluster, the site where in "
-            "vitro methyl-SELEX data predict it most strongly. The one structure the score does find is "
+            "vitro methyl-SELEX data predict it most strongly. This negative holds for the whole window "
+            "in K562; the last subsection of the Results reports where the same score, run on T cells and "
+            "restricted to the part of the window that carries natural methylation, does not agree, and "
+            "where it cannot be run at all. The one structure the score does find is "
             f'the editor\'s own footprint: {sum(EF["protected_flags"])} of the {len(EF["cpg_idx"])} CpGs '
             f'spanning the protospacer and PAM (CpG_{min(EF["cpg_idx"])}-CpG_{max(EF["cpg_idx"])}) score as protected, the deepest at {min(EF["scores_HIGH_0.7"]):.2f}. '
             "That doubles as the positive control showing the method can see a protein on DNA, and the "
@@ -1197,6 +1241,129 @@ def content(cm: dict) -> list[tuple]:
             "two independent statistics select, and which a ChIP or CUT&RUN for REST in edited and "
             "unedited cells, or a nucleosome map, would separate into its competing explanations."))
 
+    a(("h3", "Measured methylation-sensitive binding energies predict a shift in equilibrium at "
+            "this promoter, and converge with our own data on a position rather than on a factor"))
+    a(("p", "The occupancy evidence used above shares one weakness: a ChIP peak records that a "
+            "factor was present, not what methylating its site would do to it, so every statement "
+            "about methylation sensitivity in the preceding section rests on the literature rather "
+            "than on a measurement made here. Gralak and colleagues measured that quantity "
+            "directly, letting each factor choose between methylated and unmethylated DNA "
+            "competing in the same tube and releasing the result as energy matrices (Gralak et "
+            f'al., 2026). {MS["n_scored"]} of the released matrices encode 5-methylcytosine and can '
+            "answer the question; the rest come from the classical SMiLE-seq part of that work and "
+            "carry only the four unmodified bases. We re-scored our own window with those "
+            f'{MS["n_scored"]}, in the two methylation states we measure in K562 rather than in a '
+            "generic one, having first reproduced the authors' own classification of their panel "
+            "to check the implementation (Methods)."))
+    a(("p", "Across the shift our sorted fractions describe \u2014 mean methylation "
+            f'{MS["mean_meth_low"]:.1%} in CD55-LOW against {MS["mean_meth_high"]:.1%} in '
+            "CD55-HIGH \u2014 the predicted changes are coherent in sign and small in size. The six "
+            "largest predicted gains all belong to methylation-preferring classes "
+            f'({", ".join(MS["gains"])}), and the six largest losses are all CpG-averse zinc '
+            f'fingers ({", ".join(MS["losses"])}). The extremes are {MS["top_gain"]} at '
+            f'{MS["top_gain_val"]:+.2f} and {MS["top_loss"]} at {MS["top_loss_val"]:+.2f} in log2 '
+            "occupancy, so even the most responsive factor in the panel changes its grip on this "
+            "locus by less than a factor of two (Fig 12A). What the methylation does here is tilt "
+            "an equilibrium rather than operate a switch, which is the same conclusion the "
+            "expression data reach from the other direction: no single factor accounts for how "
+            "much <i>CD55</i> a cell makes."))
+    a(("fig", M("fig2_cd55_ranked.png"),
+       "Figure 12A. Predicted change in occupancy of the CD55 window between the measured CD55-LOW and "
+       f'CD55-HIGH methylation states, one bar per matrix, for the {MS["n_scored"]} meSMiLE-seq matrices that '
+       "encode methylated bases. Positive is a predicted gain of binding on the more methylated state."))
+    a(("p", "That conclusion has to be read against the quality of the sites it rests on. Only "
+            f'{MS["n_sig_vs_background"]} of the {MS["n_scored"]} motifs has a site anywhere in '
+            "this window that beats a dinucleotide-preserving shuffle of the same sequence at "
+            "p < 0.05, which is about what that many tests return by chance. These are therefore "
+            "predicted shifts at sites of moderate quality, not a map of strong elements, and no "
+            "factor in the panel is promoted here on this evidence alone."))
+    a(("p", "The panel's value turns out to be positional rather than nominal. The largest single "
+            f'per-CpG contribution to the whole predicted shift lands on CpG #{MS["top_contrib_cpg"]} '
+            f'at +{MS["cpg78_tss"]} bp \u2014 which is also the largest measured CD55-LOW-versus-HIGH '
+            f'difference of all {MS["n_cpg"]} CpGs, from {MS["cpg78_low"]:.1%} to {MS["cpg78_high"]:.1%}, '
+            "and the first position of the #78\u201383 differential cluster reported above. The two "
+            "maxima were computed from different things: the position and the fractions from our own "
+            "nanopore molecules, the energy from a matrix measured in vitro on a synthetic library in "
+            "another laboratory. They coincide (Fig 12B). Where the matrices and our molecules agree is "
+            "on which base matters; about which protein sits on it they continue to disagree, or rather "
+            "to stay silent."))
+    a(("fig", M("fig4_ddg_vs_delta.png"),
+       "Figure 12B. The two independent ingredients of every predicted per-CpG contribution: the energy cost "
+       "of methylating that CpG, taken from the published matrix, against the methylation difference we measure "
+       "between the sorted fractions at that CpG."))
+    a(("p", "Scoring population averages understates the effect, and most where it is largest. "
+            f'Repeating the calculation on each of the {MM["low_n"]:,} CD55-LOW and '
+            f'{MM["high_n"]:,} CD55-HIGH molecules separately, with that molecule\'s own CpG '
+            f'states rather than the population mean, raises {MS["top_gain"]} from '
+            f'{float(MMtop["log2fc_population_average"]):+.2f} to '
+            f'{float(MMtop["log2fc_mixture"]):+.2f}; of that correction, '
+            f'{float(MMtop["molecule_resolution_gain"]):+.2f} comes from scoring molecules at all '
+            f'and only {float(MMtop["comethylation_gain"]):+.2f} from co-methylation between CpGs '
+            "\u2014 which is what the short-range coupling of Fig 2D would predict, since a matrix "
+            "spans far less sequence than the distance over which that coupling survives. The "
+            "average also hides the spread it is an average of. For each of the "
+            f'{MM["n_movers"]} motifs whose predicted change exceeds 0.1 in log2, between '
+            f'{MM["frac_like_low_min"]:.0%} and {MM["frac_like_low_max"]:.0%} of CD55-HIGH '
+            f'molecules are indistinguishable from CD55-LOW ones, against '
+            f'{MM["low_frac_like_low"]:.0%} of CD55-LOW molecules themselves, and the real '
+            f'molecules are {MM["spread_min"]:.1f} to {MM["spread_max"]:.1f} times more spread out '
+            "than a null that keeps every CpG's own rate and destroys only the combinations that "
+            "occur together on one molecule (Fig 12C). The editing did not land the same way on "
+            "every molecule \u2014 the same conclusion the methylation data reach directly, here "
+            "reached on a quantity derived from them through an independent model."))
+    a(("fig", M("fig6_per_molecule_spread.png"),
+       "Figure 12C. Predicted occupancy of individual molecules rather than of one averaged molecule, for the "
+       "factors that move most. Each distribution is over sequenced molecules of one sorted fraction."))
+    a(("p", "Two limits of this assay are structural rather than incidental. CTCF and NRF1, the two "
+            "factors the displacement hypothesis names, are not in the panel at all, so the one "
+            "measurement available here of what methylation does to a factor's affinity is silent "
+            "about precisely them, and their methylation sensitivity rests where it did before, on "
+            "published in vitro work (Domcke et al., 2015; Hashimoto et al., 2017; Yin et al., "
+            "2017). And the matrices are in vitro, treat CpGs as independent and know nothing about "
+            "chromatin, so what they bound is what methylation could do to affinity, not what it "
+            "does to occupancy in a cell."))
+    a(("p", "Turning the same reads the other way round sets a sharper limit, this time on our own "
+            "protection score. Asking how the methylation in our four T-cell libraries is arranged "
+            "around positions where factors are known to sit in T-lineage cells, rather than what "
+            "methylation does to binding, exposes a domain restriction: a within-molecule contrast "
+            "can only register a CpG that the mark missed if the mark arrived nearby at all. In the "
+            f'unedited island it does not \u2014 {MTs["D6_unedited"]["island_meth"]:.1%} methylation '
+            f'at Day 6 and {MTs["D35_unedited"]["island_meth"]:.1%} at Day 35, against '
+            f'{MTs["D6_unedited"]["outside_meth"]:.1%} and {MTs["D35_unedited"]["outside_meth"]:.1%} '
+            "outside it \u2014 so there the score is not applicable rather than negative, and it is "
+            f'measurable in only {MTmeas} of the {MTtot} library-by-track-by-region combinations we '
+            "ran. That is a real restriction on the negative result reported above, because the "
+            "island is where most of these factors sit."))
+    a(("p", "Where the score does apply, outside the island, it is not uniformly negative either. "
+            f'The {MTdn["D35_CRISPRoff"]["n_cpg_under"]} CpGs there that fall under a consensus DNase '
+            "footprint score as protected in the same direction in all four libraries, and more "
+            "strongly the more methylation surrounds them, which is why the two edited libraries are "
+            "also the two in which the statistic is measurable at all, reaching "
+            f'{-MTdn["D35_CRISPRoff"]["diff"]:+.2f} at Day 35 under CRISPRoff and '
+            f'{-MTdn["D6_CRISPRoff"]["diff"]:+.2f} at Day 6, in the convention used throughout, where '
+            "protection is negative. Against a permutation matched on neighbour count and distance to "
+            f'the protospacer that is p = {MTdn["D35_CRISPRoff"]["p_stratified"]:.4f}; against the '
+            "stricter null that circularly shifts the whole site set around the window, which asks "
+            "whether this place rather than this set of CpGs is special, it is "
+            f'p = {MTdn["D35_CRISPRoff"]["p_circular_shift"]:.3f} and does not survive correction '
+            f'within its family of tests (q = {MTdn["D35_CRISPRoff"]["q_shift_bh"]:.2f}). We therefore '
+            "report it as a direction rather than a result, and we do not read it as overturning the "
+            "K562 negative: these are different cells, a different region restriction, and "
+            f'{MTdn["D35_CRISPRoff"]["n_cpg_under"]} CpGs against '
+            f'{TK["protection"]["n_evaluable_cpgs"]}. Inside the island after editing the sign reverses, '
+            "but every CpG involved lies within 176 bp of the protospacer, so that figure is confounded "
+            "with the editor's own reach and we do not interpret it."))
+    a(("task", "A parallel analysis by Ella [fill: surname and affiliation] placed 14 factors to "
+               "the nucleotide in this "
+               "window by intersecting ENCODE K562 ChIP-seq peaks with DNase footprints, and found "
+               "that NRF1 holds the only such site inside the 30 bp differentially methylated "
+               "region \u2014 which would be direct support for the displacement hypothesis and "
+               "sits beside, not against, the SP1 result reported above from JASPAR matches. It is "
+               "deliberately not folded into this draft: it is her unpublished work, and whether it "
+               "enters the paper is an authorship decision rather than an editorial one. If it does, "
+               "the two placements of \u201cthe only site in the window\u201d need reconciling in "
+               "one sentence, because they come from different catalogues."))
+
     a(("h2", "Discussion"))
     a(("p", "The result we consider most useful is not that targeted methylation works, which was "
             "established when CRISPRoff was described, but that reading it per molecule turns a "
@@ -1273,9 +1440,14 @@ def content(cm: dict) -> list[tuple]:
             "that displacement rather than merely correlated with it. Our single-molecule protection "
             "score sharpens the alternative it must beat. If bound factors shielded their own sites "
             "from the editor, those CpGs would resist methylation on the molecules that received it; "
-            "they do not, in any catalogue we tested, while the editor's own footprint does. Blocking "
-            "is therefore the less likely of the two, and displacement the hypothesis worth the "
-            "experiment. The occupancy data we have cannot test it, because they come from an "
+            "across the whole window in K562 they do not, in any catalogue we tested, while the editor's "
+            "own footprint does. That is the weight of the evidence rather than all of it: the test is "
+            "inapplicable in the unmethylated island, which is where most of these factors sit, and "
+            "outside the island in T cells the CpGs under a DNase footprint do score protected, in a "
+            "direction consistent across four libraries but not surviving the strictest null. Blocking "
+            "is therefore the less likely of the two on what we have, and displacement the hypothesis "
+            "worth the experiment \u2014 but the comparison that would settle it has to be made where "
+            "methylation is present to be excluded. The occupancy data we have cannot test it, because they come from an "
             "unsorted, unedited ENCODE population. "
             "CUT&RUN for CTCF and NRF1 in the sorted fractions would close that gap with reagents "
             "and cell numbers already in hand, and a joint single-molecule readout of methylation "
@@ -1311,8 +1483,11 @@ def content(cm: dict) -> list[tuple]:
             "agree on the shape of the answer while naming no factor in common. Applying published meSMiLE-seq energy "
             "matrices predicts that the shift from the CD55-LOW to the CD55-HIGH state tilts the balance rather than "
             "switching anything off: methylation-preferring factors gain, CpG-averse zinc fingers lose, and only one of "
-            "43 motifs has a site here that beats a shuffled sequence. Our own within-molecule score finds that no "
-            "binding catalogue predicts which CpGs resist, and that the only clear protection is the editor's. And "
+            "43 motifs has a site here that beats a shuffled sequence. Our own within-molecule score finds that across "
+            "the whole window in K562 no binding catalogue predicts which CpGs resist, and that the only clear "
+            "protection is the editor's \u2014 with the two qualifications that the test cannot run inside the "
+            "unmethylated island at all, and that outside it, in T cells, the CpGs under a DNase footprint do score "
+            "protected. And "
             "across cell types, occupancy does not predict the level and depleting a bound factor does not change it. "
             "The three factor lists barely intersect \u2014 none of the factors the matrices or the DNase footprints "
             "nominate clears the bar set by ordinary genes in the cross-cell-type comparison, and none of the factors "
@@ -1488,6 +1663,54 @@ def content(cm: dict) -> list[tuple]:
             "of the CpGs within 200 bp on the same read, with at least two such neighbours, "
             "bootstrapped over reads. Scoring within a molecule removes the need to normalise "
             "between molecules that received different amounts of methylation."))
+    a(("h3", "Methylation-sensitive binding models"))
+    a(("p", "Energy matrices were taken from the meSMiLE-seq release of Gralak et al. (2026) and "
+            "vendored into this repository so the analysis runs offline. Of the matrices released, "
+            f'{MS["n_scored"]} encode 5-methylcytosine and its complement and are the only ones used '
+            "here; the rest carry the four unmodified bases only and come from the classical "
+            "SMiLE-seq part of that work, which cannot answer a methylation question. The window "
+            "was scanned on both strands in the six-letter alphabet, the free-energy cost of "
+            "methylating each CpG was computed per matrix position, and site quality was assessed "
+            "against a dinucleotide-preserving shuffle of the same sequence, which holds CpG density "
+            "fixed and so does not reward a motif merely for being CpG-rich."))
+    a(("p", "The implementation was validated before use by emulating the paper's own competition "
+            "experiment on a synthetic random library: the recomputed preference for methylated "
+            "over unmethylated DNA ranks the matrices in the same order as the authors' "
+            f'hand-assigned classes (Spearman rho = {MS["rho"]:+.3f}) and separates the '
+            f'{MS["n_plus"]} methyl-plus from the {MS["n_minus"]} methyl-minus factors with '
+            f'AUC = {MS["auc"]:.3f} and no sign errors, with the paper\'s own positive and negative '
+            "controls, MBD1 and CXXC4, at opposite ends. Occupancy per molecule was computed by a "
+            "second, sparse implementation of the same model and cross-checked against the dense "
+            "scan to 2e-15 in log occupancy, because a second implementation is how two "
+            "implementations drift. Since the per-molecule arrays code only methylated and missing, "
+            "a CpG a read does not span counts as unmethylated in this calculation too, so every "
+            "per-molecule estimate is biased towards too little methylation."))
+    a(("p", "The difference between a molecule-by-molecule result and a population average is "
+            "decomposed into the part that comes from scoring molecules individually and the part "
+            "that comes from co-methylation, using a null that permutes each CpG column "
+            "independently and so preserves every CpG's own rate while destroying the combinations "
+            "that occur together on one molecule. A motif counts as moving if its predicted change "
+            "exceeds 0.1 in log2; ranking by magnitude and taking a fixed number instead admits "
+            "motifs that respond to nothing, for which the fraction of CD55-HIGH molecules "
+            "resembling CD55-LOW ones is not interpretable. A two-component mixture test was "
+            "evaluated and is not used: these distributions are sums of a few discrete "
+            f'contributions and the test prefers two components for all {MS["n_scored"]} motifs, '
+            "including those that do not move, so it is reported as uninformative rather than "
+            "applied."))
+    a(("p", "For the arrangement of methylation around factor sites in T cells, factor positions "
+            "were taken from T-lineage experiments rather than from K562 ones: UniBind sites, which "
+            "are a motif match inside a T-cell ChIP peak, and ChIP-Atlas peaks from Jurkat, CD4+ "
+            "and CD8+ T cells, DND-41, CUTLL1, MOLT-4, Loucy, PF-382, Th1, Th17, Treg, thymus and "
+            "PBMC. Three nulls are reported for every comparison: a circular shift of the whole "
+            "site set around the window, which asks whether this place is special; a free "
+            "permutation of the scores across CpGs, which asks whether this set of CpGs is special; "
+            "and a permutation restricted to CpGs matched on neighbour count and on distance to the "
+            "protospacer, those being the two ways a site could appear protected without a protein. "
+            f'Each uses {MT["n_permutations"]:,} permutations, with Benjamini-Hochberg correction '
+            "within each family of tests. Because the protection score needs methylation nearby in "
+            "order to register its absence at one CpG, each comparison also carries the span of the "
+            "statistic in that library and region, and is marked unmeasurable rather than scored "
+            "where that span is too small to support it."))
     a(("h3", "Code and data availability"))
     a(("p", "Analysis code and the interactive data pages are at github.com/MichalRozenwald "
             "(epicme.bio, cd55-multiomics, ml_epiCD55_model). Raw sequencing data will be deposited "
@@ -1503,6 +1726,17 @@ def content(cm: dict) -> list[tuple]:
             "audit, and <i>export_explorer_data.py</i> packs the data the page reads. The format is "
             "documented in that script, so the page can be rebuilt over a different locus or a "
             "different set of samples."))
+    a(("p", "The methylation-sensitive binding analysis is in the same repository under "
+            "<i>epiCode/mesmile/</i>, with the vendored matrices, a one-command rebuild and its own "
+            "correctness tests, and is published as an interactive page at "
+            "<i>tellmemore.bio/mesmile-cd55.html</i>, where the methylation state can be moved from "
+            "CD55-LOW to CD55-HIGH, or set one CpG at a time, and every factor's predicted occupancy "
+            "and per-CpG energy update in the browser. The scoring core is <i>mesmile_lib.py</i>; "
+            "<i>02_scan_psam.py</i> scans the window, <i>03_validate_classification.py</i> runs the "
+            "validation reported in Methods, <i>13_per_molecule.py</i> scores molecules "
+            "individually, <i>15_tcell_footprints.py</i> arranges our T-cell methylation around "
+            "factor sites against the three nulls, and <i>17_tcell_dips.py</i> finds the gaps in the "
+            "written profile with their mirror controls."))
 
     a(("h2", "Figure plan: the source drafts against this draft"))
     a(("p", "This draft now follows the seven-figure plan in Michal\u2019s own two drafts "
@@ -1541,6 +1775,8 @@ def content(cm: dict) -> list[tuple]:
         ["Fig 7A-B", "UCSC locus at 10.9 kb and at 109 bp", "Source draft"],
         ["Fig 7C-F", "Editor footprint geometry, TF occupancy, flanking base", "Computed"],
         ["Fig 7, negative", "Negative example", "MISSING \u2014 blue placeholder box"],
+        ["Fig 12A-C", "meSMiLE-seq predicted shifts, the energy-against-measurement convergence, "
+                      "and occupancy per molecule", "Computed \u2014 new, not in the plan"],
        ]))
     a(("p", "Four panels in the plan have no artwork at all, and all four are schematics or "
             "controls rather than data: the time-course schematic (4A), the time-course "
@@ -1660,6 +1896,11 @@ def content(cm: dict) -> list[tuple]:
         "person. The allele analysis narrows what is missing rather than closing it: the mark is "
         "biallelic at Day 6 in donor 1 and biallelic at Day 35 in donor 2, so the biallelic property "
         "survives a change of donor, but no donor here was read at both timepoints.",
+        "Ella's nucleotide-resolution placement of 14 factors in this window, which puts NRF1 on the "
+        "only such site inside the 30 bp differentially methylated region, is cited nowhere in this "
+        "draft. It is unpublished work of hers and would be direct support for the displacement "
+        "hypothesis the Discussion argues for, so whether it enters the paper, and on what authorship "
+        "terms, is a decision for you and her rather than one this draft should make.",
         "Author list and order, acknowledgements and funding.",
     ]:
         a(("task", t))
