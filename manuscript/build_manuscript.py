@@ -1094,8 +1094,11 @@ def content(cm: dict) -> list[tuple]:
             f'molecules, {GAP["n_protected"]} of its {GAP["n_cpg"]} CpGs come out protected and the mean is {GAP["mean_in"]:+.3f} against '
             f'{GAP["mean_out"]:+.3f} for the rest of the window (p = {GAP["test"]["p"]:.3f}), which is comparable to the editor '
             f'footprint\'s own {GAP["editor_footprint_mean"]:+.3f}. Two statistics with nothing in common — a gain against a mirror '
-            "position in T cells, a within-molecule contrast in K562 — select the same 95 bp. What holds it is "
-            "not settled. No base-resolution binding site falls there in K562; the candidates are a REST site "
+            "position in T cells, a within-molecule contrast in K562 — agree on the same 95 bp, in different "
+            "cells and under a different editor. They do not select it independently, though, and the p "
+            "above should be read accordingly: the boundaries are the T-cell dip analysis's, and the "
+            "K562 score was applied to them rather than to a window fixed in advance. What holds the "
+            "stretch is not settled. No base-resolution binding site falls there in K562; the candidates are a REST site "
             "called in T cells, an ERG site and a ZNF395 site. ZNF395 is nominated by an independent route: "
             "applying the published meSMiLE-seq energy matrices, which make a factor choose between methylated and "
             "unmethylated DNA competing in one tube, to this window ranks it second of 43 by predicted loss of binding "
