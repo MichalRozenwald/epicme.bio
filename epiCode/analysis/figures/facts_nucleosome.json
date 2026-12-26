@@ -114,7 +114,28 @@
    "rho": -0.31079545454545454,
    "p": 0.011740968462202307,
    "n": 65
-  }
+  },
+  "distance_from_editor_vs_gain": {
+   "rho": -0.8226558452861135,
+   "p": 6.485659453597707e-35,
+   "n": 137
+  },
+  "occupancy_given_distance": {
+   "rho": 0.05621931412996808,
+   "p": 0.5140675358718046,
+   "n": 137
+  },
+  "occupancy_given_distance_island_only": {
+   "rho": 0.06383047141295262,
+   "p": 0.5942522845977182,
+   "n": 72
+  },
+  "distance_given_occupancy": {
+   "rho": -0.6689006291186737,
+   "p": 4.1497489865422338e-19,
+   "n": 137
+  },
+  "verdict": "the occupancy correlation is distance from the editor in disguise: controlling for it leaves nothing, while distance survives control for occupancy. The island split is not the right control here, because distance varies inside the island too."
  },
  "vs_protection": {
   "rho": -0.06805895872134046,
