@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:12.000
+The short cut: twelve scenes on how CD55 is read, and where our data end.
+[DATA: data/tfk562/facts.json] [HYPOTHESIS: orange marks what is filled in]
+
+00:00:12.000 --> 00:00:27.000
+The gene sits on chromosome 1: 65,634 bp, 11 exons. All the regulation fits into the 821 bp CpG island around the start.
+[DATA: coordinates from data/structure/facts.json]
+
+00:00:27.000 --> 00:00:42.000
+In working cells the island is unmethylated: 15 per cent across 206 molecules, read one at a time by nanopore.
+[DATA: ont/unedited, facts.json]
+
+00:00:42.000 --> 00:00:59.000
+There is no TATA box. The basal level is held by the SP1 GC box exactly at -52 and the MYC E-box right at the start.
+[DATA: UniBind footprints] [LITERATURE: the -54 to -34 site, Thomas & Lublin 1993]
+
+00:00:59.000 --> 00:01:14.000
+Signals come in through the AP-1 cluster at -76 to -72 and the CREB1 CRE site at -149: fourteen footprints of JUN alone.
+[DATA: unibind_sites_roi.csv] [LITERATURE: PRE and CRE, Ewulonu et al. 1991]
+
+00:01:14.000 --> 00:01:28.000
+An antisense RNA starts at +123 from the same platform. So a ChIP peak here cannot be assigned to CD55 in particular.
+[DATA: Ensembl ENSG00000296591]
+
+00:01:28.000 --> 00:01:45.000
+The epigenetic editor methylates the island, from 15 per cent to 50, and the gene goes dark. It tracks expression at -0.60 within one donor.
+[DATA: ont/HIGH against ont/unedited]
+
+00:01:45.000 --> 00:02:00.000
+But the promoter is a region of hyper-high occupancy: 262 factors in the single start bin, the maximum of 400 bins across 200,000 bp.
+[DATA: hot/bins, facts.json]
+
+00:02:00.000 --> 00:02:14.000
+And none of 536 knockdowns switches CD55 off on its own. The gene has no single master.
+[DATA: knockdown_by_tf.csv]
+
+00:02:14.000 --> 00:02:29.000
+No binding catalogue predicts which CpGs held out against methylation: p = 0.12 and 0.31. The only thing visible is the editor itself.
+[DATA: protection/tests, facts.json]
+
+00:02:29.000 --> 00:02:46.000
+Hence the live hypothesis: the mark does not block binding, it displaces those already bound. CUT&RUN in the sorted fractions settles it.
+[HYPOTHESIS: the model we consider live]
+
+00:02:46.000 --> 00:03:02.000
+On the left what is measured, on the right what is filled in. In a region with 390 factors, that distinction is the main result.
+[DATA: left column] [HYPOTHESIS: right column]

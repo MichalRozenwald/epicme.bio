@@ -3,13 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title data-i18n="title">epicme.bio — эпигеном · цитозин · метилирование</title>
+<title data-i18n="title">epicme.bio — эпигеном · CRISPRoff · метилирование</title>
 <link rel="stylesheet" href="assets/theme.css">
 <style>
   /* Page-specific styles for the home / anchor page only.
      Shared palette, typography, nav, footer, cards, tags, buttons and
      references live in assets/theme.css — reuse those classes instead
      of redefining colors here. */
+
+  /* ---------- mini genome browser preview ---------- */
+  .mini-browser{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 18px 12px; margin-top:10px;
+  }
+  .mini-svg{ width:100%; height:auto; display:block; }
+  .mini-legend{
+    display:flex; flex-wrap:wrap; gap:14px; margin-top:12px;
+    font-size:12.5px; color:var(--ink-faint);
+  }
+  .mini-legend span{ display:flex; align-items:center; gap:6px; }
+  .mini-legend i{ width:14px; height:10px; border-radius:2px; flex:0 0 auto; }
+  .mini-caption{ font-size:13.5px; color:var(--ink-dim); margin:14px 0 0; }
+  .mini-cta{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
 
   .hero{ padding:64px 0 36px; }
   .eyebrow{
@@ -19,13 +34,57 @@
   }
   .eyebrow::before{ content:''; width:22px; height:1px; background:var(--blue-deep); }
   h1.display{
-    font-size:clamp(34px, 6vw, 56px);
-    font-weight:600; line-height:1.06; letter-spacing:-0.01em;
-    margin:0 0 20px;
+    font-size:clamp(26px, 4vw, 40px);
+    font-weight:600; line-height:1.2; letter-spacing:-0.01em;
+    margin:0 0 20px; max-width:840px;
   }
   h1.display em{ font-style:normal; color:var(--blue); }
   .hero-sub{ font-size:18px; color:var(--ink-dim); max-width:640px; margin:0 0 28px; }
   .hero-cta{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+
+  /* ---------- epiCme logo: nav wordmark + larger hero lockup ----------
+     The mark is a stylized 5-methylcytosine: a hexagonal base with "C"
+     inside, plus a small branched methyl group hanging off it — so the
+     shape itself (hexagon + branched appendage), not just its color,
+     carries the "cytosine + added methylation" idea. */
+  .brand-logo{ display:flex; align-items:center; gap:9px; }
+  .logo-mark{ flex:0 0 auto; display:block; }
+  .brand-stack{ display:flex; flex-direction:column; line-height:1.2; }
+  .brand-word{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px;
+    letter-spacing:-0.01em; color:var(--ink);
+  }
+  .brand-word .accent-c{ color:var(--orange); }
+
+  .hero-logo{ display:flex; align-items:center; gap:16px; margin-bottom:20px; }
+  .hero-logo .logo-mark{ width:52px; height:52px; }
+  .hero-logo .brand-word{ font-size:30px; }
+  .logo-caption{ font-size:13px; color:var(--ink-faint); margin:4px 0 0; }
+  .logo-caption b{ color:var(--ink-dim); font-weight:600; }
+
+  .hero-byline{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    font-size:14.5px; color:var(--ink-dim); margin:0 0 18px;
+  }
+  .hero-byline strong{ color:var(--ink); font-weight:600; }
+  .byline-name{
+    color:var(--ink); text-decoration:none; border-bottom:1.5px solid var(--line);
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .byline-name:hover, .byline-name:focus-visible{ color:var(--blue); border-color:var(--blue); }
+
+  .social-links{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 26px; }
+  .social-link{
+    display:inline-flex; align-items:center; gap:6px;
+    border:1.5px solid var(--line); border-radius:999px; padding:5px 13px 5px 10px;
+    color:var(--ink-dim); text-decoration:none; font-size:13px; font-weight:600;
+    font-family:'Space Grotesk',sans-serif;
+    transition:border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .social-link:hover, .social-link:focus-visible{
+    border-color:var(--blue); color:var(--ink); background:var(--surface);
+  }
+  .social-link svg{ flex:0 0 auto; }
 
   /* ---------- language switch, top-left of nav — deliberately large:
      this is the one control on the page that changes everything else,
@@ -76,6 +135,54 @@
   .nav-links a.upload-nav-link:hover, .nav-links a.upload-nav-link:focus-visible{
     background:var(--orange); border-color:var(--orange); color:#2B1900;
   }
+  /* Ella's 4 pages get their own subtle accent so they read as a distinct
+     group in the nav, without changing the pill shape/size — same pattern
+     as .upload-nav-link above, just a different hue from the shared palette. */
+  /* Ella's 4 pages look exactly like every other nav pill at rest — the
+     only difference is the hover/focus outline color (gold instead of
+     the default blue), so the group is discoverable without standing
+     out from the rest of the nav. */
+  .nav-links a.ella-link:hover, .nav-links a.ella-link:focus-visible{
+    border-color:#cbbf3e; color:var(--ink); background:var(--surface);
+  }
+
+  /* ---------- collapsing nav on scroll ----------
+     On load / at the top of the page all links stay statically visible,
+     exactly as before. Past a small scroll threshold #site-nav gets
+     .nav-collapsed (added/removed by JS below) and the pill row hides
+     behind a single "Menu" toggle; clicking it reveals the same links
+     as a dropdown panel, so nothing about the link list itself changes —
+     only how much space it takes up while reading the page. ---------- */
+  .nav-inner{ position:relative; }
+  /* Pin the header while scrolling so the "Menu" toggle stays reachable —
+     without this the whole bar would scroll off-screen and the collapsed
+     menu would be unreachable exactly when it's needed. If assets/theme.css
+     already makes .nav sticky/fixed site-wide, this is redundant and safe;
+     if not, this is what makes the collapse behavior actually usable. */
+  #site-nav{ position:sticky; top:0; z-index:100; }
+  .nav-toggle{
+    display:none; align-items:center; gap:7px;
+    background:var(--surface-2); border:1.5px solid var(--line); color:var(--ink);
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:14.5px;
+    padding:10px 18px; border-radius:999px; cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .nav-toggle:hover, .nav-toggle:focus-visible{
+    border-color:var(--blue); color:var(--ink); background:var(--surface);
+  }
+  .nav-toggle-icon{ font-size:11px; transition:transform .15s ease; }
+  #site-nav.nav-open .nav-toggle-icon{ transform:rotate(180deg); }
+
+  #site-nav.nav-collapsed .nav-toggle{ display:inline-flex; }
+  #site-nav.nav-collapsed .nav-links{ display:none; }
+  #site-nav.nav-collapsed.nav-open .nav-links{
+    display:flex; flex-direction:column; align-items:stretch; flex-wrap:nowrap;
+    position:absolute; top:100%; left:0; right:0; margin-top:10px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:10px; gap:4px; max-height:min(70vh, 520px); overflow-y:auto;
+    box-shadow:0 18px 44px rgba(0,0,0,0.30); z-index:90;
+  }
+  #site-nav.nav-collapsed.nav-open .nav-links a{ width:100%; text-align:left; }
 
   /* ---------- Upload section — deliberately set apart from the rest of
      the page: a bordered, tinted panel rather than a plain section, so
@@ -226,17 +333,32 @@
 </head>
 <body>
 
-<header class="nav">
+<header class="nav" id="site-nav">
   <div class="nav-inner">
     <div class="lang-switch" id="lang-switch" role="group" aria-label="Language / Язык">
       <button type="button" data-lang="ru" class="active">RU</button>
       <button type="button" data-lang="en">EN</button>
     </div>
-    <a href="index.html" class="brand" style="text-decoration:none;">
-      <span class="brand-mark">epicme</span>
-      <span class="brand-sub" data-i18n="brand-sub">эпигеном · цитозин · метилирование</span>
+    <a href="index.html" class="brand brand-logo" style="text-decoration:none;">
+      <svg class="logo-mark" viewBox="0 0 40 40" width="26" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <polygon points="16,7 25,12.5 25,27.5 16,33 7,27.5 7,12.5" fill="var(--surface-2)" stroke="var(--blue)" stroke-width="2"/>
+        <text x="16" y="24" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">C</text>
+        <line x1="22" y1="11" x2="28" y2="7" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="30" cy="8" r="3.4" fill="var(--orange)"/>
+        <line x1="30" y1="4.6" x2="30" y2="1.8" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="27.3" y1="9.7" x2="24.8" y2="11.3" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="32.7" y1="9.7" x2="35.2" y2="11.3" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-stack">
+        <span class="brand-word">epi<span class="accent-c">C</span>me</span>
+        <span class="brand-sub" data-i18n="brand-sub">эпигеном · CRISPRoff · метилирование</span>
+      </span>
     </a>
-    <nav class="nav-links">
+    <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav-links">
+      <span data-i18n="nav-toggle-label">Меню</span>
+      <span class="nav-toggle-icon" aria-hidden="true">▾</span>
+    </button>
+    <nav class="nav-links" id="site-nav-links">
       <a href="index.html" data-i18n="nav-home" class="active">Главная</a>
       <a href="about.html" data-i18n="nav-about">О проекте</a>
       <a href="about-cd55.html">CD55 explorer</a>
@@ -249,13 +371,29 @@
       <a href="k562.html" data-i18n="nav-k562">K562</a>
       <a href="k562-chipseq.html" data-i18n="nav-chipseq">ChIP-seq</a>
       <a href="k562-tf-raw.html" data-i18n="nav-tfraw">ТФ: сырые данные</a>
-      <a href="mesmile-cd55.html" data-i18n="nav-mesmile">meSMiLE-seq</a>
+      <a href="mesmile-cd55.html">meSMiLE-seq</a>
+      <a href="mesmile-cd55.html">meSMiLE-seq</a>
+      <a href="cd55-tf-catalog.html" data-i18n="nav-tfcat">Каталог ТФ</a>
       <a href="public-methylation.html" data-i18n="nav-public">Публичные данные</a>
+      <a href="primary-tcell-public-data.html" data-i18n="nav-tcelldata">Публичные данные первичных T-клеток</a>
       <a href="cd55-tf-tcells.html" data-i18n="nav-tf">Механизмы</a>
+      <a href="cd55-dna-structures.html" data-i18n="nav-struct">Структуры ДНК</a>
       <a href="methylation-and-memory.html" data-i18n="nav-memory">Метилирование и память</a>
       <a href="methylation-generational-trauma.html" data-i18n="nav-trauma">Метилирование и травма</a>
       <a href="upload-user-input.html" data-i18n="nav-upload" class="upload-nav-link">Загрузка данных</a>
       <a href="research-ideas-todos.html" data-i18n="nav-research">Research Ideas/Todos</a>
+      <a href="genomic-foundation-models.html" data-i18n="nav-models">Foundation-модели</a>
+      <a href="synthetic-cd55-roi-baseline.html" data-i18n="nav-synth">Synthetic ROI</a>
+      <a href="CHAPLEedited.htm" data-i18n="nav-chaple" class="ella-link">CHAPLE-синдром</a>
+      <a href="cd55HGSOCedited.htm" data-i18n="nav-hgsoc" class="ella-link">CD55 и рак яичников</a>
+      <a href="mesites_plot_wNucNEW.html" data-i18n="nav-mesites-nuc" class="ella-link">Mesites: delMC + нуклеосомы</a>
+      <a href="mesites_plotEDITED.htm" data-i18n="nav-mesites" class="ella-link">Mesites: delMC</a>
+      <a href="browser/epicme-genome-browser.html" data-i18n="nav-browser">Геномный браузер</a>
+      <a href="visualize/crisproff-all-visualisations.html" data-i18n="nav-viz">Визуализации CRISPRoff</a>
+      <a href="visualize/crisproff-movie.html" data-i18n="nav-viz-movie">Видео: моделирование</a>
+      <a href="#zfp" data-i18n="nav-zfpsec">ZFPoff и CRISPRoff</a>
+      <a href="zfpoff-vs-crisproff.html" data-i18n="nav-zfp">ZFPoff vs CRISPRoff</a>
+      <a href="visualize/zfpoff-vs-crisproff-movie.html" data-i18n="nav-zfpvid">Видео: ZFPoff vs CRISPRoff</a>
     </nav>
   </div>
 </header>
@@ -264,8 +402,49 @@
 
   <section class="hero">
     <div class="eyebrow" data-i18n="eyebrow">epicme.bio · открытый научный проект и PhD-капстон</div>
-    <h1 class="display" data-i18n="h1">Один ген, одна молекула,<br><em>весь путь целиком.</em></h1>
-    <p class="hero-sub" data-i18n="hero-sub">epi (редактирование эпигенома) + C (цитозин) + me (метилирование). Эта страница — карта проекта: отсюда можно попасть в любой раздел — контекст исследования, разбор гена CD55, сырые данные метилирования по временным точкам и более широкие заметки о том, куда всё это ведёт.</p>
+
+    <div class="hero-logo">
+      <svg class="logo-mark" viewBox="0 0 40 40" width="52" height="52" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <polygon points="16,7 25,12.5 25,27.5 16,33 7,27.5 7,12.5" fill="var(--surface-2)" stroke="var(--blue)" stroke-width="2"/>
+        <text x="16" y="24" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle">C</text>
+        <line x1="22" y1="11" x2="28" y2="7" stroke="var(--orange)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="30" cy="8" r="3.4" fill="var(--orange)"/>
+        <line x1="30" y1="4.6" x2="30" y2="1.8" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="27.3" y1="9.7" x2="24.8" y2="11.3" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="32.7" y1="9.7" x2="35.2" y2="11.3" stroke="var(--orange)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-stack">
+        <span class="brand-word">epi<span class="accent-c">C</span>me</span>
+        <p class="logo-caption" data-i18n="logo-caption"><b>epi</b> — редактирование эпигенома · <b>C</b> — CRISPRoff · <b>me</b> — через присоединение метильной группы</p>
+      </span>
+    </div>
+
+    <h1 class="display" data-i18n="h1">Фреймворк <em>Write–Read–Learn</em>: глубокое погружение в причинно-следственные связи между метилированием ДНК и экспрессией гена иммунного поверхностного маркера — <em>CD55</em></h1>
+    <p class="hero-sub" data-i18n="hero-sub">Эта страница — карта проекта: отсюда можно попасть в любой раздел — контекст исследования, разбор гена CD55, сырые данные метилирования по временным точкам и более широкие заметки о том, куда всё это ведёт.</p>
+
+    <div class="hero-byline">
+      <span data-i18n="byline"><a class="byline-name" href="https://www.linkedin.com/in/michal-rozenwald" target="_blank" rel="noopener"><strong>Михаль (Миша) Розенвальд</strong></a> — PhD-кандидат по вычислительной биологии, UC Berkeley, лаборатории Aaron Streets и Fyodor Urnov</span>
+    </div>
+
+    <div class="social-links">
+      <a class="social-link" href="https://www.linkedin.com/in/michal-rozenwald" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+        <span data-i18n="linkedin-label">LinkedIn</span>
+      </a>
+      <a class="social-link" href="https://www.instagram.com/michalush.roz/" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+        <span data-i18n="instagram-label">Instagram</span>
+      </a>
+      <a class="social-link" href="https://m.facebook.com/michal.rozenwald/" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h-3a4 4 0 0 0-4 4v3H6v4h3v7h4v-7h3.2l.8-4H13V7a1 1 0 0 1 1-1h2z"/></svg>
+        <span data-i18n="facebook-label">Facebook</span>
+      </a>
+      <a class="social-link" href="https://t.me/michalula" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 14 21l-3-7-7-3 17-8z"/><line x1="21" y1="3" x2="10" y2="14"/></svg>
+        <span data-i18n="telegram-label">Telegram</span>
+      </a>
+    </div>
+
     <div class="hero-cta">
       <a class="btn" href="about.html" data-i18n="cta-context">Начать с контекста →</a>
       <a class="btn ghost" href="about-cd55.html" data-i18n="cta-cd55">Сразу к биологии CD55 →</a>
@@ -294,7 +473,362 @@
     </a>
   </section>
 
-  <section id="read">
+  <section id="viz">
+  <div class="kicker" data-i18n="viz-kicker">Модели — как это выглядит на молекулярном уровне</div>
+  <h2 data-i18n="viz-h2">Визуализации: как работает CRISPRoff</h2>
+  <p class="lede" data-i18n="viz-lede" style="font-size:16px;">Одно и то же событие показано в разных размерностях — в истинном масштабе, объёмной моделью, по шагам и видео. Ниже живые превью, полные версии на отдельных страницах.</p>
+
+  <div class="viz-grid">
+
+    <!-- 1. истинный масштаб -->
+    <article class="viz-card">
+      <div class="viz-stage"><svg id="viz-scale" viewBox="0 0 520 300" role="img"
+        aria-label="CD55 ROI at true scale"></svg></div>
+      <span class="tag blue" data-i18n="viz-t1">Истинный масштаб</span>
+      <h3 data-i18n="viz-h-scale">Весь ROI — 2210 нм</h3>
+      <p data-i18n="viz-p-scale">137 CpG на 6500 парах оснований, координаты из hg38. Белок CRISPRoff в том же масштабе — та самая точка сверху, 0.45 % ширины кадра.</p>
+      <a class="btn" href="visualize/crisproff-true-scale.html" data-i18n="viz-go-scale">Открыть масштабные кадры →</a>
+    </article>
+
+    <!-- 2. объёмная модель -->
+    <article class="viz-card">
+      <div class="viz-stage"><canvas id="viz-3d" width="520" height="300"
+        aria-label="Space-filling model of dCas9 on DNA"></canvas></div>
+      <span class="tag amber" data-i18n="viz-t2">Объёмная модель</span>
+      <h3 data-i18n="viz-h-3d">dCas9 на ДНК</h3>
+      <p data-i18n="viz-p-3d">Каждая сфера — один остаток или нуклеотид, объёмы доменов из молекулярных масс. Модель вращается: потяните её мышкой или пальцем.</p>
+      <a class="btn" href="visualize/crisproff-spacefill.html" data-i18n="viz-go-3d">Открыть объёмные модели →</a>
+    </article>
+
+    <!-- 3. механизм по шагам -->
+    <article class="viz-card">
+      <div class="viz-stage"><canvas id="viz-foot" width="520" height="300"
+        aria-label="Methylation footprint animation"></canvas></div>
+      <span class="tag blue" data-i18n="viz-t3">Механизм</span>
+      <h3 data-i18n="viz-h-foot">Метки ложатся, но не под белком</h3>
+      <p data-i18n="viz-p-foot">Фермент обрабатывает CpG по сторонам, а накрытые комплексом остаются чистыми. Это футпринт на CpG 74–78 из наших данных по CD55.</p>
+      <a class="btn" href="visualize/crisproff-mechanism.html" data-i18n="viz-go-foot">Открыть анимации механизма →</a>
+    </article>
+
+    <!-- 4. фильм -->
+    <article class="viz-card">
+      <div class="viz-stage viz-stage-video">
+        <video id="viz-video" controls playsinline preload="metadata"
+               src="visualize/crisproff-methylation-ru.mp4"></video>
+      </div>
+      <span class="tag orange" data-i18n="viz-t4">Видео</span>
+      <h3 data-i18n="viz-h-vid">Процесс целиком, 24 секунды</h3>
+      <p data-i18n="viz-p-vid">Комплекс садится на мишень, расплетает ДНК, выворачивает цитозины и ставит метки. Под белком CpG остаются чистыми, затем белок уходит.</p>
+      <a class="btn" href="visualize/crisproff-movie.html" data-i18n="viz-go-vid">Открыть фильм с главами →</a>
+    </article>
+      <!-- 5. ZFPoff vs CRISPRoff -->
+    <article class="viz-card">
+      <div class="viz-stage viz-stage-video">
+        <video id="viz-video-zfp" controls playsinline preload="metadata"
+               src="visualize/zfpoff-vs-crisproff-ru.mp4"></video>
+      </div>
+      <span class="tag amber" data-i18n="viz-t5">Сравнение систем</span>
+      <h3 data-i18n="viz-h-zfp">ZFPoff и CRISPRoff бок о бок</h3>
+      <p data-i18n="viz-p-zfp">Одна мишень, разные носители. След у обоих, но у ZFPoff он равен мишени (~20 п.н.), а у CRISPRoff шире (~28 п.н.) — он обязан удерживать ещё PAM.</p>
+      <a class="btn" href="zfpoff-vs-crisproff.html" data-i18n="viz-go-zfp">Открыть сравнение с данными →</a>
+    </article>
+</div>
+
+  <p class="viz-all-label" data-i18n="viz-all">Все визуализации по отдельности:</p>
+  <nav class="viz-links" aria-label="Visualisation pages">
+    <a href="visualize/crisproff-all-visualisations.html" data-i18n="viz-l0">Всё на одной странице</a>
+    <a href="visualize/crisproff-true-scale.html" data-i18n="viz-l1">Истинный масштаб</a>
+    <a href="visualize/crisproff-mechanism.html" data-i18n="viz-l2">Механизм: четыре анимации</a>
+    <a href="visualize/crisproff-3d.html" data-i18n="viz-l3">3D-схемы доменов</a>
+    <a href="visualize/crisproff-folds.html" data-i18n="viz-l4">Белковые укладки</a>
+    <a href="visualize/crisproff-spacefill.html" data-i18n="viz-l5">Объёмные модели</a>
+    <a href="visualize/crisproff-movie.html" data-i18n="viz-l6">Фильм о метилировании</a>
+      <a href="visualize/zfpoff-vs-crisproff-movie.html" data-i18n="viz-l7">Ролик: ZFPoff vs CRISPRoff</a>
+  </nav>
+</section>
+
+<style>
+  .viz-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 26px;}
+  @media (max-width:640px){ .viz-grid{grid-template-columns:1fr;} }
+  .viz-card{background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:0 0 18px;display:flex;flex-direction:column;}
+  .viz-card .tag{margin:14px 16px 0;align-self:flex-start;}
+  .viz-card h3{margin:6px 16px 6px;font-size:15.5px;color:var(--ink);}
+  .viz-card p{margin:0 16px 14px;font-size:13.5px;color:var(--ink-dim);flex:1;}
+  .viz-card .btn{display:inline-block;margin:0 16px;align-self:flex-start;font-size:13px;
+    padding:9px 14px;text-decoration:none;}
+  .viz-stage{background:var(--surface-2);border-bottom:1px solid var(--line);
+    border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;}
+  .viz-stage svg,.viz-stage canvas{display:block;width:100%;height:auto;aspect-ratio:520/300;}
+  .viz-stage-video{aspect-ratio:16/9;background:#000;}
+  .viz-stage-video video{display:block;width:100%;height:100%;object-fit:cover;}
+  #viz-3d{cursor:grab;touch-action:none;}
+  #viz-3d:active{cursor:grabbing;}
+  .viz-all-label{font-size:13px;color:var(--ink-faint);margin:0 0 10px;}
+  .viz-links{display:flex;flex-wrap:wrap;gap:8px;}
+  .viz-links a{display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;
+    border:1px solid var(--line);background:var(--surface-2);color:var(--ink-dim);
+    font-size:13.5px;font-weight:600;text-decoration:none;
+    transition:border-color .15s ease,color .15s ease;}
+  .viz-links a:hover,.viz-links a:focus-visible{border-color:var(--blue);color:var(--ink);}
+  @media (prefers-reduced-motion:reduce){ #viz-3d,#viz-foot{animation:none;} }
+
+  /* Only what theme.css does not already provide. Everything else in this
+     block reuses .domain-strip/.domain/.grid2/.card/.tag/.btn/.disclaimer. */
+  #zfp .zfp-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;
+    color:var(--ink-dim);}
+  #zfp .zfp-legend i{display:inline-block;width:13px;height:13px;margin-right:7px;
+    vertical-align:-2px;font-style:normal;border:1px solid var(--line);}
+  #zfp .zfp-legend i.sq{border-radius:2px;}
+  #zfp .zfp-legend i.ci{border-radius:50%;}
+  #zfp .zfp-stage{background:var(--surface-2);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px 10px 6px;}
+  #zfp .zfp-stage svg,#zfp .card svg{display:block;width:100%;height:auto;}
+  #zfp .card{padding:0 0 18px;display:flex;flex-direction:column;}
+  #zfp .card .tag{margin:14px 16px 0;align-self:flex-start;}
+  #zfp .card h3{margin:6px 16px 6px;}
+  #zfp .card p{margin:0 16px 14px;flex:1;}
+  #zfp .card .btn{display:inline-block;margin:0 16px;align-self:flex-start;
+    font-size:13px;padding:9px 14px;text-decoration:none;}
+  #zfp .card .shot{background:var(--surface-2);border-bottom:1px solid var(--line);
+    border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;}
+  #zfp .card video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;
+    border-radius:var(--radius) var(--radius) 0 0;}
+</style>
+
+<script>
+
+/* Превью для блока визуализаций. Всё автономно, ничего не тянется извне.
+   Палитра берётся из theme.css, чтобы блок не заводил собственных цветов. */
+(function(){
+  var css=getComputedStyle(document.documentElement);
+  var C={
+    blue:  (css.getPropertyValue('--blue')||'#56B4E9').trim(),
+    deep:  (css.getPropertyValue('--blue-deep')||'#0072B2').trim(),
+    orange:(css.getPropertyValue('--orange')||'#E69F00').trim(),
+    dim:   (css.getPropertyValue('--ink-dim')||'#A9B8B0').trim(),
+    faint: (css.getPropertyValue('--ink-faint')||'#6E8079').trim(),
+    line:  (css.getPropertyValue('--line')||'#24352E').trim(),
+    surf2: (css.getPropertyValue('--surface-2')||'#16221D').trim(),
+    ink:   (css.getPropertyValue('--ink')||'#E9EEEA').trim()
+  };
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 1. масштабная полоса (SVG) ---------- */
+  (function(){
+    var s=document.getElementById('viz-scale'); if(!s) return;
+    var NS='http://www.w3.org/2000/svg';
+    function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);
+      s.appendChild(e);return e;}
+    var X0=26,W=468,Y=170;
+    el('rect',{x:X0,y:Y-2,width:W,height:4,fill:C.dim});
+    /* 137 CpG на 6500 bp: шаг равномерный, положение сайта — реальное */
+    for(var i=0;i<137;i++){
+      var x=X0+W*(i/136);
+      el('line',{x1:x.toFixed(1),y1:Y-14,x2:x.toFixed(1),y2:Y-4,
+        stroke:(i>=73&&i<=77)?C.orange:C.blue,'stroke-width':1.7,
+        opacity:(i>=73&&i<=77)?1:0.55});
+    }
+    /* CRISPRoff в том же масштабе: 10 нм на 2210 нм */
+    var xp=X0+W*0.5;
+    el('circle',{cx:xp.toFixed(1),cy:Y-30,r:2.2,fill:C.blue});
+    el('line',{x1:xp.toFixed(1),y1:Y-27,x2:xp.toFixed(1),y2:Y-16,stroke:C.blue,'stroke-width':1.4});
+    el('line',{x1:xp.toFixed(1),y1:Y-60,x2:xp.toFixed(1),y2:Y-36,stroke:C.blue,
+      'stroke-width':1.4,'stroke-dasharray':'4 4'});
+    var t1=el('text',{x:xp+12,y:Y-66,fill:C.blue,'font-size':19,'font-weight':600});
+    t1.textContent='CRISPRoff — 10 нм'; t1.setAttribute('data-i18n','viz-svg-prot');
+    var t2=el('text',{x:X0,y:Y+34,fill:C.faint,'font-size':18});
+    t2.textContent='0'; 
+    var t3=el('text',{x:X0+W,y:Y+34,fill:C.faint,'font-size':18,'text-anchor':'end'});
+    t3.textContent='2210 нм'; t3.setAttribute('data-i18n','viz-svg-end');
+    var t4=el('text',{x:X0,y:Y+64,fill:C.dim,'font-size':18});
+    t4.textContent='137 CpG · оранжевым — сайт связывания';
+    t4.setAttribute('data-i18n','viz-svg-key');
+  })();
+
+  /* ---------- 2. объёмная модель (canvas, вращается) ---------- */
+  (function(){
+    var cv=document.getElementById('viz-3d'); if(!cv) return;
+    var x=cv.getContext('2d'),W=cv.width,H=cv.height;
+    var yaw=0.6,pitch=-0.12,dist=168,foc=560,atoms=[];
+    function rnd(i){var v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v);}
+    function nrm(a){var l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
+    function lobe(c,rad,n,col,seed){
+      var ga=Math.PI*(3-Math.sqrt(5));
+      for(var i=0;i<n;i++){
+        var yv=1-(i/(n-1))*2,r=Math.sqrt(Math.max(0,1-yv*yv)),th=ga*i;
+        var nn=[Math.cos(th)*r,yv,Math.sin(th)*r];
+        var b=1+.13*Math.sin(nn[0]*3.1+seed)+.10*Math.sin(nn[1]*4.3+seed*1.7)
+               +.08*Math.sin(nn[2]*5.2+seed*2.3);
+        var R=rad*b;
+        atoms.push({p:[c[0]+nn[0]*R,c[1]+nn[1]*R,c[2]+nn[2]*R],r:rad*.17,c:col,n:nrm(nn)});
+      }
+    }
+    function dna(){
+      for(var i=0;i<=34;i++){
+        var px=-62+124*(i/34),th=i*(2*Math.PI/10.5);
+        for(var s=0;s<2;s++){
+          var a=th+s*Math.PI, col=s?C.dim:C.blue;
+          for(var k=0;k<2;k++){
+            var rr=4.2*(1-k*.08), nn=[0,Math.cos(a+k*.25),Math.sin(a+k*.25)];
+            atoms.push({p:[px,-17+nn[1]*rr,nn[2]*rr],r:1.5,c:col,n:nn});
+          }
+        }
+      }
+    }
+    lobe([-15,10,1],17,190,C.ink,3);
+    lobe([14,6,-2],15,160,C.ink,17);
+    lobe([-34,22,7],8,70,C.orange,41);
+    dna();
+    var LIGHT=nrm([-.45,.72,.55]);
+    function shade(hex,t,dif){
+      var h=hex.replace('#','');
+      if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+      var r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
+      r=r*(.72+.4*dif);g=g*(.72+.4*dif);b=b*(.72+.4*dif);
+      return 'rgb('+[r,g,b].map(function(v){return Math.round(Math.max(0,Math.min(255,v)));}).join(',')+')';
+    }
+    function draw(){
+      x.clearRect(0,0,W,H);
+      x.fillStyle=C.surf2;x.fillRect(0,0,W,H);
+      var cp=Math.cos(pitch),sp=Math.sin(pitch),cy=Math.cos(yaw),sy=Math.sin(yaw);
+      var P=atoms.map(function(a){
+        var y1=a.p[1]*cp-a.p[2]*sp,z1=a.p[1]*sp+a.p[2]*cp;
+        var x2=a.p[0]*cy+z1*sy,z2=-a.p[0]*sy+z1*cy;
+        var zc=z2+dist,k=foc/Math.max(zc,12);
+        var ny1=a.n[1]*cp-a.n[2]*sp,nz1=a.n[1]*sp+a.n[2]*cp;
+        var nx=a.n[0]*cy+nz1*sy;
+        var dif=Math.max(0,nx*LIGHT[0]+ny1*LIGHT[1]+(-a.n[0]*sy+nz1*cy)*LIGHT[2]);
+        return {sx:W/2+x2*k-14,sy:H*0.50-y1*k,R:Math.max(.5,a.r*k),z:zc,c:a.c,dif:dif};
+      }).sort(function(m,n){return n.z-m.z;});
+      for(var i=0;i<P.length;i++){
+        var q=P[i];
+        var g=x.createRadialGradient(q.sx-q.R*.34,q.sy-q.R*.4,q.R*.08,q.sx,q.sy,q.R);
+        g.addColorStop(0,'rgba(255,255,255,.42)');
+        g.addColorStop(.55,shade(q.c,q.z,q.dif));
+        g.addColorStop(1,shade(q.c,q.z,q.dif*.35));
+        x.fillStyle=g;x.beginPath();x.arc(q.sx,q.sy,q.R,0,Math.PI*2);x.fill();
+      }
+    }
+    var spin=!reduce,drag=false,px0=0,py0=0;
+    cv.addEventListener('pointerdown',function(e){drag=true;spin=false;px0=e.clientX;py0=e.clientY;
+      try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+    cv.addEventListener('pointermove',function(e){if(!drag)return;
+      yaw+=(e.clientX-px0)*.008;
+      pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-py0)*.006));
+      px0=e.clientX;py0=e.clientY;draw();});
+    cv.addEventListener('pointerup',function(){drag=false;});
+    cv.addEventListener('pointercancel',function(){drag=false;});
+    var last=0;
+    function loop(ts){ if(spin){ if(!last)last=ts; yaw+=(ts-last)*.00022; last=ts; draw(); }
+      requestAnimationFrame(loop); }
+    draw(); if(!reduce) requestAnimationFrame(loop);
+  })();
+
+  /* ---------- 3. футпринт: метки появляются мимо сайта ---------- */
+  (function(){
+    var cv=document.getElementById('viz-foot'); if(!cv) return;
+    var x=cv.getContext('2d'),W=cv.width,H=cv.height;
+    var SITES=[40,80,120,160,200,240,280,320,360,400,440,480];
+    var UNDER=[240,280,320];
+    var t=0;
+    function draw(){
+      x.fillStyle=C.surf2;x.fillRect(0,0,W,H);
+      var Y=H*0.60;
+      /* дуплекс */
+      x.strokeStyle=C.dim;x.lineWidth=4;x.globalAlpha=.9;
+      for(var s=0;s<2;s++){
+        x.beginPath();
+        for(var px=20;px<=500;px+=4)
+          x['lineTo'](px,Y+Math.sin(px/16+s*Math.PI)*9);
+        x.stroke();
+      }
+      x.globalAlpha=1;
+      /* комплекс над сайтом */
+      x.fillStyle=C.blue;x.globalAlpha=.30;
+      x.beginPath();x.ellipse(280,Y-30,70,38,0,0,Math.PI*2);x.fill();
+      x.globalAlpha=1;
+      x.fillStyle=C.blue;x.font="600 22px 'Space Grotesk',sans-serif";x.textAlign='center';
+      x.fillText('CRISPRoff',280,Y-24);
+      /* метки: по одной, слева направо, кроме накрытых */
+      var n=Math.floor(t*SITES.length);
+      for(var i=0;i<SITES.length;i++){
+        var sx=SITES[i], under=UNDER.indexOf(sx)>=0;
+        if(under){
+          x.strokeStyle=C.blue;x.lineWidth=3;
+          x.strokeRect(sx-7,Y+18,14,14);
+          continue;
+        }
+        if(i>=n) continue;
+        x.strokeStyle=C.orange;x.lineWidth=3.5;
+        x.beginPath();x.moveTo(sx,Y+12);x.lineTo(sx,Y+24);x.stroke();
+        x.fillStyle=C.orange;x.beginPath();x.arc(sx,Y+32,7,0,Math.PI*2);x.fill();
+      }
+      x.font="19px 'Space Grotesk',sans-serif";x.textAlign='left';
+      x.fillStyle=C.orange;x.fillText(LBL.mark,20,H-34);
+      x.fillStyle=C.blue;x.fillText(LBL.bare,20,H-14);
+    }
+    var LBL={mark:'круг — CpG метилирован',bare:'квадрат — CpG под белком, метки нет'};
+    window.__vizFootLabels=function(a,b){LBL.mark=a;LBL.bare=b;draw();};
+    if(reduce){ t=1; draw(); }
+    else{
+      var last=0;
+      (function loop(ts){
+        if(!last)last=ts;
+        t+=(ts-last)/4200; last=ts;
+        if(t>1.35) t=0;
+        draw(); requestAnimationFrame(loop);
+      })(0);
+    }
+  })();
+})();
+</script>
+
+
+<section id="zfp">
+  <div class="kicker" data-i18n="zfp-kicker">Сравнение систем · ZFPoff и CRISPRoff</div>
+  <h2 data-i18n="zfp-h2">Два редактора на одной мишени</h2>
+  <p class="lede" data-i18n="zfp-lede">ZFPoff и CRISPRoff нацелены практически на одну точку промотора CD55 — их мишени перекрываются на 14 из 20 пар оснований — и несут одинаковую начинку. Отличается только модуль, который находит мишень, и это видно в данных.</p>
+
+  <div class="domain-strip">
+    <div class="domain"><div class="n">14/20</div><div class="t" data-i18n="zfp-d1">п.н. перекрытия мишеней</div></div>
+    <div class="domain"><div class="n" style="color:var(--orange)">10</div><div class="n" style="color:var(--purple);margin-top:-4px">3.8</div><div class="t" data-i18n="zfp-d2">нм: dCas9 против ZFP</div></div>
+    <div class="domain"><div class="n" style="color:var(--orange)">~28</div><div class="n" style="color:var(--purple);margin-top:-4px">~20</div><div class="t" data-i18n="zfp-d3">п.н. след: CRISPRoff / ZFPoff</div></div>
+    <div class="domain"><div class="n">0.84–0.86</div><div class="t" data-i18n="zfp-d4">корреляция профилей</div></div>
+  </div>
+
+  <h3 style="margin:26px 0 6px;font-size:17px;" data-i18n="zfp-h3">След у обеих систем: у ZFPoff равен мишени, у CRISPRoff шире</h3>
+  <p data-i18n="zfp-p3" style="font-size:15px;">Каждый столбик — отдельный CpG, ничего не усреднено. Провал начинается у 5′-края своей мишени у обеих систем, но у ZFPoff обрывается ровно на её конце (+106), а у CRISPRoff идёт дальше — через PAM и до +120.</p>
+  <div class="zfp-stage">
+    <svg id="zfp-foot" viewBox="0 0 640 260" role="img" aria-label="Per-CpG footprint"></svg>
+  </div>
+  <div class="zfp-legend" id="zfp-foot-legend"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <div>
+        <video id="zfp-vid" controls playsinline preload="metadata"
+               src="visualize/zfpoff-vs-crisproff-ru.mp4"></video>
+      </div>
+      <span class="tag amber" data-i18n="zfp-t-vid">Ролик</span>
+      <h3 data-i18n="zfp-h-vid">Бок о бок, в одном масштабе</h3>
+      <p data-i18n="zfp-p-vid">Слева CRISPRoff, справа ZFPoff: посадка, метилирование и расхождение под белком.</p>
+      <a class="btn" href="visualize/zfpoff-vs-crisproff-movie.html" data-i18n="zfp-go-vid">Открыть ролик с главами →</a>
+    </div>
+    <div class="card">
+      <div class="shot"><svg id="zfp-scatter" viewBox="0 0 520 300" role="img"
+        aria-label="Per-CpG scatter"></svg></div>
+      <span class="tag blue" data-i18n="zfp-t-sc">Данные</span>
+      <h3 data-i18n="zfp-h-sc">137 CpG, точка за точкой</h3>
+      <p data-i18n="zfp-p-sc">Прирост метилирования на каждом CpG: ZFPoff по горизонтали, CRISPRoff Day 6 по вертикали. Корреляция 0.844.</p>
+      <a class="btn" href="zfpoff-vs-crisproff.html" data-i18n="zfp-go-sc">Открыть полное сравнение →</a>
+    </div>
+  </div>
+
+  <div class="disclaimer" data-i18n="zfp-warn"><strong>Оговорка.</strong> Следы измерены по EM-seq 35-го дня: один донор, одни клетки, обе системы рядом — величины здесь сравнимы. Но у CRISPRoff в этом наборе одна биологическая реплика против двух у ZFPoff, а его след опирается на три CpG против шести, поэтому ~20 п.н. определены грубее, чем ~28. Ожидаемые длины — из Pavletich &amp; Pabo 1991, Nishimasu 2014 и Yang 2019.</div>
+</section>
+
+<section id="read">
     <div class="kicker-shaped read"><span class="shape"></span><span class="lbl" data-i18n="read-kicker">Read — что видит секвенатор</span></div>
     <h2 data-i18n="read-h2">Одномолекульные данные метилирования</h2>
     <p class="lede" data-i18n="read-lede">Nanopore-секвенирование локуса CD55 с разрешением до одной молекулы, Unedited vs CRISPRoff-silenced, по временным точкам после редактирования.</p>
@@ -329,6 +863,12 @@
         <p data-i18n="explorer-p">Одиннадцать нанопоровых образцов — T-клетки на днях 6, 28 и 35, K562 и GM12878 — плюс EM-seq и WGBS как эталоны. Решения об обработке вынесены на панель: фильтры прочтений, порог вызова 5mC, способ подсчёта, вид графика. Видно, как от них меняются профиль по каждому CpG, распределение по молекулам и общий процент.</p>
         <span class="go"><span data-i18n="explorer-go">Открыть интерактив</span> <span class="arrow">→</span></span>
       </a>
+      <a class="page-card" href="allele-specific.html">
+        <span class="tag blue" data-i18n="alleles-tag">Аллели · интерактив</span>
+        <h3 data-i18n="alleles-h3">Обе аллели или только одна?</h3>
+        <p data-i18n="alleles-p">У клетки две копии CD55, и обычное измерение их складывает. Здесь они разделены: донор гетерозиготен в пяти точках окна, каждое прочтение — одна молекула, то есть одна аллель одной клетки. Почти 10 000 фазированных прочтений Дней 6, 28 и 35, профиль EM-seq поверх, и повтор (GC)n как второй, независимый маркер фазировки.</p>
+        <span class="go"><span data-i18n="alleles-go">Разобрать по аллелям</span> <span class="arrow">→</span></span>
+      </a>
       <a class="page-card" href="k562.html">
         <span class="tag amber" data-i18n="k562-tag">Данные · K562</span>
         <h3 data-i18n="k562-h3">K562 — сортировка по CD55</h3>
@@ -351,9 +891,118 @@
         <span class="tag amber" data-i18n="mesmile-tag">Анализ · meSMiLE-seq</span>
         <h3 data-i18n="mesmile-h3">Измеренная чувствительность к метилированию</h3>
         <p data-i18n="mesmile-p">Опубликованные энергетические матрицы из Nature Communications (2026), перенесённые на окно CD55. Модель загружена прямо в браузер: двигайте метилирование от CD55-LOW к CD55-HIGH, включайте отдельные CpG и смотрите, кто уходит с промотора.</p>
-        <span class="go"><span data-i18n="mesmile-go">Смотреть meSMiLE-seq</span> <span class="arrow">→</span></span>
+        <span class="go"><span data-i18n="mesmile-go">Открыть страницу</span> <span class="arrow">→</span></span>
+      </a>
+      <a class="page-card" href="cd55-tf-catalog.html">
+        <span class="tag amber" data-i18n="tfcat-tag">Справочник · ТФ</span>
+        <h3 data-i18n="tfcat-h3">Каталог ТФ: где взять ChIP-seq</h3>
+        <p data-i18n="tfcat-p">Пофакторный каталог всех публичных ChIP-seq по регуляторам CD55 — прямые ENCODE-номера, запасные GEO-наборы, агрегаторы и честный список дыр.</p>
+        <span class="go"><span data-i18n="tfcat-go">Открыть каталог</span> <span class="arrow">→</span></span>
       </a>
     </div>
+  </section>
+
+  <section id="browser">
+    <div class="kicker-shaped read"><span class="shape"></span><span class="lbl" data-i18n="browser-kicker">Read — все треки на одной оси</span></div>
+    <h2 data-i18n="browser-h2">Геномный браузер по области интереса CD55</h2>
+    <p class="lede" data-i18n="browser-lede">Отдельные страницы показывают по одному набору данных. Браузер кладёт их на общую координатную ось: 6 500 п.н. вокруг CD55 и 137 CpG, мишени CRISPRoff и ZFPoff, транскрипционные факторы из ENCODE, профили метилирования и сами одномолекулярные прочтения. Треки включаются и выключаются, масштаб тянется от всей области до отдельных оснований.</p>
+
+    <div class="mini-browser">
+<svg viewBox="0 0 900 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="mbTitle mbDesc" class="mini-svg">
+<title id="mbTitle">Прирост метилирования CRISPRoff вокруг сайта-мишени CD55</title>
+<desc id="mbDesc">Столбики показывают прирост метилирования на каждом CpG. На четырёх CpG, попадающих на протоспейсер и PAM, прирост падает примерно втрое по сравнению с соседними.</desc>
+<line x1="140.4" y1="34" x2="140.4" y2="214" stroke="#24352E"/>
+<text x="140.4" y="228" fill="#6E8079" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">+25</text>
+<line x1="252.5" y1="34" x2="252.5" y2="214" stroke="#24352E"/>
+<text x="252.5" y="228" fill="#6E8079" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">+50</text>
+<line x1="364.5" y1="34" x2="364.5" y2="214" stroke="#24352E"/>
+<text x="364.5" y="228" fill="#6E8079" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">+75</text>
+<line x1="476.6" y1="34" x2="476.6" y2="214" stroke="#24352E"/>
+<text x="476.6" y="228" fill="#6E8079" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">+100</text>
+<line x1="588.6" y1="34" x2="588.6" y2="214" stroke="#24352E"/>
+<text x="588.6" y="228" fill="#6E8079" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">+125</text>
+<line x1="700.7" y1="34" x2="700.7" y2="214" stroke="#24352E"/>
+<text x="700.7" y="228" fill="#6E8079" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">+150</text>
+<line x1="812.8" y1="34" x2="812.8" y2="214" stroke="#24352E"/>
+<text x="812.8" y="228" fill="#6E8079" font-size="10" text-anchor="middle" font-family="IBM Plex Mono, monospace">+175</text>
+<rect x="445.2" y="30" width="103.1" height="186" fill="#F0E442" opacity="0.10" stroke="#F0E442" stroke-opacity="0.5" stroke-dasharray="4 3"/>
+<text x="496.8" y="24" fill="#F0E442" font-size="10.5" text-anchor="middle" font-weight="600">след комплекса</text>
+<line x1="118" y1="116" x2="880" y2="116" stroke="#6E8079"/>
+<text x="110" y="64" fill="#E9EEEA" font-size="11" text-anchor="end">Δ метилирования</text>
+<text x="110" y="77" fill="#6E8079" font-size="9" text-anchor="end">CRISPRoff − unedited</text>
+<text x="110" y="90" fill="#6E8079" font-size="9" text-anchor="end">T-клетки · День 35</text>
+<rect x="212.6" y="60.6" width="8" height="55.4" fill="#E69F00"><title>CpG 68, -16 п.н.: +77.9 п.п.</title></rect>
+<rect x="248.5" y="69.6" width="8" height="46.4" fill="#E69F00"><title>CpG 69, -8 п.н.: +65.2 п.п.</title></rect>
+<rect x="351.6" y="60.3" width="8" height="55.7" fill="#E69F00"><title>CpG 70, +15 п.н.: +78.3 п.п.</title></rect>
+<rect x="374.0" y="68.3" width="8" height="47.7" fill="#E69F00"><title>CpG 71, +20 п.н.: +67.1 п.п.</title></rect>
+<rect x="391.9" y="61.4" width="8" height="54.6" fill="#E69F00"><title>CpG 72, +24 п.н.: +76.8 п.п.</title></rect>
+<rect x="423.3" y="57.2" width="8" height="58.8" fill="#E69F00"><title>CpG 73, +31 п.н.: +82.7 п.п.</title></rect>
+<rect x="459.1" y="100.4" width="8" height="15.6" fill="#F0E442" stroke="#E69F00" stroke-width="1"><title>CpG 74, +39 п.н.: +21.9 п.п.</title></rect>
+<rect x="481.6" y="105.1" width="8" height="10.9" fill="#F0E442" stroke="#E69F00" stroke-width="1"><title>CpG 75, +44 п.н.: +15.3 п.п.</title></rect>
+<rect x="495.0" y="99.4" width="8" height="16.6" fill="#F0E442" stroke="#E69F00" stroke-width="1"><title>CpG 76, +47 п.н.: +23.4 п.п.</title></rect>
+<rect x="530.9" y="97.4" width="8" height="18.6" fill="#F0E442" stroke="#E69F00" stroke-width="1"><title>CpG 77, +55 п.н.: +26.1 п.п.</title></rect>
+<rect x="544.3" y="90.7" width="8" height="25.3" fill="#E69F00"><title>CpG 78, +58 п.н.: +35.5 п.п.</title></rect>
+<rect x="557.8" y="75.0" width="8" height="41.0" fill="#E69F00"><title>CpG 79, +61 п.н.: +57.6 п.п.</title></rect>
+<rect x="566.7" y="66.4" width="8" height="49.6" fill="#E69F00"><title>CpG 80, +63 п.н.: +69.8 п.п.</title></rect>
+<rect x="638.4" y="59.3" width="8" height="56.7" fill="#E69F00"><title>CpG 81, +79 п.н.: +79.8 п.п.</title></rect>
+<rect x="651.9" y="55.2" width="8" height="60.8" fill="#E69F00"><title>CpG 82, +82 п.н.: +85.4 п.п.</title></rect>
+<rect x="660.8" y="56.6" width="8" height="59.4" fill="#E69F00"><title>CpG 83, +84 п.н.: +83.5 п.п.</title></rect>
+<rect x="701.2" y="67.9" width="8" height="48.1" fill="#E69F00"><title>CpG 84, +93 п.н.: +67.6 п.п.</title></rect>
+<rect x="714.6" y="67.6" width="8" height="48.4" fill="#E69F00"><title>CpG 85, +96 п.н.: +68.1 п.п.</title></rect>
+<rect x="723.6" y="66.9" width="8" height="49.1" fill="#E69F00"><title>CpG 86, +98 п.н.: +69.1 п.п.</title></rect>
+<rect x="732.6" y="62.7" width="8" height="53.3" fill="#E69F00"><title>CpG 87, +100 п.н.: +75.0 п.п.</title></rect>
+<rect x="750.5" y="69.7" width="8" height="46.3" fill="#E69F00"><title>CpG 88, +104 п.н.: +65.1 п.п.</title></rect>
+<rect x="768.4" y="64.8" width="8" height="51.2" fill="#E69F00"><title>CpG 89, +108 п.н.: +72.1 п.п.</title></rect>
+<rect x="795.3" y="90.3" width="8" height="25.7" fill="#E69F00"><title>CpG 90, +114 п.н.: +36.1 п.п.</title></rect>
+<rect x="804.3" y="92.0" width="8" height="24.0" fill="#E69F00"><title>CpG 91, +116 п.н.: +33.8 п.п.</title></rect>
+<rect x="817.7" y="84.3" width="8" height="31.7" fill="#E69F00"><title>CpG 92, +119 п.н.: +44.6 п.п.</title></rect>
+<rect x="876.0" y="106.8" width="8" height="9.2" fill="#E69F00"><title>CpG 93, +132 п.н.: +12.9 п.п.</title></rect>
+<text x="110" y="152" fill="#E9EEEA" font-size="11" text-anchor="end">Сайты-мишени</text>
+<rect x="445.2" y="140" width="89.6" height="14" fill="#FF69B4" rx="2"/><text x="540.9" y="151" fill="#FF69B4" font-size="10">CRISPRoff +35…+54</text>
+<rect x="534.9" y="140" width="13.4" height="14" fill="#E9EEEA" rx="1"/>
+<rect x="418.3" y="160" width="89.6" height="14" fill="#B45CD6" rx="2"/><text x="514.0" y="171" fill="#B45CD6" font-size="10">ZFPoff +29…+48</text>
+<text x="110" y="208" fill="#6E8079" font-size="10" text-anchor="end">CpG</text>
+<line x1="216.6" y1="196" x2="216.6" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="252.5" y1="196" x2="252.5" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="355.6" y1="196" x2="355.6" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="378.0" y1="196" x2="378.0" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="395.9" y1="196" x2="395.9" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="427.3" y1="196" x2="427.3" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="463.1" y1="196" x2="463.1" y2="210" stroke="#F0E442" stroke-width="2"/>
+<line x1="485.6" y1="196" x2="485.6" y2="210" stroke="#F0E442" stroke-width="2"/>
+<line x1="499.0" y1="196" x2="499.0" y2="210" stroke="#F0E442" stroke-width="2"/>
+<line x1="534.9" y1="196" x2="534.9" y2="210" stroke="#F0E442" stroke-width="2"/>
+<line x1="548.3" y1="196" x2="548.3" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="561.8" y1="196" x2="561.8" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="570.7" y1="196" x2="570.7" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="642.4" y1="196" x2="642.4" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="655.9" y1="196" x2="655.9" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="664.8" y1="196" x2="664.8" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="705.2" y1="196" x2="705.2" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="718.6" y1="196" x2="718.6" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="727.6" y1="196" x2="727.6" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="736.6" y1="196" x2="736.6" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="754.5" y1="196" x2="754.5" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="772.4" y1="196" x2="772.4" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="799.3" y1="196" x2="799.3" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="808.3" y1="196" x2="808.3" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="821.7" y1="196" x2="821.7" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+<line x1="880.0" y1="196" x2="880.0" y2="210" stroke="#A9B8B0" stroke-width="1.2"/>
+</svg>
+      <div class="mini-legend">
+        <span><i style="background:#E69F00;"></i><span data-i18n="mini-lg-gain">прирост метилирования</span></span>
+        <span><i style="background:#F0E442;border:1px solid #E69F00;"></i><span data-i18n="mini-lg-dip">CpG под комплексом</span></span>
+        <span><i style="background:#FF69B4;"></i>CRISPRoff</span>
+        <span><i style="background:#B45CD6;"></i>ZFPoff</span>
+        <span><i style="background:#E9EEEA;"></i>PAM</span>
+      </div>
+      <p class="mini-caption" data-i18n="mini-caption">Фрагмент из браузера: участок +20…+190 п.н. от TSS. На четырёх CpG, попадающих на протоспейсер и PAM, прирост метилирования падает примерно втрое — 15…26 п.п. против 50…85 п.п. у соседей. То же место, тот же провал воспроизводится независимо на День 6.</p>
+      <div class="mini-cta">
+        <a class="btn" href="browser/epicme-genome-browser.html" data-i18n="mini-cta">Открыть браузер целиком</a>
+      </div>
+    </div>
+
+    <div class="disclaimer" data-i18n="browser-disclaimer"><strong>Что там измерено, а что нет.</strong> Координаты мишеней и позиции всех 137 CpG посчитаны из референсной последовательности; PAM проверен по ней же. Профили метилирования посчитаны по всем молекулам матриц. Ширина следа комплекса — регулируемая оценка, а не измерение. Треки порога 0.995, ZFPoff в T-клетках, ATAC и DNase пустые: соответствующих файлов пока нет.</div>
   </section>
 
   <section id="factors">
@@ -371,22 +1020,14 @@
 
     <h3 class="sub-h" data-i18n="tf-table-h3">Что известно про факторы на этом промоторе</h3>
     <div class="tf-tablewrap" data-i18n="tf-table">
-      <table>
-        <thead><tr><th>Фактор</th><th>Сайт</th><th>Доказательства</th><th>Клетки</th><th>Значимость для T-клеток</th></tr></thead>
-        <tbody>
-          <tr><td><strong>KLF4</strong></td><td class="pos">парные CACCC: −106/−95 (A), −228/−214, −310/−302 (B), −567/−549, −667/−652 (C)</td><td>ChIP показывает занятость всех трёх сайтов A–C; урезанный промотор 190 п.н. с одним сайтом A даёт почти ту же активность, что полные 848 п.н.</td><td>HUVEC, репортёр в K562</td><td><strong>Высокая.</strong> При активации CD4⁺ KLF4 падает синхронно с CD55 — значит занятость сайта зависит от того, как стимулировали донорские клетки.</td></tr>
-          <tr><td><strong>CREB / p-CREB + CBP</strong></td><td class="pos">CRE рядом с сайтами A, B и C</td><td>ChIP: p-CREB и CBP идут следом за KLF4 на всех трёх сайтах</td><td>HUVEC</td><td><strong>Высокая.</strong> Путь идёт через аденилатциклазу, которую сам CD55 регулирует через C3aR/C5aR — то есть петля обратной связи прямо в CD4⁺ T-клетках.</td></tr>
-          <tr><td><strong>SP1</strong></td><td class="pos">GC-бокс(ы), проксимальный промотор</td><td>Мутагенез промотора; конститутивная экспрессия мышиного Daf1 приписана SP1</td><td>Huh7.5, спленоциты мыши</td><td>Средняя. Сайты GC-богатые и содержат CpG — идеальный субстрат для CRISPRoff; классически считается, что метилирование связывание SP1 не блокирует.</td></tr>
-          <tr><td><strong>NF-κB (RelA)</strong></td><td class="pos">предсказанный сайт в 2 kb 5′-фланка, подтверждён ChIP</td><td>ChIP с антителом к NF-κB и сайт-специфичными праймерами</td><td>LOVO / HCT116 (рак толстой кишки)</td><td>Средне-высокая. NF-κB центральный при активации T-клеток, но точное смещение относительно TSS в работе не приведено — на наши CpG не ложится.</td></tr>
-          <tr><td><strong>TFCP2</strong></td><td class="pos">предсказанный сайт, 5′-фланк</td><td>Мутация сайта снижает активность промотора на 66%</td><td>HCT116 / LOVO</td><td>Низко-средняя. Эффект сильный, но контекст — рак толстой кишки; для нас нужен ChIP в T-клетках.</td></tr>
-          <tr><td><strong>AP-1</strong></td><td class="pos">сайт в проксимальном промоторе</td><td>Точечная мутация не повлияла на индукцию через HCV core</td><td>Huh7.5</td><td>Низкая как доказательство, высокая как гипотеза: AP-1 — один из основных факторов активации T-клеток.</td></tr>
-          <tr><td><strong>HIF-1α</strong></td><td class="pos">апикальная индукция CD55 при гипоксии</td><td>HIF-зависимая индукция CD55</td><td>кишечный эпителий</td><td>Низкая для T-клеток, но важна для любой гипоксичной культуры или тканевого контекста.</td></tr>
-        </tbody>
-      </table>
+      <table><thead><tr><th>Фактор</th><th>Сайт</th><th>Доказательства</th><th>Клетки</th><th>ENCODE ChIP-seq</th><th>Значимость для T-клеток</th></tr></thead><tbody><tr><td><strong>NF-κB (RELA / NFKB1)</strong></td><td class="pos">предсказанный сайт в 2 kb 5′-фланка, подтверждён ChIP</td><td>ChIP с антителом к NF-κB и сайт-специфичными праймерами; мутагенез + люцифераза</td><td>LOVO / HCT116 (рак толстой кишки)</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000EAG/" target="_blank" rel="noopener"><code>ENCSR000EAG</code></a> RELA, GM12878 + TNFα</td><td><strong>Средне-высокая.</strong> NF-κB централен при активации T-клеток. Важно: связывание индуцибельное — отсутствие пика в нестимулированных K562 ничего не доказывает.</td></tr><tr><td><strong>TFCP2</strong></td><td class="pos">предсказанный сайт, 5′-фланк</td><td>Мутация сайта снижает активность промотора на 66%; нокдаун + ChIP</td><td>HCT116 / LOVO</td><td><a href="https://www.encodeproject.org/experiments/ENCSR998OMC/" target="_blank" rel="noopener"><code>ENCSR998OMC</code></a> TFCP2, K562 (CETCh-seq, Snyder)</td><td><strong>Пересмотрено.</strong> Раньше считалось, что публичного ChIP-seq нет вообще. Он есть — и именно в K562. Стоит первым в очереди на проверку в нашем окне.</td></tr><tr><td><strong>KLF4</strong></td><td class="pos">парные CACCC: −106/−95 (A), −228/−214, −310/−302 (B), −567/−549, −667/−652 (C)</td><td>ChIP показывает занятость всех трёх сайтов A–C; урезанный промотор 190 п.н. с одним сайтом A даёт почти ту же активность, что полные 848 п.н.</td><td>HUVEC, репортёр в K562</td><td>— в K562/T-клетках нет. В ENCODE только eGFP-KLF4 в HEK293. GEO: эндотелий, репрограммирование iPSC.<br><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=KLF4" target="_blank" rel="noopener">KLF4 &#8212; all</a></td><td><strong>Высокая.</strong> При активации CD4⁺ KLF4 падает синхронно с CD55 — значит занятость сайта зависит от того, как стимулировали донорские клетки.</td></tr><tr><td><strong>CREB1 / p-CREB + CBP</strong></td><td class="pos">CRE рядом с сайтами A, B и C</td><td>ChIP: p-CREB и CBP идут следом за KLF4 на всех трёх сайтах</td><td>HUVEC</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000BSO/" target="_blank" rel="noopener"><code>ENCSR000BSO</code></a> CREB1, K562</td><td><strong>Высокая.</strong> Путь идёт через аденилатциклазу, которую сам CD55 регулирует через C3aR/C5aR. В нашем окне K562 подтверждён паралог ATF1, а не сам CREB1.</td></tr><tr><td><strong>SP1</strong></td><td class="pos">GC-бокс(ы), проксимальный промотор</td><td>Мутагенез промотора; конститутивная экспрессия мышиного Daf1 приписана SP1</td><td>Huh7.5, спленоциты мыши</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000BKO/" target="_blank" rel="noopener"><code>ENCSR000BKO</code></a> SP1, K562</td><td>Средняя. Сайты GC-богатые и содержат CpG — идеальный субстрат для CRISPRoff; классически считается, что метилирование связывание SP1 не блокирует.</td></tr><tr><td><strong>HIF-1α (HIF1A)</strong></td><td class="pos">апикальная индукция CD55 при гипоксии</td><td>HIF-зависимая индукция CD55; предполагаемые HRE в промоторе</td><td>кишечный эпителий</td><td>— в ENCODE нет. GEO: <code>GSE145157</code> (HCT116, RKO, A549, H460, гипоксия 24 ч), MCF-7, DLD-1, <code>GSE16347</code> HepG2.<br><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=HIF1A" target="_blank" rel="noopener">HIF1A &#8212; all</a></td><td>Низкая для T-клеток, но важна для любой гипоксичной культуры. Связывание требует гипоксии — нормоксический ChIP был бы неинформативен.</td></tr><tr><td><strong>PU.1 (SPI1)</strong></td><td class="pos">аллель-зависимый эффект промотора</td><td>Нокдаун SPI1 снижает активность промотора</td><td>моноцитарные модели</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000BGQ/" target="_blank" rel="noopener"><code>ENCSR000BGQ</code></a> SPI1, GM12878</td><td>Низкая для зрелых T-клеток: PU.1 в них практически молчит, поэтому отрицательный результат был бы ожидаем. <strong>Требует PMID</strong> — в исходном списке ссылки нет.</td></tr><tr><td><strong>CTCF</strong></td><td class="pos">пик в окне K562, CpG #43–86</td><td>Не описан в литературе по CD55; найден в нашем собственном разборе ENCODE-треков</td><td>K562</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000EGM/" target="_blank" rel="noopener"><code>ENCSR000EGM</code></a> CTCF, K562</td><td><strong>Главный механистический кандидат.</strong> Связывание прямо блокируется метилированием CpG в сайте — это механизм, а не корреляция.</td></tr><tr><td><strong>NRF1</strong></td><td class="pos">пик в окне K562, CpG #13–43</td><td>Не описан в литературе по CD55; найден в нашем разборе ENCODE-треков</td><td>K562</td><td><a href="https://www.encodeproject.org/experiments/ENCSR494TDU/" target="_blank" rel="noopener"><code>ENCSR494TDU</code></a> NRF1, K562</td><td><strong>Главный механистический кандидат.</strong> Учебниковый пример фактора, чувствительного к метилированию (Domcke 2015).</td></tr><tr><td><strong>ATF1</strong></td><td class="pos">CRE (TGACGTCA) в окне промотора</td><td>Пик в K562 в нашем окне; семейство CREB/ATF, гетеродимеризуется с CREB1</td><td>K562</td><td><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=ATF1" target="_blank" rel="noopener">ATF1 &#8212; all</a></td><td><strong>Это и есть ChIP-подтверждение «CREB»-гипотезы.</strong> CRE-модуль из литературы занят — просто под именем паралога.</td></tr><tr><td><strong>AP-1</strong></td><td class="pos">сайт в проксимальном промоторе</td><td>Точечная мутация не повлияла на индукцию через HCV core</td><td>Huh7.5</td><td><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=JUN" target="_blank" rel="noopener">JUN &#8212; all</a></td><td>Низкая как доказательство, высокая как гипотеза: AP-1 — один из основных факторов активации T-клеток.</td></tr></tbody></table>
     </div>
 
     <h3 class="sub-h" data-i18n="tf-gap-h3">Кого на этом промоторе никто не проверял</h3>
     <p data-i18n="tf-gap-p">Ни одна публикация не помещает на промотор CD55 <strong>NFAT, ETS1, RUNX1, TCF7/LEF1, GATA3, STAT5 или CTCF</strong>. Это отсутствие доказательств, а не доказательство отсутствия: вся механистика выше сделана на эндотелии, эпителии и линиях рака толстой кишки — в T-клетках этот промотор просто не изучали. Правильный ход — не спекулировать, а прогнать наше окно через ChIP-Atlas, ReMap и UniBind с фильтром по клеткам крови и посмотреть, что вернётся. Кстати, CTCF уже проверен на самом K562 в нашем собственном ChIP-seq-разборе — пика там нет, но это ещё не T-клетки.</p>
+
+    <div class="disclaimer" data-i18n="ctcf-conflict"><strong>Противоречие в собственных текстах — надо разрешить.</strong> Абзац выше говорит, что пика CTCF в K562 нет. Страница <a href="k562-chipseq.html">разбора ChIP-seq</a> говорит, что пик есть — на CpG #43–86, <code>chr1:207 320 854–207 321 372</code>, внутри значимого кластера. Оба утверждения одновременно верными быть не могут, а CTCF — несущая конструкция гипотезы «метилирование мешает связыванию». Пока не проверено по сырому bigBed (<code>bigBedToBed</code> с hgdownload, а не сводный API), ни одна из двух формулировок не должна использоваться как установленный факт — ни здесь, ни в главе диссертации.</div>
+
 
     <h3 class="sub-h" data-i18n="tf-meth-h3">Метилирование не просто «выключает» факторы</h3>
     <p data-i18n="tf-meth-p">Систематический скрининг 542 человеческих факторов методом methyl-SELEX дал более сложную картину, и она специфически важна для T-клеток: связывание семейств <strong>bHLH, bZIP и ETS</strong> метилирование подавляет за счёт стерического конфликта, а <strong>homeodomain, POU и NFAT</strong>, наоборот, предпочитают метилированный CpG. То есть метка, которую кладёт CRISPRoff, не выселяет всех подряд — она может перераспределить, кто вообще способен сесть на этот участок.</p>
@@ -414,6 +1055,13 @@
     </ol>
 
     <div class="disclaimer" data-i18n="tf-note"><strong>Важно:</strong> вся механистика по KLF4, CREB и CBP получена на эндотелиальных клетках и репортёрных конструкциях, а не на первичных человеческих T-клетках. Перенос на нашу систему — допущение, пока T-клеточный ChIP не скажет обратного. На странице механизмов это помечено отдельно, и ни одно число там не измерено заново — это гипотезы с прописанными способами проверки.</div>
+
+    <a class="page-card" href="cd55-dna-structures.html" style="margin-top:16px; max-width:560px;">
+      <span class="tag amber" data-i18n="struct-tag">Гипотезы · структура ДНК</span>
+      <h3 data-i18n="struct-h3">Форма ДНК на том же окне</h3>
+      <p data-i18n="struct-p">Тот же вопрос, что и выше, но не «кто сидит на промоторе», а «во что складывается сама ДНК»: G-квадруплексы, i-мотивы, Z-форма, R-петли, нуклеосомы и петли хроматина. Ни одна структура ещё не посчитана — страница честно держит пустые слоты и список того, что считается на уже имеющихся данных.</p>
+      <span class="go"><span data-i18n="struct-go">Смотреть структуры ДНК</span> <span class="arrow">→</span></span>
+    </a>
 
     <a class="page-card" href="research-ideas-todos.html" style="margin-top:16px; max-width:560px;">
       <span class="tag amber" data-i18n="research-tag">Рабочие заметки</span>
@@ -455,6 +1103,13 @@
     <p data-i18n="pub-why-p">Три вещи, которых своими данными не получить. <strong>Базовая линия:</strong> где промотор CD55 неметилирован по умолчанию, а где несёт метку и безо всякого редактирования. <strong>Проверка платформы:</strong> наши вызовы нанопоровые и модельно-зависимые, и совпадение с бисульфитом на тех же координатах говорит больше, чем любая внутренняя метрика. <strong>Контекст типа клеток:</strong> если базовая линия в Т-клетках и в K562 разная, то часть разницы между нашими наборами — это клетка, а не редактор.</p>
 
     <div class="disclaimer" data-i18n="pub-note"><strong>Честно про статус:</strong> страница пока каталог, а не переанализ. Ни одно значение метилирования там не нарисовано, потому что ни один файл ещё не скачан и не посчитан на нашем окне — вместо цифр лежит скрипт, который вырезает срез из удалённых bigWig range-запросами, и раздел «Загруженные треки», который заполнится ровно тогда, когда скрипт отработает. Вторая оговорка: публичные Т-клетки — это разные доноры, субпопуляции и состояния активации, а K562 из ENCODE несортированный, так что всё это фон для локуса, а не компаратор для наших групп.</div>
+
+    <a class="page-card" href="primary-tcell-public-data.html" style="margin-top:16px; max-width:560px;">
+      <span class="tag blue" data-i18n="tcd-tag">Каталог · все модальности</span>
+      <h3 data-i18n="tcd-h3">Всё публичное про первичные T-клетки</h3>
+      <p data-i18n="tcd-p">Шире, чем метилирование: bulk RNA-seq (DICE, 91 донор), scRNA-seq и CITE-seq (Hao 2021 — мРНК и поверхностный белок CD55 на одной клетке), таймкурсы активации CD4⁺ (ENCODE GSE219319, Soskic 2022), WGBS/EM-seq, ATAC, CAGE и eQTL. Собран под конкретный вопрос — где взять парный сигнал «экспрессия ↔ метилирование», чтобы разблокировать модель on/off.</p>
+      <span class="go"><span data-i18n="tcd-go">Смотреть каталог данных T-клеток</span> <span class="arrow">→</span></span>
+    </a>
   </section>
 
   <section id="beyond">
@@ -500,6 +1155,41 @@
     </div>
 
     <div class="disclaimer" data-i18n="beyond-overlap"><strong>Где они пересекаются:</strong> FKBP5 и NR3C1 встречаются на обеих страницах, но отвечают на разные вопросы. На странице про память — осталась ли метка у самого человека, пережившего стресс. На странице про травму — появилась ли она у его ребёнка. Это единственное место, где темы соприкасаются, и оно помечено на обеих страницах перекрёстными ссылками.</div>
+  </section>
+
+  <section id="foundation-models">
+    <div class="kicker-shaped learn"><span class="shape"></span><span class="lbl" data-i18n="fm-kicker">Learn — вычислительные модели генома</span></div>
+    <h2 data-i18n="fm-h2">Могут ли Borzoi и AlphaGenome проверить то, что мы уже увидели на CD55</h2>
+    <p class="lede" data-i18n="fm-lede">Отдельная страница разбирает современные геномные foundation-модели — от Enformer до Borzoi и AlphaGenome — и то, как их можно применить к нашему локусу: как ещё одну независимую проверку гипотез (CTCF/NRF1, направление метилирование→сайленсинг), как способ скринить будущие ZFP/CRISPRoff-мишени in silico, и как отправную точку для дообучения на реальном сигнале метилирования, а не только на последовательности ДНК.</p>
+
+    <a class="start-card" href="genomic-foundation-models.html" style="text-decoration:none; margin-bottom:8px;">
+      <div class="txt">
+        <h3 data-i18n="fm-card-h3">Геномные foundation-модели: Borzoi, AlphaGenome и epicme.bio</h3>
+        <p data-i18n="fm-card-p">Обзор Enformer, Nucleotide Transformer, HyenaDNA, Borzoi/Flashzoi, Evo/Evo2 и AlphaGenome с архитектурой и ссылками на первоисточники; восемь идей применения к CD55; архитектуры дообучения на ДНК + метилирование; и план следующего шага — модель «ДНК + метилирование → CD55 on/off» по RNA-seq.</p>
+      </div>
+      <span class="btn ghost" data-i18n="fm-card-go">Открыть →</span>
+    </a>
+
+    <h3 class="sub-h" data-i18n="fm-ideas-h3">Коротко — что могут дать эти модели проекту</h3>
+    <div class="grid3">
+      <div class="card">
+        <span class="tag blue" data-i18n="fm-i1-tag">Проверка гипотез</span>
+        <h3 data-i18n="fm-i1-h">Независимая сверка CTCF/NRF1</h3>
+        <p data-i18n="fm-i1-p">AlphaGenome и Borzoi предсказывают ChIP-подобные треки по последовательности — их предсказанное связывание TF в окне #43–86/#13–43 можно сравнить с наблюдаемым сдвигом покрытия ещё до постановки CUT&amp;RUN.</p>
+      </div>
+      <div class="card">
+        <span class="tag blue" data-i18n="fm-i2-tag">Планирование экспериментов</span>
+        <h3 data-i18n="fm-i2-h">In silico скрининг ZFP/dCas9-мишеней</h3>
+        <p data-i18n="fm-i2-p">Прогонять кандидатные окна через AlphaGenome/Borzoi до wet-lab — заранее видеть предсказанный регуляторный off-target риск, не только генетический.</p>
+      </div>
+      <div class="card">
+        <span class="tag amber" data-i18n="fm-i3-tag">Дообучение + Next</span>
+        <h3 data-i18n="fm-i3-h">ДНК + метилирование → CD55 on/off</h3>
+        <p data-i18n="fm-i3-p">Четыре архитектурных пути дообучения Borzoi/Flashzoi на реальном сигнале метилирования (не только последовательности), и конкретный план two-tower модели, предсказывающей on/off по RNA-seq — с честно названным блокером: нужен парный RNA-seq для наших образцов.</p>
+      </div>
+    </div>
+
+    <div class="disclaimer" data-i18n="fm-note"><strong>Честно про статус:</strong> это research-заметки и архитектурные предложения, а не обученная модель — ни одна из идей выше ещё не реализована и не провалидирована на наших данных. Полная разбивка, ссылки на первоисточники и оговорки — на странице <a href="genomic-foundation-models.html">Foundation-модели</a>.</div>
   </section>
 
   <section id="upload">
@@ -558,23 +1248,115 @@
    ============================================================ */
 const I18N = {
   ru: {
-    'tfraw-tag': 'Данные · сырые файлы',
-    'tfraw-h3': 'Проверка ChIP-seq по сырым файлам',
-    'tfraw-p': 'Четыре каталога связывания прочитаны целиком, 3 217 экспериментов в K562, и всё сопоставлено с метилированием ZFPoff на одиночных молекулах. Пять факторов, которых не было в прежнем списке, нашлись; NRF1 не удержал свой сайт.',
-    'tfraw-go': 'Смотреть проверку',
-    'nav-tfraw': 'ТФ: сырые данные',
     'nav-explorer': 'Данные · интерактив',
-    'nav-alleles': 'Alleles · interactive',
+    'nav-alleles':'Alleles · interactive',
+    'alleles-tag':'Alleles · interactive',
+    'alleles-h3':'Both alleles, or only one?',
+    'alleles-p':'A cell carries two copies of CD55 and an ordinary measurement adds them together. Here they are told apart: the donor is heterozygous at five positions in the window, and each read is one molecule, that is one allele of one cell. Nearly 10,000 phased reads from Days 6, 28 and 35, the EM-seq profile on top, and the (GC)n repeat as a second, independent phasing marker.',
+    'alleles-go':'Split it by allele',
     'explorer-tag': 'Данные · интерактив',
     'explorer-h3': 'Все данные — покрутить руками',
     'explorer-p': 'Одиннадцать нанопоровых образцов — T-клетки на днях 6, 28 и 35, K562 и GM12878 — плюс EM-seq и WGBS как эталоны. Решения об обработке вынесены на панель: фильтры прочтений, порог вызова 5mC, способ подсчёта, вид графика. Видно, как от них меняются профиль по каждому CpG, распределение по молекулам и общий процент.',
     'explorer-go': 'Открыть интерактив',
+    'zfp-kicker':'Сравнение систем · ZFPoff и CRISPRoff',
+    'zfp-h2':'Два редактора на одной мишени',
+    'zfp-lede':'ZFPoff и CRISPRoff нацелены практически на одну точку промотора CD55 — их мишени перекрываются на 14 из 20 пар оснований — и несут одинаковую начинку. Отличается только модуль, который находит мишень, и это видно в данных.',
+    'zfp-d1':'п.н. перекрытия мишеней','zfp-d2':'нм: dCas9 против ZFP',
+    'zfp-d3':'п.н. след: CRISPRoff / ZFPoff','zfp-d4':'корреляция профилей',
+    'zfp-h3':'След у обеих систем: у ZFPoff равен мишени, у CRISPRoff шире',
+    'zfp-p3':'Каждый столбик — отдельный CpG, ничего не усреднено. Провал начинается у 5′-края своей мишени у обеих систем, но у ZFPoff обрывается ровно на её конце (+106), а у CRISPRoff идёт дальше — через PAM и до +120.',
+    'zfp-x':'номер CpG','zfp-y':'индекс защиты',
+    'zfp-lg1':'ZFPoff, K562 (нанопор)','zfp-lg2':'CRISPRoff, Day 6 (нанопор)','zfp-lg3':'внутри окна мишени',
+    'zfp-t-vid':'Ролик','zfp-h-vid':'Бок о бок, в одном масштабе',
+    'zfp-p-vid':'Слева CRISPRoff, справа ZFPoff: посадка, метилирование и расхождение под белком.',
+    'zfp-go-vid':'Открыть ролик с главами →',
+    'zfp-t-sc':'Данные','zfp-h-sc':'137 CpG, точка за точкой',
+    'zfp-p-sc':'Прирост метилирования на каждом CpG: ZFPoff по горизонтали, CRISPRoff Day 6 по вертикали. Корреляция 0.844.',
+    'zfp-go-sc':'Открыть полное сравнение →',
+    'zfp-warn':'<strong>Оговорка.</strong> Следы измерены по EM-seq 35-го дня: один донор, одни клетки, обе системы рядом — величины здесь сравнимы. Но у CRISPRoff в этом наборе одна биологическая реплика против двух у ZFPoff, а его след опирается на три CpG против шести, поэтому ~20 п.н. определены грубее, чем ~28. Ожидаемые длины — из Pavletich &amp; Pabo 1991, Nishimasu 2014 и Yang 2019.',
+    'nav-zfpsec':'ZFPoff и CRISPRoff',
+    'nav-zfp':'ZFPoff vs CRISPRoff',
+    'nav-zfpvid':'Видео: ZFPoff vs CRISPRoff',
+    'viz-t5':'Сравнение систем',
+    'viz-h-zfp':'ZFPoff и CRISPRoff бок о бок',
+    'viz-p-zfp':'Одна мишень, разные носители. След у обоих, но у ZFPoff он равен мишени (~20 п.н.), а у CRISPRoff шире (~28 п.н.) — он обязан удерживать ещё PAM.',
+    'viz-go-zfp':'Открыть сравнение с данными →',
+    'viz-l7':'Ролик: ZFPoff vs CRISPRoff',
+    'nav-browser':'Геномный браузер',
+    'browser-kicker':'Read — все треки на одной оси',
+    'browser-h2':'Геномный браузер по области интереса CD55',
+    'browser-lede':'Отдельные страницы показывают по одному набору данных. Браузер кладёт их на общую координатную ось: 6 500 п.н. вокруг CD55 и 137 CpG, мишени CRISPRoff и ZFPoff, транскрипционные факторы из ENCODE, профили метилирования и сами одномолекулярные прочтения. Треки включаются и выключаются, масштаб тянется от всей области до отдельных оснований.',
+    'mini-lg-gain':'прирост метилирования',
+    'mini-lg-dip':'CpG под комплексом',
+    'mini-caption':'Фрагмент из браузера: участок +20…+190 п.н. от TSS. На четырёх CpG, попадающих на протоспейсер и PAM, прирост метилирования падает примерно втрое — 15…26 п.п. против 50…85 п.п. у соседей. То же место, тот же провал воспроизводится независимо на День 6.',
+    'mini-cta':'Открыть браузер целиком',
+    'browser-disclaimer':'<strong>Что там измерено, а что нет.</strong> Координаты мишеней и позиции всех 137 CpG посчитаны из референсной последовательности; PAM проверен по ней же. Профили метилирования посчитаны по всем молекулам матриц. Ширина следа комплекса — регулируемая оценка, а не измерение. Треки порога 0.995, ZFPoff в T-клетках, ATAC и DNase пустые: соответствующих файлов пока нет.',
+    'nav-viz':'Визуализации CRISPRoff',
+    'nav-viz-movie':'Видео: моделирование',
+    'viz-kicker':'Модели — как это выглядит на молекулярном уровне',
+    'viz-h2':'Визуализации: как работает CRISPRoff',
+    'viz-lede':'Одно и то же событие показано в разных размерностях — в истинном масштабе, объёмной моделью, по шагам и видео. Ниже живые превью, полные версии на отдельных страницах.',
+    'viz-t1':'Истинный масштаб',
+    'viz-h-scale':'Весь ROI — 2210 нм',
+    'viz-p-scale':'137 CpG на 6500 парах оснований, координаты из hg38. Белок CRISPRoff в том же масштабе — та самая точка сверху, 0.45 % ширины кадра.',
+    'viz-go-scale':'Открыть масштабные кадры →',
+    'viz-t2':'Объёмная модель',
+    'viz-h-3d':'dCas9 на ДНК',
+    'viz-p-3d':'Каждая сфера — один остаток или нуклеотид, объёмы доменов из молекулярных масс. Модель вращается: потяните её мышкой или пальцем.',
+    'viz-go-3d':'Открыть объёмные модели →',
+    'viz-t3':'Механизм',
+    'viz-h-foot':'Метки ложатся, но не под белком',
+    'viz-p-foot':'Фермент обрабатывает CpG по сторонам, а накрытые комплексом остаются чистыми. Это футпринт на CpG 74–78 из наших данных по CD55.',
+    'viz-go-foot':'Открыть анимации механизма →',
+    'viz-t4':'Видео',
+    'viz-h-vid':'Процесс целиком, 24 секунды',
+    'viz-p-vid':'Комплекс садится на мишень, расплетает ДНК, выворачивает цитозины и ставит метки. Под белком CpG остаются чистыми, затем белок уходит.',
+    'viz-go-vid':'Открыть фильм с главами →',
+    'viz-all':'Все визуализации по отдельности:',
+    'viz-l0':'Всё на одной странице',
+    'viz-l1':'Истинный масштаб',
+    'viz-l2':'Механизм: четыре анимации',
+    'viz-l3':'3D-схемы доменов',
+    'viz-l4':'Белковые укладки',
+    'viz-l5':'Объёмные модели',
+    'viz-l6':'Фильм о метилировании',
+    'viz-svg-prot':'CRISPRoff — 10 нм',
+    'viz-svg-end':'2210 нм',
+    'viz-svg-key':'137 CpG · оранжевым — сайт связывания',
     'nav-research': 'Research Ideas/Todos',
+    'nav-models': 'Foundation-модели',
+    'nav-synth': 'Synthetic ROI',
+    'fm-kicker': 'Learn — вычислительные модели генома',
+    'fm-h2': 'Могут ли Borzoi и AlphaGenome проверить то, что мы уже увидели на CD55',
+    'fm-lede': 'Отдельная страница разбирает современные геномные foundation-модели — от Enformer до Borzoi и AlphaGenome — и то, как их можно применить к нашему локусу: как ещё одну независимую проверку гипотез (CTCF/NRF1, направление метилирование→сайленсинг), как способ скринить будущие ZFP/CRISPRoff-мишени in silico, и как отправную точку для дообучения на реальном сигнале метилирования, а не только на последовательности ДНК.',
+    'fm-card-h3': 'Геномные foundation-модели: Borzoi, AlphaGenome и epicme.bio',
+    'fm-card-p': 'Обзор Enformer, Nucleotide Transformer, HyenaDNA, Borzoi/Flashzoi, Evo/Evo2 и AlphaGenome с архитектурой и ссылками на первоисточники; восемь идей применения к CD55; архитектуры дообучения на ДНК + метилирование; и план следующего шага — модель «ДНК + метилирование → CD55 on/off» по RNA-seq.',
+    'fm-card-go': 'Открыть →',
+    'fm-ideas-h3': 'Коротко — что могут дать эти модели проекту',
+    'fm-i1-tag': 'Проверка гипотез',
+    'fm-i1-h': 'Независимая сверка CTCF/NRF1',
+    'fm-i1-p': 'AlphaGenome и Borzoi предсказывают ChIP-подобные треки по последовательности — их предсказанное связывание TF в окне #43–86/#13–43 можно сравнить с наблюдаемым сдвигом покрытия ещё до постановки CUT&amp;RUN.',
+    'fm-i2-tag': 'Планирование экспериментов',
+    'fm-i2-h': 'In silico скрининг ZFP/dCas9-мишеней',
+    'fm-i2-p': 'Прогонять кандидатные окна через AlphaGenome/Borzoi до wet-lab — заранее видеть предсказанный регуляторный off-target риск, не только генетический.',
+    'fm-i3-tag': 'Дообучение + Next',
+    'fm-i3-h': 'ДНК + метилирование → CD55 on/off',
+    'fm-i3-p': 'Четыре архитектурных пути дообучения Borzoi/Flashzoi на реальном сигнале метилирования (не только последовательности), и конкретный план two-tower модели, предсказывающей on/off по RNA-seq — с честно названным блокером: нужен парный RNA-seq для наших образцов.',
+    'fm-note': '<strong>Честно про статус:</strong> это research-заметки и архитектурные предложения, а не обученная модель — ни одна из идей выше ещё не реализована и не провалидирована на наших данных. Полная разбивка, ссылки на первоисточники и оговорки — на странице <a href="genomic-foundation-models.html">Foundation-модели</a>.',
+    'struct-tag': 'Гипотезы · структура ДНК',
+    'struct-h3': 'Форма ДНК на том же окне',
+    'struct-p': 'Тот же вопрос, что и выше, но не «кто сидит на промоторе», а «во что складывается сама ДНК»: G-квадруплексы, i-мотивы, Z-форма, R-петли, нуклеосомы и петли хроматина. Ни одна структура ещё не посчитана — страница честно держит пустые слоты и список того, что считается на уже имеющихся данных.',
+    'struct-go': 'Смотреть структуры ДНК',
     'research-tag': 'Рабочие заметки',
     'research-h3': 'Как это провалидировать дальше',
     'research-p': 'Растущий список конкретных экспериментов — CUT&amp;RUN на CTCF/NRF1 в отсортированных фракциях, in vitro биохимия на метилированных олигодуплексах, single-molecule совместное считывание метилирования и занятости фактора, — которые превратили бы гипотезы этого раздела в доказанный механизм.',
     'research-go': 'Смотреть Research Ideas/Todos',
     'nav-public': 'Публичные данные',
+    'nav-tcelldata': 'Публичные данные первичных T-клеток',
+    'tcd-tag': 'Каталог · все модальности',
+    'tcd-h3': 'Всё публичное про первичные T-клетки',
+    'tcd-p': 'Шире, чем метилирование: bulk RNA-seq (DICE, 91 донор), scRNA-seq и CITE-seq (Hao 2021 — мРНК и поверхностный белок CD55 на одной клетке), таймкурсы активации CD4⁺ (ENCODE GSE219319, Soskic 2022), WGBS/EM-seq, ATAC, CAGE и eQTL. Собран под конкретный вопрос — где взять парный сигнал «экспрессия ↔ метилирование», чтобы разблокировать модель on/off.',
+    'tcd-go': 'Смотреть каталог данных T-клеток',
     'pub-kicker': 'Learn — чужие данные на нашем окне',
     'pub-h2': 'Как выглядит этот промотор у тех, кто его не редактировал',
     'pub-lede': 'Прежде чем говорить, что CRISPRoff и ZFPoff что-то изменили, нужна базовая линия: сколько метилирования лежит на этих же 137 CpG в клетках, которых никто не трогал. Отдельная страница собирает публичные bisulfite (WGBS) и EM-seq данные ровно на наше окно 6 500 п.н. — в первую очередь Т-клетки и K562, а вместе с ними десятки других отсортированных типов человеческих клеток.',
@@ -591,8 +1373,8 @@ const I18N = {
     'pub-why-h3': 'Зачем это в проекте',
     'pub-why-p': 'Три вещи, которых своими данными не получить. <strong>Базовая линия:</strong> где промотор CD55 неметилирован по умолчанию, а где несёт метку и безо всякого редактирования. <strong>Проверка платформы:</strong> наши вызовы нанопоровые и модельно-зависимые, и совпадение с бисульфитом на тех же координатах говорит больше, чем любая внутренняя метрика. <strong>Контекст типа клеток:</strong> если базовая линия в Т-клетках и в K562 разная, то часть разницы между нашими наборами — это клетка, а не редактор.',
     'pub-note': '<strong>Честно про статус:</strong> страница пока каталог, а не переанализ. Ни одно значение метилирования там не нарисовано, потому что ни один файл ещё не скачан и не посчитан на нашем окне — вместо цифр лежит скрипт, который вырезает срез из удалённых bigWig range-запросами, и раздел «Загруженные треки», который заполнится ровно тогда, когда скрипт отработает. Вторая оговорка: публичные Т-клетки — это разные доноры, субпопуляции и состояния активации, а K562 из ENCODE несортированный, так что всё это фон для локуса, а не компаратор для наших групп.',
-    'title': 'epicme.bio — эпигеном · цитозин · метилирование',
-    'brand-sub': 'эпигеном · цитозин · метилирование',
+    'title': 'epicme.bio — эпигеном · CRISPRoff · метилирование',
+    'brand-sub': 'эпигеном · CRISPRoff · метилирование',
     'nav-home': 'Главная',
     'beyond-kicker': 'Additionally, about methylation — за пределами CD55',
     'beyond-h2': 'Две заметки: одна про память, одна про поколения',
@@ -617,8 +1399,14 @@ const I18N = {
     'beyond-overlap': '<strong>Где они пересекаются:</strong> FKBP5 и NR3C1 встречаются на обеих страницах, но отвечают на разные вопросы. На странице про память — осталась ли метка у самого человека, пережившего стресс. На странице про травму — появилась ли она у его ребёнка. Это единственное место, где темы соприкасаются, и оно помечено на обеих страницах перекрёстными ссылками.',
     'nav-about': 'О проекте',
     'eyebrow': 'epicme.bio · открытый научный проект и PhD-капстон',
-    'h1': 'Один ген, одна молекула,<br><em>весь путь целиком.</em>',
-    'hero-sub': 'epi (редактирование эпигенома) + C (цитозин) + me (метилирование). Эта страница — карта проекта: отсюда можно попасть в любой раздел — контекст исследования, разбор гена CD55, сырые данные метилирования по временным точкам и более широкие заметки о том, куда всё это ведёт.',
+    'h1': 'Фреймворк <em>Write–Read–Learn</em>: глубокое погружение в причинно-следственные связи между метилированием ДНК и экспрессией гена иммунного поверхностного маркера — <em>CD55</em>',
+    'hero-sub': 'Эта страница — карта проекта: отсюда можно попасть в любой раздел — контекст исследования, разбор гена CD55, сырые данные метилирования по временным точкам и более широкие заметки о том, куда всё это ведёт.',
+    'logo-caption': '<b>epi</b> — редактирование эпигенома · <b>C</b> — CRISPRoff · <b>me</b> — через присоединение метильной группы',
+    'byline': '<a class="byline-name" href="https://www.linkedin.com/in/michal-rozenwald" target="_blank" rel="noopener"><strong>Михаль (Миша) Розенвальд</strong></a> — PhD-кандидат по вычислительной биологии, UC Berkeley, лаборатории Aaron Streets и Fyodor Urnov',
+    'linkedin-label': 'LinkedIn',
+    'instagram-label': 'Instagram',
+    'facebook-label': 'Facebook',
+    'telegram-label': 'Telegram',
     'cta-context': 'Начать с контекста →',
     'cta-cd55': 'Сразу к биологии CD55 →',
     'start-h3': 'О проекте',
@@ -656,16 +1444,26 @@ const I18N = {
     'k562-p': 'Другая клеточная линия, сортировка по самому белку CD55 (LOW/HIGH), а не просто edited/unedited. ML-классификаторы, геномные координаты и проверка сигнала на T-клетках.',
     'k562-go': 'Смотреть K562',
     'nav-chipseq': 'ChIP-seq',
-    'nav-mesmile': 'meSMiLE-seq',
+    'nav-tfraw': 'ТФ: сырые данные',
     'mesmile-tag': 'Анализ · meSMiLE-seq',
     'mesmile-h3': 'Измеренная чувствительность к метилированию',
     'mesmile-p': 'Опубликованные энергетические матрицы из Nature Communications (2026), перенесённые на окно CD55. Модель загружена прямо в браузер: двигайте метилирование от CD55-LOW к CD55-HIGH, включайте отдельные CpG и смотрите, кто уходит с промотора.',
-    'mesmile-go': 'Смотреть meSMiLE-seq',
+    'mesmile-go': 'Открыть страницу',
+    'nav-tfcat': 'Каталог ТФ',
+    'tfcat-tag': 'Справочник · ТФ',
+    'tfcat-h3': 'Каталог ТФ: где взять ChIP-seq',
+    'tfcat-p': 'Пофакторный каталог всех публичных ChIP-seq по регуляторам CD55 — прямые ENCODE-номера, запасные GEO-наборы, агрегаторы и честный список дыр.',
+    'tfcat-go': 'Открыть каталог',
     'chipseq-tag': 'Данные · ChIP-seq',
     'chipseq-h3': 'Кто сидит на промоторе CD55',
     'chipseq-p': 'Публичные данные ENCODE ChIP-seq по K562 транскрипционным факторам поверх значимого CpG-кластера со страницы K562 — CTCF и NRF1 как кандидаты на «метилирование мешает связыванию».',
     'chipseq-go': 'Смотреть ChIP-seq',
+    'tfraw-tag': 'Данные · сырые файлы',
+    'tfraw-h3': 'Проверка ChIP-seq по сырым файлам',
+    'tfraw-p': 'Четыре каталога связывания прочитаны целиком, 3 217 экспериментов в K562, и всё сопоставлено с метилированием ZFPoff на одиночных молекулах. Пять факторов, которых не было в прежнем списке, нашлись; NRF1 не удержал свой сайт.',
+    'tfraw-go': 'Смотреть проверку',
     'nav-tf': 'Механизмы',
+    'nav-struct': 'Структуры ДНК',
     'nav-memory': 'Метилирование и память',
     'nav-trauma': 'Метилирование и травма',
     'tf-kicker': 'Learn — как устроен CD55',
@@ -675,9 +1473,10 @@ const I18N = {
     'tf-card-p': 'Карта промотора в масштабе, координаты гайда CRISPRoff относительно TSS, список публичных наборов данных с прямыми ссылками и план из шести анализов.',
     'tf-card-go': 'Открыть →',
     'tf-table-h3': 'Что известно про факторы на этом промоторе',
-    'tf-table': '<table><thead><tr><th>Фактор</th><th>Сайт</th><th>Доказательства</th><th>Клетки</th><th>Значимость для T-клеток</th></tr></thead><tbody><tr><td><strong>KLF4</strong></td><td class="pos">парные CACCC: −106/−95 (A), −228/−214, −310/−302 (B), −567/−549, −667/−652 (C)</td><td>ChIP показывает занятость всех трёх сайтов A–C; урезанный промотор 190 п.н. с одним сайтом A даёт почти ту же активность, что полные 848 п.н.</td><td>HUVEC, репортёр в K562</td><td><strong>Высокая.</strong> При активации CD4⁺ KLF4 падает синхронно с CD55 — значит занятость сайта зависит от того, как стимулировали донорские клетки.</td></tr><tr><td><strong>CREB / p-CREB + CBP</strong></td><td class="pos">CRE рядом с сайтами A, B и C</td><td>ChIP: p-CREB и CBP идут следом за KLF4 на всех трёх сайтах</td><td>HUVEC</td><td><strong>Высокая.</strong> Путь идёт через аденилатциклазу, которую сам CD55 регулирует через C3aR/C5aR — то есть петля обратной связи прямо в CD4⁺ T-клетках.</td></tr><tr><td><strong>SP1</strong></td><td class="pos">GC-бокс(ы), проксимальный промотор</td><td>Мутагенез промотора; конститутивная экспрессия мышиного Daf1 приписана SP1</td><td>Huh7.5, спленоциты мыши</td><td>Средняя. Сайты GC-богатые и содержат CpG — идеальный субстрат для CRISPRoff; классически считается, что метилирование связывание SP1 не блокирует.</td></tr><tr><td><strong>NF-κB (RelA)</strong></td><td class="pos">предсказанный сайт в 2 kb 5′-фланка, подтверждён ChIP</td><td>ChIP с антителом к NF-κB и сайт-специфичными праймерами</td><td>LOVO / HCT116 (рак толстой кишки)</td><td>Средне-высокая. NF-κB центральный при активации T-клеток, но точное смещение относительно TSS в работе не приведено — на наши CpG не ложится.</td></tr><tr><td><strong>TFCP2</strong></td><td class="pos">предсказанный сайт, 5′-фланк</td><td>Мутация сайта снижает активность промотора на 66%</td><td>HCT116 / LOVO</td><td>Низко-средняя. Эффект сильный, но контекст — рак толстой кишки; для нас нужен ChIP в T-клетках.</td></tr><tr><td><strong>AP-1</strong></td><td class="pos">сайт в проксимальном промоторе</td><td>Точечная мутация не повлияла на индукцию через HCV core</td><td>Huh7.5</td><td>Низкая как доказательство, высокая как гипотеза: AP-1 — один из основных факторов активации T-клеток.</td></tr><tr><td><strong>HIF-1α</strong></td><td class="pos">апикальная индукция CD55 при гипоксии</td><td>HIF-зависимая индукция CD55</td><td>кишечный эпителий</td><td>Низкая для T-клеток, но важна для любой гипоксичной культуры или тканевого контекста.</td></tr></tbody></table>',
+    'tf-table': '<table><thead><tr><th>Фактор</th><th>Сайт</th><th>Доказательства</th><th>Клетки</th><th>ENCODE ChIP-seq</th><th>Значимость для T-клеток</th></tr></thead><tbody><tr><td><strong>NF-κB (RELA / NFKB1)</strong></td><td class="pos">предсказанный сайт в 2 kb 5′-фланка, подтверждён ChIP</td><td>ChIP с антителом к NF-κB и сайт-специфичными праймерами; мутагенез + люцифераза</td><td>LOVO / HCT116 (рак толстой кишки)</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000EAG/" target="_blank" rel="noopener"><code>ENCSR000EAG</code></a> RELA, GM12878 + TNFα</td><td><strong>Средне-высокая.</strong> NF-κB централен при активации T-клеток. Важно: связывание индуцибельное — отсутствие пика в нестимулированных K562 ничего не доказывает.</td></tr><tr><td><strong>TFCP2</strong></td><td class="pos">предсказанный сайт, 5′-фланк</td><td>Мутация сайта снижает активность промотора на 66%; нокдаун + ChIP</td><td>HCT116 / LOVO</td><td><a href="https://www.encodeproject.org/experiments/ENCSR998OMC/" target="_blank" rel="noopener"><code>ENCSR998OMC</code></a> TFCP2, K562 (CETCh-seq, Snyder)</td><td><strong>Пересмотрено.</strong> Раньше считалось, что публичного ChIP-seq нет вообще. Он есть — и именно в K562. Стоит первым в очереди на проверку в нашем окне.</td></tr><tr><td><strong>KLF4</strong></td><td class="pos">парные CACCC: −106/−95 (A), −228/−214, −310/−302 (B), −567/−549, −667/−652 (C)</td><td>ChIP показывает занятость всех трёх сайтов A–C; урезанный промотор 190 п.н. с одним сайтом A даёт почти ту же активность, что полные 848 п.н.</td><td>HUVEC, репортёр в K562</td><td>— в K562/T-клетках нет. В ENCODE только eGFP-KLF4 в HEK293. GEO: эндотелий, репрограммирование iPSC.<br><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=KLF4" target="_blank" rel="noopener">KLF4 &#8212; all</a></td><td><strong>Высокая.</strong> При активации CD4⁺ KLF4 падает синхронно с CD55 — значит занятость сайта зависит от того, как стимулировали донорские клетки.</td></tr><tr><td><strong>CREB1 / p-CREB + CBP</strong></td><td class="pos">CRE рядом с сайтами A, B и C</td><td>ChIP: p-CREB и CBP идут следом за KLF4 на всех трёх сайтах</td><td>HUVEC</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000BSO/" target="_blank" rel="noopener"><code>ENCSR000BSO</code></a> CREB1, K562</td><td><strong>Высокая.</strong> Путь идёт через аденилатциклазу, которую сам CD55 регулирует через C3aR/C5aR. В нашем окне K562 подтверждён паралог ATF1, а не сам CREB1.</td></tr><tr><td><strong>SP1</strong></td><td class="pos">GC-бокс(ы), проксимальный промотор</td><td>Мутагенез промотора; конститутивная экспрессия мышиного Daf1 приписана SP1</td><td>Huh7.5, спленоциты мыши</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000BKO/" target="_blank" rel="noopener"><code>ENCSR000BKO</code></a> SP1, K562</td><td>Средняя. Сайты GC-богатые и содержат CpG — идеальный субстрат для CRISPRoff; классически считается, что метилирование связывание SP1 не блокирует.</td></tr><tr><td><strong>HIF-1α (HIF1A)</strong></td><td class="pos">апикальная индукция CD55 при гипоксии</td><td>HIF-зависимая индукция CD55; предполагаемые HRE в промоторе</td><td>кишечный эпителий</td><td>— в ENCODE нет. GEO: <code>GSE145157</code> (HCT116, RKO, A549, H460, гипоксия 24 ч), MCF-7, DLD-1, <code>GSE16347</code> HepG2.<br><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=HIF1A" target="_blank" rel="noopener">HIF1A &#8212; all</a></td><td>Низкая для T-клеток, но важна для любой гипоксичной культуры. Связывание требует гипоксии — нормоксический ChIP был бы неинформативен.</td></tr><tr><td><strong>PU.1 (SPI1)</strong></td><td class="pos">аллель-зависимый эффект промотора</td><td>Нокдаун SPI1 снижает активность промотора</td><td>моноцитарные модели</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000BGQ/" target="_blank" rel="noopener"><code>ENCSR000BGQ</code></a> SPI1, GM12878</td><td>Низкая для зрелых T-клеток: PU.1 в них практически молчит, поэтому отрицательный результат был бы ожидаем. <strong>Требует PMID</strong> — в исходном списке ссылки нет.</td></tr><tr><td><strong>CTCF</strong></td><td class="pos">пик в окне K562, CpG #43–86</td><td>Не описан в литературе по CD55; найден в нашем собственном разборе ENCODE-треков</td><td>K562</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000EGM/" target="_blank" rel="noopener"><code>ENCSR000EGM</code></a> CTCF, K562</td><td><strong>Главный механистический кандидат.</strong> Связывание прямо блокируется метилированием CpG в сайте — это механизм, а не корреляция.</td></tr><tr><td><strong>NRF1</strong></td><td class="pos">пик в окне K562, CpG #13–43</td><td>Не описан в литературе по CD55; найден в нашем разборе ENCODE-треков</td><td>K562</td><td><a href="https://www.encodeproject.org/experiments/ENCSR494TDU/" target="_blank" rel="noopener"><code>ENCSR494TDU</code></a> NRF1, K562</td><td><strong>Главный механистический кандидат.</strong> Учебниковый пример фактора, чувствительного к метилированию (Domcke 2015).</td></tr><tr><td><strong>ATF1</strong></td><td class="pos">CRE (TGACGTCA) в окне промотора</td><td>Пик в K562 в нашем окне; семейство CREB/ATF, гетеродимеризуется с CREB1</td><td>K562</td><td><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=ATF1" target="_blank" rel="noopener">ATF1 &#8212; all</a></td><td><strong>Это и есть ChIP-подтверждение «CREB»-гипотезы.</strong> CRE-модуль из литературы занят — просто под именем паралога.</td></tr><tr><td><strong>AP-1</strong></td><td class="pos">сайт в проксимальном промоторе</td><td>Точечная мутация не повлияла на индукцию через HCV core</td><td>Huh7.5</td><td><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=JUN" target="_blank" rel="noopener">JUN &#8212; all</a></td><td>Низкая как доказательство, высокая как гипотеза: AP-1 — один из основных факторов активации T-клеток.</td></tr></tbody></table>',
     'tf-gap-h3': 'Кого на этом промоторе никто не проверял',
     'tf-gap-p': 'Ни одна публикация не помещает на промотор CD55 <strong>NFAT, ETS1, RUNX1, TCF7/LEF1, GATA3, STAT5 или CTCF</strong>. Это отсутствие доказательств, а не доказательство отсутствия: вся механистика выше сделана на эндотелии, эпителии и линиях рака толстой кишки — в T-клетках этот промотор просто не изучали. Правильный ход — не спекулировать, а прогнать наше окно через ChIP-Atlas, ReMap и UniBind с фильтром по клеткам крови и посмотреть, что вернётся. Кстати, CTCF уже проверен на самом K562 в нашем собственном ChIP-seq-разборе — пика там нет, но это ещё не T-клетки.',
+    'ctcf-conflict': '<strong>Противоречие в собственных текстах — надо разрешить.</strong> Абзац выше говорит, что пика CTCF в K562 нет. Страница <a href="k562-chipseq.html">разбора ChIP-seq</a> говорит, что пик есть — на CpG #43–86, <code>chr1:207 320 854–207 321 372</code>, внутри значимого кластера. Оба утверждения одновременно верными быть не могут, а CTCF — несущая конструкция гипотезы «метилирование мешает связыванию». Пока не проверено по сырому bigBed (<code>bigBedToBed</code> с hgdownload, а не сводный API), ни одна из двух формулировок не должна использоваться как установленный факт — ни здесь, ни в главе диссертации.',
     'tf-meth-h3': 'Метилирование не просто «выключает» факторы',
     'tf-meth-p': 'Систематический скрининг 542 человеческих факторов методом methyl-SELEX дал более сложную картину, и она специфически важна для T-клеток: связывание семейств <strong>bHLH, bZIP и ETS</strong> метилирование подавляет за счёт стерического конфликта, а <strong>homeodomain, POU и NFAT</strong>, наоборот, предпочитают метилированный CpG. То есть метка, которую кладёт CRISPRoff, не выселяет всех подряд — она может перераспределить, кто вообще способен сесть на этот участок.',
     'tf-coords-h3': 'Координаты, к которым всё привязано',
@@ -685,6 +1484,11 @@ const I18N = {
     'tf-mech-h3': 'Семь механизмов неровного профиля',
     'tf-mech': '<li><strong>След самого редактора</strong> dCas9 закрывает собой 20–30 п.н.; под ним метилирования почти нет, пики сидят сбоку от PAM.</li><li><strong>Предпочтения DNMT3A по фланкам</strong> Соседние ±2 п.н. меняют скорость до 100 раз: TACGYC хорошо, CGG плохо.</li><li><strong>Нуклеосомы и период 10 п.н.</strong> Фермент работает по линкерной ДНК; длина линкера и поворот спирали решают, какие CpG смотрят наружу.</li><li><strong>Занятые сайты факторов</strong> KLF4, CREB, SP1 и NF-κB физически загораживают свои CpG от метилтрансферазы.</li><li><strong>Исходный хроматин</strong> H3K4me3 отталкивает ADD-домен DNMT3A, H3K36me2 притягивает PWWP: активный промотор — враждебная территория.</li><li><strong>Деметилирование и сбои поддержания</strong> TET выедает метку, DNMT1 не всегда успевает при делении. «Не записалось» ≠ «записалось и стёрлось».</li><li><strong>Гетерогенность между молекулами</strong> Средние 40% — это «40% на каждой» или «100% на 40% молекул»? Нанопор видит это напрямую.</li>',
     'tf-note': '<strong>Важно:</strong> вся механистика по KLF4, CREB и CBP получена на эндотелиальных клетках и репортёрных конструкциях, а не на первичных человеческих T-клетках. Перенос на нашу систему — допущение, пока T-клеточный ChIP не скажет обратного. На странице механизмов это помечено отдельно, и ни одно число там не измерено заново — это гипотезы с прописанными способами проверки.',
+    'nav-toggle-label': 'Меню',
+    'nav-chaple': 'CHAPLE-синдром',
+    'nav-hgsoc': 'CD55 и рак яичников',
+    'nav-mesites-nuc': 'Mesites: delMC + нуклеосомы',
+    'nav-mesites': 'Mesites: delMC',
     'nav-upload': 'Загрузка данных',
     'upload-kicker': 'Contribute — пришлите нам свои данные',
     'upload-h2': 'Загрузите свои данные для обработки и структурированного глубокого анализа epiCme',
@@ -705,22 +1509,110 @@ const I18N = {
     'footer': 'epicme.bio — открытый научный проект и PhD-работа Михаль (Миши) Розенвальд, лаборатории Aaron Streets &amp; Fyodor Urnov, UC Berkeley. Эта страница — точка входа: полная библиография — на страницах <a href="about.html">о проекте</a> и <a href="about-cd55.html">CD55 explorer</a>.'
   },
   en: {
-    'tfraw-tag': 'Data · raw files',
-    'tfraw-h3': 'The ChIP-seq check against the raw files',
-    'tfraw-p': 'Four binding catalogues read in full, 3,217 K562 experiments, all of it set against the ZFPoff methylation on single molecules. Five factors missing from the earlier list are there; NRF1 did not hold its site.',
-    'tfraw-go': 'See the check',
-    'nav-tfraw': 'TFs: raw data',
     'nav-explorer': 'Data · interactive',
     'explorer-tag': 'Data · interactive',
     'explorer-h3': 'All the data, with the dials exposed',
     'explorer-p': 'Eleven nanopore samples — T cells at days 6, 28 and 35, K562 and GM12878 — with EM-seq and WGBS beside them as references. The processing decisions sit on a panel: read filters, the 5mC call threshold, the summary convention, the form of the chart. Watch the per-CpG profile, the spread over molecules and the overall percentage move together.',
     'explorer-go': 'Open the explorer',
+    'zfp-kicker':'System comparison · ZFPoff and CRISPRoff',
+    'zfp-h2':'Two editors on one target',
+    'zfp-lede':'ZFPoff and CRISPRoff aim at essentially the same spot in the CD55 promoter — their targets overlap by 14 of 20 base pairs — and carry the same payload. Only the targeting module differs, and that shows up in the data.',
+    'zfp-d1':'bp of target overlap','zfp-d2':'nm: dCas9 vs ZFP',
+    'zfp-d3':'bp footprint: CRISPRoff / ZFPoff','zfp-d4':'profile correlation',
+    'zfp-h3':'Both leave a footprint: ZFPoff equal to its target, CRISPRoff wider',
+    'zfp-p3':'Every bar is one CpG; nothing is averaged. The dip starts at the 5-prime edge of each system\u2019s own target, but for ZFPoff it stops exactly at the end of that target (+106), while CRISPRoff runs on through the PAM to about +120.',
+    'zfp-x':'CpG number','zfp-y':'protection index',
+    'zfp-lg1':'ZFPoff, K562 (nanopore)','zfp-lg2':'CRISPRoff, Day 6 (nanopore)','zfp-lg3':'inside target window',
+    'zfp-t-vid':'Film','zfp-h-vid':'Side by side, at one scale',
+    'zfp-p-vid':'CRISPRoff on the left, ZFPoff on the right: landing, methylation, and where they diverge under the protein.',
+    'zfp-go-vid':'Open the film with chapters →',
+    'zfp-t-sc':'Data','zfp-h-sc':'137 CpGs, point by point',
+    'zfp-p-sc':'Methylation gain at each CpG: ZFPoff horizontally, CRISPRoff Day 6 vertically. Correlation 0.844.',
+    'zfp-go-sc':'Open the full comparison →',
+    'zfp-warn':'<strong>Caveat.</strong> The footprints are measured from day-35 EM-seq: one donor, the same cells, both systems side by side, so the magnitudes are comparable here. But CRISPRoff has one biological replicate in this set against two for ZFPoff, and its footprint rests on three CpGs against six, so the ~20 bp is measured more coarsely than the ~28. Expected lengths from Pavletich &amp; Pabo 1991, Nishimasu 2014 and Yang 2019.',
+    'nav-zfpsec':'ZFPoff and CRISPRoff',
+    'nav-zfp':'ZFPoff vs CRISPRoff',
+    'nav-zfpvid':'Video: ZFPoff vs CRISPRoff',
+    'viz-t5':'System comparison',
+    'viz-h-zfp':'ZFPoff and CRISPRoff side by side',
+    'viz-p-zfp':'One target, different carriers. Both leave a footprint, but the ZFPoff one equals its target (~20 bp) while CRISPRoff is wider (~28 bp) — it must also hold the PAM.',
+    'viz-go-zfp':'Open the data comparison →',
+    'viz-l7':'Film: ZFPoff vs CRISPRoff',
+    'nav-browser':'Genome browser',
+    'browser-kicker':'Read — every track on one axis',
+    'browser-h2':'Genome browser over the CD55 region of interest',
+    'browser-lede':'The individual pages each show one dataset. The browser puts them on a shared coordinate axis: 6,500 bp around CD55 and 137 CpGs, the CRISPRoff and ZFPoff target sites, ENCODE transcription factors, methylation profiles, and the single-molecule reads themselves. Tracks toggle on and off, and the zoom runs from the whole region down to individual bases.',
+    'mini-lg-gain':'methylation gain',
+    'mini-lg-dip':'CpGs under the complex',
+    'mini-caption':'A slice from the browser: +20…+190 bp from the TSS. At the four CpGs falling on the protospacer and PAM, the methylation gain drops roughly threefold — 15…26 pp against 50…85 pp at their neighbours. The same position, the same dip, reproduces independently at Day 6.',
+    'mini-cta':'Open the full browser',
+    'browser-disclaimer':'<strong>What is measured there, and what is not.</strong> The target coordinates and all 137 CpG positions are computed from the reference sequence; the PAM was verified against it too. The methylation profiles are computed across every molecule in the matrices. The width of the complex footprint is an adjustable estimate, not a measurement. The 0.995-threshold, T-cell ZFPoff, ATAC and DNase tracks are empty: those files do not exist yet.',
+    'nav-viz':'CRISPRoff visualisations',
+    'nav-viz-movie':'Video: the simulation',
+    'viz-kicker':'Models — what this looks like at molecular level',
+    'viz-h2':'Visualisations: how CRISPRoff works',
+    'viz-lede':'The same event shown in different dimensions — at true scale, as a space-filling model, step by step, and as video. Live previews below; the full versions are separate pages.',
+    'viz-t1':'True scale',
+    'viz-h-scale':'The whole ROI — 2210 nm',
+    'viz-p-scale':'137 CpGs across 6500 base pairs, coordinates from hg38. The CRISPRoff protein at the same scale is that dot above the line: 0.45 % of the frame width.',
+    'viz-go-scale':'Open the scale frames →',
+    'viz-t2':'Space-filling model',
+    'viz-h-3d':'dCas9 on DNA',
+    'viz-p-3d':'Every sphere is one residue or nucleotide, domain volumes from molecular masses. The model rotates: drag it with a mouse or a finger.',
+    'viz-go-3d':'Open the space-filling models →',
+    'viz-t3':'Mechanism',
+    'viz-h-foot':'Marks land beside the protein, not under it',
+    'viz-p-foot':'The enzyme works through the CpGs on either side while those covered by the complex stay clean. This is the footprint at CpG 74–78 from our CD55 data.',
+    'viz-go-foot':'Open the mechanism animations →',
+    'viz-t4':'Video',
+    'viz-h-vid':'The whole process, 24 seconds',
+    'viz-p-vid':'The complex lands on its target, unwinds the DNA, flips cytosines out and marks them. The CpGs under the protein stay clean, then the protein leaves.',
+    'viz-go-vid':'Open the film with chapters →',
+    'viz-all':'Each visualisation on its own:',
+    'viz-l0':'Everything on one page',
+    'viz-l1':'True scale',
+    'viz-l2':'Mechanism: four animations',
+    'viz-l3':'3D domain schematics',
+    'viz-l4':'Protein folds',
+    'viz-l5':'Space-filling models',
+    'viz-l6':'The methylation film',
+    'viz-svg-prot':'CRISPRoff — 10 nm',
+    'viz-svg-end':'2210 nm',
+    'viz-svg-key':'137 CpGs · orange marks the binding site',
     'nav-research': 'Research Ideas/Todos',
+    'nav-models': 'Foundation models',
+    'nav-synth': 'Synthetic ROI',
+    'fm-kicker': 'Learn — computational genome models',
+    'fm-h2': 'Could Borzoi and AlphaGenome test what we\u2019ve already seen on CD55',
+    'fm-lede': 'A dedicated page surveys current genomic foundation models — from Enformer to Borzoi and AlphaGenome — and how they could apply to our locus: as one more independent check on our hypotheses (CTCF/NRF1, the methylation→silencing direction), as a way to screen future ZFP/CRISPRoff targets in silico, and as a starting point for fine-tuning on real measured methylation signal rather than DNA sequence alone.',
+    'fm-card-h3': 'Genomic foundation models: Borzoi, AlphaGenome, and epicme.bio',
+    'fm-card-p': 'A survey of Enformer, Nucleotide Transformer, HyenaDNA, Borzoi/Flashzoi, Evo/Evo2, and AlphaGenome with architecture details and primary-source links; eight ideas for applying them to CD55; fine-tuning architectures for DNA + methylation input; and a concrete next-step plan — a "DNA + methylation → CD55 on/off" model from RNA-seq.',
+    'fm-card-go': 'Open →',
+    'fm-ideas-h3': 'In short — what these models could give the project',
+    'fm-i1-tag': 'Hypothesis testing',
+    'fm-i1-h': 'Independent cross-check of CTCF/NRF1',
+    'fm-i1-p': 'AlphaGenome and Borzoi predict ChIP-like tracks from sequence — their predicted TF binding in the #43–86/#13–43 window could be compared against the observed coverage shift ahead of the planned CUT&amp;RUN.',
+    'fm-i2-tag': 'Experiment planning',
+    'fm-i2-h': 'In-silico screening of ZFP/dCas9 targets',
+    'fm-i2-p': 'Run candidate windows through AlphaGenome/Borzoi before wet-lab work — preview predicted regulatory off-target risk, not just genetic off-targets.',
+    'fm-i3-tag': 'Fine-tuning + Next',
+    'fm-i3-h': 'DNA + methylation → CD55 on/off',
+    'fm-i3-p': 'Four architectural paths for fine-tuning Borzoi/Flashzoi on real measured methylation signal (not just sequence), plus a concrete two-tower model plan predicting on/off from RNA-seq — with an honestly named blocker: paired RNA-seq is needed for our samples.',
+    'fm-note': '<strong>Honest status note:</strong> these are research notes and architectural proposals, not a trained model — none of the ideas above have been implemented or validated on our data yet. The full breakdown, primary-source links, and caveats live on the <a href="genomic-foundation-models.html">Foundation models</a> page.',
+    'struct-tag': 'Hypotheses · DNA structure',
+    'struct-h3': 'The shape of the DNA across the same window',
+    'struct-p': 'The same question as above, but not “who sits on the promoter” — “what does the DNA itself fold into”: G-quadruplexes, i-motifs, Z-form, R-loops, nucleosomes and chromatin loops. No structure has been computed yet — the page honestly keeps empty slots plus a list of what is computable on data already in hand.',
+    'struct-go': 'View DNA structures',
     'research-tag': 'Working notes',
     'research-h3': 'Validating this further',
     'research-p': 'A growing list of concrete experiments — CUT&amp;RUN for CTCF/NRF1 in sorted fractions, in vitro biochemistry on methylated oligo duplexes, a single-molecule joint readout of methylation and factor occupancy — that would turn this section\'s hypotheses into a proven mechanism.',
     'research-go': 'View Research Ideas/Todos',
     'nav-public': 'Public data',
+    'nav-tcelldata': 'Public Primary T cells data',
+    'tcd-tag': 'Catalog · all modalities',
+    'tcd-h3': 'Everything public on primary T cells',
+    'tcd-p': 'Broader than methylation: bulk RNA-seq (DICE, 91 donors), scRNA-seq and CITE-seq (Hao 2021 — CD55 mRNA and surface protein on the same cell), CD4⁺ activation timecourses (ENCODE GSE219319, Soskic 2022), WGBS/EM-seq, ATAC, CAGE, and eQTLs. Assembled around one question — where to find paired "expression ↔ methylation" signal to unblock the on/off model.',
+    'tcd-go': 'Browse the T cell data catalog',
     'pub-kicker': 'Learn — other people’s data on our window',
     'pub-h2': 'What this promoter looks like in cells nobody edited',
     'pub-lede': 'Before claiming that CRISPRoff and ZFPoff changed anything, you need the baseline: how much methylation sits on these same 137 CpGs in cells nobody touched. A separate page collects public bisulfite (WGBS) and EM-seq data over exactly our 6,500 bp window — T cells and K562 first, and with them dozens of other sorted human cell types.',
@@ -737,8 +1629,8 @@ const I18N = {
     'pub-why-h3': 'Why the project needs it',
     'pub-why-p': 'Three things our own data cannot give. <strong>A baseline:</strong> where the CD55 promoter is unmethylated by default and where it carries the mark with no editing at all. <strong>A platform check:</strong> our calls are nanopore and model-dependent, and agreement with bisulfite at the same coordinates says more than any internal metric. <strong>Cell-type context:</strong> if the baseline differs between T cells and K562, part of the difference between our datasets is the cell, not the editor.',
     'pub-note': '<strong>Status, stated plainly:</strong> the page is a catalogue, not a re-analysis. Not one methylation value is drawn there, because no file has been downloaded and quantified over our window yet — in place of numbers there is a script that pulls the slice out of remote bigWigs by range request, and a “Loaded tracks” section that fills in exactly when that script has run. A second caveat: public T cells span different donors, subsets and activation states, and the ENCODE K562 is unsorted — so all of it is background for the locus, not a comparator for our groups.',
-    'title': 'epicme.bio — epigenome · cytosine · methylation',
-    'brand-sub': 'epigenome · cytosine · methylation',
+    'title': 'epicme.bio — epigenome · CRISPRoff · methylation',
+    'brand-sub': 'epigenome · CRISPRoff · methylation',
     'nav-home': 'Home',
     'beyond-kicker': 'Additionally, about methylation — beyond CD55',
     'beyond-h2': 'Two notes: one on memory, one on generations',
@@ -763,8 +1655,14 @@ const I18N = {
     'beyond-overlap': '<strong>Where they overlap:</strong> FKBP5 and NR3C1 appear on both pages, but they answer different questions. On the memory page: did a mark persist in the person who lived through the stress. On the trauma page: did it appear in their child. That is the only place the topics touch, and both pages cross-link at that point.',
     'nav-about': 'About',
     'eyebrow': 'epicme.bio · an open science project and PhD capstone',
-    'h1': 'One gene, one molecule,<br><em>the whole path end to end.</em>',
-    'hero-sub': 'epi (epigenome editing) + C (cytosine) + me (methylation). This page is the project map — from here you can reach every section: the research context, a deep dive into the CD55 gene, raw methylation data by timepoint, and broader notes on where this all leads.',
+    'h1': '<em>Write–Read–Learn</em> framework: a deep dive into causal relationships between DNA methylation and gene expression of an immune surface marker gene — <em>CD55</em>',
+    'hero-sub': 'This page is the project map — from here you can reach every section: the research context, a deep dive into the CD55 gene, raw methylation data by timepoint, and broader notes on where this all leads.',
+    'logo-caption': '<b>epi</b> — epigenome editing · <b>C</b> — CRISPRoff · <b>me</b> — via addition of a methyl group',
+    'byline': '<a class="byline-name" href="https://www.linkedin.com/in/michal-rozenwald" target="_blank" rel="noopener"><strong>Michal (Misha) Rozenwald</strong></a> — a UC Berkeley Computational Biology PhD Candidate from the Streets &amp; Urnov Labs',
+    'linkedin-label': 'LinkedIn',
+    'instagram-label': 'Instagram',
+    'facebook-label': 'Facebook',
+    'telegram-label': 'Telegram',
     'cta-context': 'Start with the context →',
     'cta-cd55': 'Jump straight to CD55 biology →',
     'start-h3': 'About the project',
@@ -802,16 +1700,26 @@ const I18N = {
     'k562-p': 'A different cell line, sorted directly on CD55 protein (LOW/HIGH) rather than just edited/unedited. ML classifiers, genomic coordinates, and a cross-check against T-cell data.',
     'k562-go': 'View K562',
     'nav-chipseq': 'ChIP-seq',
-    'nav-mesmile': 'meSMiLE-seq',
+    'nav-tfraw': 'TFs: raw data',
     'mesmile-tag': 'Analysis · meSMiLE-seq',
     'mesmile-h3': 'Measured methylation sensitivity',
     'mesmile-p': 'Published energy matrices from Nature Communications (2026), transferred onto the CD55 window. The model is loaded into your browser: move methylation from CD55-LOW to CD55-HIGH, switch individual CpGs on, and see who leaves the promoter.',
-    'mesmile-go': 'View meSMiLE-seq',
+    'mesmile-go': 'Open the page',
+    'nav-tfcat': 'TF catalogue',
+    'tfcat-tag': 'Reference · TFs',
+    'tfcat-h3': 'TF catalogue: where the ChIP-seq lives',
+    'tfcat-p': 'A factor-by-factor catalogue of every public ChIP-seq dataset for the CD55 regulators — direct ENCODE accessions, GEO fallbacks, aggregator databases and an honest list of the gaps.',
+    'tfcat-go': 'Open the catalogue',
     'chipseq-tag': 'Data · ChIP-seq',
     'chipseq-h3': 'Who sits on the CD55 promoter',
     'chipseq-p': 'Public ENCODE ChIP-seq data for K562 transcription factors, overlaid on the significant CpG cluster from the K562 page — CTCF and NRF1 as candidates for "methylation blocks binding."',
     'chipseq-go': 'View ChIP-seq',
+    'tfraw-tag': 'Data · raw files',
+    'tfraw-h3': 'The ChIP-seq check against the raw files',
+    'tfraw-p': 'Four binding catalogues read in full, 3,217 K562 experiments, all of it set against the ZFPoff methylation on single molecules. Five factors missing from the earlier list are there; NRF1 did not hold its site.',
+    'tfraw-go': 'See the check',
     'nav-tf': 'Mechanisms',
+    'nav-struct': 'DNA structures',
     'nav-memory': 'Methylation &amp; memory',
     'nav-trauma': 'Methylation &amp; trauma',
     'tf-kicker': 'Learn — how CD55 is put together',
@@ -821,9 +1729,10 @@ const I18N = {
     'tf-card-p': 'The promoter mapped to scale, the CRISPRoff guide coordinates relative to the TSS, a list of public datasets with direct links, and a plan of six analyses.',
     'tf-card-go': 'Open →',
     'tf-table-h3': 'What is known about factors at this promoter',
-    'tf-table': '<table><thead><tr><th>Factor</th><th>Site</th><th>Evidence</th><th>Cells</th><th>Relevance to T cells</th></tr></thead><tbody><tr><td><strong>KLF4</strong></td><td class="pos">paired CACCC: −106/−95 (A), −228/−214, −310/−302 (B), −567/−549, −667/−652 (C)</td><td>ChIP shows occupancy at all three A–C sites; a truncated 190 bp promoter carrying only site A gives nearly the same activity as the full 848 bp</td><td>HUVEC, K562 reporter</td><td><strong>High.</strong> KLF4 falls in step with CD55 when CD4⁺ cells are activated, so occupancy depends on how the donor cells were stimulated.</td></tr><tr><td><strong>CREB / p-CREB + CBP</strong></td><td class="pos">CRE elements beside sites A, B and C</td><td>ChIP: p-CREB and CBP follow KLF4 at all three sites</td><td>HUVEC</td><td><strong>High.</strong> The route runs through adenylyl cyclase, which CD55 itself controls via C3aR/C5aR — a feedback loop operating inside CD4⁺ T cells.</td></tr><tr><td><strong>SP1</strong></td><td class="pos">GC box(es), proximal promoter</td><td>Promoter mutagenesis; constitutive expression of murine Daf1 attributed to SP1</td><td>Huh7.5, mouse splenocytes</td><td>Medium. The sites are GC-rich and CpG-containing — prime CRISPRoff substrate; SP1 binding is classically reported as insensitive to methylation.</td></tr><tr><td><strong>NF-κB (RelA)</strong></td><td class="pos">predicted site in the 2 kb 5′ flank, ChIP-validated</td><td>ChIP with an NF-κB antibody and site-specific primers</td><td>LOVO / HCT116 (colon cancer)</td><td>Medium-high. NF-κB is central to T-cell activation, but the paper gives no offset that can be mapped onto our CpGs.</td></tr><tr><td><strong>TFCP2</strong></td><td class="pos">predicted site, 5′ flank</td><td>Mutating the site cuts promoter activity by 66%</td><td>HCT116 / LOVO</td><td>Low-medium. Strong effect, colon cancer context; a T-cell ChIP is what would make it matter here.</td></tr><tr><td><strong>AP-1</strong></td><td class="pos">site in the proximal promoter</td><td>A point mutation had no effect on HCV core-driven induction</td><td>Huh7.5</td><td>Low as evidence, high as a hypothesis: AP-1 is a core T-cell activation factor.</td></tr><tr><td><strong>HIF-1α</strong></td><td class="pos">apical CD55 induction under hypoxia</td><td>HIF-dependent induction of CD55</td><td>intestinal epithelium</td><td>Low for T cells, but relevant to any hypoxic culture or tissue context.</td></tr></tbody></table>',
+    'tf-table': '<table><thead><tr><th>Factor</th><th>Site</th><th>Evidence</th><th>Cells</th><th>ENCODE ChIP-seq</th><th>Relevance to T cells</th></tr></thead><tbody><tr><td><strong>NF-κB (RELA / NFKB1)</strong></td><td class="pos">predicted site in the 2 kb 5′ flank, ChIP-validated</td><td>ChIP with an NF-κB antibody and site-specific primers; mutagenesis + luciferase</td><td>LOVO / HCT116 (colon cancer)</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000EAG/" target="_blank" rel="noopener"><code>ENCSR000EAG</code></a> RELA, GM12878 + TNFα</td><td><strong>Medium-high.</strong> NF-κB is central to T-cell activation. Note that binding is inducible — a missing peak in unstimulated K562 proves nothing.</td></tr><tr><td><strong>TFCP2</strong></td><td class="pos">predicted site, 5′ flank</td><td>Mutating the site cuts promoter activity by 66%; knockdown + ChIP</td><td>HCT116 / LOVO</td><td><a href="https://www.encodeproject.org/experiments/ENCSR998OMC/" target="_blank" rel="noopener"><code>ENCSR998OMC</code></a> TFCP2, K562 (CETCh-seq, Snyder)</td><td><strong>Revised.</strong> Previously recorded as having no public ChIP-seq at all. It exists — and in K562 specifically. First in the queue for a window-level check.</td></tr><tr><td><strong>KLF4</strong></td><td class="pos">paired CACCC: −106/−95 (A), −228/−214, −310/−302 (B), −567/−549, −667/−652 (C)</td><td>ChIP shows occupancy at all three A–C sites; a truncated 190 bp promoter carrying only site A gives nearly the same activity as the full 848 bp</td><td>HUVEC, K562 reporter</td><td>— в K562/T-клетках нет. В ENCODE только eGFP-KLF4 в HEK293. GEO: эндотелий, репрограммирование iPSC.<br><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=KLF4" target="_blank" rel="noopener">KLF4 &#8212; all</a></td><td><strong>High.</strong> KLF4 falls in step with CD55 when CD4⁺ cells are activated, so occupancy depends on how the donor cells were stimulated.</td></tr><tr><td><strong>CREB1 / p-CREB + CBP</strong></td><td class="pos">CRE elements beside sites A, B and C</td><td>ChIP: p-CREB and CBP follow KLF4 at all three sites</td><td>HUVEC</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000BSO/" target="_blank" rel="noopener"><code>ENCSR000BSO</code></a> CREB1, K562</td><td><strong>High.</strong> The route runs through adenylyl cyclase, which CD55 itself controls via C3aR/C5aR. In our K562 window it is the paralog ATF1, not CREB1 itself, that is confirmed.</td></tr><tr><td><strong>SP1</strong></td><td class="pos">GC box(es), proximal promoter</td><td>Promoter mutagenesis; constitutive expression of murine Daf1 attributed to SP1</td><td>Huh7.5, mouse splenocytes</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000BKO/" target="_blank" rel="noopener"><code>ENCSR000BKO</code></a> SP1, K562</td><td>Medium. The sites are GC-rich and CpG-containing — prime CRISPRoff substrate; SP1 binding is classically reported as insensitive to methylation.</td></tr><tr><td><strong>HIF-1α (HIF1A)</strong></td><td class="pos">apical CD55 induction under hypoxia</td><td>HIF-dependent induction of CD55; putative HREs described in the promoter</td><td>intestinal epithelium</td><td>— в ENCODE нет. GEO: <code>GSE145157</code> (HCT116, RKO, A549, H460, гипоксия 24 ч), MCF-7, DLD-1, <code>GSE16347</code> HepG2.<br><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=HIF1A" target="_blank" rel="noopener">HIF1A &#8212; all</a></td><td>Low for T cells, but relevant to any hypoxic culture. Binding requires hypoxia — a normoxic ChIP would be uninformative either way.</td></tr><tr><td><strong>PU.1 (SPI1)</strong></td><td class="pos">allele-dependent promoter effect</td><td>SPI1 knockdown reduces promoter activity</td><td>monocyte models</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000BGQ/" target="_blank" rel="noopener"><code>ENCSR000BGQ</code></a> SPI1, GM12878</td><td>Low for mature T cells: PU.1 is largely silent in them, so a negative would be expected. <strong>Needs a PMID</strong> — none was supplied in the source list.</td></tr><tr><td><strong>CTCF</strong></td><td class="pos">peak in the K562 window, CpG #43–86</td><td>Not reported in the CD55 literature; found in our own reading of the ENCODE tracks</td><td>K562</td><td><a href="https://www.encodeproject.org/experiments/ENCSR000EGM/" target="_blank" rel="noopener"><code>ENCSR000EGM</code></a> CTCF, K562</td><td><strong>Top mechanistic candidate.</strong> Binding is directly blocked by CpG methylation in its site — a mechanism rather than a correlate.</td></tr><tr><td><strong>NRF1</strong></td><td class="pos">peak in the K562 window, CpG #13–43</td><td>Not reported in the CD55 literature; found in our reading of the ENCODE tracks</td><td>K562</td><td><a href="https://www.encodeproject.org/experiments/ENCSR494TDU/" target="_blank" rel="noopener"><code>ENCSR494TDU</code></a> NRF1, K562</td><td><strong>Top mechanistic candidate.</strong> The textbook methylation-sensitive factor (Domcke 2015).</td></tr><tr><td><strong>ATF1</strong></td><td class="pos">CRE (TGACGTCA) in the promoter window</td><td>Peak in K562 inside our window; CREB/ATF family, heterodimerises with CREB1</td><td>K562</td><td><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=ATF1" target="_blank" rel="noopener">ATF1 &#8212; all</a></td><td><strong>This is the ChIP support for the “CREB” claim.</strong> The CRE module from the literature is occupied — under a paralog’s name.</td></tr><tr><td><strong>AP-1</strong></td><td class="pos">site in the proximal promoter</td><td>A point mutation had no effect on HCV core-driven induction</td><td>Huh7.5</td><td><a href="https://www.encodeproject.org/search/?type=Experiment&amp;assay_title=TF+ChIP-seq&amp;status=released&amp;target.label=JUN" target="_blank" rel="noopener">JUN &#8212; all</a></td><td>Low as evidence, high as a hypothesis: AP-1 is a core T-cell activation factor.</td></tr></tbody></table>',
     'tf-gap-h3': 'Who has never been checked at this promoter',
     'tf-gap-p': 'No published study places <strong>NFAT, ETS1, RUNX1, TCF7/LEF1, GATA3, STAT5 or CTCF</strong> on the CD55 promoter. That is an absence of evidence, not evidence of absence: all the mechanistic work above was done in endothelium, epithelium and colon cancer lines — nobody has studied this promoter in T cells. The right move is not to speculate but to run our window through ChIP-Atlas, ReMap and UniBind filtered to blood cell types, and see what comes back. CTCF, incidentally, has already been checked in K562 itself in our own ChIP-seq breakdown — no peak there, though that is still not T cells.',
+    'ctcf-conflict': '<strong>Contradiction between our own pages — must be resolved.</strong> The paragraph above states there is no CTCF peak in K562. The <a href="k562-chipseq.html">ChIP-seq breakdown</a> states there is one — at CpG #43–86, <code>chr1:207,320,854–207,321,372</code>, inside the significant cluster. Both cannot be true, and CTCF is load-bearing for the methylation-blocks-binding hypothesis. Until this is checked against raw bigBed (<code>bigBedToBed</code> from hgdownload, not the summarised API), neither wording should be used as settled fact — here or in a dissertation chapter.',
     'tf-meth-h3': 'Methylation does not simply switch factors off',
     'tf-meth-p': 'A systematic methyl-SELEX screen of 542 human factors gave a messier picture, and the mess is specifically relevant to T cells: methylation suppresses binding by the <strong>bHLH, bZIP and ETS</strong> families through steric clash, while <strong>homeodomain, POU and NFAT</strong> factors prefer methylated CpG. So the mark CRISPRoff deposits does not evict everyone — it can redistribute which factors are able to engage the region at all.',
     'tf-coords-h3': 'The coordinates everything hangs off',
@@ -831,6 +1740,11 @@ const I18N = {
     'tf-mech-h3': 'Seven mechanisms for a bumpy profile',
     'tf-mech': '<li><strong>Footprint of the editor itself</strong> dCas9 covers 20–30 bp; almost no methylation underneath it, with the maxima sitting off to the side of the PAM.</li><li><strong>DNMT3A flanking preferences</strong> The neighbouring ±2 bp swing the rate up to 100-fold: TACGYC good, CGG poor.</li><li><strong>Nucleosomes and the 10 bp repeat</strong> The enzyme works on linker DNA; linker length and helical twist decide which CpGs face outward.</li><li><strong>Occupied factor sites</strong> KLF4, CREB, SP1 and NF-κB physically shield their own CpGs from the methyltransferase.</li><li><strong>Pre-existing chromatin</strong> H3K4me3 repels the DNMT3A ADD domain, H3K36me2 attracts the PWWP: an active promoter is hostile territory.</li><li><strong>Erasure and maintenance failure</strong> TET eats the mark away and DNMT1 does not always keep up through division. Never written is not the same as written then erased.</li><li><strong>Molecule-to-molecule heterogeneity</strong> Does an average of 40% mean 40% on every molecule, or 100% on 40% of them? Nanopore sees this directly.</li>',
     'tf-note': '<strong>Important:</strong> all the mechanistic work on KLF4, CREB and CBP was done in endothelial cells and reporter constructs, not in primary human T cells. Carrying it over to our system is an assumption until a T-cell ChIP says otherwise. The mechanisms page flags this explicitly, and no number on it has been measured afresh — these are hypotheses with their tests written out.',
+    'nav-toggle-label': 'Menu',
+    'nav-chaple': 'CHAPLE syndrome',
+    'nav-hgsoc': 'CD55 in ovarian cancer',
+    'nav-mesites-nuc': 'Mesites: delMC + nucleosomes',
+    'nav-mesites': 'Mesites: delMC',
     'nav-upload': 'Upload data',
     'upload-kicker': 'Contribute — send us your data',
     'upload-h2': 'Upload your data for processing and epiCme structured deep analysis',
@@ -864,6 +1778,22 @@ function applyLang(lang){
   document.querySelectorAll('#lang-switch button').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.lang === lang);
   });
+  if(window.__vizFootLabels){
+    window.__vizFootLabels(
+      lang==='ru' ? 'круг — CpG метилирован' : 'circle — CpG is methylated',
+      lang==='ru' ? 'квадрат — CpG под белком, метки нет'
+                  : 'square — CpG under the protein, no mark');
+  }
+  if(window.__zfpDraw) window.__zfpDraw();
+  var vz2=document.getElementById('zfp-vid');
+  if(vz2){ vz2.src = (lang==='ru') ? 'visualize/zfpoff-vs-crisproff-ru.mp4'
+                                   : 'visualize/zfpoff-vs-crisproff-en.mp4'; }
+  var vz=document.getElementById('viz-video-zfp');
+  if(vz){ vz.src = (lang==='ru') ? 'visualize/zfpoff-vs-crisproff-ru.mp4'
+                                 : 'visualize/zfpoff-vs-crisproff-en.mp4'; }
+  var vv=document.getElementById('viz-video');
+  if(vv){ vv.src = (lang==='ru') ? 'visualize/crisproff-methylation-ru.mp4'
+                                 : 'visualize/crisproff-methylation-en.mp4'; }
   try{ localStorage.setItem('epicme_lang', lang); }catch(e){ /* ignore */ }
 }
 
@@ -876,6 +1806,133 @@ document.querySelectorAll('#lang-switch button').forEach(btn => {
   let saved = 'ru';
   try{ saved = localStorage.getItem('epicme_lang') || 'ru'; }catch(e){ /* ignore */ }
   if(saved === 'en') applyLang('en');
+})();
+
+// ---------- collapsing nav on scroll ----------
+// At the top of the page every link stays statically visible, same as
+// before this change. Past COLLAPSE_AT px of scroll, #site-nav gets
+// .nav-collapsed and the pill row hides behind a "Menu" toggle button;
+// scrolling back up near the top restores the full static row.
+(function(){
+  const nav = document.getElementById('site-nav');
+  const toggle = document.getElementById('nav-toggle');
+  if(!nav || !toggle) return;
+
+  const COLLAPSE_AT = 56;
+  let ticking = false;
+
+  function updateNavState(){
+    const collapsed = window.scrollY > COLLAPSE_AT;
+    nav.classList.toggle('nav-collapsed', collapsed);
+    if(!collapsed){
+      nav.classList.remove('nav-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => {
+    if(!ticking){ requestAnimationFrame(updateNavState); ticking = true; }
+  }, { passive:true });
+  updateNavState();
+
+  toggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('nav-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  // click outside the open dropdown closes it
+  document.addEventListener('click', (e) => {
+    if(nav.classList.contains('nav-collapsed') && nav.classList.contains('nav-open') && !nav.contains(e.target)){
+      nav.classList.remove('nav-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Escape closes it and returns focus to the toggle
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && nav.classList.contains('nav-open')){
+      nav.classList.remove('nav-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
+    }
+  });
+})();
+</script>
+<script>
+/* ---------------- ZFPoff vs CRISPRoff previews ----------------
+   Per-CpG only: every CpG is its own bar / its own point, nothing averaged. */
+(function(){
+  const FOOT={"cpg": [67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87], "zfp": [0.971, 0.944, 0.907, 1.097, 0.993, 0.772, 0.976, 0.463, 0.533, 0.619, 0.993, 1.187, 1.155, 1.174, 1.047, 1.178, 1.173, 1.037, 1.041, 1.059, 1.025], "cr6": [0.547, 0.924, 0.822, 1.155, 1.038, 1.185, 1.205, 0.214, 0.156, 0.223, 0.192, 0.281, 0.686, 1.042, 1.139, 1.253, 1.304, 1.003, 0.914, 0.932, 1.048], "win": [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]};
+  const SC={"zfp": [0.0328, 0.0301, 0.0581, -0.0379, 0.0107, 0.0025, -0.0048, 0.0157, 0.0175, 0.024, 0.0096, 0.0272, 0.0204, 0.0282, 0.0139, -0.0176, -0.0007, -0.0081, 0.045, 0.1281, 0.1169, 0.1095, 0.3027, 0.1267, 0.2382, 0.238, 0.3006, 0.3677, 0.3862, 0.3259, 0.2476, 0.1977, 0.3215, 0.4007, 0.1754, 0.3436, 0.4803, 0.2079, 0.3265, 0.258, 0.3483, 0.3199, 0.305, 0.2439, 0.2667, 0.4313, 0.3613, 0.5649, 0.3705, 0.6139, 0.551, 0.447, 0.4052, 0.2825, 0.6285, 0.5738, 0.2233, 0.5141, 0.4401, 0.3706, 0.6212, 0.5609, 0.4937, 0.5388, 0.4368, 0.5511, 0.5814, 0.565, 0.5426, 0.6565, 0.5946, 0.4618, 0.5844, 0.2769, 0.3191, 0.3707, 0.5942, 0.7107, 0.6911, 0.7026, 0.6266, 0.7049, 0.7022, 0.6206, 0.6228, 0.634, 0.6135, 0.6403, 0.6346, 0.3467, 0.3922, 0.4941, 0.1466, 0.5133, 0.3765, 0.4918, 0.4139, 0.5303, 0.4828, 0.5079, 0.6124, 0.4249, 0.4734, 0.2155, 0.268, 0.3578, 0.5378, 0.4576, 0.521, 0.613, 0.5009, 0.3068, 0.3765, 0.3121, 0.4641, 0.1502, 0.3303, 0.3951, 0.2819, 0.3765, 0.2182, 0.3276, 0.1119, 0.2958, 0.3226, 0.3641, 0.2121, 0.4326, 0.0787, 0.3433, 0.0784, 0.0849, 0.0136, 0.0292, 0.0301, 0.0416, -0.0308], "cr6": [-0.06, -0.1189, -0.1323, -0.1335, -0.022, -0.0786, -0.0469, -0.0432, -0.0162, -0.0449, -0.0335, -0.0372, -0.0386, -0.0444, -0.0259, -0.1393, -0.1105, -0.1226, -0.0201, -0.0471, 0.0541, 0.0679, 0.184, 0.1311, 0.1718, 0.1973, 0.2325, 0.2607, 0.2667, 0.2299, 0.2183, 0.1944, 0.3053, 0.2351, 0.0974, 0.2951, 0.3404, 0.0923, 0.3114, 0.2784, 0.3999, 0.4657, 0.4445, 0.2289, 0.2606, 0.2925, 0.1947, 0.3393, 0.1463, 0.3532, 0.2405, 0.3109, 0.4834, 0.4306, 0.6033, 0.5244, 0.2922, 0.2303, 0.3047, 0.2981, 0.6072, 0.597, 0.5128, 0.5701, 0.4879, 0.2903, 0.282, 0.4767, 0.4242, 0.5959, 0.5357, 0.6115, 0.6217, 0.1103, 0.0805, 0.1151, 0.0992, 0.1449, 0.354, 0.5376, 0.5874, 0.6462, 0.6725, 0.5174, 0.4714, 0.481, 0.5406, 0.485, 0.5589, 0.2431, 0.2448, 0.3022, 0.0624, 0.1242, 0.0976, 0.1641, 0.1557, 0.1962, 0.2369, 0.3518, 0.5257, 0.3789, 0.4675, 0.1225, 0.1857, 0.1667, 0.2039, 0.1839, 0.2795, 0.3509, 0.3352, 0.2198, 0.4696, 0.2632, 0.3832, 0.073, 0.1996, 0.2798, 0.2303, 0.3227, 0.2215, 0.2466, 0.1047, 0.2332, 0.1786, 0.1804, 0.0737, 0.1471, 0.0287, -0.0115, -0.0511, -0.0935, -0.0787, -0.0719, -0.101, -0.1237, -0.121]};
+  const NS='http://www.w3.org/2000/svg';
+  function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);
+    if(p)p.appendChild(e);return e;}
+  function tx(p,x,y,s,a){const e=el('text',Object.assign({x,y,fill:'#A9B8B0','font-size':11,
+    'font-family':"'Space Grotesk',sans-serif"},a||{}),p);e.textContent=s;return e;}
+  function L(k){try{const l=document.documentElement.getAttribute('lang')||'ru';
+    return (typeof I18N!=='undefined'&&I18N[l]&&I18N[l][k])||k;}catch(e){return k;}}
+  const cs=getComputedStyle(document.documentElement);
+  const CVv=n=>(cs.getPropertyValue(n)||'').trim();
+  /* theme.css assigns the hues: purple = ZFPoff, orange = CRISPRoff
+     (orange-deep = Day 6). Blue means "unedited", so it must NOT be used
+     for an edited sample. Shape is the redundant cue: square = ZFPoff,
+     triangle = CRISPRoff. */
+  const CZ=CVv('--purple')||'#CC79A7', CC6=CVv('--orange-deep')||'#8E6000',
+        CY=CVv('--yellow')||'#F0E442', CL=CVv('--line')||'#24352E',
+        CF=CVv('--ink-faint')||'#6E8079', CD=CVv('--ink-dim')||'#A9B8B0';
+
+  function drawFoot(){
+    const s=document.getElementById('zfp-foot'); if(!s)return; s.innerHTML='';
+    const X=48,Y=18,W=560,H=180, n=FOOT.cpg.length, bw=W/n;
+    const sy=v=>Y+H-Math.max(0,Math.min(v,1.35))/1.35*H;
+    [0,.25,.5,.75,1].forEach(g=>{
+      el('line',{x1:X,y1:sy(g),x2:X+W,y2:sy(g),stroke:CL,'stroke-width':g===1?1.6:1,
+        opacity:g===1?1:.55},s);
+      tx(s,X-8,sy(g)+4,g.toFixed(2),{'text-anchor':'end','font-size':10,fill:CF,
+        'font-family':"'IBM Plex Mono',monospace"});
+    });
+    for(let i=0;i<n;i++){
+      const x0=X+i*bw;
+      if(FOOT.win[i]) el('rect',{x:x0,y:Y,width:bw,height:H,fill:CY,opacity:.13},s);
+      [['zfp',CZ,0],['cr6',CC6,1]].forEach(function(t){
+        const k=t[0],col=t[1],si=t[2];
+        const v=FOOT[k][i], w=bw*0.36, x=x0+bw*0.10+si*(w+bw*0.08);
+        el('rect',{x:x.toFixed(1),y:sy(v).toFixed(1),width:w.toFixed(1),
+          height:Math.max(1,Y+H-sy(v)).toFixed(1),fill:col,opacity:.9,rx:2},s);
+      });
+      if(i%2===0) tx(s,x0+bw/2,Y+H+15,String(FOOT.cpg[i]),{'text-anchor':'middle','font-size':9.5,
+        fill:CF,'font-family':"'IBM Plex Mono',monospace"});
+    }
+    tx(s,X+W/2,Y+H+34,L('zfp-x'),{'text-anchor':'middle','font-size':11,fill:CF});
+    tx(s,X-34,Y-4,L('zfp-y'),{'font-size':10.5,fill:CD});
+    const lg=document.getElementById('zfp-foot-legend'); if(lg){lg.innerHTML='';
+      [[CZ,'zfp-lg1','sq'],[CC6,'zfp-lg2','sq'],[CY,'zfp-lg3','sq']].forEach(function(t){
+        const sp=document.createElement('span');
+        sp.innerHTML='<i class="'+t[2]+'" style="background:'+t[0]+'"></i>'+L(t[1]); lg.appendChild(sp);});}
+  }
+  function drawScatter(){
+    const s=document.getElementById('zfp-scatter'); if(!s)return; s.innerHTML='';
+    const X=52,Y=22,W=420,H=230, lo=-0.15, hi=0.95;
+    const sx=v=>X+(v-lo)/(hi-lo)*W, sy=v=>Y+H-(v-lo)/(hi-lo)*H;
+    el('rect',{x:X,y:Y,width:W,height:H,fill:'none',stroke:CL,'stroke-width':1},s);
+    el('line',{x1:sx(lo),y1:sy(lo),x2:sx(hi),y2:sy(hi),stroke:CF,'stroke-width':1,
+      'stroke-dasharray':'4 4'},s);
+    for(let i=0;i<SC.zfp.length;i++){
+      const x=sx(SC.zfp[i]), y=sy(SC.cr6[i]);
+      el('rect',{x:(x-2.3).toFixed(1),y:(y-2.3).toFixed(1),width:4.6,height:4.6,
+        fill:CZ,opacity:.62,rx:1},s);
+    }
+    [0,.25,.5,.75].forEach(g=>{
+      tx(s,X-7,sy(g)+4,g.toFixed(2),{'text-anchor':'end','font-size':9.5,fill:CF,
+        'font-family':"'IBM Plex Mono',monospace"});
+      tx(s,sx(g),Y+H+14,g.toFixed(2),{'text-anchor':'middle','font-size':9.5,fill:CF,
+        'font-family':"'IBM Plex Mono',monospace"});
+    });
+    tx(s,X+W/2,Y+H+32,'ZFPoff \u0394',{'text-anchor':'middle','font-size':11,fill:CF});
+    tx(s,X-40,Y+10,'CRISPRoff D6 \u0394',{'font-size':10.5,fill:CD});
+  }
+  window.__zfpDraw=function(){drawFoot();drawScatter();};
+  window.__zfpDraw();
 })();
 </script>
 <script src="assets/epicme-chat.js" defer></script>

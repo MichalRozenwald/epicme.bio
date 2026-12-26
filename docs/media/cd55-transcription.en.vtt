@@ -1,0 +1,285 @@
+WEBVTT
+
+00:00:14.620 --> 00:00:24.560
+CD55 sits on the long arm of chromosome 1, band 1q32.2, in the cluster of complement regulator genes.
+[DATA: data/manifests/gene.json · Ensembl GRCh38]
+
+00:00:24.560 --> 00:00:37.630
+The gene itself is 65,634 base pairs and 11 exons on the plus strand. All the regulation we are about to discuss fits into the first fifteen hundred.
+[DATA: data/structure/facts.json]
+
+00:00:37.630 --> 00:00:53.540
+We work with a region of interest of 6,361 base pairs and 137 CpGs, and inside it a CpG island of 821 base pairs and 72 CpGs.
+[DATA: data/tfk562/facts.json · UCSC CpG islands]
+
+00:00:53.540 --> 00:01:05.360
+This matters for reading every table we publish: these regions are not nested. The 31 bp window lies entirely outside the gene record.
+[DATA: checked against the coordinates, data/structure/facts.json]
+
+00:01:05.360 --> 00:01:19.330
+Before any transcription the locus is already folded. Two CTCF sites, one 498 base pairs before the start and one 83,000 after, point their motifs at each other.
+[DATA: data/structure/facts.json · CTCF motifs and peaks]
+
+00:01:19.330 --> 00:01:33.870
+Cohesin extrudes a loop between them and stops at those two signs. The loop is called in intact Hi-C in K562, in activated CD4 T cells and in GM12878.
+[DATA: ENCODE intact Hi-C, three cell types] [HYPOTHESIS: cohesin extrusion: a mechanism from the literature, not measured here]
+
+00:01:33.870 --> 00:01:46.790
+The whole gene ends up inside one domain. That sets which enhancers can reach it at all.
+[HYPOTHESIS: we did not test the loop's effect on enhancer choice at CD55]
+
+00:01:46.790 --> 00:01:58.750
+Nucleosomes cover the DNA almost everywhere, but over the CD55 start a gap remains, and that gap is what DNase and ATAC see.
+[DATA: 60 DNase tracks averaged, data/tfk562/]
+
+00:01:58.750 --> 00:02:13.070
+The nucleosomes flanking the gap carry the marks of an active promoter: H3K4me3, H3K4me2, H3K27ac, H3K9ac and the H2A.Z variant.
+[DATA: eight histone marks peaking over the region, facts.json]
+
+00:02:13.070 --> 00:02:24.000
+Further into the gene body the marks are different: H3K36me3 and H3K79me2. They are laid down during elongation, and they are the trace of a working polymerase.
+[DATA: ENCODE ChIP, K562] [HYPOTHESIS: individual nucleosome positions are drawn, not measured]
+
+00:02:24.000 --> 00:02:35.870
+In working cells the cytosines of the promoter island carry no methyl groups. We read that molecule by molecule, not as an average.
+[DATA: nanopore reads, data/tfk562/facts.json]
+
+00:02:35.870 --> 00:02:51.130
+Unedited K562: 15 per cent methylation across 206 molecules. After editing, the CD55-HIGH fraction is at 50 per cent across 1,435 molecules.
+[DATA: ont/unedited and ont/HIGH, facts.json]
+
+00:02:51.130 --> 00:03:02.220
+Who keeps the island open we did not measure. In the literature these are CXXC-domain proteins, which bind only unmethylated CpGs.
+[HYPOTHESIS: CFP1/KDM2A: a mechanism from the literature, untested on CD55]
+
+00:03:02.220 --> 00:03:17.800
+First by coordinate come the lineage factors: PU.1 at -198, ZNF263 at -189, KLF16 on a CACCC box at -166, and four RUNX1 sites at -131 and -119.
+[DATA: data/tfk562/unibind_sites_roi.csv, footprinted sites only]
+
+00:03:17.800 --> 00:03:29.980
+Spread more widely across the region sit GATA1, GATA2 and TAL1. In K562, an erythroleukaemia line, that is the expected programme.
+[DATA: 11, 6 and 2 sites respectively]
+
+00:03:29.980 --> 00:03:42.570
+Every site is backed twice, by a ChIP peak and by a DNase footprint. But who arrived first and who opened the chromatin for whom, the data do not say.
+[DATA: 137 of 185 sites footprinted] [HYPOTHESIS: the word “pioneer” would be a guess here]
+
+00:03:42.570 --> 00:03:53.950
+There is no TATA box at all: no TATA and no CAAT in the 880 base pairs upstream. GC-rich elements do the work instead.
+[LITERATURE: Thomas & Lublin 1993; Ewulonu et al. 1991 PNAS]
+
+00:03:53.950 --> 00:04:10.360
+The main one is the GC box with SP1. Our footprint sits exactly at -52, and in the early DAF work the site that contributed to activity was -54 to -34. That is the same spot.
+[DATA: SP1 footprint, unibind_sites_roi.csv] [LITERATURE: the -54 to -34 site, and mouse Daf1 does not work without SP1]
+
+00:04:10.360 --> 00:04:17.670
+Right at the start there is an E-box: MYC with MAX, MNT and MXI1 at -13 and -12. Next to them MAFK and MITF at -20 and -16.
+[DATA: seven MYC footprints at -13]
+
+00:04:17.670 --> 00:04:27.250
+How TFIID binds without TATA we do not know. The general mechanism for such promoters is contact between TAF subunits and SP1.
+[DATA: TBP is listed as bound by three catalogues] [HYPOTHESIS: nobody has tested the TAF contacts on CD55]
+
+00:04:27.250 --> 00:04:41.260
+The DAF promoter can answer signals. As far back as 1991, octamers resembling phorbol-ester and cAMP response elements were found in it, and both treatments raised transcription.
+[LITERATURE: Ewulonu, Ravi & Medof 1991 PNAS]
+
+00:04:41.260 --> 00:04:57.220
+Our data put physical footprints on that spot: the densest cluster in the whole region is AP-1 at -76 to -72, fourteen footprints of JUN alone, plus JUND, FOS, FOSL1 and CREM.
+[DATA: unibind_sites_roi.csv, 26 JUN sites in the region]
+
+00:04:57.220 --> 00:05:08.720
+A little upstream, at -149, CREB1 sits on a CRE site, with the nuclear receptors NR2F2 and NR2F6 beside it.
+[DATA: footprints at -149, -147 and -139]
+
+00:05:08.720 --> 00:05:21.450
+From outside, DAF is raised by TNF-alpha and interferon gamma in endothelium and in intestinal epithelium. We never tried to tie a particular pathway to a particular site in K562.
+[LITERATURE: Mason et al. 1999] [HYPOTHESIS: the pathway-to-site link on CD55 is untested]
+
+00:05:21.450 --> 00:05:28.710
+Phosphorylated AP-1 and CREB pull in the acetyltransferases EP300 and CBP. EP300 is listed as bound by three sources in our catalogue.
+[DATA: tf_catalogue.csv, EP300 bound]
+
+00:05:28.710 --> 00:05:38.810
+They acetylate the histones around, and that is where the H3K27ac we see on the neighbouring nucleosomes comes from.
+[DATA: H3K27ac peaks over the region] [HYPOTHESIS: that EP300 placed this mark here has not been shown]
+
+00:05:38.810 --> 00:05:50.210
+The most detailed published mechanism for CD55 is KLF4 on three paired promoter elements, where ChIP finds both CREB and CBP.
+[LITERATURE: An et al. 2024, KLF4 and CD55 depend on each other]
+
+00:05:50.210 --> 00:06:04.310
+It cannot be tested in K562: KLF4 is at 0.03 TPM there, ENCODE never assayed it in this line, and there is no peak anywhere. The published mechanism and our data are about different cells.
+[DATA: k562_tpm in tf_catalogue.csv]
+
+00:06:04.310 --> 00:06:15.780
+The pre-initiation complex assembles on the open platform: TFIID, then TFIIA and TFIIB, then the polymerase with TFIIF, and finally TFIIE and TFIIH.
+[HYPOTHESIS: the assembly order is textbook, not our result]
+
+00:06:15.780 --> 00:06:28.440
+Only one thing here is solid from the data: POLR2A peaks over the promoter in eleven ENCODE experiments. The polymerase stands there all the time.
+[DATA: data/tfk562/encode_peaks_roi.csv]
+
+00:06:28.440 --> 00:06:35.620
+And TBP is listed as bound by three catalogues despite the absence of a TATA box, which is consistent with TFIID binding through other contacts.
+[DATA: tf_catalogue.csv] [HYPOTHESIS: the interpretation is ours]
+
+00:06:35.620 --> 00:06:45.510
+TFIIH, through its XPB translocase, unwinds the duplex and an open complex forms: the strands have parted and the template is in the active site.
+[HYPOTHESIS: classical biochemistry, never measured on CD55]
+
+00:06:45.510 --> 00:06:55.210
+The CDK7 kinase within TFIIH phosphorylates the CTD tail on serine 5. That switches the polymerase from binding to working.
+[HYPOTHESIS: not measured on CD55]
+
+00:06:55.210 --> 00:07:06.620
+The first few dozen nucleotides already get a cap on the 5' end. Out of this whole scene only one fact is ours: the coordinate of the start.
+[DATA: +1 = chr1:207,321,678, pinned in config.yaml and in the tests]
+
+00:07:06.620 --> 00:07:14.800
+After thirty or forty base pairs the polymerase stops. Two brakes hold it: NELF and DSIF.
+[HYPOTHESIS: the pause itself is not measured on CD55: that needs PRO-seq or NET-seq]
+
+00:07:14.800 --> 00:07:28.310
+And here the data say surprisingly much: NELFE, a subunit of NELF itself, gives one of the strongest calibrated ChIP signals right at the start, 4.1.
+[DATA: chip_fc_by_cpg_calibrated.parquet, signal at the start]
+
+00:07:28.310 --> 00:07:42.280
+The polymerase is released by the CDK9 kinase within P-TEFb, which phosphorylates the CTD on serine 2. Productive elongation begins after that.
+[HYPOTHESIS: we see the pausing machinery, not the pause]
+
+00:07:42.280 --> 00:07:55.020
+123 base pairs downstream of the CD55 start, a long non-coding RNA begins on the opposite strand and runs back across the whole of C4BPA.
+[DATA: Ensembl ENSG00000296591, data/manifests/ensembl_overlap.json]
+
+00:07:55.020 --> 00:08:05.430
+Both starts sit in one CpG island and are served by one open platform. That is the ordinary architecture of a vertebrate promoter.
+[DATA: the coordinates of both starts] [HYPOTHESIS: the function of this RNA is unknown]
+
+00:08:05.430 --> 00:08:18.640
+The consequence is hard: no ChIP peak at this point can be assigned to CD55 in particular. Our data cannot separate the two promoters, even in principle.
+[DATA: 289 factors in the lncRNA start bin against 262 at CD55]
+
+00:08:18.640 --> 00:08:29.400
+The polymerase moves through the gene body leaving H3K36me3 and H3K79me2 behind it. We see those marks in the data, and they confirm the gene really is being read.
+[DATA: H3K36me3 and H3K79me2 peaking over the gene]
+
+00:08:29.400 --> 00:08:37.650
+Splicing happens during elongation: eleven exons are joined before the polymerase reaches the end.
+[HYPOTHESIS: co-transcriptional splicing was not measured on CD55]
+
+00:08:37.650 --> 00:08:54.680
+And here is an observation we did not expect: the strongest ChIP signals at the CD55 start belong not to transcription factors but to RNA-binding proteins and the splicing machinery. NONO, RBM15, PRPF4, U2AF1, HNRNPK, HNRNPL, FUS.
+[DATA: chip_fc_by_cpg_calibrated.parquet, top of the list] [HYPOTHESIS: what it means, we do not know]
+
+00:08:54.680 --> 00:09:03.390
+At the 3' end CPSF and CSTF recognise the AAUAAA signal, cut the transcript and build a poly-A tail.
+[HYPOTHESIS: the general mechanism]
+
+00:09:03.390 --> 00:09:13.830
+This is the only place where our knockdowns scored a functional hit: removing CSTF2T lowers CD55, log2FC -0.37, z -2.1.
+[DATA: knockdown_by_tf.csv, 565 ENCODE experiments]
+
+00:09:13.830 --> 00:09:23.940
+After that, alternative splicing decides whether the product is DAF-A on a GPI anchor or the secreted DAF-B form. The promoter has no say in it.
+[LITERATURE: the structure of the DAF gene]
+
+00:09:23.940 --> 00:09:36.500
+On top of that, the microRNA miR-27a-3p suppresses CD55 after transcription, and nitric oxide lowers it by stopping SP1 from binding a site in the 5' untranslated region.
+[LITERATURE: Front Immunol 2022; the work on NO and SP1]
+
+00:09:36.500 --> 00:09:46.110
+The mature mRNA goes to the cytoplasm, is translated, and in the endoplasmic reticulum a GPI anchor is attached to the protein.
+[HYPOTHESIS: a textbook route, not measured here]
+
+00:09:46.110 --> 00:09:56.470
+On the surface CD55 is four SCR domains on a long stalk. It speeds the decay of C3 convertase and so protects the cell from its own complement.
+[LITERATURE: the function of decay accelerating factor]
+
+00:09:56.470 --> 00:10:09.250
+Median expression in control K562 is about 91 TPM: the gene runs constantly and hard. That is exactly why it is so convenient to silence with an epigenetic editor.
+[DATA: knockdown/cd55_tpm_control_median, facts.json]
+
+00:10:09.250 --> 00:10:21.100
+Now the other side. The epigenetic editor, ZFPoff or CRISPRoff, is aimed at +35 to +57 and brings the methyltransferases DNMT3A and DNMT3L with it.
+[DATA: target coordinates, data/structure/facts.json]
+
+00:10:21.100 --> 00:10:30.650
+The island gets methylated: from 15 per cent to 50 in the CD55-HIGH fraction. The circles on the diagram fill in, and the gene goes dark.
+[DATA: ont/unedited against ont/HIGH, 206 and 1,435 molecules]
+
+00:10:30.650 --> 00:10:43.580
+A fine detail, visible only without averaging: inside the editor's own footprint the gain in methylation is three times smaller, 15 to 26 against 50 to 85 percentage points. The protein shields its own CpGs.
+[DATA: CpG_74-77, reproduced at day six]
+
+00:10:43.580 --> 00:10:52.280
+That methylation is the cause of the silence rather than its imprint has been shown only with the editor, and only in one direction.
+[DATA: the -0.60 link within one donor] [HYPOTHESIS: causality in the other direction is untested]
+
+00:10:52.280 --> 00:11:01.420
+By the classical route, methylated CpGs are recognised by MBD-domain proteins, MeCP2 among them.
+[HYPOTHESIS: not measured on CD55]
+
+00:11:01.420 --> 00:11:11.430
+They bring histone deacetylases and remodelling complexes, the acetyl is stripped, nucleosomes slide over the platform, and the promoter closes.
+[HYPOTHESIS: not one step of this chain is measured on CD55]
+
+00:11:11.430 --> 00:11:24.250
+From the data we know only the two ends of the chain: before editing the promoter is open and active, after it expression falls. Everything in between is drawn from the textbook.
+[DATA: marks and expression before and after]
+
+00:11:24.250 --> 00:11:35.880
+Count how many different ENCODE factors bind each 500 base pairs across a 200,000 base pair window, and the CD55 promoter comes out as the absolute maximum.
+[DATA: hot/bins, facts.json, 400 bins]
+
+00:11:35.880 --> 00:11:48.440
+262 different factors in the single start bin, 390 factors across the whole region by four catalogues. That is the 99.75th percentile.
+[DATA: 2,447 ChIP-Atlas experiments, 770 ENCODE, 287 UniBind, plus ReMap]
+
+00:11:48.440 --> 00:12:01.190
+In places like this ChIP catches almost everything the cell expresses. So every earlier scene reads as “molecules were here”, not as “this is who switches the gene on”.
+[DATA: 211 factors were assayed by ENCODE and give no peak: that is the control]
+
+00:12:01.190 --> 00:12:13.110
+We went through every ENCODE knockdown in K562: 565 experiments, 536 targets, and looked at what happens to CD55.
+[DATA: knockdown_by_tf.csv, CRISPR, CRISPRi, shRNA and siRNA]
+
+00:12:13.110 --> 00:12:22.140
+Only seven targets move CD55 appreciably, and nearly all of them are RNA and translation machinery rather than transcription factors: XRCC6, EIF4A3, EIF4E, RPL11, ACO2, CSTF2T.
+[DATA: threshold |z| >= 2]
+
+00:12:22.140 --> 00:12:34.200
+Of those that bind the region at all, only HDGF and NKRF are on the list, one experiment each. The promoter is held by the whole set at once.
+[DATA: the knockdowns intersected with the binding] [HYPOTHESIS: the redundancy conclusion is ours]
+
+00:12:34.200 --> 00:12:49.140
+The method: for each CpG on each molecule, take its own call minus the mean of its neighbours within 200 base pairs on that same molecule. No between-read normalisation is needed.
+[DATA: cd55mo/tfk562_sm.py, 1,000 bootstraps]
+
+00:12:49.140 --> 00:13:10.290
+The answer is negative across every catalogue at once: UniBind sites p = 0.12, footprints p = 0.31, factor count rho = +0.10. The pre-specified methyl-minus motif test came out at p = 0.026 in the opposite direction.
+[DATA: protection/tests in facts.json, 10 tests, Bonferroni correction]
+
+00:13:10.290 --> 00:13:22.500
+And the method is not blind: the one thing it does see is the editor itself, three of the five CpGs under its footprint, down to -0.31. That is the positive control.
+[DATA: protection/editor_footprint]
+
+00:13:22.500 --> 00:13:34.870
+There are two models. The first: the methyl group physically blocks the factor from binding. Then the protected CpGs would coincide with the binding sites.
+[HYPOTHESIS: the model our data did not support]
+
+00:13:34.870 --> 00:13:49.200
+The second: the mark does not block binding but shifts the equilibrium, and the cast of factors gradually diverges. Then no single CpG is protected, and the cast differs between HIGH and LOW.
+[HYPOTHESIS: the model we consider live]
+
+00:13:49.200 --> 00:14:05.400
+One experiment settles it: CUT&RUN or ChIP for CTCF, NRF1, SP1 and MYC separately in the CD55-HIGH and CD55-LOW fractions. They are already sorted and sitting here.
+[DATA: the fractions from the epiCme experiment]
+
+00:14:05.400 --> 00:14:16.560
+On the left, what rests on numbers from this project's files. On the right, what is taken from the textbook or the literature and laid over our coordinates.
+[DATA: left column] [HYPOTHESIS: right column]
+
+00:14:16.560 --> 00:14:28.740
+Keeping them apart matters: in a region with 390 bound factors the temptation to tell a beautiful mechanistic story is strongest, and little of it can be checked.
+[DATA: every number in the film: data/tfk562/facts.json]
