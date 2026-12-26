@@ -1498,14 +1498,15 @@ def content(cm: dict) -> list[tuple]:
        "reaching less far. Below, every binding site with its factor named. Left: the gap on the "
        "protospacer, which is dCas9 itself. Right: +114 to +208, which is not."))
     a(("fig", str(FIGDIR / "fig11l_nucleosomes.png"),
-       "Figure 11L. Nucleosomes over the same coordinates, and what the editor wrote there. "
-       "Above, ENCODE nucleosome signal in K562 (solid) and GM12878 (dashed), each a 75 bp mean over "
-       f'the per-base track; the depleted stretch is +{NS["depleted_blocks"]["K562"][0][0]} to '
-       f'+{NS["depleted_blocks"]["K562"][0][1]} in K562. Below, the methylation the editor added at each CpG, on '
-       "the same axis. Orange band: the gap at +114 to +208. It falls in the trough, not under a "
-       "particle, and the first nucleosome downstream is at "
-       f'+{[q["rel"] for q in NS["peaks_near_promoter"]["K562"] if q["rel"] > 300][0]}. The signal is hg19 and was lifted onto our '
-       f'coordinates by one offset shared by all {TK["roi"]["n_cpg"]} CpGs.'))
+       "Figure 11L. Nucleosomes and the mark the editor wrote, on one pair of axes. Blue, left: ENCODE "
+       "nucleosome signal in K562, a 75 bp mean over the per-base track, with GM12878 dashed. Orange "
+       "squares, right: the methylation each CpG gained between the sorted fractions. Grey band: the "
+       "editor's target. Orange band: the gap at +114 to +208, which falls in the trough and not under "
+       f'a particle — the depleted stretch is +{NS["depleted_blocks"]["K562"][0][0]} to +{NS["depleted_blocks"]["K562"][0][1]} in K562 and the first nucleosome '
+       f'downstream is at +{[q["rel"] for q in NS["peaks_near_promoter"]["K562"] if q["rel"] > 300][0]}. The two curves run opposite, but both are functions of '
+       "distance from the editor, and holding that constant leaves occupancy with no association "
+       f'(partial rho {NS["vs_methylation_gain"]["occupancy_given_distance"]["rho"]:+.2f}). The signal is hg19 and was lifted onto our coordinates by one '
+       f'offset shared by all {TK["roi"]["n_cpg"]} CpGs.'))
     a(("fig", str(FIGDIR / "fig11m_accessibility.png"),
        "Figure 11M. The same question in cells that have no nucleosome map. No MNase-seq exists for "
        "any T cell, so DNase accessibility stands in, with K562 as the row where both measurements "
@@ -1515,15 +1516,20 @@ def content(cm: dict) -> list[tuple]:
        "rather than the same region, which is why the two K562 measurements agree only at rho "
        f'{NS["accessibility"]["correlation_with_nucleosomes_in_K562"]["rho"]:+.2f}: this panel shows the geometry is shared across cell types, not that '
        "T cells lack a nucleosome there."))
-    a(("p", "Asking that question of the whole window turns up the one determinant besides the editor's own "
-            "footprint that does predict where the mark lands. Nucleosome occupancy and the methylation the editor "
-            f'added run opposite each other at rho {NS["vs_methylation_gain"]["all"]["rho"]:+.2f} over the 137 CpGs, and unlike protein occupancy '
-            "this does not dissolve when the CpG island is separated out: it holds at "
-            f'{NS["vs_methylation_gain"]["island"]["rho"]:+.2f} inside the island and {NS["vs_methylation_gain"]["outside_island"]["rho"]:+.2f} outside. '
-            "The editor writes less where a nucleosome sits, which is what has been reported for DNMT3A on "
-            "nucleosomal against free DNA. It does not, however, explain which CpGs resist on single molecules "
-            f'(rho {NS["vs_protection"]["rho"]:+.2f}, p = {NS["vs_protection"]["p"]:.2f}), and it makes the gap at +114 to +208 harder to account '
-            "for rather than easier: the editor under-writes there in the most nucleosome-free DNA of the region."))
+    a(("p", "Asked of the whole window rather than of that one stretch, nucleosome occupancy looks at first like a "
+            "second determinant, and is not. Occupancy and the methylation the editor added do run opposite each "
+            f'other, rho {NS["vs_methylation_gain"]["all"]["rho"]:+.2f} over the 137 CpGs, and the correlation survives separating the CpG island '
+            f'({NS["vs_methylation_gain"]["island"]["rho"]:+.2f} inside, {NS["vs_methylation_gain"]["outside_island"]["rho"]:+.2f} outside), which is the control that disposed of protein '
+            "occupancy. But the island is the wrong control here, because the quantity that actually sets the gain "
+            "varies inside it: distance from the editor. That correlates with the gain at rho "
+            f'{NS["vs_methylation_gain"]["distance_from_editor_vs_gain"]["rho"]:+.2f}, and holding it constant leaves nucleosome occupancy with nothing — partial rho '
+            f'{NS["vs_methylation_gain"]["occupancy_given_distance"]["rho"]:+.2f}, p = {NS["vs_methylation_gain"]["occupancy_given_distance"]["p"]:.2f} over all CpGs and '
+            f'{NS["vs_methylation_gain"]["occupancy_given_distance_island_only"]["rho"]:+.2f}, p = {NS["vs_methylation_gain"]["occupancy_given_distance_island_only"]["p"]:.2f} inside the island — while distance survives the '
+            f'reverse control at {NS["vs_methylation_gain"]["distance_given_occupancy"]["rho"]:+.2f}. There is also no per-particle signature: grouped by offset from the '
+            "nearest nucleosome centre, the gain is flat from the dyad out to 150 bp, so what the raw correlation "
+            "reflects is the region being free of nucleosomes near the target, not the editor failing at each "
+            "particle. We report the reported enzymology as untested here rather than confirmed. Occupancy does not "
+            f'explain the single-molecule protection either (rho {NS["vs_protection"]["rho"]:+.2f}, p = {NS["vs_protection"]["p"]:.2f}).'))
     a(("p", "One check belongs with that conclusion, because the occupancy evidence above rests on "
             "catalogues of peaks and the alternative to a peak is a predicted site. Asking how far "
             "a prediction can be trusted here gives a clean negative (Fig 11N-P). "
@@ -1564,8 +1570,8 @@ def content(cm: dict) -> list[tuple]:
        "TCFL5 has the most matches of any assayed factor here and no peak in any catalogue. "
        "(P) Why the two disagree: peak widths against motif widths in this region on a log scale, "
        "and the motif scores of matches with and without a peak."))
-    a(("p", "Taken together, these data demonstrate that two of the three determinants we tested "
-            "predict the shape of the written profile and the third does not. The physical footprint "
+    a(("p", "Taken together, these data demonstrate that one of the determinants we tested "
+            "predicts the shape of the written profile and the others do not. The physical footprint "
             "of the editor is written into the data at single-CpG resolution and reproduces across "
             "timepoints, editors and chemistries. Protein occupancy, measured by every public K562 "
             "catalogue we could obtain, does not predict which CpGs escape methylation, and no single "
@@ -2381,7 +2387,13 @@ def content(cm: dict) -> list[tuple]:
         "coordinate-mapped to the 137 nanopore CpGs (CpG 20 to CpG 110), the mapping is used in "
         "Results, and it did convert the apparent disagreement into agreement once the uncovered "
         "flanks were excluded. Delete this line at submission.",
-        "ENCODE ChIP-seq peaks need re-deriving from bigBed before submission.",
+        "Settled, left here only so nobody redoes it: the ENCODE ChIP-seq peaks over this window have "
+        "been re-derived from the primary bigBed files. Every released GRCh38 interval file for the "
+        "locus was read by HTTP range request - 11,987 files, all of which returned - and the 9,357 "
+        "that have an interval here gave 64,530 peak entries from 6,025 experiments, of which the "
+        "transcription-factor experiments contribute 741 factors across 182 biosamples. The numbers in "
+        "Results and in Figures 6 and 7 come from that table, not from the summarising fetch route, "
+        "which is named and withdrawn in Methods. Delete this line at submission.",
         "A single-donor time course is still the one design change that would turn 'the mark is "
         "present at Day 35' into a clean statement about establishment and maintenance in one "
         "person. The allele analysis narrows what is missing rather than closing it: the mark is "
