@@ -228,6 +228,7 @@ def content(cm: dict) -> list[tuple]:
             "the experiment that would."))
     a(("p", "<b>Keywords:</b> epigenome editing, CRISPRoff, ZFPoff, DNA methylation, epiallele, "
             "nanopore sequencing, single-molecule, CD55"))
+    a(("toc",))
 
     a(("h2", "Introduction"))
     a(("p", "The human genome carries about 3.3 billion base pairs, but only a small fraction of "
@@ -2231,7 +2232,7 @@ def build_pdf(C, path: Path) -> None:
     from reportlab.lib import colors
     from reportlab.platypus import (BaseDocTemplate, Frame, Image, ListFlowable,
                                     ListItem, PageTemplate, Paragraph, Spacer,
-                                    Table, TableStyle)
+                                    PageBreak, Table, TableStyle)
 
     for name, f in (("RHT", "Regular"), ("RHT-B", "Bold"), ("RHT-I", "Italic"), ("RHT-BI", "BoldItalic")):
         pdfmetrics.registerFont(TTFont(name, FONTS / f"RedHatText-{f}.ttf"))
@@ -2266,7 +2267,25 @@ def build_pdf(C, path: Path) -> None:
         canvas.line(20 * mm, 15.5 * mm, A4[0] - 20 * mm, 15.5 * mm)
         canvas.restoreState()
 
-    doc = BaseDocTemplate(str(path), pagesize=A4, title=TITLE, author=BYLINE,
+    class Doc(BaseDocTemplate):
+        """Records each heading as a contents entry and a PDF bookmark."""
+        _n = 0
+
+        def afterFlowable(self, flowable):
+            if not isinstance(flowable, Paragraph):
+                return
+            name = flowable.style.name
+            if name not in ("h2", "h3"):
+                return
+            level = 0 if name == "h2" else 1
+            text = flowable.getPlainText()
+            Doc._n += 1
+            key = f"h{Doc._n}"
+            self.canv.bookmarkPage(key)
+            self.canv.addOutlineEntry(text, key, level=level, closed=(level == 0))
+            self.notify("TOCEntry", (level, text, self.page, key))
+
+    doc = Doc(str(path), pagesize=A4, title=TITLE, author=BYLINE,
                           leftMargin=20 * mm, rightMargin=20 * mm,
                           topMargin=18 * mm, bottomMargin=20 * mm)
     doc.addPageTemplates([PageTemplate(id="p", frames=[
@@ -2288,6 +2307,17 @@ def build_pdf(C, path: Path) -> None:
         if kind == "h1":
             flow += [Paragraph(blk[1], h1), Paragraph(SUBTITLE, sub),
                      Paragraph(BYLINE, byl), Paragraph(STATUS, byl), Spacer(1, 7)]
+        elif kind == "toc":
+            t0 = ParagraphStyle("toc0", parent=body, fontName="RHT-B", fontSize=9.6,
+                                leading=14.0, spaceBefore=6, spaceAfter=1, alignment=0)
+            t1 = ParagraphStyle("toc1", parent=body, fontName="RHT", fontSize=9.0,
+                                leading=12.8, leftIndent=14, alignment=0, spaceAfter=0)
+            flow += [PageBreak(), Paragraph("Contents", h2)]
+            for i, (k, text) in enumerate(headings(C), 1):
+                flow.append(Paragraph(
+                    f'<a href="#h{i}" color="{INK}">{strip(text)}</a>',
+                    t0 if k == "h2" else t1))
+            flow.append(Spacer(1, 8))
         elif kind == "h2":
             flow.append(Paragraph(blk[1], h2))
         elif kind == "h3":
@@ -2374,6 +2404,11 @@ def build_docx(C, path: Path) -> None:
             para(SUBTITLE, grey=True, justify=False)
             para(BYLINE, grey=True, justify=False)
             para(STATUS, grey=True, justify=False)
+        elif kind == "toc":
+            para("Contents", "Heading 2", justify=False)
+            for k, t in headings(C):
+                para(("" if k == "h2" else "    ") + strip(t),
+                     style="Normal", justify=False)
         elif kind == "h2":
             para(blk[1], "Heading 2", justify=False)
         elif kind == "h3":
@@ -2538,6 +2573,11 @@ def build_markdown(C, path: Path) -> None:
             out += [f"# {strip(blk[1])}", "",
                     f"*{strip(SUBTITLE)}*", "",
                     f"{strip(BYLINE)} \u00b7 {strip(STATUS)}", ""]
+        elif kind == "toc":
+            out += ["## Contents", ""]
+            for k, t in headings(C):
+                out.append(("- " if k == "h2" else "    - ") + strip(t))
+            out.append("")
         elif kind == "h2":
             out += [f"## {strip(blk[1])}", ""]
         elif kind == "h3":
@@ -2570,6 +2610,11 @@ def build_markdown(C, path: Path) -> None:
     path.write_text("\n".join(out).rstrip() + "\n", encoding="utf-8")
     path.with_suffix(".figures.json").write_text(_json.dumps(figs, indent=1), encoding="utf-8")
     print(f"  MD   -> {path.name}  ({len(figs)} figures)")
+
+
+def headings(C):
+    """The h2 and h3 headings of a content tree, in order, for the contents list."""
+    return [(b[0], b[1]) for b in C if b[0] in ("h2", "h3")]
 
 
 def md(text: str) -> str:

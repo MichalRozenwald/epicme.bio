@@ -16,6 +16,41 @@ Both bear on how a methylated CpG represses. The pattern an editor writes is sit
 
 **Keywords:** epigenome editing, CRISPRoff, ZFPoff, DNA methylation, epiallele, nanopore sequencing, single-molecule, CD55
 
+## Contents
+
+- Abstract
+- Introduction
+- Results
+    - The write-read-learn framework silences CD55 in more than 90% of primary human T cells
+    - Cas9-targeted nanopore sequencing reads every CpG of the CD55 region on each individual DNA molecule
+    - CRISPRoff deposits methylation across the CD55 region of interest in primary human T cells, and the mark is present 35 days after delivery
+    - The written mark and the loss of surface CD55 both persist for 35 days and two restimulations
+    - CRISPRoff methylates both copies of CD55 in essentially every cell, and does not favour either haplotype
+    - In K562 cells sorted on surface CD55 after ZFPoff, promoter methylation separates the fractions, and the per-CpG pattern reproduces the independent T-cell result
+    - An orthogonal chemistry on the same donor and day confirms the gain, and agrees with nanopore CpG by CpG once the amplicon is placed in the genome
+    - In unedited human samples, methylation across this region tracks CD55 expression within a donor
+    - Across human cell types, which factors occupy this promoter does not predict how much CD55 a cell makes
+    - CD55 is predictable from a cell's transcriptome, but from no single factor and not from accessibility
+    - The route from aligned reads to a percentage moves the number by up to sixteen points and leaves the per-CpG shape intact
+    - The differential signal is positioned relative to a measured editor footprint and over occupied transcription-factor sites
+    - Measured methylation-sensitive binding energies predict a shift in equilibrium at this promoter, and converge with our own data on a position rather than on a factor
+- Discussion
+- Methods
+    - Genomic coordinates and the region of interest
+    - Cells and epigenome editing
+    - Targeted nanopore sequencing and methylation calling
+    - Enzymatic methyl sequencing
+    - Statistics
+    - Public data
+    - Methylation-sensitive binding models
+    - Code and data availability
+- Figure plan: the source drafts against this draft
+- Supplementary figures
+- References
+    - Still to settle before submission
+- Where this draft departs from the dissertation proposal
+- Open questions for co-authors
+
 ## Introduction
 
 The human genome carries about 3.3 billion base pairs, but only a small fraction of it — on the order of three million regulatory elements — decides when, where and how strongly each gene is transcribed. DNA methylation at CpG dinucleotides is one of the marks that translates one sequence into many cell states, and the rules by which it does so are still only partly known.
