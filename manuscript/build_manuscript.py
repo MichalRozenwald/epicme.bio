@@ -103,6 +103,14 @@ def content(cm: dict) -> list[tuple]:
     MTmeas = sum(1 for r in MT["enrichment_footprint"] if r["measurable"])
     MTtot = len(MT["enrichment_footprint"])
     DIP = next(c for c in TD["clusters"] if c["cluster"] == 5)          # +114..+208, the gap distance does not explain
+    ONTGT = next(c for c in TD["clusters"] if c["on_target"])           # the gap on the editor's own target
+    CPG73_GAIN = next(r["gain_D6"] for r in TD["target_neighbourhood"]
+                      if r["cpg_index"] == 73)                          # ZFPoff covers it, CRISPRoff does not
+    ONTGT_CPGS = [r["cpg_index"] for r in TD["target_neighbourhood"] if r["is_dip"]]
+    TSS1 = MT["tss"]                                                     # settled start site
+    MTtr = MT["tracks"]                                                  # the T-lineage site catalogues
+    # only hills with more than a couple of CpGs under them; a one-CpG bump is noise
+    HILLS = [h for h in MT["hills"]["D6_unedited"]["hills"] if h["n_cpg"] >= 3]
     XED = TK["protection"]["cross_editor"]
     GAP = TK["protection"]["gap_114_208"]
     PT = TK["protection"]["tests_HIGH_0.7"]
@@ -1118,13 +1126,23 @@ def content(cm: dict) -> list[tuple]:
             "restricted to the part of the window that carries natural methylation, does not agree, and "
             "where it cannot be run at all. The one structure the score does find is "
             f'the editor\'s own footprint: {sum(EF["protected_flags"])} of the {len(EF["cpg_idx"])} CpGs '
-            f'spanning the protospacer and PAM (CpG_{min(EF["cpg_idx"])}-CpG_{max(EF["cpg_idx"])}) score as protected, the deepest at {min(EF["scores_HIGH_0.7"]):.2f}. '
+            f'between +29 and +57 (CpG_{min(EF["cpg_idx"])}-CpG_{max(EF["cpg_idx"])}) \u2014 the span either '
+            f'editor\'s target covers plus the PAM, rather than the CRISPRoff protospacer alone \u2014 '
+            f'score as protected, the deepest at {min(EF["scores_HIGH_0.7"]):.2f}. '
+            "Which three is itself informative: they are exactly the three CpGs inside the 14 bp the "
+            "two targets share (+35 to +48), while the CpG at +31, which only ZFPoff covers, and the "
+            "one at +55, which only CRISPRoff covers, both score unprotected under ZFPoff. "
             "That doubles as the positive control showing the method can see a protein on DNA, and the "
             "control is editor-specific rather than positional. Scored by the same statistic on "
             f'CRISPRoff-edited T cells at Day 6 ({XED["n_molecules_tcell"]:,} molecules), the two profiles agree across the '
             f'window at rho {XED["rho_k562_vs_tcell"]:+.2f}, but CpG_{XED["cpg_at_plus55"]["idx"]} at +55 does not: it lies inside the CRISPRoff '
             f'footprint and outside the ZFPoff target, and it scores {XED["cpg_at_plus55"]["tcell_crisproff"]:+.2f} under CRISPRoff against '
-            f'{XED["cpg_at_plus55"]["k562_zfpoff"]:+.2f} under ZFPoff. The dip moves with the protein, not with the position. One '
+            f'{XED["cpg_at_plus55"]["k562_zfpoff"]:+.2f} under ZFPoff. The dip moves with the protein, not with the position. The '
+            f'same shift shows in the written profile rather than the score: in CRISPRoff T cells the '
+            f'CpGs that gain least are CpG_{min(ONTGT_CPGS)}-CpG_{max(ONTGT_CPGS)} '
+            f'(+{ONTGT["tss_from"]} to +{ONTGT["tss_to"]}), {ONTGT["gain_D6"]:.2f} at Day 6 against '
+            f'{ONTGT["mirror_gain_D6"]:.2f} at their mirror, and the CpG at +31 that ZFPoff covers is not among '
+            f'them \u2014 it gains {CPG73_GAIN:.2f}, as much as any CpG nearby. One '
             "consequence has to be stated so that it is not rediscovered as a finding: the UniBind sites of "
             f'{", ".join(TK["protection"]["tfs_on_editor_target"]["unibind"])} overlap that same target, so a per-factor version of this '
             f'score credits the zinc finger\'s footprint to them. {TK["protection"]["tfs_on_editor_target"]["unibind"][-1]} is the only factor in the catalogue '
@@ -1149,7 +1167,22 @@ def content(cm: dict) -> list[tuple]:
             "in the CD55-HIGH state, and it is ChIP-ed here in two catalogues (Gralak et al., 2026). A +1 nucleosome "
             "at that distance from the "
             "start site is excluded by neither measurement. We report it as the one position in this locus "
-            "where the displacement hypothesis has a concrete address and a feasible experiment."))
+            "where the displacement hypothesis has a concrete address and a feasible experiment "
+            "(Fig 13A, Fig 13B)."))
+    a(("fig", M("fig11_tcell_island_zoom.png"),
+       "Figure 13A. The CpG island at single-CpG resolution in T cells. Each lollipop is one CpG: the "
+       "circle is its methylation before editing, the triangle after CRISPRoff, and the stem between "
+       "them is what the editor added, at Day 6 above and Day 35 below. Shaded columns are the gaps "
+       "that fall more than 0.10 below the mean of their neighbours within 200 bp at both timepoints, "
+       "cream where the gap is on the editor's own target and blue elsewhere; the hatched band is the "
+       "protospacer. The lower panel is every base-resolution binding site in the same window, one row "
+       "per catalogue, drawn solid and named where it falls inside a gap."))
+    a(("fig", M("fig12_tcell_dip_zoom.png"),
+       "Figure 13B. The two gaps that matter, at base resolution. Above, the methylation each CpG "
+       "gained, light bars Day 6 and dark Day 35; the dashed line is the average gain at the same "
+       "distance from the target on the other side, which is the control for the editor simply "
+       "reaching less far. Below, every binding site with its factor named. Left: the gap on the "
+       "protospacer, which is dCas9 itself. Right: +114 to +208, which is not."))
     a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "
             "pyrimidine immediately 3' of its target CpG, which predicts that CpGs with C or T at "
             "position +2 should gain more methylation than those with A or G. Annotating all 137 "
@@ -1336,6 +1369,26 @@ def content(cm: dict) -> list[tuple]:
             f'measurable in only {MTmeas} of the {MTtot} library-by-track-by-region combinations we '
             "ran. That is a real restriction on the negative result reported above, because the "
             "island is where most of these factors sit."))
+    a(("p", "The arrangement that restriction follows from is worth stating in its own right, "
+            "because at the scale of the locus it is the strongest relation in these data. Smoothed "
+            "in base pairs, the unedited T-cell profile is two hills of methylation with a valley "
+            f'between them: {HILLS[0]["start"] - TSS1:+,.0f} to {HILLS[0]["end"] - TSS1:+,.0f} bp '
+            f'cresting at {HILLS[0]["crest_frac"]:.0%}, and {HILLS[-1]["start"] - TSS1:+,.0f} to '
+            f'{HILLS[-1]["end"] - TSS1:+,.0f} bp cresting at {HILLS[-1]["crest_frac"]:.0%}, with the '
+            "CpG island as the valley floor (Fig 14). Against that shape the factor positions are "
+            f'not scattered: not one of the {MTtr["UniBind T-cell"]["cpgs_covered"]} CpGs under a '
+            f'T-cell UniBind site, and not one of the '
+            f'{MTtr["ChIP-Atlas T-cell centre"]["cpgs_covered"]} under a ChIP-Atlas T-cell peak '
+            "centre, lands on a hill. Where the factors are and where the methylation is are "
+            "disjoint at this locus, and the boundary is sharp — which is the same observation "
+            "as the domain restriction above, read as biology rather than as a limit on a statistic. "
+            "It does not by itself say which way the causation runs."))
+    a(("fig", M("fig7_tcell_window.png"),
+       "Figure 14. The whole 6.4 kb window in T cells. Above, one point per CpG before and after "
+       "CRISPRoff at Day 6, with a Gaussian smoothing in base pairs so that CpG density does not set "
+       "the scale; cream bands are hills, meaning stretches where the smoothed profile sits above its "
+       "own median across the window, and the grey band is the CpG island. Below, where the factors "
+       "sit, one row per catalogue at the same scale."))
     a(("p", "Where the score does apply, outside the island, it is not uniformly negative either. "
             f'The {MTdn["D35_CRISPRoff"]["n_cpg_under"]} CpGs there that fall under a consensus DNase '
             "footprint score as protected in the same direction in all four libraries, and more "

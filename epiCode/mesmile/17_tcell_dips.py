@@ -214,6 +214,12 @@ def main():
         reads={k: int(m.shape[0]) for k, m in mats.items()},
         n_dip_cpg=int(is_dip.sum()), n_clusters=int(df.dip_cluster.max()),
         clusters=clusters.to_dict("records"),
+        # the CpGs around the two editor targets, so prose about which ones the
+        # protein shields can quote them rather than restate them by hand
+        target_neighbourhood=df.loc[
+            df.offset_from_target.abs() <= 40,
+            ["cpg_index", "dist_to_tss", "offset_from_target", "in_protospacer",
+             "gain_D6", "gain_D35", "is_dip"]].to_dict("records"),
         off_target_clusters=clusters[~clusters.on_target].to_dict("records"),
         asymmetry=dict(
             note="gain 60-210 bp each side of the protospacer",

@@ -142,12 +142,19 @@ want('the table of contents links to it', !!doc.querySelector('.toc a[href="#tce
 const dp = doc.getElementById('dips');
 want('the dip section is present', !!dp);
 const dfigs = [...doc.querySelectorAll('#dips img')];
-want('both zoom figures are embedded', dfigs.length === 2, `${dfigs.length} images`);
-want('they point at media/tcell',
-     dfigs.every(i => /^media\/tcell\/fig(11|12)_tcell_.+\.png$/.test(i.getAttribute('src'))),
+want('the island zoom is embedded as a figure', dfigs.length === 1 &&
+     /^media\/tcell\/fig11_tcell_island_zoom\.png$/.test(dfigs[0].getAttribute('src')),
      dfigs.map(i => i.getAttribute('src').replace('media/tcell/', '')).join(' '));
-want('each zoom figure has a how-to-read caption',
-     doc.querySelectorAll('#dips .ella-cap').length === dfigs.length + 1,
+// the second zoom is a live panel now, not a picture: it has to be there, it has to
+// have its controls, and the static version still has to be reachable
+want('the dip explorer panel replaced the static second zoom',
+     !!doc.getElementById('dip-figure') && !!doc.getElementById('dip-preset') &&
+     !!doc.getElementById('dip-jump') && !!doc.getElementById('dip-tracks'));
+want('the static version of it is still one click away',
+     [...doc.querySelectorAll('#dips a')].some(
+       a => /media\/tcell\/fig12_tcell_dip_zoom\.png$/.test(a.getAttribute('href') || '')));
+want('the figure, the panel and the table each carry a how-to-read caption',
+     doc.querySelectorAll('#dips .ella-cap').length === 3,
      `${doc.querySelectorAll('#dips .ella-cap').length} captions`);
 want('all six dips are tabulated',
      doc.querySelectorAll('#dips table.data-table tbody tr').length === 6,

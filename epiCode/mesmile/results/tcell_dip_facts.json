@@ -208,6 +208,143 @@
    "ella_factors": ""
   }
  ],
+ "target_neighbourhood": [
+  {
+   "cpg_index": 70,
+   "dist_to_tss": 15,
+   "offset_from_target": -20,
+   "in_protospacer": false,
+   "gain_D6": 0.5959089384447257,
+   "gain_D35": 0.7826945271214237,
+   "is_dip": false
+  },
+  {
+   "cpg_index": 71,
+   "dist_to_tss": 20,
+   "offset_from_target": -15,
+   "in_protospacer": false,
+   "gain_D6": 0.5356683004944764,
+   "gain_D35": 0.6708680070461034,
+   "is_dip": false
+  },
+  {
+   "cpg_index": 72,
+   "dist_to_tss": 24,
+   "offset_from_target": -11,
+   "in_protospacer": false,
+   "gain_D6": 0.6114898129213058,
+   "gain_D35": 0.7678430419729089,
+   "is_dip": false
+  },
+  {
+   "cpg_index": 73,
+   "dist_to_tss": 31,
+   "offset_from_target": -4,
+   "in_protospacer": false,
+   "gain_D6": 0.6216877116672618,
+   "gain_D35": 0.8268237866731458,
+   "is_dip": false
+  },
+  {
+   "cpg_index": 74,
+   "dist_to_tss": 39,
+   "offset_from_target": 0,
+   "in_protospacer": true,
+   "gain_D6": 0.11034829746486188,
+   "gain_D35": 0.21897588531859322,
+   "is_dip": true
+  },
+  {
+   "cpg_index": 75,
+   "dist_to_tss": 44,
+   "offset_from_target": 0,
+   "in_protospacer": true,
+   "gain_D6": 0.08047954469222363,
+   "gain_D35": 0.1531616351819231,
+   "is_dip": true
+  },
+  {
+   "cpg_index": 76,
+   "dist_to_tss": 47,
+   "offset_from_target": 0,
+   "in_protospacer": true,
+   "gain_D6": 0.11508748011815498,
+   "gain_D35": 0.2336147725201968,
+   "is_dip": true
+  },
+  {
+   "cpg_index": 77,
+   "dist_to_tss": 55,
+   "offset_from_target": 2,
+   "in_protospacer": false,
+   "gain_D6": 0.09917659406411963,
+   "gain_D35": 0.261222134483387,
+   "is_dip": true
+  },
+  {
+   "cpg_index": 78,
+   "dist_to_tss": 58,
+   "offset_from_target": 5,
+   "in_protospacer": false,
+   "gain_D6": 0.14485344239945466,
+   "gain_D35": 0.35512968474761586,
+   "is_dip": true
+  },
+  {
+   "cpg_index": 79,
+   "dist_to_tss": 61,
+   "offset_from_target": 8,
+   "in_protospacer": false,
+   "gain_D6": 0.3539834020406618,
+   "gain_D35": 0.5759885804531373,
+   "is_dip": false
+  },
+  {
+   "cpg_index": 80,
+   "dist_to_tss": 63,
+   "offset_from_target": 10,
+   "in_protospacer": false,
+   "gain_D6": 0.537605089752329,
+   "gain_D35": 0.6975034926805564,
+   "is_dip": false
+  },
+  {
+   "cpg_index": 81,
+   "dist_to_tss": 79,
+   "offset_from_target": 26,
+   "in_protospacer": false,
+   "gain_D6": 0.5874476579998053,
+   "gain_D35": 0.797819352487396,
+   "is_dip": false
+  },
+  {
+   "cpg_index": 82,
+   "dist_to_tss": 82,
+   "offset_from_target": 29,
+   "in_protospacer": false,
+   "gain_D6": 0.6462113588902955,
+   "gain_D35": 0.854431148636336,
+   "is_dip": false
+  },
+  {
+   "cpg_index": 83,
+   "dist_to_tss": 84,
+   "offset_from_target": 31,
+   "in_protospacer": false,
+   "gain_D6": 0.6725257246729639,
+   "gain_D35": 0.835327704549596,
+   "is_dip": false
+  },
+  {
+   "cpg_index": 84,
+   "dist_to_tss": 93,
+   "offset_from_target": 40,
+   "in_protospacer": false,
+   "gain_D6": 0.5174094632172341,
+   "gain_D35": 0.6760311000425195,
+   "is_dip": false
+  }
+ ],
  "off_target_clusters": [
   {
    "cluster": 1,
