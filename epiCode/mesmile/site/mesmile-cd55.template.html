@@ -478,7 +478,7 @@
 
     <div class="chart-card">
       <h3 data-i18n="dl-h3">Провалы вживую: прирост метилирования и всё, что сидит под ним</h3>
-      <p class="how" data-i18n="dl-how">Как читать: та же картинка, что выше, но её можно двигать. Сверху — прирост метилирования в каждом CpG: столбик на трек, тонкая чёрточка сверху — стандартная ошибка. Пунктирная линия — средний прирост на том же расстоянии от мишени, но с другой стороны: это контроль на то, что редактор просто не дотянулся, и провал, который до неё дотягивается, ничего не значит. Подсвеченные колонки — провалы: оранжевая скоба сверху отмечает тот, что на самой мишени, синяя — все остальные; штриховка внутри — протоспейсер. Снизу — все сайты связывания в текущем окне, по бару на фактор, цвет — источник; имена подписаны там, где хватает места. Наведите на столбик или на сайт, чтобы увидеть числа; колесом мыши с Ctrl (⌘) — приблизить, перетаскиванием — сдвинуть. Перед именем фактора стоит значок источника (● ■ ◆ ·), так что дорожки читаются и без цвета.</p>
+      <p class="how" data-i18n="dl-how">Как читать: та же картинка, что выше, но её можно двигать. Сверху — прирост метилирования в каждом CpG: столбик на трек, тонкая чёрточка сверху — стандартная ошибка. Пунктирная линия — средний прирост на том же расстоянии от мишени, но с другой стороны: это контроль на то, что редактор просто не дотянулся, и провал, который до неё дотягивается, ничего не значит. Подсвеченные колонки — провалы: оранжевая скоба сверху отмечает тот, что на самой мишени, синяя — все остальные; штриховка внутри — протоспейсер. Снизу — все сайты связывания в текущем окне, по бару на фактор, цвет — источник; имена подписаны там, где хватает места. Наведите на столбик или на сайт, чтобы увидеть числа; колесом мыши с Ctrl (⌘) — приблизить, перетаскиванием — сдвинуть. Перед именем фактора стоит значок источника (● ■ ◆ ·), так что дорожки читаются и без цвета. Переключатель «Что рисовать» меняет верхнюю панель: «Прирост» показывает, сколько метилирования редактор добавил, «Было → стало» — сам уровень до и после него, где пустой кружок это «до», а треугольник «стало»; у провала на мишени видно, что он не в том, сколько добавили, а в том, что уровень почти не сдвинулся. Средняя линия-контроль рисуется только в режиме прироста: она и есть прирост.</p>
 
       <div class="order-bar">
         <span class="ob-label" data-i18n="dl-view">Окно</span>
@@ -487,6 +487,13 @@
           <button type="button" data-view="down" data-i18n="dl-v-down">+114…+208</button>
           <button type="button" data-view="island" data-i18n="dl-v-island">Весь островок</button>
           <button type="button" data-view="all" data-i18n="dl-v-all">Всё окно ROI</button>
+        </div>
+      </div>
+      <div class="order-bar">
+        <span class="ob-label" data-i18n="dl-mode">Что рисовать</span>
+        <div class="seg" id="dip-mode">
+          <button type="button" data-mode="gain" class="on" data-i18n="dl-m-gain">Прирост</button>
+          <button type="button" data-mode="level" data-i18n="dl-m-level">Было → стало</button>
         </div>
       </div>
       <div class="order-bar">
@@ -1759,18 +1766,22 @@ const DD = window.DIPDATA;
 if (!DD) return;
 
 const TRACKS = [
-  {k:'d6',   g:'g6',  se:'s6',  m:'m6',  b:'b6',  a:'a6',  c:'--orange', key:'dl-t6'},
-  {k:'d35',  g:'g35', se:'s35', m:'m35', b:'b35', a:'a35', c:'--yellow', key:'dl-t35'},
-  {k:'k562', g:'gk',  se:null,  m:'mk',  b:'bk',  a:'ak',  c:'--purple', key:'dl-tk'},
+  {k:'d6',   g:'g6',  se:'s6',  m:'m6',  b:'b6',  a:'a6',  c:'--orange', key:'dl-t6',  sh:'tri'},
+  {k:'d35',  g:'g35', se:'s35', m:'m35', b:'b35', a:'a35', c:'--yellow', key:'dl-t35', sh:'sq'},
+  {k:'k562', g:'gk',  se:null,  m:'mk',  b:'bk',  a:'ak',  c:'--purple', key:'dl-tk',  sh:'dia'},
 ];
 const SRCC  = ['--blue', '--blue-deep', '--green', '--ink-dim'];
 const SRCA  = [0.95, 0.95, 0.95, 0.55];   /* JASPAR is context, not a call */
 const SRCG  = ['\u25CF', '\u25A0', '\u25C6', '\u00B7'];   /* circle, square, diamond, dot */
+const TRG   = {tri: '\u25B2', sq: '\u25A0', dia: '\u25C6'};     /* the same idea for the tracks */
 const VIEWS = {target: [-12, 96], down: [94, 252], island: [-520, 420], all: [-3620, 2810]};
-const YLO = -0.2, YHI = 0.95;
+/* Two things can be drawn per CpG, and they do not share a scale: the gain CRISPRoff
+   added (which can be negative) and the level before and after it (which cannot leave 0..1).
+   Figure 11 of the report is the second one; Figure 12 is the first. */
+const YDOM = {gain: [-0.2, 0.95], level: [-0.03, 1.03]};
 const G = {W: 980, padL: 54, padR: 14, topH: 176, gap: 28, laneH: 15, axH: 26, ovH: 13, ovGap: 14};
 
-let V = {lo: -12, hi: 96, tr: {d6: true, d35: true, k562: false},
+let V = {lo: -12, hi: 96, tr: {d6: true, d35: true, k562: false}, mode: 'gain',
          src: [true, true, true, false], sel: null, mir: true, se: true};
 
 /* ---------------------------------------------------------------- helpers */
@@ -1806,6 +1817,18 @@ function packLanes(sites, x, names){
   return {rows: rows, n: Math.max(edge.length, 1)};
 }
 
+/* The "after" marker: one shape per track. Colour says which track too, but the
+   shape is what survives a reader who cannot separate the orange from the yellow. */
+function afterMark(cx, cy, r, t){
+  const fill = {fill: css(t.c), 'fill-opacity': 0.95};
+  if (t.sh === 'sq')  return el('rect', Object.assign({x: cx - r * 0.82, y: cy - r * 0.82,
+                                                       width: r * 1.64, height: r * 1.64}, fill));
+  if (t.sh === 'dia') return el('polygon', Object.assign({points:
+      `${cx},${cy - r * 1.15} ${cx + r * 1.15},${cy} ${cx},${cy + r * 1.15} ${cx - r * 1.15},${cy}`}, fill));
+  return el('polygon', Object.assign({points:
+      `${cx},${cy - r} ${cx - r},${cy + r * 0.75} ${cx + r},${cy + r * 0.75}`}, fill));
+}
+
 /* ------------------------------------------------------------------- draw */
 function drawDip(){
   const host = document.getElementById('dip-figure');
@@ -1813,6 +1836,8 @@ function drawDip(){
   const INK = css('--ink'), DIM = css('--ink-dim'), FAINT = css('--ink-faint'), LINE = css('--line');
   const plotW = G.W - G.padL - G.padR, span = V.hi - V.lo;
   const x = d => G.padL + (d - V.lo) / span * plotW;
+  const YLO = YDOM[V.mode][0], YHI = YDOM[V.mode][1];
+  const lolli = V.mode === 'level';
   const y = v => 10 + (YHI - v) / (YHI - YLO) * G.topH;
   const cpg = visCpG(), sites = visSites(), act = actTracks();
 
@@ -1855,7 +1880,7 @@ function drawDip(){
     fill: 'url(#dip-hatch)', stroke: css('--orange'), 'stroke-opacity': 0.35, 'stroke-width': 0.8}));
 
   /* --- y axis --- */
-  for (let v = -0.2; v <= 0.801; v += 0.2){
+  for (let v = lolli ? 0 : -0.2; v <= (lolli ? 1.001 : 0.801); v += 0.2){
     const vv = Math.round(v * 10) / 10;
     svg.appendChild(el('line', {x1: G.padL, y1: y(vv), x2: G.W - G.padR, y2: y(vv),
       stroke: vv === 0 ? FAINT : LINE, 'stroke-width': vv === 0 ? 1 : 0.7,
@@ -1867,7 +1892,7 @@ function drawDip(){
   }
   const yl = el('text', {x: 12, y: 10 + G.topH / 2, 'font-size': 10.6, fill: DIM,
     'text-anchor': 'middle', transform: `rotate(-90 12 ${10 + G.topH / 2})`});
-  yl.textContent = T('dl-ylab');
+  yl.textContent = T(lolli ? 'dl-ylab-level' : 'dl-ylab');
   svg.appendChild(yl);
 
   /* everything from here draws over the gridlines */
@@ -1890,16 +1915,35 @@ function drawDip(){
       stroke: INK, 'stroke-width': 0.8, 'stroke-dasharray': '4,3', 'stroke-opacity': 0.55}));
   }
 
-  /* --- the bars: one group per CpG, one bar per active track --- */
+  /* --- one group per CpG: gain bars, or a lollipop from the level before to the level after --- */
   const gw = Math.max(2, Math.min(18, plotW / Math.max(cpg.length, 1) * 0.74));
   const bw = Math.max(1.2, gw / Math.max(act.length, 1) - 0.5);
   cpg.forEach(c => {
     act.forEach((t, i) => {
+      const cx = lolli ? x(c.d) + (act.length > 1 ? (i - (act.length - 1) / 2) * Math.min(gw / act.length, 5) : 0)
+                       : x(c.d) - gw / 2 + i * (gw / act.length);
+      if (lolli){
+        const b = c[t.b], a = c[t.a];
+        if (b === null || b === undefined || a === null || a === undefined) return;
+        const grp = el('g', {style: 'cursor:default'});
+        /* the stem is what the editor added, so it carries the track colour */
+        grp.appendChild(el('line', {x1: cx, y1: y(b), x2: cx, y2: y(a), stroke: css(t.c),
+          'stroke-width': Math.max(1.1, Math.min(bw, 3.2)), 'stroke-opacity': 0.85}));
+        /* before: a hollow circle. after: a filled triangle. Shape, not colour alone. */
+        grp.appendChild(el('circle', {cx: cx, cy: y(b), r: Math.max(1.8, Math.min(bw * 0.9, 3.4)),
+          fill: css('--bg'), stroke: css('--blue'), 'stroke-width': 1.3}));
+        grp.appendChild(afterMark(cx, y(a), Math.max(2.2, Math.min(bw * 1.1, 4.2)), t));
+        const ti = el('title');
+        ti.textContent = `CpG ${c.i} · ${bp(c.d)} bp · ${T(t.key)}: ${num(b, 3)} → ${num(a, 3)}`;
+        grp.appendChild(ti);
+        grp.addEventListener('mouseenter', () => inspectCpG(c, t));
+        gClip.appendChild(grp);
+        return;
+      }
       const v = c[t.g];
       if (v === null || v === undefined) return;
-      const x0 = x(c.d) - gw / 2 + i * (gw / act.length);
       const y0 = Math.min(y(v), y(0)), hh = Math.max(Math.abs(y(v) - y(0)), 0.8);
-      const r = el('rect', {x: x0, y: y0, width: bw, height: hh, fill: css(t.c),
+      const r = el('rect', {x: cx, y: y0, width: bw, height: hh, fill: css(t.c),
         'fill-opacity': 0.95, class: 'dipbar'});
       const ti = el('title');
       ti.textContent = `CpG ${c.i} · ${bp(c.d)} bp · ${T(t.key)}: ${num(v, 3)}`;
@@ -1907,15 +1951,15 @@ function drawDip(){
       r.addEventListener('mouseenter', () => inspectCpG(c, t));
       gClip.appendChild(r);
       if (V.se && t.se && c[t.se] !== null && bw >= 2){
-        const s = c[t.se];
-        gClip.appendChild(el('line', {x1: x0 + bw / 2, y1: y(v - s), x2: x0 + bw / 2, y2: y(v + s),
+        const sd = c[t.se];
+        gClip.appendChild(el('line', {x1: cx + bw / 2, y1: y(v - sd), x2: cx + bw / 2, y2: y(v + sd),
           stroke: INK, 'stroke-width': 0.9, 'stroke-opacity': 0.55}));
       }
     });
   });
 
   /* --- the mirror control: same distance from the target, other side --- */
-  if (V.mir){
+  if (V.mir && !lolli){
     const BL = css('--blue'), used = [];
     act.forEach((t, i) => {
       const m = mean(cpg.map(c => c[t.m]));
@@ -2073,7 +2117,7 @@ function renderDipChips(){
   const tr = document.getElementById('dip-tracks');
   if (tr){
     tr.innerHTML = TRACKS.map(t =>
-      `<span class="chip${V.tr[t.k] ? ' on' : ''}" data-t="${t.k}" style="${V.tr[t.k] ? 'border-color:' + css(t.c) + ';color:' + css(t.c) : ''}">${T(t.key)}</span>`).join('') +
+      `<span class="chip${V.tr[t.k] ? ' on' : ''}" data-t="${t.k}" style="${V.tr[t.k] ? 'border-color:' + css(t.c) + ';color:' + css(t.c) : ''}">${V.mode === 'level' ? TRG[t.sh] + ' ' : ''}${T(t.key)}</span>`).join('') +
       `<span class="chip${V.mir ? ' on' : ''}" data-x="mir">${T('dl-mirror')}</span>` +
       `<span class="chip${V.se ? ' on' : ''}" data-x="se">${T('dl-se')}</span>`;
     tr.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
@@ -2129,6 +2173,11 @@ function bindDip(){
     document.querySelectorAll('#dip-preset button').forEach(q => q.classList.toggle('on', q === b));
     const v = VIEWS[b.dataset.view];
     V.lo = v[0]; V.hi = v[1];
+    renderDipChips(); drawDip();
+  }));
+  document.querySelectorAll('#dip-mode button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#dip-mode button').forEach(q => q.classList.toggle('on', q === b));
+    V.mode = b.dataset.mode;
     renderDipChips(); drawDip();
   }));
   const bz = (id, fn) => { const e = document.getElementById(id); if (e) e.addEventListener('click', fn); };
