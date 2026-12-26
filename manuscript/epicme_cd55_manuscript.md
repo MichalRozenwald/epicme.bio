@@ -103,7 +103,7 @@ The sparse model also says where the information is. Its L1 penalty discards 75 
 | Model family | Day 6 · 0.7 | Day 6 · 0.995 | Day 35 · 0.7 | Day 35 · 0.995 |
 | --- | --- | --- | --- | --- |
 | Logistic regression | 93.8 | 91.8 | 98.0 | 97.0 |
-| Sparse logistic regression (L1) | 93.7 | 90.6 | 98.0 | 95.0 |
+| Sparse logistic regression (L1) | 93.8 | 90.6 | 98.0 | 95.0 |
 | Decision tree | 90.0 | 87.1 | 92.1 | 93.1 |
 | Random forest | 93.0 | 92.0 | 97.0 | 98.0 |
 | Gradient boosting | 94.2 | 91.0 | 95.0 | 96.0 |
@@ -129,9 +129,15 @@ The single-molecule reads tell the same story at base resolution (Fig 4C), and t
 
 @@FIG:/home/michalula/code/epicme.bio/manuscript/figures_experimental/mf4de_timecourse_footprints.png@@
 
-*Figure 4D-E. (D) Per-CpG methylated fraction in CRISPRoff T cells at Days 6, 28 and 35 at a 70% call threshold, above the Day 35 minus Day 6 difference at 70% and at 99.5%. (E) Statistical analysis [placeholder in the source draft]. The Fisher exact tests with Benjamini-Hochberg correction that belong in this slot are already computed and are shown in Fig 3G; they need re-running per timepoint before this panel can be drawn.*
+*Figure 4D. Per-CpG methylated fraction in CRISPRoff T cells at Days 6, 28 and 35 at a 70% call threshold, above the Day 35 minus Day 6 difference at 70% and at 99.5%.*
 
-> Two panels of this figure do not exist yet. Panel A is a blue placeholder box reading 'Schematic of experiment', and panel E is a blue box reading 'Statistical analysis'. Panel F of the plan, Day 35 replicate 1 against replicate 2 from the same donor, has no artwork and no analysis in this repository.
+@@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/fig4e_timecourse_stats.png@@
+
+*Figure 4E. The same comparison tested, separately at each timepoint. Fisher exact per CpG, CRISPRoff against unedited, Benjamini-Hochberg over the 137, at the 70% call threshold. Left, the corrected p-values along the window, capped at 50 because Day 6 runs to 300; the grey band is the protospacer and PAM. Middle, the same comparison as an effect size. Right, how many CpGs clear a corrected 0.05 at each timepoint, and on how many edited molecules.*
+
+The per-timepoint test settles a question the draft had left open about Day 28. That library is 12 edited molecules against 24, two orders of magnitude below the other two, and it was on the table to be dropped. Tested, it is shallow but not uninformative: 70 of the 137 CpGs still clear a corrected 0.05, against 131 at Day 6 and 118 at Day 35, because the effect it is measuring is large — a median gain of 38 percentage points. What it cannot carry is a precise effect size: with 12 molecules every per-CpG fraction moves in steps of 8 percentage points. It belongs in the per-CpG figures with its depth stated, not in any quantitative comparison.
+
+> One panel of this figure still does not exist. Panel A is a blue placeholder box reading 'Schematic of experiment'. Panel F of the plan, Day 35 replicate 1 against replicate 2 from the same donor, has no artwork and no analysis in this repository: only replica_1 was sequenced, so it cannot be drawn from what is here.
 
 Taken together, these data demonstrate that a single delivery of CRISPRoff produces a methylation pattern at *CD55* that is stable in both position and magnitude over 35 days and across two restimulations, and that silencing of the surface protein tracks it throughout.
 
@@ -614,9 +620,9 @@ Everything below is something this draft could not settle from the files on disk
 - Flagged 26 December 2026, and it is not only about the paragraphs above: the cd55-multiomics regulation stage still computes its correlations against raw CD55 TPM rather than the housekeeping-relative measure. Every number taken from it has been recomputed for this draft, but the stage itself should be fixed before any further figure is drawn from it, and the same audit is still outstanding for the sliding-window position scan.
 - Settled 24 December 2026: the prediction and cross-cell-type work stays in this paper, as part of the Learn arm (Results 7 and 8). What is still open is how much of it the final version keeps — three figures and two sections at present — and whether the accessibility negatives belong in the text or in the supplement.
 - Does the DNA-structure work (Z-DNA-prone tract, the ~84 kb convergent CTCF loop) stay as supplementary, or become separate? The (GC)9 polymorphism rs145228184 has since become load-bearing in the main text: it is the second, independent marker that confirms the phasing, and it is why the allelic methylation difference in the unedited control is reported and not interpreted. It may need a sentence of its own wherever the rest lands.
-- Day 28 T cells: include as a third timepoint, or leave out? The allele analysis now uses the unedited library (41 phased molecules, consistent with the others) and cannot use the CRISPRoff one at all, which has 13 to 18 reads at each variant and nothing phaseable. Either it is deep enough for the per-CpG figures and should appear there, or it should be dropped from the paper and named in the methods as a library that did not reach depth.
+- Day 28 T cells: Fig 4E now answers the "include or drop" question as far as the data can. Tested on its own, that library clears a corrected 0.05 at 70 of the 137 CpGs on 12 edited molecules, so it is shallow but not uninformative and belongs in the per-CpG figures with its depth printed. What it cannot do is carry an effect size, and the allele analysis still cannot use it at all: 13 to 18 reads at each variant and nothing phaseable. The decision left is editorial, not statistical — in the per-CpG figures with a caveat, or out of the paper and named in the methods?
 - FACS percentages per edited group — asked for on 2026-10-02, still not resolved. The November draft narrowed it: the K562 ZFPoff panel prints gate labels (CD55-negative 3.85, CD55-positive 96.2) but does not say which histogram they belong to, and no T-cell panel prints a percentage at all. One number per group per timepoint would close this.
-- Four planned panels have no artwork: the time-course schematic (Fig 4A), the time-course statistics panel (Fig 4E), the Day 35 replicate-against-replicate comparison (Fig 4F), and the ZFPoff-against-CRISPRoff size outline in Fig 5. Should I draw them, or are they coming from elsewhere?
+- Of the four planned panels with no artwork, Fig 4E is now drawn from the data and the remaining three are not equivalent. The Day 35 replicate-against-replicate comparison (Fig 4F) cannot be drawn at all: only replica_1 was sequenced, so there is no second replicate in this repository, and the panel should either be dropped from the plan or wait for the material. The time-course schematic (Fig 4A) and the ZFPoff-against-CRISPRoff size outline in Fig 5 are artwork rather than analysis — I can draw both, but the size outline needs the two constructs' actual domain composition and lengths, which are not in this repository. Send those and it is a half-hour job; otherwise I would be drawing a diagram of my own assumptions.
 - The ZFPoff primary T-cell material is in the freezer and unsequenced, by your own note in the draft. Until it is run, the editor comparison in T cells is flow only and the methylation comparison crosses a cell-type boundary. Is sequencing it in scope for this paper?
 - Fig 1C and Fig 4B colour the same two conditions differently (blue/red against red/green). Which convention should hold across the paper?
 - The CS294 class slides behind Section 6 use synthetic data over 10 CpG sites and predict cell type, not expression. I left them out of the text and used the real 46-biosample analysis instead. Confirm that is what you want.

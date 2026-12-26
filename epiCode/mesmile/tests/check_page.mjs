@@ -142,8 +142,9 @@ want('the table of contents links to it', !!doc.querySelector('.toc a[href="#tce
 const dp = doc.getElementById('dips');
 want('the dip section is present', !!dp);
 const dfigs = [...doc.querySelectorAll('#dips img')];
-want('the island zoom is embedded as a figure', dfigs.length === 1 &&
-     /^media\/tcell\/fig11_tcell_island_zoom\.png$/.test(dfigs[0].getAttribute('src')),
+want('the island zoom and the nucleosome figure are embedded', dfigs.length === 2 &&
+     dfigs.map(i => i.getAttribute('src')).join(' ') ===
+       'media/tcell/fig11_tcell_island_zoom.png media/tcell/fig15_nucleosome.png',
      dfigs.map(i => i.getAttribute('src').replace('media/tcell/', '')).join(' '));
 // the second zoom is a live panel now, not a picture: it has to be there, it has to
 // have its controls, and the static version still has to be reachable
@@ -153,8 +154,8 @@ want('the dip explorer panel replaced the static second zoom',
 want('the static version of it is still one click away',
      [...doc.querySelectorAll('#dips a')].some(
        a => /media\/tcell\/fig12_tcell_dip_zoom\.png$/.test(a.getAttribute('href') || '')));
-want('the figure, the panel and the table each carry a how-to-read caption',
-     doc.querySelectorAll('#dips .ella-cap').length === 3,
+want('every figure, the panel and the table carry a how-to-read caption',
+     doc.querySelectorAll('#dips .ella-cap').length === 4,
      `${doc.querySelectorAll('#dips .ella-cap').length} captions`);
 want('all six dips are tabulated',
      doc.querySelectorAll('#dips table.data-table tbody tr').length === 6,
@@ -173,6 +174,15 @@ want('the nucleosome alternative is given its own callout',
      /нуклеосом|nucleosome/i.test(doc.querySelector('#dips .callout.warn').textContent));
 want('the section does not claim REST as the cause',
      !/REST holds the|is caused by REST/i.test(dpt));
+want('the nucleosome evidence is on the page, with its figure',
+     /media\/tcell\/fig15_nucleosome\.png/.test(dpt ? dp.innerHTML : '') &&
+     /H3K4me3/.test(dpt) && /ATAC/.test(dpt));
+want('it gives the numbers both ways round',
+     /0[.,]19/.test(dpt) && /2[.,]16/.test(dpt) && /\+0[.,]34|0[.,]34/.test(dpt));
+want('the disagreeing MNase tracks are kept, not dropped',
+     /MNase/.test(dpt) && /hg19|173\s?345|173,345/.test(dpt));
+want('the old "cannot tell them apart" wording is gone',
+     !/различить это нельзя|the distinction stays open|no MNase or nucleosome map/i.test(dpt));
 want('the table of contents links to it', !!doc.querySelector('.toc a[href="#dips"]'));
 
 console.log();

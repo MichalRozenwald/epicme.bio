@@ -1,0 +1,186 @@
+[
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR504OUW",
+  "biosample": "CD4-positive, CD25-positive, alpha-beta regulatory T cell",
+  "file": "ENCFF736UWT",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF736UWT/@@download/ENCFF736UWT.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR261PWP",
+  "biosample": "activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",
+  "file": "ENCFF546IOZ",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF546IOZ/@@download/ENCFF546IOZ.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR326ESM",
+  "biosample": "stimulated activated naive CD8-positive, alpha-beta T cell",
+  "file": "ENCFF021KYU",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF021KYU/@@download/ENCFF021KYU.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR477YSU",
+  "biosample": "activated naive CD8-positive, alpha-beta T cell",
+  "file": "ENCFF610LQJ",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF610LQJ/@@download/ENCFF610LQJ.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR513EVP",
+  "biosample": "naive thymus-derived CD8-positive, alpha-beta T cell",
+  "file": "ENCFF486INQ",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF486INQ/@@download/ENCFF486INQ.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR165FYY",
+  "biosample": "central memory CD8-positive, alpha-beta T cell",
+  "file": "ENCFF544UFE",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF544UFE/@@download/ENCFF544UFE.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR335XRZ",
+  "biosample": "stimulated activated effector memory CD8-positive, alpha-beta T cell",
+  "file": "ENCFF471TZT",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF471TZT/@@download/ENCFF471TZT.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR019XCN",
+  "biosample": "effector memory CD8-positive, alpha-beta T cell",
+  "file": "ENCFF208HFS",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF208HFS/@@download/ENCFF208HFS.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR373NFA",
+  "biosample": "activated naive CD4-positive, alpha-beta T cell",
+  "file": "ENCFF093FUQ",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF093FUQ/@@download/ENCFF093FUQ.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR452COS",
+  "biosample": "naive thymus-derived CD4-positive, alpha-beta T cell",
+  "file": "ENCFF978UJN",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF978UJN/@@download/ENCFF978UJN.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR830ALP",
+  "biosample": "activated T-cell",
+  "file": "ENCFF439ZPI",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF439ZPI/@@download/ENCFF439ZPI.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR977LVI",
+  "biosample": "T-cell",
+  "file": "ENCFF814ZWG",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF814ZWG/@@download/ENCFF814ZWG.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR915MTG",
+  "biosample": "activated CD8-positive, alpha-beta memory T cell",
+  "file": "ENCFF566VPO",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF566VPO/@@download/ENCFF566VPO.bigWig"
+ },
+ {
+  "assay": "ATAC-seq",
+  "exp": "ENCSR545UJP",
+  "biosample": "activated CD8-positive, alpha-beta T cell",
+  "file": "ENCFF116IVX",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF116IVX/@@download/ENCFF116IVX.bigWig"
+ },
+ {
+  "assay": "H3K4me3",
+  "biosample": "thymus",
+  "exp": "ENCSR738LBP",
+  "file": "ENCFF303PLE",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF303PLE/@@download/ENCFF303PLE.bigWig"
+ },
+ {
+  "assay": "H3K4me3",
+  "biosample": "CD8-positive, alpha-beta T cell",
+  "exp": "ENCSR796CSH",
+  "file": "ENCFF039MOH",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF039MOH/@@download/ENCFF039MOH.bigWig"
+ },
+ {
+  "assay": "H3K4me3",
+  "biosample": "CD4-positive, alpha-beta T cell",
+  "exp": "ENCSR852FRR",
+  "file": "ENCFF591RWC",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF591RWC/@@download/ENCFF591RWC.bigWig"
+ },
+ {
+  "assay": "H3K4me3",
+  "biosample": "T-cell",
+  "exp": "ENCSR395YXN",
+  "file": "ENCFF540TKM",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF540TKM/@@download/ENCFF540TKM.bigWig"
+ },
+ {
+  "assay": "H3K4me1",
+  "biosample": "thymus",
+  "exp": "ENCSR762ZLM",
+  "file": "ENCFF434SMA",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF434SMA/@@download/ENCFF434SMA.bigWig"
+ },
+ {
+  "assay": "H3K4me1",
+  "biosample": "CD8-positive, alpha-beta T cell",
+  "exp": "ENCSR851DHU",
+  "file": "ENCFF859UUZ",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF859UUZ/@@download/ENCFF859UUZ.bigWig"
+ },
+ {
+  "assay": "H3K4me1",
+  "biosample": "CD4-positive, alpha-beta T cell",
+  "exp": "ENCSR466XPN",
+  "file": "ENCFF088KUT",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF088KUT/@@download/ENCFF088KUT.bigWig"
+ },
+ {
+  "assay": "H3K4me1",
+  "biosample": "T-cell",
+  "exp": "ENCSR218OEZ",
+  "file": "ENCFF452BYK",
+  "output": "fold change over control",
+  "href": "https://www.encodeproject.org/files/ENCFF452BYK/@@download/ENCFF452BYK.bigWig"
+ },
+ {
+  "assay": "DNase",
+  "biosample": "activated naive CD4-positive, alpha-beta T cell",
+  "exp": "ENCSR856UND",
+  "file": "ENCFF637PMR",
+  "output": "read-depth normalized signal",
+  "href": "https://www.encodeproject.org/files/ENCFF637PMR/@@download/ENCFF637PMR.bigWig"
+ }
+]

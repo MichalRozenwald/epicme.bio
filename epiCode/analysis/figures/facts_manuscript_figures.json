@@ -20,7 +20,7 @@
       "RF": 92.95,
       "GBM": 94.18,
       "NN": 91.89,
-      "Sparse GLM": 93.65
+      "Sparse GLM": 93.83
     },
     "Day 6 \u00b7 0.995": {
       "GLM": 91.84,
@@ -90,6 +90,35 @@
     }
   },
   "fig4E_cross_system_r": 0.8193,
+  "fig4e_timecourse": {
+    "threshold": "0.7",
+    "per_day": [
+      {
+        "day": "Day 6",
+        "n_unedited": 1134,
+        "n_crisproff": 2282,
+        "n_significant": 131,
+        "median_gain": 23.026693067592866,
+        "min_q": 0.0
+      },
+      {
+        "day": "Day 28",
+        "n_unedited": 24,
+        "n_crisproff": 12,
+        "n_significant": 70,
+        "median_gain": 37.5,
+        "min_q": 4.0436838404078676e-05
+      },
+      {
+        "day": "Day 35",
+        "n_unedited": 202,
+        "n_crisproff": 326,
+        "n_significant": 118,
+        "median_gain": 42.732187329162365,
+        "min_q": 7.700254038156595e-95
+      }
+    ]
+  },
   "fig5A_footprint": {
     "cpgs_inside": [
       74,

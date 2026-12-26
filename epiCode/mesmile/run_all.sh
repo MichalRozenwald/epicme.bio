@@ -121,6 +121,17 @@ echo "== 18 zoomed views of the dips"
 cp "$HERE/report/figures/fig11_tcell_island_zoom.png" \
    "$HERE/report/figures/fig12_tcell_dip_zoom.png" "$HERE/site/media/tcell/"
 
+# 20 reads ENCODE signal over the window. The extracted profiles are cached in
+# data/nucleosome/, so a rerun is offline unless MESMILE_REFETCH asks for fresh ones.
+echo "== 20 is the gap a nucleosome? ENCODE accessibility and H3K4me3 over the window"
+REFETCH=""; [ "${MESMILE_REFETCH:-0}" = "1" ] && REFETCH="--refetch"
+"$PY" -I -W ignore "$HERE/20_nucleosome_check.py" $REFETCH ||   echo "   20 skipped: no network, keeping the committed profiles"
+
+echo "== 21 the nucleosome figure"
+"$PY" -I -W ignore "$HERE/21_nucleosome_figure.py" --results "$HERE/results" \
+  --out-dir "$HERE/report/figures"
+cp "$HERE/report/figures/fig15_nucleosome.png" "$HERE/site/media/tcell/"
+
 echo "== 19 the dip data the page pans over"
 MESMILE_THRESHOLD="$THRESHOLD" "$PY" -I -W ignore "$HERE/19_export_dip_explorer.py"
 

@@ -35,6 +35,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / "epiEditData"
@@ -60,13 +61,16 @@ CTCF_CPG, NRF1_CPG = (43, 86), (13, 43)   # ENCODE K562, provisional (see Method
 GROUPS = {
     "d6_un":   "T_cells/Day_6/Unedited_T_cells_Day_6/**/CG_137_*mCthresh{t}_*.npy",
     "d6_cr":   "T_cells/Day_6/CRISPRoff/**/CG_137_*mCthresh{t}_*.npy",
+    "d28_un":  "T_cells/Day_28/Unedited_T_cells_D28/**/CG_137_*mCthresh{t}_*.npy",
+    "d28_cr":  "T_cells/Day_28/CRISPRoff/**/CG_137_*mCthresh{t}_*.npy",
     "d35_un":  "T_cells/Day_35/UNedited/**/CG_137_*mCthresh{t}_*.npy",
     "d35_cr":  "T_cells/Day_35/CRISPRoff/**/CG_137_*mCthresh{t}_*.npy",
     "k_low":   "K562/ZFPoff/LOW_post_sort_ZFP_Day_16/**/CG_137_*mCthresh{t}_*.npy",
     "k_high":  "K562/ZFPoff/HIGH_post_sort_ZFP_Day_16/**/CG_137_*mCthresh{t}_*.npy",
     "k_base":  "K562/Unedited_K562_cells_Day_2/**/CG_137_*mCthresh{t}_*.npy",
 }
-LABEL = {"d6_un": "unedited", "d6_cr": "CRISPRoff", "d35_un": "unedited",
+LABEL = {"d6_un": "unedited", "d6_cr": "CRISPRoff",
+         "d28_un": "unedited", "d28_cr": "CRISPRoff", "d35_un": "unedited",
          "d35_cr": "CRISPRoff", "k_low": "CD55-LOW", "k_high": "CD55-HIGH",
          "k_base": "mock baseline"}
 
@@ -657,6 +661,89 @@ def fig6(plt):
     plt.close(fig)
 
 
+def fig4e_timecourse(plt, ref):
+    """Figure 4E: the per-timepoint statistics that the source draft left as a box.
+
+    The test is the one already used elsewhere in the paper - Fisher exact per
+    CpG, CRISPRoff against unedited, Benjamini-Hochberg over the 137 - run
+    separately at each timepoint instead of once.
+
+    Day 28 is drawn pale because it is 12 edited molecules against 24, two
+    orders of magnitude below the other two. It is drawn at all because the
+    answer turned out not to be the expected one: the effect there is large
+    enough that half the CpGs still clear a corrected 0.05. Shallow is not the
+    same as uninformative, and the figure should show which it is.
+    """
+    thr = "0.7"
+    days = [("Day 6", "d6_un", "d6_cr", BLUE, "-"),
+            ("Day 28", "d28_un", "d28_cr", MUT, ":"),
+            ("Day 35", "d35_un", "d35_cr", ORANGE, "-")]
+    fig = plt.figure(figsize=(12.4, 4.4))
+    gs = fig.add_gridspec(1, 4, width_ratios=[2.4, 2.4, 1.0, 1.0], wspace=0.55)
+    QCAP = 50.0      # Day 6 runs past 300; the cap keeps the other two readable
+    axq = fig.add_subplot(gs[0, 0])
+    axd = fig.add_subplot(gs[0, 1], sharex=axq)
+    axn = fig.add_subplot(gs[0, 2])
+    axp = fig.add_subplot(gs[0, 3])
+
+    rows, counts = [], []
+    for name, ku, kc, col, ls in days:
+        un, cr = load(ku, thr), load(kc, thr)
+        q = per_cpg_fisher(cr, un)
+        d = (cr.mean(axis=0) - un.mean(axis=0)) * 100
+        sig = int((q < 0.05).sum())
+        counts.append(dict(day=name, n_unedited=len(un), n_crisproff=len(cr),
+                           n_significant=sig,
+                           median_gain=float(np.median(d)),
+                           min_q=float(q.min())))
+        lab = f"{name}  (n = {len(cr):,} / {len(un):,})"
+        axq.plot(ref["rel"], np.minimum(-np.log10(np.maximum(q, 1e-300)), QCAP), ls,
+                 lw=1.3, color=col, label=lab,
+                 alpha=0.95 if name != "Day 28" else 0.55)
+        axd.plot(ref["rel"], d, ls, lw=1.3, color=col, alpha=0.95 if name != "Day 28" else 0.55)
+        rows.append((name, q, d))
+
+    axq.axhline(-np.log10(0.05), color=INK, lw=0.8, ls=(0, (4, 3)))
+    axq.text(ref["rel"].min(), -np.log10(0.05), " q = 0.05", fontsize=7.0, color=INK,
+             va="bottom", ha="left")
+    for ax in (axq, axd):
+        ax.axvspan(PROTO[0] - TSS, PAM[1] - TSS, color=MUT, alpha=0.18, lw=0)
+        ax.set_xlabel("bp relative to the TSS")
+    axq.set_ylim(0, QCAP * 1.06)
+    axq.set_ylabel(f"$-\\log_{{10}}$ q, capped at {QCAP:.0f}\n"
+                   "(Fisher, BH over 137; Day 6 reaches 300)")
+    axq.set_title("E   Tested separately at each timepoint")
+    axq.legend(fontsize=7.0, loc="upper left")
+    axd.axhline(0, color=INK, lw=0.8)
+    axd.set_ylabel("methylation gained\n(percentage points)")
+    axd.set_title("     The same, as an effect size")
+
+    cnt = pd.DataFrame(counts)
+    from matplotlib.colors import to_rgba
+    bars = [to_rgba(BLUE, 0.95), to_rgba(MUT, 0.55), to_rgba(ORANGE, 0.95)]
+    axn.bar(range(len(cnt)), cnt.n_significant, color=bars)
+    axn.set_xticks(range(len(cnt)))
+    axn.set_xticklabels([d.replace(" ", "\n") for d in cnt.day], fontsize=7.2)
+    axn.set_ylabel("CpGs with q < 0.05")
+    axn.set_title("     CpGs that clear it")
+    for i, r in enumerate(cnt.itertuples()):
+        axn.text(i, r.n_significant, f" {r.n_significant}", ha="center", va="bottom",
+                 fontsize=7.4, color=INK)
+
+    axp.bar(range(len(cnt)), cnt.n_crisproff, color=bars)
+    axp.set_yscale("log")
+    axp.set_xticks(range(len(cnt)))
+    axp.set_xticklabels([d.replace(" ", "\n") for d in cnt.day], fontsize=7.2)
+    axp.set_ylabel("edited molecules sequenced")
+    axp.set_title("     Molecules behind it")
+    for i, r in enumerate(cnt.itertuples()):
+        axp.text(i, r.n_crisproff, f" {r.n_crisproff:,}", ha="center", va="bottom",
+                 fontsize=7.4, color=INK)
+
+    FACTS["fig4e_timecourse"] = dict(threshold=thr, per_day=counts)
+    save(fig, "fig4e_timecourse_stats")
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     plt = style()
@@ -666,6 +753,7 @@ def main():
     fig2(plt, ref)
     fig3(plt)
     fig4(plt, ref)
+    fig4e_timecourse(plt, ref)
     fig5(plt, ref)
     fig6(plt)
     (OUT / "facts_manuscript_figures.json").write_text(json.dumps(FACTS, indent=2), encoding="utf-8")

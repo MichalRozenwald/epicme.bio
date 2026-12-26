@@ -305,6 +305,38 @@ def main():
           ", ".join(str(r["cluster"]) for r in dp["clusters"]
                     if r["gap_to_mirror_D6"] > -0.05))
 
+    # ---- is the gap a nucleosome: public accessibility over the same window ----
+    nu = json.load(open(f"{R}/nucleosome_facts.json"))
+    ba = nu["by_assay"]
+    nt = pd.read_csv(f"{R}/nucleosome_tracks.tsv", sep="\t")
+    check("the accessibility evidence is in T cells and on the current assembly",
+          (nt[nt.assay.isin(["ATAC-seq", "DNase"])].assembly == "GRCh38").all()
+          and ba["ATAC-seq"]["n"] >= 10,
+          f"{ba['ATAC-seq']['n']} ATAC + {ba.get('DNase', {}).get('n', 0)} DNase")
+    check("the gap is the closed part of the promoter, in every ATAC library",
+          (nt[nt.assay == "ATAC-seq"].gap_over_mirror < 0.5).all(),
+          f"worst gap/mirror {nt[nt.assay == 'ATAC-seq'].gap_over_mirror.max():.2f}")
+    check("and it carries H3K4me3, the mark that sits on the +1 nucleosome",
+          ba["H3K4me3"]["median_gap_over_mirror"] > 1.3,
+          f"{ba['H3K4me3']['median_gap_over_mirror']:.2f} x its mirror")
+    check("accessibility predicts where the editor wrote, in every ATAC library",
+          (nt[nt.assay == "ATAC-seq"].p_gain_D6 < 0.05).all()
+          and (nt[nt.assay == "ATAC-seq"].rho_gain_D6 > 0).all(),
+          f"median rho {ba['ATAC-seq']['median_rho_gain_D6']:+.2f}")
+    check("and it still does with distance from the protospacer ranked out",
+          ba["ATAC-seq"]["n_partial_significant"] == ba["ATAC-seq"]["n"]
+          and ba["ATAC-seq"]["median_rho_partial_D6"] > 0.2,
+          f"partial rho {ba['ATAC-seq']['median_rho_partial_D6']:+.2f}, "
+          f"{ba['ATAC-seq']['n_partial_significant']}/{ba['ATAC-seq']['n']} significant")
+    check("H3K4me3 runs the other way, as a nucleosome explanation requires",
+          ba["H3K4me3"]["median_rho_partial_D6"] < 0
+          and ba["H3K4me3"]["n_partial_significant"] == ba["H3K4me3"]["n"],
+          f"partial rho {ba['H3K4me3']['median_rho_partial_D6']:+.2f}")
+    check("the MNase tracks that disagree are kept and labelled, not dropped",
+          ba["MNase-seq"]["n"] == 2
+          and (nt[nt.assay == "MNase-seq"].assembly == "hg19").all(),
+          "2 hg19 tracks, K562 and GM12878, reported with their caveat")
+
     # ---- the report must not still propose work that is already done ----
     # The deck duplicates prose that also lives in the note, so it has twice
     # fallen behind it. These are the sentences that were stale; a blocklist is
@@ -325,7 +357,9 @@ def main():
          "the test is seven CpGs with K562 footprints, reported as a lead"),
         ("bound factors attract the editor",
          "that reading is confounded with the protospacer and is not claimed"),
-        ("REST holds the", "a nucleosome explains the same dip and is not excluded"),
+        ("REST holds the", "the +1 nucleosome is the better-supported explanation"),
+        ("no MNase or nucleosome map", "19 T-cell accessibility tracks were read"),
+        ("the distinction stays open", "the accessibility data separate the two"),
         ("is caused by REST", "a nucleosome explains the same dip and is not excluded"),
     ]
     rep = os.path.join(HERE, "..", "report", "epicme_mesmile_cd55_report")

@@ -618,13 +618,72 @@ def content():
        "against them. The named sites are UniBind calls and our own panel's best sites; the "
        "JASPAR motifs inside DNase footprints are in "
        "<i>results/tcell_dip_annotation.tsv</i>, which lists every site in every dip."))
+    # ------------------------------------------- is the gap a nucleosome ---
+    nu = json.loads((HERE / "results" / "nucleosome_facts.json").read_text())
+    ba = nu["by_assay"]
+    at, k4 = ba["ATAC-seq"], ba["H3K4me3"]
+    dn = ba.get("DNase", {})
+
+    a(("p",
+       "<b>The competing explanation is a nucleosome, and public data can separate the two.</b> "
+       "A stretch of a hundred or so base pairs beginning about 110 bp into the transcript is "
+       "where the +1 nucleosome sits, and DNMT3A reaches nucleosomal DNA less easily than free "
+       "DNA. Our own reads cannot tell a nucleosome from a bound protein, because both are only "
+       "DNA the enzyme did not reach. Accessibility data can, because the two predict opposite "
+       "things: a nucleosome blocks the enzyme that cuts, so ATAC and DNase signal falls over "
+       "it, while a transcription factor sits inside an accessible stretch and leaves a narrow "
+       "footprint in it. ENCODE has no MNase-seq in T cells at all &#8212; two experiments "
+       f"exist, K562 and GM12878 &#8212; so we read {at['n']} T-cell ATAC-seq, "
+       f"{dn.get('n', 0)} T-cell DNase-seq and {k4['n']} T-cell H3K4me3 tracks over the window, "
+       "all on GRCh38, and the two legacy MNase tracks as well."))
+    a(("p",
+       "<b>Every modern track says nucleosome.</b> Over the gap, open chromatin runs at "
+       f"{at['median_gap_over_mirror']:.2f} of its value at the mirror position in ATAC "
+       f"(median over {at['n']} libraries) and {dn.get('median_gap_over_mirror', float('nan')):.2f} "
+       f"in DNase, while H3K4me3 &#8212; the mark that sits on the +1 nucleosome &#8212; runs at "
+       f"{k4['median_gap_over_mirror']:.2f} of its mirror value, with its summit "
+       f"{k4['median_summit_rel_tss']:+.0f} bp from the start site. The gap is the least "
+       "accessible part of this promoter and it is covered by the histone mark, which is what "
+       "the chromatin immediately downstream of a nucleosome-depleted region looks like."))
+    a(("fig", str(FIGS / "fig15_nucleosome.png"),
+       "<b>Figure 15.</b> The gap against open chromatin and the +1 nucleosome mark in T cells."))
     a(("note",
-       "The competing explanation, which these data cannot rule out, is a nucleosome. A "
-       "stretch of 100 or so base pairs starting roughly 110 bp into the transcript is where "
-       "the +1 nucleosome normally sits, and DNMT3A reaches nucleosomal DNA less easily than "
-       "free DNA. No MNase or nucleosome map for this locus is in the project, so the "
-       "distinction stays open. What would settle it: a nucleosome map, or ChIP for REST in "
-       "edited and unedited cells."))
+       "How to read Figure 15: on the left, each track is scaled to its own maximum so the "
+       "shapes can be compared &#8212; open chromatin in T cells peaks upstream of the start "
+       "site and collapses just after it, H3K4me3 does the opposite, and the grey bars are the "
+       "methylation CRISPRoff added at each CpG. The shaded column is the gap and the hatched "
+       "band the protospacer. On the right, the same data as the test: one point per island "
+       "CpG, how open that base is against how much methylation the editor managed to add "
+       "there, with the gap's own CpGs marked."))
+    a(("p",
+       "<b>And accessibility predicts where the editor wrote.</b> Across the island's CpGs, how "
+       "much methylation CRISPRoff added tracks how accessible that base is: Spearman "
+       f"rho = {at['median_rho_gain_D6']:+.2f}, significant in {at['n_rho_significant']} of "
+       f"{at['n']} ATAC libraries. That could be geometry rather than chromatin, since the "
+       "editor is anchored in the accessible part of the promoter, so distance from the "
+       f"protospacer was ranked out of both sides: the correlation is unchanged at "
+       f"{at['median_rho_partial_D6']:+.2f}, significant in {at['n_partial_significant']} of "
+       f"{at['n']}. H3K4me3 runs the other way, {k4['median_rho_partial_D6']:+.2f}, significant "
+       f"in {k4['n_partial_significant']} of {k4['n']}. The editor wrote on open DNA and failed "
+       "on closed DNA, and the gap is the closed part."))
+    a(("note",
+       "The two MNase tracks disagree and are the weakest evidence here, which is why they are "
+       "reported rather than quietly dropped. Both read exactly zero across the gap, which for "
+       "an assay that measures nucleosome protection would mean the opposite of a nucleosome. "
+       "They are also the only hg19 data used anywhere in this note, lifted over by a constant "
+       "offset of 173,345 bp; they are from 2011 and from K562 and GM12878 rather than T cells; "
+       "and the zero is a 200 bp run that appears at the same place in both, which is what a "
+       "mappability hole looks like in short-read data over a GC-rich island, not what two "
+       "independent measurements of biology look like. Nineteen GRCh38 tracks in the right cell "
+       "type agree against them."))
+    a(("p",
+       "<b>What this changes and what it does not.</b> The nucleosome explanation is now the "
+       "better-supported one, and the REST site is correspondingly weaker: a factor bound in "
+       "accessible DNA is not what this stretch looks like. It does not dispose of REST, which "
+       "is known to engage nucleosomal DNA and to recruit remodellers, and H3K4me3 resolves no "
+       "better than a couple of hundred base pairs. The experiment that separates them is "
+       "unchanged &#8212; ChIP or CUT&amp;RUN for REST in edited and unedited cells &#8212; but "
+       "it is now a test of the less likely of the two explanations."))
 
     a(("h2", "What this does not show"))
     a(("ol", [
@@ -669,11 +728,11 @@ def content():
         "Whether that is one unedited subpopulation shared across factors, or a different set of "
         "molecules each time, is answerable from the same reads and decides whether this is "
         "incomplete editing or position-specific resistance.",
-        "<b>Find out what holds the +114 to +208 dip.</b> It is the one gap in the CRISPRoff "
-        "profile that distance from the target does not explain, it reproduces in K562 with "
-        "a different effector, and it contains a REST site called in T cells, a ZNF395 site "
-        "and a nucleosome-sized stretch. ChIP for REST in edited and unedited cells "
-        "separates the first from the last; a nucleosome map separates both from the third.",
+        "<b>Confirm the nucleosome at +114 to +208 directly.</b> Nineteen public T-cell tracks "
+        "say the gap is the least accessible part of the promoter and is covered by H3K4me3, "
+        "which makes the +1 nucleosome the leading explanation and the REST site the weaker "
+        "one. A nucleosome map in our own cells, or MNase in any T cell, would settle it; ChIP "
+        "for REST in edited and unedited cells remains the test of the alternative.",
         "<b>Get DNase or ATAC footprints in these T cells.</b> The one positive signal in our "
         "own reads &#8212; CpGs under a footprint being less methylated than their flanks, by "
         "more as more methylation is available &#8212; currently borrows its footprint "
@@ -898,6 +957,7 @@ def build_deck(path, pm):
     ], 0.6, 1.9, 12.1, 4.8, 16, space=14)
 
     tcd = json.loads((HERE / "results" / "tcell_facts.json").read_text())
+    nud = json.loads((HERE / "results" / "nucleosome_facts.json").read_text())["by_assay"]
     tcl = {(r["sample"], r["track"], r["scope"]): r for r in tcd["enrichment_footprint"]}
     smd = tcd["samples"]
     OUT = "outside the island (natural methylation)"
@@ -935,7 +995,10 @@ def build_deck(path, pm):
                   "signature a real footprint should have. Seven CpGs, K562 footprints: a lead.",
                   "Inside the island after CRISPRoff the sign reverses, but all thirteen CpGs "
                   "lie 4 to 176 bp from the protospacer. Confounded with where the editor "
-                  "writes, so not reported as a finding."])
+                  "writes, so not reported as a finding.",
+                  "And the +114 to +208 gap is the least accessible part of the promoter in "
+                  f"{nud['ATAC-seq']['n']} T-cell ATAC libraries and is covered by H3K4me3: the "
+                  "+1 nucleosome, not a bound factor, is now the leading explanation."])
 
     dpd = json.loads((HERE / "results" / "tcell_dip_facts.json").read_text())
     dcd = {r["cluster"]: r for r in dpd["clusters"]}

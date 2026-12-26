@@ -91,6 +91,7 @@ REDUNDANT = {
     "fig10_tcell_factors.png": "marker shape: triangle for the footprint track, circle for the motif track, plus solid versus dashed lines and a per-factor text label",
     "fig11_tcell_island_zoom.png": "marker shape: circle before editing, triangle after, at opposite ends of the same stem; each site row is separately labelled and the dips are hatched as well as shaded",
     "fig12_tcell_dip_zoom.png": "the two bars per CpG differ in lightness as well as hue and are labelled day 6 / day 35; every binding site carries its factor name next to it",
+    "fig15_nucleosome.png": "marker shape: circle for accessibility, triangle for the histone mark, plus solid versus dashed lines and a named legend entry per track; in the scatter the gap's CpGs are triangles and the rest circles",
 }
 
 THRESHOLD = 20.0

@@ -2084,20 +2084,29 @@ def content(cm: dict) -> list[tuple]:
         "load-bearing in the main text: it is the second, independent marker that confirms the "
         "phasing, and it is why the allelic methylation difference in the unedited control is "
         "reported and not interpreted. It may need a sentence of its own wherever the rest lands.",
-        "Day 28 T cells: include as a third timepoint, or leave out? The allele analysis now uses "
-        "the unedited library (41 phased molecules, consistent with the others) and cannot use the "
-        "CRISPRoff one at all, which has 13 to 18 reads at each variant and nothing phaseable. "
-        "Either it is deep enough for the per-CpG figures and should appear there, or it should be "
-        "dropped from the paper and named in the methods as a library that did not reach depth.",
+        f'Day 28 T cells: Fig 4E now answers the "include or drop" question as far as the data '
+        f'can. Tested on its own, that library clears a corrected 0.05 at '
+        f'{FE["per_day"][1]["n_significant"]} of the 137 CpGs on '
+        f'{FE["per_day"][1]["n_crisproff"]} edited molecules, so it is shallow but not '
+        "uninformative and belongs in the per-CpG figures with its depth printed. What it cannot "
+        "do is carry an effect size, and the allele analysis still cannot use it at all: 13 to 18 "
+        "reads at each variant and nothing phaseable. The decision left is editorial, not "
+        "statistical \u2014 in the per-CpG figures with a caveat, or out of the paper and named "
+        "in the methods?",
         "FACS percentages per edited group — asked for on 2026-10-02, still not resolved. The "
         "November draft narrowed it: the K562 ZFPoff panel prints gate labels (CD55-negative "
         "3.85, CD55-positive 96.2) but does not say which histogram they belong to, and no "
         "T-cell panel prints a percentage at all. One number per group per timepoint would "
         "close this.",
-        "Four planned panels have no artwork: the time-course schematic (Fig 4A), the "
-        "time-course statistics panel (Fig 4E), the Day 35 replicate-against-replicate "
-        "comparison (Fig 4F), and the ZFPoff-against-CRISPRoff size outline in Fig 5. Should "
-        "I draw them, or are they coming from elsewhere?",
+        "Of the four planned panels with no artwork, Fig 4E is now drawn from the data and the "
+        "remaining three are not equivalent. The Day 35 replicate-against-replicate comparison "
+        "(Fig 4F) cannot be drawn at all: only replica_1 was sequenced, so there is no second "
+        "replicate in this repository, and the panel should either be dropped from the plan or "
+        "wait for the material. The time-course schematic (Fig 4A) and the "
+        "ZFPoff-against-CRISPRoff size outline in Fig 5 are artwork rather than analysis \u2014 "
+        "I can draw both, but the size outline needs the two constructs' actual domain "
+        "composition and lengths, which are not in this repository. Send those and it is a "
+        "half-hour job; otherwise I would be drawing a diagram of my own assumptions.",
         "The ZFPoff primary T-cell material is in the freezer and unsequenced, by your own "
         "note in the draft. Until it is run, the editor comparison in T cells is flow only "
         "and the methylation comparison crosses a cell-type boundary. Is sequencing it in "
