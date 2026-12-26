@@ -1415,15 +1415,29 @@ def content(cm: dict) -> list[tuple]:
             f'{NA["gap_vs_mappable_windows"]["K562"]["n_comparable_windows"]:,} are as empty '
             f'(p = {NA["gap_vs_mappable_windows"]["K562"]["p_among_mappable_windows"]:.3f} in K562, '
             f'p = {NA["gap_vs_mappable_windows"]["GM12878"]["p_among_mappable_windows"]:.3f} in GM12878). '
-            "What that excludes is a histone octamer, not an occupant. It is not the same as calling the stretch open: "
+            "Mappability is not the only way a zero can be made, though, and the other way is not controlled by that "
+            "test. MNase cleaves AT-rich DNA preferentially; within this window its signal climbs with GC to about 45% "
+            f'and then falls steeply (rho {NS["gc_bias"]["rho_gc_vs_mnase_top30pct"]:+.2f} across the GC-richest third, {NS["gc_bias"]["mnase_mean_top_decile"]:.2f} in the top decile '
+            f'against {NS["gc_bias"]["mnase_mean_below_median"]:.2f} below the median), and the window holds exactly one stretch above 70% GC '
+            f'\u2014 +{NS["gc_bias"]["gc_over_70_blocks"][0][0]} to +{NS["gc_bias"]["gc_over_70_blocks"][0][1]} \u2014 which is the one that reads zero. Repeating the emptiness test '
+            "against windows matched on GC rather than on mappability removes the result: of the "
+            f'{NS["gc_bias"]["gc_matched_emptiness"]["gc_within_5pct"]["comparable_windows"]} windows within 5 percentage points of the gap\u2019s composition, '
+            f'{NS["gc_bias"]["gc_matched_emptiness"]["gc_within_5pct"]["as_empty"]} are as empty (p = {NS["gc_bias"]["gc_matched_emptiness"]["gc_within_5pct"]["p"]:.2f}, against '
+            f'p = {NS["gc_bias"]["gc_matched_emptiness"]["ignoring_gc"]["p"]:.3f} when composition is ignored). With one GC-rich stretch in the window there is '
+            "no independent comparison to be had, so we report the nucleosome question as open rather than settled, "
+            "and it needs an assay that does not depend on base composition. It is not the same as calling the stretch open: "
             "the DNase hypersensitive core of this promoter ends at "
             f'+{max(c["half_max_span"][1] for c in NS["accessibility"]["hypersensitive_core"].values())} at the latest '
             "in every cell type we could read, so the gap lies beyond it in all of them (Fig 11M). Two hundred base pairs "
-            "that carry no nucleosome and still admit neither DNase I nor the editor are what a large, stably bound "
-            "non-histone complex looks like, and a corepressor complex is larger than the footprint of the factor that "
-            "recruits it. We report it as the one position in this locus "
-            "where the displacement hypothesis has a concrete address and a feasible experiment "
-            "(Fig 11J, Fig 11K, Fig 11L, Fig 11M)."))
+            "that admit neither DNase I nor the editor would be what a large, stably bound non-histone complex looks "
+            "like, and a corepressor complex is larger than the footprint of the factor that recruits it. The "
+            "base-resolution evidence does not support one, though. No UniBind site falls in the stretch in K562, "
+            "where the gap also reproduces; the REST site called in T cells spans +78 to +128 and so clips 15 of its "
+            "95 bp from the upstream side; and the motifs that do fall there are GC-box zinc fingers in a stretch "
+            f'that is {SQ["gap_gc"] * 100:.0f}% GC, which is what that composition yields by chance. '
+            "We report it as the one position in this locus where the displacement hypothesis has a concrete "
+            "address and a feasible experiment, with the caveat that part of the shortfall there is sequence "
+            "(Fig 11J, Fig 11K, Fig 11L, Fig 11M, Fig 11N)."))
     a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "
             "pyrimidine immediately 3' of its target CpG, which predicts that CpGs with C or T at "
             "position +2 should gain more methylation than those with A or G. Annotating all 137 "
@@ -1436,8 +1450,10 @@ def content(cm: dict) -> list[tuple]:
             "raw correlation. Asked of the base immediately 3\u2032 of the CpG, with distance controlled, "
             f'a CpG followed by G \u2014 the CGG context DNMT3A handles worst \u2014 takes up less methylation: rho '
             f'{SQ["cgg_vs_gain_given_distance"]["rho"]:+.2f}, p = {SQ["cgg_vs_gain_given_distance"]["p"]:.4f} over the {TK["roi"]["n_cpg"]} CpGs and '
-            f'{SQ["cgg_vs_gain_given_distance_island"]["rho"]:+.2f}, p = {SQ["cgg_vs_gain_given_distance_island"]["p"]:.3f} inside the CpG island alone. The effect belongs to G '
-            "specifically: A, C and T at that position are all null under the same control. The +2 "
+            f'{SQ["cgg_vs_gain_given_distance_island"]["rho"]:+.2f}, p = {SQ["cgg_vs_gain_given_distance_island"]["p"]:.4f} inside the CpG island alone. '
+            f'{SQ["n_cgg"]} of the {SQ["n_cpg"]} CpGs carry that context. G is the base that lowers the gain; C and T raise it '
+            f'({SQ["per_base_given_distance"]["C"]["rho"]:+.2f} and {SQ["per_base_given_distance"]["T"]["rho"]:+.2f}) and A is flat ({SQ["per_base_given_distance"]["A"]["rho"]:+.2f}), which is '
+            "one fact seen from both sides rather than four. The +2 "
             "pyrimidine comparison stays negative whether distance is controlled or not. This is the "
             "only determinant besides the editor\u2019s own footprint that survives the distance control, "
             "and it bears on the gap: "
@@ -1546,6 +1562,16 @@ def content(cm: dict) -> list[tuple]:
        "rather than the same region, which is why the two K562 measurements agree only at rho "
        f'{NS["accessibility"]["correlation_with_nucleosomes_in_K562"]["rho"]:+.2f}: this panel shows the geometry is shared across cell types, not that '
        "T cells lack a nucleosome there."))
+    a(("fig", str(FIGDIR / "fig11n_cgg.png"),
+       "Figure 11N. The one sequence feature that survives the distance control. Left: every CpG, placed by "
+       "distance from the editor's target, with the methylation it gained. Orange squares are CpGs followed "
+       "by G, the CGG context DNMT3A handles worst; blue circles are the rest; the lines are binned means. "
+       "The question a partial correlation asks is whether the two separate at the same x, and they do "
+       f'(partial rho {SQ["cgg_vs_gain_given_distance"]["rho"]:+.2f}, p = {SQ["cgg_vs_gain_given_distance"]["p"]:.4f}); raw the correlation is '
+       f'{SQ["cgg_vs_gain_raw"]["rho"]:+.2f}, because CGG CpGs happen to sit closer to the target. Right: the same CpGs '
+       f'around the start site, coloured the same way. {SQ["gap_cgg"]} of the {SQ["gap_n"]} CpGs in the gap carry the context '
+       f'against {SQ["island_cgg"]} of {SQ["island_n"]} across the rest of the island (Fisher p = {SQ["cgg_enrichment_fisher_p"]:.3f}). '
+       f'{SQ["n_cgg"]} of the {SQ["n_cpg"]} CpGs in the region are CGG.'))
     a(("p", "Asked of the whole window rather than of that one stretch, nucleosome occupancy looks at first like a "
             "second determinant, and is not. Occupancy and the methylation the editor added do run opposite each "
             f'other, rho {NS["vs_methylation_gain"]["all"]["rho"]:+.2f} over the 137 CpGs, and the correlation survives separating the CpG island '

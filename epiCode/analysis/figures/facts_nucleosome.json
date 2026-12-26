@@ -96,7 +96,7 @@
   "occupancy_GM12878": 0.03284800085491604,
   "occupancy_elsewhere_K562": 0.7875898889071921,
   "cpgs_at_or_below": 13,
-  "verdict": "no nucleosome: the gap lies inside the nucleosome-depleted region"
+  "verdict": "the gap reads zero, but see gc_bias: at this locus that cannot be separated from MNase's known preference for AT-rich DNA, so the nucleosome question is NOT settled"
  },
  "editor_footprint_occupancy": 0.08812800184673733,
  "vs_methylation_gain": {
@@ -379,6 +379,8 @@
   "note": "DNMT3A disfavours a CpG followed by G. Tested against the gain with distance from the editor held constant, because every raw correlation at this locus is that distance.",
   "gap_gc": 0.781,
   "island_gc": null,
+  "n_cgg": 34,
+  "n_cpg": 137,
   "gap_cgg": 7,
   "gap_n": 10,
   "island_cgg": 16,
@@ -422,5 +424,51 @@
   },
   "verdict": "CpGs followed by G take up less methylation once distance is controlled, and the gap is enriched for them -- a partial explanation that needs no bound protein",
   "cgg_enrichment_fisher_p": 0.009575632131865054
+ },
+ "gc_bias": {
+  "note": "MNase prefers AT-rich DNA. Within this window its signal rises with GC up to about 45% and then falls steeply, so a GC-rich stretch reads low on composition alone.",
+  "rho_gc_vs_mnase_top30pct": -0.5433244744379649,
+  "mnase_mean_top_decile": 0.3606353222311726,
+  "mnase_mean_below_median": 1.0676951969989257,
+  "gc_over_70_blocks": [
+   [
+    45,
+    278
+   ]
+  ],
+  "mnase_zero_blocks": [
+   [
+    51,
+    236
+   ],
+   [
+    1483,
+    1566
+   ]
+  ],
+  "gc_matched_emptiness": {
+   "gc_within_5pct": {
+    "comparable_windows": 161,
+    "as_empty": 55,
+    "p": 0.345679012345679
+   },
+   "gc_within_10pct": {
+    "comparable_windows": 358,
+    "as_empty": 55,
+    "p": 0.15598885793871867
+   },
+   "gc_within_15pct": {
+    "comparable_windows": 700,
+    "as_empty": 55,
+    "p": 0.07988587731811697
+   },
+   "ignoring_gc": {
+    "comparable_windows": 6264,
+    "as_empty": 55,
+    "p": 0.008938547486033519
+   },
+   "note": "the same emptiness test as the mappability audit, but matching windows on GC content instead. Ignoring composition the gap looks exceptional; matched on it, ordinary."
+  },
+  "verdict": "the window's only GC>70% block and its only promoter-proximal MNase-zero block are the same stretch, n = 1, so 'no nucleosome' and 'MNase under-recovers GC-rich DNA' are not separable at this locus. The nucleosome question needs a composition-insensitive assay."
  }
 }
