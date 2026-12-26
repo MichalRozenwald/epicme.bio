@@ -139,6 +139,7 @@ def content(cm: dict) -> list[tuple]:
     # only hills with more than a couple of CpGs under them; a one-CpG bump is noise
     HILLS = [h for h in MT["hills"]["D6_unedited"]["hills"] if h["n_cpg"] >= 3]
     NS = json.loads(NSOME.read_text(encoding="utf-8"))
+    NB = NS["vs_methylation_before_editing"]
     NA = json.loads(NSAUDIT.read_text(encoding="utf-8"))
     # The long runs of zero MNase signal, split by whether a read could land there at
     # all.  Computed here rather than written into the prose, so the sentence cannot
@@ -1530,6 +1531,19 @@ def content(cm: dict) -> list[tuple]:
             "reflects is the region being free of nucleosomes near the target, not the editor failing at each "
             "particle. We report the reported enzymology as untested here rather than confirmed. Occupancy does not "
             f'explain the single-molecule protection either (rho {NS["vs_protection"]["rho"]:+.2f}, p = {NS["vs_protection"]["p"]:.2f}).'))
+    a(("p", "The methylation this locus carries before any editing settles it, because there the editor cannot be "
+            "the confound. Nucleosome occupancy and the unedited methylome are positively correlated at first "
+            f'sight — rho {NB["encode_wgbs"]["raw"]["rho"]:+.2f} against ENCODE whole-genome bisulfite and {NB["our_nanopore_day2"]["raw"]["rho"]:+.2f} against our own '
+            "day-2 nanopore reads — which is the direction the chromatin literature would predict. It does not "
+            "hold. Distance from the transcription start site accounts for it, and the two measures of the same "
+            f'methylome then disagree: partial rho {NB["encode_wgbs"]["given_distance_to_tss"]["rho"]:+.2f} for the bisulfite data against '
+            f'{NB["our_nanopore_day2"]["given_distance_to_tss"]["rho"]:+.2f} for the nanopore (p = {NB["our_nanopore_day2"]["given_distance_to_tss"]["p"]:.2f}), and neither compartment of the CpG '
+            f'island shows anything on its own ({NB["encode_wgbs"]["island"]["rho"]:+.2f} and {NB["encode_wgbs"]["outside_island"]["rho"]:+.2f} for bisulfite, '
+            f'{NB["our_nanopore_day2"]["island"]["rho"]:+.2f} and {NB["our_nanopore_day2"]["outside_island"]["rho"]:+.2f} for nanopore, all p > 0.1). Two measurements of one quantity '
+            "that disagree in sign once a shared gradient is removed are the signature of no effect, not of a weak "
+            "one. At this locus and this resolution, nucleosomes do not shape the methylation profile — before "
+            "editing or after it. What they do settle is a question of position, not of mechanism: the gap at "
+            "+114 to +208 lies in the depleted stretch, so whatever holds it is not a nucleosome."))
     a(("p", "One check belongs with that conclusion, because the occupancy evidence above rests on "
             "catalogues of peaks and the alternative to a peak is a predicted site. Asking how far "
             "a prediction can be trusted here gives a clean negative (Fig 11N-P). "

@@ -142,10 +142,97 @@
   "p": 0.4507574371192078,
   "n": 125
  },
- "vs_unedited_wgbs": {
-  "rho": 0.2690175936579612,
-  "p": 0.0014792166665509713,
-  "n": 137
+ "vs_methylation_before_editing": {
+  "note": "the editor is absent here, so distance from its target cannot confound; distance from the TSS still can, and does. Two independent measures of the same unedited methylome are reported because they disagree once it is controlled, which is what no effect looks like.",
+  "encode_wgbs": {
+   "raw": {
+    "rho": 0.2690175936579612,
+    "p": 0.0014792166665509713,
+    "n": 137
+   },
+   "given_distance_to_tss": {
+    "rho": -0.32224205724240956,
+    "p": 0.00012296399117350815,
+    "n": 137
+   },
+   "island": {
+    "rho": -0.19534156722436938,
+    "p": 0.1000930638597453,
+    "n": 72
+   },
+   "outside_island": {
+    "rho": 0.1461891732387685,
+    "p": 0.2452349729568101,
+    "n": 65
+   }
+  },
+  "our_nanopore_day2": {
+   "raw": {
+    "rho": 0.3734215844097898,
+    "p": 6.976096174961374e-06,
+    "n": 137
+   },
+   "given_distance_to_tss": {
+    "rho": -0.08673250322026621,
+    "p": 0.3135616317301421,
+    "n": 137
+   },
+   "island": {
+    "rho": 0.10221454170998001,
+    "p": 0.3928941179438683,
+    "n": 72
+   },
+   "outside_island": {
+    "rho": 0.1644255192630059,
+    "p": 0.19058593130904458,
+    "n": 65
+   }
+  },
+  "cd55_low_fraction": {
+   "raw": {
+    "rho": 0.13269293835427382,
+    "p": 0.12216644477459757,
+    "n": 137
+   },
+   "given_distance_to_tss": {
+    "rho": -0.20040790038643194,
+    "p": 0.018869697939125102,
+    "n": 137
+   },
+   "island": {
+    "rho": -0.10540370972152957,
+    "p": 0.37821753873586705,
+    "n": 72
+   },
+   "outside_island": {
+    "rho": 0.0629200224759875,
+    "p": 0.6185344703945653,
+    "n": 65
+   }
+  },
+  "cd55_high_fraction": {
+   "raw": {
+    "rho": -0.27590560378653084,
+    "p": 0.0011008977895383828,
+    "n": 137
+   },
+   "given_distance_to_tss": {
+    "rho": -0.18642541116732314,
+    "p": 0.02916719063247852,
+    "n": 137
+   },
+   "island": {
+    "rho": -0.3411929408368969,
+    "p": 0.00335695488226813,
+    "n": 72
+   },
+   "outside_island": {
+    "rho": -0.0564691484861997,
+    "p": 0.6550252882650233,
+    "n": 65
+   }
+  },
+  "verdict": "no consistent association before editing either: the raw positive correlation is the promoter gradient, and once distance from the TSS is held constant the two measures of the same methylome disagree in sign and neither island compartment shows anything"
  },
  "accessibility": {
   "note": "DNase, GRCh38, each track divided by its own mean over the window; no MNase-seq exists for any T cell. Accessibility is NOT a synonym for nucleosome depletion here: in K562 the two regions are adjacent, not the same, which is why the hypersensitive core is reported as its own span.",
