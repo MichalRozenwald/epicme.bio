@@ -857,18 +857,18 @@
   <!-- ============ 9. WHAT SEPARATES HIGH FROM LOW ============ -->
   <section>
     <h2 data-i18n="sr-h2">9. Почему в одних клетках CD55 работает, а в других нет</h2>
-    <p class="lede" data-i18n="sr-lede">У ENCODE есть 42 биообразца, где WGBS и RNA-seq сняты с одного и того же материала. Экспрессия CD55 в них различается в три с лишним тысячи раз: от 0,75 TPM в сигмовидной кишке до 2742 TPM в HeLa. Вопрос простой: что в этих клетках различается вместе с ней. Ответ оказался не на промоторе.</p>
+    <p class="lede" data-i18n="sr-lede">У ENCODE есть 42 биообразца, где WGBS и RNA-seq сняты с одного и того же материала. Экспрессию мы считаем относительно десяти опорных генов того же образца — сырой TPM здесь частично описывает саму библиотеку, а не ген. На этой мере CD55 различается между образцами в 173 раза (в сыром TPM разброс выглядит как три тысячи: от 0,75 в сигмовидной кишке до 2742 в HeLa). Вопрос простой: что в этих клетках различается вместе с ней. Ответ оказался не на промоторе.</p>
 
     <div class="tbl-wrap">
       <table class="tbl">
-        <thead><tr><th data-i18n="sr-th1">Клетки</th><th class="num">CD55, TPM</th><th data-i18n="sr-th2">Место из 42</th>
+        <thead><tr><th data-i18n="sr-th1">Клетки</th><th class="num" data-i18n="sr-threl">CD55 к опорным генам</th><th data-i18n="sr-th2">Место из 42</th><th class="num" data-i18n="sr-thtpm">CD55, сырой TPM</th>
         <th data-i18n="sr-th3">Метилирование ROI</th><th data-i18n="sr-th4">H3K4me3 / H3K27ac на острове</th></tr></thead>
         <tbody>
-          <tr><td>HeLa-S3</td><td class="num">2742</td><td class="num">42</td><td class="num">0,15</td><td data-i18n="sr-yes1">есть / есть</td></tr>
-          <tr><td>K562</td><td class="num">66.6</td><td class="num">37</td><td class="num">0,14</td><td data-i18n="sr-yes2">есть / есть</td></tr>
-          <tr><td>GM12878</td><td class="num">13.7</td><td class="num">23</td><td class="num">0,20</td><td data-i18n="sr-yes3">есть / есть</td></tr>
-          <tr><td>HepG2</td><td class="num">7.8</td><td class="num">16</td><td class="num">0,24</td><td data-i18n="sr-yes4">есть / есть</td></tr>
-          <tr><td data-i18n="sr-pancr">поджелудочная железа</td><td class="num">2.1</td><td class="num">5</td><td class="num">0,24</td><td data-i18n="sr-yes5">есть / есть</td></tr>
+          <tr><td>HeLa-S3</td><td class="num">15,4×</td><td class="num">42</td><td class="num">2742</td><td class="num">0,15</td><td data-i18n="sr-yes1">есть / есть</td></tr>
+          <tr><td>K562</td><td class="num">0,62×</td><td class="num">30</td><td class="num">66,6</td><td class="num">0,14</td><td data-i18n="sr-yes2">есть / есть</td></tr>
+          <tr><td>GM12878</td><td class="num">0,11×</td><td class="num">3</td><td class="num">13,7</td><td class="num">0,20</td><td data-i18n="sr-yes3">есть / есть</td></tr>
+          <tr><td>HepG2</td><td class="num">0,12×</td><td class="num">4</td><td class="num">7,8</td><td class="num">0,24</td><td data-i18n="sr-yes4">есть / есть</td></tr>
+          <tr><td data-i18n="sr-pancr">поджелудочная железа</td><td class="num">0,23×</td><td class="num">14</td><td class="num">2,1</td><td class="num">0,24</td><td data-i18n="sr-yes5">есть / есть</td></tr>
         </tbody>
       </table>
     </div>
@@ -910,7 +910,7 @@
     <ul class="plain">
       <li data-i18n="sr-l8"><strong>Факторов в HepG2 хватает.</strong> На элементе изучены в обеих линиях 127 факторов. 44 связаны только в K562, 0 — только в HepG2, и ровно один (JUND) в обеих. Но 34 из этих 44 в самой HepG2 сидят на промоторе CD55 — в том числе EP300, POLR2A, RAD21, SP1, CEBPB, JUN, HDAC1. Они в ядре, они на этом локусе, просто не здесь. Только 10 не найдены в HepG2 нигде поблизости: ARID3A, ATF7, FOXK2, GATA2, HMG20A, MAFF, NCOR1, RFX1, TEAD4, ZKSCAN8.</li>
       <li data-i18n="sr-l9"><strong>А вот «не дотягиваются» — не подтвердилось.</strong> Мы догрузили для HepG2 intact Hi-C и ChIA-PET из ENCODE и посчитали контакт промотора с элементом. В HepG2 он такой же, как в K562: Hi-C набл./ожид. 1,75 против 1,83 (93-й и 92-й процентиль среди всех пар на тех же 10 кб), практически один и тот же контактный домен (chr1:207 080 000–207 410 000 против chr1:207 085 000–207 405 000), и даже линк ChIA-PET по РНК-полимеразе II — 6 PET против 22. Промотор и элемент в HepG2 встречаются. Элемент просто выключен.</li>
-      <li data-i18n="sr-l10"><strong>Зато без контакта остаётся GM12878.</strong> Там набл./ожид. 1,07 (63-й процентиль), линка Pol II нет, а контактный домен промотора начинается на −1,68 кб — то есть элемент за его границей. На элементе 0 факторов. И при этом CD55 у GM12878 13,71 TPM. Это и есть тот самый второй путь, которого мы не видим.</li>
+      <li data-i18n="sr-l10"><strong>Зато без контакта остаётся GM12878 — и загадки тут больше нет.</strong> Там набл./ожид. 1,07 (63-й процентиль), линка Pol II нет, контактный домен промотора начинается на −1,68 кб, то есть элемент за его границей, и на элементе 0 факторов. Раньше здесь стояло, что GM12878 при этом делает 13,71 TPM и значит ведёт CD55 каким-то вторым путём. Это была ошибка меры: относительно опорных генов GM12878 — <strong>третий снизу из 42</strong> (0,11× против 0,62× у K562). Ни контакта, ни факторов, ни экспрессии: всё сходится, и искать второй путь не нужно.</li>
     </ul>
 
     <figure>
@@ -1074,9 +1074,11 @@ const I18N = {
     'sr-p3':'Два вопроса из этого следуют сами собой. Первый: чего именно HepG2 не хватает на этом элементе. Второй: вообще ли промотор с элементом встречаются в ядре — может быть, в HepG2 они просто не дотягиваются друг до друга.',
     'sr-l8':'<strong>Факторов в HepG2 хватает.</strong> На элементе изучены в обеих линиях 127 факторов. 44 связаны только в K562, 0 — только в HepG2, и ровно один (JUND) в обеих. Но 34 из этих 44 в самой HepG2 сидят на промоторе CD55 — в том числе EP300, POLR2A, RAD21, SP1, CEBPB, JUN, HDAC1. Они в ядре, они на этом локусе, просто не здесь. Только 10 не найдены в HepG2 нигде поблизости: ARID3A, ATF7, FOXK2, GATA2, HMG20A, MAFF, NCOR1, RFX1, TEAD4, ZKSCAN8.',
     'sr-l9':'<strong>А вот «не дотягиваются» — не подтвердилось.</strong> Мы догрузили для HepG2 intact Hi-C и ChIA-PET из ENCODE и посчитали контакт промотора с элементом. В HepG2 он такой же, как в K562: Hi-C набл./ожид. 1,75 против 1,83 (93-й и 92-й процентиль среди всех пар на тех же 10 кб), практически один и тот же контактный домен (chr1:207 080 000–207 410 000 против chr1:207 085 000–207 405 000), и даже линк ChIA-PET по РНК-полимеразе II — 6 PET против 22. Промотор и элемент в HepG2 встречаются. Элемент просто выключен.',
-    'sr-l10':'<strong>Зато без контакта остаётся GM12878.</strong> Там набл./ожид. 1,07 (63-й процентиль), линка Pol II нет, а контактный домен промотора начинается на −1,68 кб — то есть элемент за его границей. На элементе 0 факторов. И при этом CD55 у GM12878 13,71 TPM. Это и есть тот самый второй путь, которого мы не видим.',
+    'sr-l10':'<strong>Зато без контакта остаётся GM12878 — и загадки тут больше нет.</strong> Там набл./ожид. 1,07 (63-й процентиль), линка Pol II нет, контактный домен промотора начинается на −1,68 кб, то есть элемент за его границей, и на элементе 0 факторов. Раньше здесь стояло, что GM12878 при этом делает 13,71 TPM и значит ведёт CD55 каким-то вторым путём. Это была ошибка меры: относительно опорных генов GM12878 — <strong>третий снизу из 42</strong> (0,11× против 0,62× у K562). Ни контакта, ни факторов, ни экспрессии: всё сходится, и искать второй путь не нужно.',
     'sr-h2':'9. Почему в одних клетках CD55 работает, а в других нет',
     'sr-th1':'Клетки',
+    'sr-threl':'CD55 к опорным генам',
+    'sr-thtpm':'CD55, сырой TPM',
     'sr-th2':'Место из 42',
     'sr-th3':'Метилирование ROI',
     'sr-th4':'H3K4me3 / H3K27ac на острове',
@@ -1089,7 +1091,7 @@ const I18N = {
     'sr-f1':'Три свойства промотора против экспрессии. Ни одно не отделяет HepG2 и поджелудочную от активных клеток.',
     'sr-f2':'Корреляция H3K27ac на каждом элементе с экспрессией CD55. Размер точки — в скольких образцах элемент активен.',
     'sr-f3':'Слева: у каких образцов на элементе −10,5 кб есть H3K27ac. Справа: занятость промотора и элемента факторами в четырёх линиях.',
-    'sr-lede':'У ENCODE есть 42 биообразца, где WGBS и RNA-seq сняты с одного и того же материала. Экспрессия CD55 в них различается в три с лишним тысячи раз: от 0,75 TPM в сигмовидной кишке до 2742 TPM в HeLa. Вопрос простой: что в этих клетках различается вместе с ней. Ответ оказался не на промоторе.',
+    'sr-lede':'У ENCODE есть 42 биообразца, где WGBS и RNA-seq сняты с одного и того же материала. Экспрессию мы считаем относительно десяти опорных генов того же образца — сырой TPM здесь частично описывает саму библиотеку, а не ген. На этой мере CD55 различается между образцами в 173 раза (в сыром TPM разброс выглядит как три тысячи: от 0,75 в сигмовидной кишке до 2742 в HeLa). Вопрос простой: что в этих клетках различается вместе с ней. Ответ оказался не на промоторе.',
     'sr-l1':'<strong>Метилирование промотора объясняет только верх списка.</strong> По всем 42 образцам Спирмен −0,60 — связь есть. Но держится она на самых активных клетках: у K562 и HeLa метилирование ROI 0,14–0,15, ниже всех. В нижней половине списка связи нет совсем: Спирмен +0,18, p = 0,44, n = 21. У HepG2 (0,239) и поджелудочной (0,240) метилирование в верхней трети списка — но это ничего не решает: у тимуса 0,240 и 20,8 TPM, у надпочечника 0,236 и 28,8 TPM. То же метилирование, экспрессия в десять раз выше.',
     'sr-l2':'<strong>Активные метки на промоторе есть у всех.</strong> H3K4me3 — у 41 из 41 образцов, H3K27ac — у 40 из 41. В том числе у поджелудочной (2,13 TPM) и у сигмовидной кишки (0,75 TPM). Репрессивная H3K27me3 — всего у 2 из 32. По этим меткам «включённые» и «выключенные» клетки неразличимы.',
     'sr-l3':'<strong>Промотор HepG2 занят не меньше, чем промотор K562.</strong> На CpG-острове в HepG2 пики 251 факторов из 291 изученных, в K562 — 288 из 421. Из 127 факторов, изученных в обеих линиях, 88 связаны и там и там. То есть CD55 в HepG2 молчит при полностью «собранном» промоторе.',
@@ -1385,11 +1387,13 @@ const I18N = {
     'sr-p3':'Two questions follow. First, what exactly HepG2 is missing at this element. Second, whether the promoter and the element meet in the nucleus at all — perhaps in HepG2 they simply never reach each other.',
     'sr-l8':'<strong>HepG2 is not short of the factors.</strong> 127 factors have been assayed at this element in both lines. 44 bind only in K562, 0 only in HepG2, and exactly one (JUND) in both. But 34 of those 44 sit on the CD55 promoter in HepG2 itself — among them EP300, POLR2A, RAD21, SP1, CEBPB, JUN, HDAC1. They are in that nucleus and at this locus, just not here. Only 10 are not found anywhere nearby in HepG2: ARID3A, ATF7, FOXK2, GATA2, HMG20A, MAFF, NCOR1, RFX1, TEAD4, ZKSCAN8.',
     'sr-l9':'<strong>"They never reach each other" did not hold up.</strong> We pulled HepG2 intact Hi-C and ChIA-PET from ENCODE and measured the promoter-element contact. In HepG2 it is the same as in K562: Hi-C observed/expected 1.75 against 1.83 (93rd and 92nd percentile among all pairs the same 10 kb apart), all but the same contact domain (chr1:207 080 000–207 410 000 against chr1:207 085 000–207 405 000), and even an RNA polymerase II ChIA-PET link — 6 PETs against 22. In HepG2 the promoter and the element do meet. The element is simply off.',
-    'sr-l10':'<strong>The one without the contact is GM12878.</strong> There observed/expected is 1.07 (63rd percentile), there is no Pol II link, and the promoter\'s contact domain starts at −1.68 kb — the element is outside it. Zero factors bind it. And CD55 in GM12878 is 13.71 TPM all the same. That is the second route we cannot see.',
+    'sr-l10':'<strong>GM12878 is the one without the contact - and it is no longer a puzzle.</strong> Observed/expected 1.07 there (63rd percentile), no Pol II link, the promoter\'s contact domain starting at -1.68 kb so the element falls outside it, and 0 factors on the element. This used to say that GM12878 nonetheless makes 13.71 TPM and so must run CD55 by some second route. That was an artefact of the measure: against the reference genes GM12878 is the <strong>3rd lowest of 42</strong> (0.11x against K562\'s 0.62x). No contact, no factors and no expression - it is consistent, and there is no second route to look for.',
     'sr-f4':'Left: how many factors bind the element in each line. Right: those same 44 K562-only factors — where they turn up in HepG2.',
     'sr-f5':'Left: the contact domain around the promoter and where the element sits. Right: promoter-element contact strength by Hi-C and ChIA-PET.',
     'sr-h2':'9. Why CD55 runs in some cells and not in others',
     'sr-th1':'Cells',
+    'sr-threl':'CD55 vs reference genes',
+    'sr-thtpm':'CD55, raw TPM',
     'sr-th2':'Rank of 42',
     'sr-th3':'ROI methylation',
     'sr-th4':'H3K4me3 / H3K27ac on the island',
@@ -1402,7 +1406,7 @@ const I18N = {
     'sr-f1':'Three promoter features against expression. None separates HepG2 and pancreas from the active cells.',
     'sr-f2':'Correlation of H3K27ac at each element with CD55 expression. Point size is how many biosamples have it active.',
     'sr-f3':'Left: which biosamples carry H3K27ac at the −10.5 kb element. Right: factor occupancy at the promoter and at the element in four lines.',
-    'sr-lede':'ENCODE has 42 biosamples where WGBS and RNA-seq come from the same material. CD55 expression across them spans more than three thousand fold, from 0.75 TPM in sigmoid colon to 2742 TPM in HeLa. The question is simple: what else differs along with it. The answer is not at the promoter.',
+    'sr-lede':'ENCODE has 42 biosamples where WGBS and RNA-seq come from the same material. Expression here is measured against ten reference genes in the same sample, because raw TPM partly describes the library rather than the gene. On that measure CD55 spans 173-fold across them; in raw TPM the spread looks like three thousand, from 0.75 in sigmoid colon to 2742 in HeLa. The question is simple: what else differs along with it. The answer is not at the promoter.',
     'sr-l1':'<strong>Promoter methylation only explains the top of the list.</strong> Across all 42 biosamples Spearman is -0.60 — the link is real. But it rests on the most active cells: K562 and HeLa have ROI methylation 0.14–0.15, the lowest of all. In the bottom half there is no link at all: Spearman +0.18, p = 0.44, n = 21. HepG2 (0.239) and pancreas (0.240) sit in the upper third of the list — and that settles nothing: thymus has 0.240 and 20.8 TPM, adrenal gland 0.236 and 28.8 TPM. Same methylation, ten times the expression.',
     'sr-l2':'<strong>The active promoter marks are there in everyone.</strong> H3K4me3 in 41 of 41 biosamples, H3K27ac in 40 of 41 — including pancreas (2.13 TPM) and sigmoid colon (0.75 TPM). Repressive H3K27me3 is in only 2 of 32. By these marks the on and off cells are indistinguishable.',
     'sr-l3':'<strong>The HepG2 promoter is no less occupied than the K562 one.</strong> On the CpG island HepG2 has peaks from 251 factors of 291 assayed, K562 from 288 of 421. Of the 127 factors assayed in both lines, 88 bind in both. CD55 is quiet in HepG2 with a fully assembled promoter.',
