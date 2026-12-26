@@ -71,6 +71,7 @@ REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the 
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
 TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types
 TDIPS   = HERE.parent / "epiCode/mesmile/results/tcell_dip_facts.json"   # gaps in the CRISPRoff profile, T cells
+NSOME   = FIGDIR / "facts_nucleosome.json"          # ENCODE MNase over the same CpGs, K562 and GM12878
 MESMILE = HERE.parent / "epiCode/mesmile/report/figures/facts_report.json"  # meSMiLE-seq matrices on this window
 MESTCELL = HERE.parent / "epiCode/mesmile/results/tcell_facts.json"      # our reads scored around T-cell factor sites
 MESMOL  = HERE.parent / "epiCode/mesmile/results/per_molecule.tsv"       # predicted occupancy, one molecule at a time
@@ -129,6 +130,7 @@ def content(cm: dict) -> list[tuple]:
     MTtr = MT["tracks"]                                                  # the T-lineage site catalogues
     # only hills with more than a couple of CpGs under them; a one-CpG bump is noise
     HILLS = [h for h in MT["hills"]["D6_unedited"]["hills"] if h["n_cpg"] >= 3]
+    NS = json.loads(NSOME.read_text(encoding="utf-8"))
     XED = TK["protection"]["cross_editor"]
     GAP = TK["protection"]["gap_114_208"]
     PT = TK["protection"]["tests_HIGH_0.7"]
@@ -1284,9 +1286,15 @@ def content(cm: dict) -> list[tuple]:
             "called in T cells, an ERG site and a ZNF395 site. ZNF395 is nominated by an independent route: "
             "applying the published meSMiLE-seq energy matrices, which make a factor choose between methylated and "
             "unmethylated DNA competing in one tube, to this window ranks it second of 43 by predicted loss of binding "
-            "in the CD55-HIGH state, and it is ChIP-ed here in two catalogues (Gralak et al., 2026). A +1 nucleosome "
-            "at that distance from the "
-            "start site is excluded by neither measurement. We report it as the one position in this locus "
+            "in the CD55-HIGH state, and it is ChIP-ed here in two catalogues (Gralak et al., 2026). The other "
+            "candidate, a +1 nucleosome at that distance from the start site, is excluded. ENCODE nucleosome "
+            f'signal places the gap inside the nucleosome-depleted region, +{NS["depleted_blocks"]["K562"][0][0]} to '
+            f'+{NS["depleted_blocks"]["K562"][0][1]} in K562 and +{NS["depleted_blocks"]["GM12878"][1][0]} to '
+            f'+{NS["depleted_blocks"]["GM12878"][1][1]} in GM12878, two cell types whose per-CpG occupancy agrees at rho '
+            f'{NS["agreement_between_cell_types"]["rho"]:+.2f}: occupancy at the gap\'s CpGs is {NS["gap"]["occupancy_K562"]:.3f} against '
+            f'{NS["gap"]["occupancy_elsewhere_K562"]:.2f} across the rest of the window, only {NS["gap"]["cpgs_at_or_below"]} of 137 CpGs sit at or below it, and '
+            f'the first nucleosome downstream is at +{[q["rel"] for q in NS["peaks_near_promoter"]["K562"] if q["rel"] > 300][0]}. '
+            "This is the most open DNA in the region, not the most occluded. We report it as the one position in this locus "
             "where the displacement hypothesis has a concrete address and a feasible experiment "
             "(Fig 11J, Fig 11K)."))
     a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "
@@ -1379,8 +1387,17 @@ def content(cm: dict) -> list[tuple]:
        "distance from the target on the other side, which is the control for the editor simply "
        "reaching less far. Below, every binding site with its factor named. Left: the gap on the "
        "protospacer, which is dCas9 itself. Right: +114 to +208, which is not."))
-    a(("p", "Taken together, these data demonstrate that one of the two determinants we tested "
-            "predicts the shape of the written profile and the other does not. The physical footprint "
+    a(("p", "Asking that question of the whole window turns up the one determinant besides the editor's own "
+            "footprint that does predict where the mark lands. Nucleosome occupancy and the methylation the editor "
+            f'added run opposite each other at rho {NS["vs_methylation_gain"]["all"]["rho"]:+.2f} over the 137 CpGs, and unlike protein occupancy '
+            "this does not dissolve when the CpG island is separated out: it holds at "
+            f'{NS["vs_methylation_gain"]["island"]["rho"]:+.2f} inside the island and {NS["vs_methylation_gain"]["outside_island"]["rho"]:+.2f} outside. '
+            "The editor writes less where a nucleosome sits, which is what has been reported for DNMT3A on "
+            "nucleosomal against free DNA. It does not, however, explain which CpGs resist on single molecules "
+            f'(rho {NS["vs_protection"]["rho"]:+.2f}, p = {NS["vs_protection"]["p"]:.2f}), and it makes the gap at +114 to +208 harder to account '
+            "for rather than easier: the editor under-writes there in the most nucleosome-free DNA of the region."))
+    a(("p", "Taken together, these data demonstrate that two of the three determinants we tested "
+            "predict the shape of the written profile and the third does not. The physical footprint "
             "of the editor is written into the data at single-CpG resolution and reproduces across "
             "timepoints, editors and chemistries. Protein occupancy, measured by every public K562 "
             "catalogue we could obtain, does not predict which CpGs escape methylation, and no single "
@@ -1392,7 +1409,7 @@ def content(cm: dict) -> list[tuple]:
             "being excluded by them — and it is not testable with occupancy data from an unsorted, "
             "unedited population. It does now have one address, however: the gap at +114 to +208, which "
             "two independent statistics select, and which a ChIP or CUT&RUN for REST in edited and "
-            "unedited cells, or a nucleosome map, would separate into its competing explanations."))
+            "unedited cells would settle, now that distance from the target and a nucleosome are both excluded."))
 
     a(("h3", "Measured methylation-sensitive binding energies predict a shift in equilibrium at "
             "this promoter, and converge with our own data on a position rather than on a factor"))

@@ -1,0 +1,129 @@
+{
+ "source": {
+  "note": "ENCODE/Stanford nucleosome signal, hg19, read by range from UCSC and lifted onto our CpGs",
+  "encode": {
+   "K562": "ENCSR000CXQ",
+   "GM12878": "ENCSR000CXP"
+  },
+  "hg19_window": [
+   207491437,
+   207497795
+  ],
+  "offset": 173345,
+  "smooth_bp": 75,
+  "per_cpg_halfwidth_bp": 37
+ },
+ "depleted_blocks": {
+  "K562": [
+   [
+    51,
+    236
+   ],
+   [
+    1483,
+    1566
+   ]
+  ],
+  "GM12878": [
+   [
+    -1181,
+    -978
+   ],
+   [
+    43,
+    203
+   ],
+   [
+    1482,
+    1596
+   ]
+  ]
+ },
+ "peaks_near_promoter": {
+  "K562": [
+   {
+    "rel": -370,
+    "occupancy": 1.77
+   },
+   {
+    "rel": -171,
+    "occupancy": 0.58
+   },
+   {
+    "rel": 608,
+    "occupancy": 1.36
+   },
+   {
+    "rel": 741,
+    "occupancy": 1.37
+   }
+  ],
+  "GM12878": [
+   {
+    "rel": -396,
+    "occupancy": 1.57
+   },
+   {
+    "rel": -116,
+    "occupancy": 0.57
+   },
+   {
+    "rel": 405,
+    "occupancy": 1.04
+   },
+   {
+    "rel": 569,
+    "occupancy": 1.97
+   },
+   {
+    "rel": 744,
+    "occupancy": 1.37
+   }
+  ]
+ },
+ "agreement_between_cell_types": {
+  "rho": 0.8982246866226726,
+  "p": 4.854645532560448e-50,
+  "n": 137
+ },
+ "gap": {
+  "span": [
+   114,
+   208
+  ],
+  "n_cpg": 10,
+  "occupancy_K562": 0.006138666758272383,
+  "occupancy_GM12878": 0.03284800085491604,
+  "occupancy_elsewhere_K562": 0.7875898889071921,
+  "cpgs_at_or_below": 13,
+  "verdict": "no nucleosome: the gap lies inside the nucleosome-depleted region"
+ },
+ "editor_footprint_occupancy": 0.08812800184673733,
+ "vs_methylation_gain": {
+  "all": {
+   "rho": -0.6026134232602218,
+   "p": 6.658380875330251e-15,
+   "n": 137
+  },
+  "island": {
+   "rho": -0.3436879443278514,
+   "p": 0.003118008323320067,
+   "n": 72
+  },
+  "outside_island": {
+   "rho": -0.31079545454545454,
+   "p": 0.011740968462202307,
+   "n": 65
+  }
+ },
+ "vs_protection": {
+  "rho": -0.06805895872134046,
+  "p": 0.4507574371192078,
+  "n": 125
+ },
+ "vs_unedited_wgbs": {
+  "rho": 0.2690175936579612,
+  "p": 0.0014792166665509713,
+  "n": 137
+ }
+}
