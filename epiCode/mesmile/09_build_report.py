@@ -463,9 +463,16 @@ def content():
     oD35 = tcen[("D35_unedited", "DNase footprint K562", "outside the island (natural methylation)")]
     cD6 = tcen[("D6_CRISPRoff", "DNase footprint K562", "outside the island (natural methylation)")]
     cD35 = tcen[("D35_CRISPRoff", "DNase footprint K562", "outside the island (natural methylation)")]
+    OUTSIDE = "outside the island (natural methylation)"
+    tD6 = tcen.get(("D6_CRISPRoff", "DNase footprint T-cell, any", OUTSIDE))
+    tD35 = tcen.get(("D35_CRISPRoff", "DNase footprint T-cell, any", OUTSIDE))
+    tU6 = tcen.get(("D6_unedited", "DNase footprint T-cell, any", OUTSIDE))
+    tU35 = tcen.get(("D35_unedited", "DNase footprint T-cell, any", OUTSIDE))
+    kE6 = tcen.get(("D6_CRISPRoff", "DNase footprint K562 ENCODE, any", OUTSIDE))
+    panels = tc.get("footprint_panels", {})
     a(("p",
-       "<b>Outside the island there is a hint of real protection, and it behaves the way a "
-       f"footprint should.</b> The {oD6['n_cpg_under']} CpGs that fall inside a DNase footprint "
+       "<b>Outside the island one track looked like real protection, and footprints called in "
+       f"the right cells remove it.</b> The {oD6['n_cpg_under']} CpGs that fall inside a DNase footprint "
        "there are less methylated than their own flanks on the same molecule in all four "
        f"libraries: {oD6['diff']:+.3f} in unedited day 6, {oD35['diff']:+.3f} in unedited day "
        f"35, {cD6['diff']:+.3f} in CRISPRoff day 6 and {cD35['diff']:+.3f} in CRISPRoff day 35. "
@@ -480,13 +487,42 @@ def content():
        f"{cD6['p_stratified']:.4f} and {cD35['p_stratified']:.4f}; correcting across the six "
        f"site sets tested gives q = {oD6['q_strat_bh']:.2f}, {oD35['q_strat_bh']:.2f}, "
        f"{cD6['q_strat_bh']:.3f} and {cD35['q_strat_bh']:.3f}."))
+    if tD6 is not None and panels:
+        a(("p",
+           "<b>Then the same test with T-cell footprints.</b> Those footprints are Vierstra's "
+           "calls in K562, so the claim being tested was that a position protected in one cell "
+           "type is protected here too. It is not. Every released ENCODE DNase-seq experiment in "
+           f"a T-lineage biosample that publishes called footprints &#8212; "
+           f"{panels['T-cell']['n_experiments']} experiments over "
+           f"{panels['T-cell']['n_biosamples']} biosamples, "
+           f"{panels['T-cell']['n_footprints']:,} footprints across this window at a median width "
+           f"of {panels['T-cell']['median_width']} bp &#8212; covers "
+           f"{tD6['n_cpg_under']} of the CpGs outside the island rather than "
+           f"{oD6['n_cpg_under']}, and the contrast is {tU6['diff']:+.3f} in unedited day 6, "
+           f"{tU35['diff']:+.3f} in unedited day 35, {tD6['diff']:+.3f} in CRISPRoff day 6 and "
+           f"{tD35['diff']:+.3f} in CRISPRoff day 35 "
+           f"(p = {tD6['p_stratified']:.2f} and {tD35['p_stratified']:.2f} for the two edited "
+           "libraries). Three of the four run the opposite way to the K562 result. Nor is it "
+           "K562 chromatin that carries it: ENCODE's own K562 footprint calls, "
+           f"{panels['K562']['n_experiments']} experiments at this locus, give "
+           f"{kE6['diff']:+.3f} in CRISPRoff day 6 (p = {kE6['p_stratified']:.2f}). The lead "
+           "belonged to one published footprint set, not to T-cell chromatin."))
+        a(("note",
+           "Why the test cannot be pushed harder. A footprint called in a single experiment is "
+           "noise, so the panel was also collapsed into consensus tracks at a quarter and at half "
+           f"of the {panels['T-cell']['n_experiments']} experiments. Outside the island neither "
+           "threshold leaves a single CpG: not one base out there is called a footprint in even a "
+           "quarter of them. Every consensus block the T-cell panel does agree on lies inside the "
+           "CpG island, which is where this score cannot run because there is no methylation to "
+           "be excluded from. So the honest summary is not that T-cell factors fail to protect "
+           "their sites outside the island; it is that outside the island, in T cells, there are "
+           "no reproducible footprints here to test."))
     a(("note",
-       "What that paragraph is not. The four libraries share the same seven CpGs, so this is "
+       "What the K562 paragraph is not. The four libraries share the same seven CpGs, so this is "
        "one comparison measured four times, not four independent confirmations; the four "
        "p-values are not multiplied. Seven CpGs is few. And the footprints are Vierstra's DNase "
-       "data in K562, not in T cells, so the claim being tested is that a position protected in "
-       "one cell type is protected here too. The sign is consistent and the gradient with "
-       "methylation is the kind of evidence worth following, but this is a lead, not a result."))
+       "data in K562, not in T cells &#8212; which is exactly what the next paragraph tests, and "
+       "the reason this one is reported as a lead that did not survive."))
     uD6 = tcen[("D6_CRISPRoff", "UniBind T-cell", "CpG island only")]
     uD35 = tcen[("D35_CRISPRoff", "UniBind T-cell", "CpG island only")]
     a(("fig", str(FIGS / "fig9_tcell_footprints.png"),
@@ -623,38 +659,70 @@ def content():
     ba = nu["by_assay"]
     at, k4 = ba["ATAC-seq"], ba["H3K4me3"]
     dn = ba.get("DNase", {})
+    mna = ba.get("MNase-seq", {})
+    aud = nu["mnase_audit"]
+    ak, ag = aud["tracks"]["K562"], aud["tracks"]["GM12878"]
+    zk, zg = ak["zero_run_at_gap"], ag["zero_run_at_gap"]
+    fmt_rel = lambda r: f"{r['from']:+d}"
+    nsk = next(r for r in nu["mnase"] if r["biosample"] == "K562")
+    nsg = next(r for r in nu["mnase"] if r["biosample"] == "GM12878")
 
     a(("p",
        "<b>The competing explanation is a nucleosome, and public data can separate the two.</b> "
        "A stretch of a hundred or so base pairs beginning about 110 bp into the transcript is "
-       "where the +1 nucleosome sits, and DNMT3A reaches nucleosomal DNA less easily than free "
-       "DNA. Our own reads cannot tell a nucleosome from a bound protein, because both are only "
-       "DNA the enzyme did not reach. Accessibility data can, because the two predict opposite "
-       "things: a nucleosome blocks the enzyme that cuts, so ATAC and DNase signal falls over "
-       "it, while a transcription factor sits inside an accessible stretch and leaves a narrow "
-       "footprint in it. ENCODE has no MNase-seq in T cells at all &#8212; two experiments "
-       f"exist, K562 and GM12878 &#8212; so we read {at['n']} T-cell ATAC-seq, "
-       f"{dn.get('n', 0)} T-cell DNase-seq and {k4['n']} T-cell H3K4me3 tracks over the window, "
-       "all on GRCh38, and the two legacy MNase tracks as well."))
+       "where the +1 nucleosome normally sits, and DNMT3A reaches nucleosomal DNA less easily "
+       "than free DNA. Our own reads cannot tell a nucleosome from a bound protein, because "
+       "both are only DNA the enzyme did not reach. Public data can, from two directions. "
+       "MNase-seq measures nucleosomes outright: a nucleosome protects its own 147 bp from "
+       "digestion, so signal piles up on it and a nucleosome-free stretch reads low. ATAC and "
+       "DNase measure the opposite property, how easily an enzyme cuts, and a bound "
+       "transcription factor and a nucleosome differ there too &#8212; a factor sits inside an "
+       "accessible stretch and leaves a narrow footprint in it. ENCODE has only two MNase-seq "
+       f"experiments, K562 and GM12878, and none in any T cell, so we read both of those and "
+       f"{at['n']} T-cell ATAC-seq, {dn.get('n', 0)} T-cell DNase-seq and {k4['n']} T-cell "
+       "H3K4me3 tracks over the window, the T-cell tracks all on GRCh38."))
     a(("p",
-       "<b>Every modern track says nucleosome.</b> Over the gap, open chromatin runs at "
-       f"{at['median_gap_over_mirror']:.2f} of its value at the mirror position in ATAC "
-       f"(median over {at['n']} libraries) and {dn.get('median_gap_over_mirror', float('nan')):.2f} "
-       f"in DNase, while H3K4me3 &#8212; the mark that sits on the +1 nucleosome &#8212; runs at "
-       f"{k4['median_gap_over_mirror']:.2f} of its mirror value, with its summit "
-       f"{k4['median_summit_rel_tss']:+.0f} bp from the start site. The gap is the least "
-       "accessible part of this promoter and it is covered by the histone mark, which is what "
-       "the chromatin immediately downstream of a nucleosome-depleted region looks like."))
+       "<b>There is no nucleosome there.</b> The nucleosome signal reads exactly zero across "
+       f"the gap in both cell types &#8212; a run of {zk['length']} bp, {zk['from']:+d} to "
+       f"{zk['to']:+d} from the start site in K562 and {zg['length']} bp, {zg['from']:+d} to "
+       f"{zg['to']:+d} in GM12878 &#8212; while the nucleosomal maximum near this promoter sits "
+       f"upstream, at {nsk['summit_rel_tss']:+d} in K562 and {nsg['summit_rel_tss']:+d} in "
+       "GM12878. Two cell types put the same boundaries within a dozen base pairs of each "
+       "other. A zero is worth no more than the data behind it, so it was audited before being "
+       f"believed. These files do mark absent data: each carries {ak['n_nan']} NaN bases in "
+       f"this window, in {len(ak['nan_runs'])} runs at "
+       f"{', '.join(fmt_rel(r) for r in ak['nan_runs'])}, and the gap is not one of "
+       "them. And the sequence underneath is not a blind spot: every 36-mer and every 50-mer "
+       "over the zero run is uniquely alignable (minimum alignability "
+       f"{ak['crg36']['min_over_zero_run']:.3f} and {ak['crg50']['min_over_zero_run']:.3f} "
+       f"against {100 * ak['crg36']['frac_window_below_1']:.0f}% of the wider window below 1). "
+       "The zero is a measurement, and the measurement says nucleosome-free."))
     a(("fig", str(FIGS / "fig15_nucleosome.png"),
-       "<b>Figure 15.</b> The gap against open chromatin and the +1 nucleosome mark in T cells."))
+       "<b>Figure 15.</b> The gap against nucleosomes, open chromatin and the +1 nucleosome "
+       "mark."))
     a(("note",
        "How to read Figure 15: on the left, each track is scaled to its own maximum so the "
-       "shapes can be compared &#8212; open chromatin in T cells peaks upstream of the start "
-       "site and collapses just after it, H3K4me3 does the opposite, and the grey bars are the "
-       "methylation CRISPRoff added at each CpG. The shaded column is the gap and the hatched "
-       "band the protospacer. On the right, the same data as the test: one point per island "
-       "CpG, how open that base is against how much methylation the editor managed to add "
-       "there, with the gap's own CpGs marked."))
+       "shapes can be compared, because the assays have no common unit &#8212; open chromatin "
+       "in T cells (blue, circles) peaks upstream of the start site and collapses just after "
+       "it, the nucleosome signal (black, squares) peaks further upstream still and falls to "
+       "zero across the gap, H3K4me3 (orange, triangles) peaks downstream of the gap, and the "
+       "grey bars are the methylation CRISPRoff added at each CpG. The shaded column is the "
+       "gap and the hatched band the protospacer. The three traces disagree about the gap on "
+       "purpose: that disagreement is the result. On the right, the same data as a test: one "
+       "point per island CpG, how open that base is against how much methylation the editor "
+       "managed to add there, with the gap's own CpGs marked."))
+    a(("p",
+       "<b>It is not open DNA either.</b> Over the gap, open chromatin runs at "
+       f"{at['median_gap_over_mirror']:.2f} of its value at the mirror position in ATAC "
+       f"(median over {at['n']} libraries, below the mirror in "
+       f"{nu['accessibility_summary']['n_depleted_vs_mirror']} of {at['n']}) and "
+       f"{dn.get('median_gap_over_mirror', float('nan')):.2f} in DNase; only "
+       f"{100 * nu['accessibility_summary']['median_pct_island_windows_below']:.0f}% of "
+       "same-width windows inside this island score lower. H3K4me3, the mark carried by the "
+       f"+1 nucleosome, runs at {k4['median_gap_over_mirror']:.2f} of its mirror value but "
+       f"summits {k4['median_summit_rel_tss']:+.0f} bp from the start site &#8212; downstream "
+       "of the gap rather than over it, which with the MNase places the first nucleosome past "
+       "the gap, not in it. So the stretch is nucleosome-free and still closed."))
     a(("p",
        "<b>And accessibility predicts where the editor wrote.</b> Across the island's CpGs, how "
        "much methylation CRISPRoff added tracks how accessible that base is: Spearman "
@@ -667,23 +735,28 @@ def content():
        f"in {k4['n_partial_significant']} of {k4['n']}. The editor wrote on open DNA and failed "
        "on closed DNA, and the gap is the closed part."))
     a(("note",
-       "The two MNase tracks disagree and are the weakest evidence here, which is why they are "
-       "reported rather than quietly dropped. Both read exactly zero across the gap, which for "
-       "an assay that measures nucleosome protection would mean the opposite of a nucleosome. "
-       "They are also the only hg19 data used anywhere in this note, lifted over by a constant "
-       "offset of 173,345 bp; they are from 2011 and from K562 and GM12878 rather than T cells; "
-       "and the zero is a 200 bp run that appears at the same place in both, which is what a "
-       "mappability hole looks like in short-read data over a GC-rich island, not what two "
-       "independent measurements of biology look like. Nineteen GRCh38 tracks in the right cell "
-       "type agree against them."))
+       "What the nucleosome measurement is and is not. It is the only direct one available: "
+       "nucleosome occupancy at base resolution, in two cell types, agreeing. It is also the "
+       "only hg19 data used anywhere in this note, lifted by a constant offset of 173,345 bp "
+       "with no indel inside the block; it dates from 2011; and it is K562 and GM12878, not T "
+       "cells, because no MNase-seq exists for any T cell. The bridge between the cell types is "
+       "the gap itself: it reproduces in K562 under a different effector, so the stretch the "
+       "nucleosome map covers is the stretch in question. The accessibility tracks are the "
+       "right cell type and the wrong measurement; the nucleosome tracks are the right "
+       "measurement and the wrong cell type. Neither is quietly dropped."))
     a(("p",
-       "<b>What this changes and what it does not.</b> The nucleosome explanation is now the "
-       "better-supported one, and the REST site is correspondingly weaker: a factor bound in "
-       "accessible DNA is not what this stretch looks like. It does not dispose of REST, which "
-       "is known to engage nucleosomal DNA and to recruit remodellers, and H3K4me3 resolves no "
-       "better than a couple of hundred base pairs. The experiment that separates them is "
-       "unchanged &#8212; ChIP or CUT&amp;RUN for REST in edited and unedited cells &#8212; but "
-       "it is now a test of the less likely of the two explanations."))
+       "<b>What this leaves.</b> The gap is protected from Tn5, from DNase I and from DNMT3A, "
+       "and yields no nucleosomal fragment. Three enzymes of different sizes and chemistries "
+       "are kept off roughly two hundred base pairs that carry no nucleosome. That is not the "
+       "signature of a histone octamer, and it is not the signature of free DNA either; it is "
+       "what a large, stably bound non-histone occupant looks like. The named candidates in "
+       "the stretch therefore stand rather than fall &#8212; the REST site called in T cells, "
+       "the ERG site, our own panel's ZNF395 site, and the NFKB1/RELA/MAZ motif cluster "
+       "&#8212; and REST in particular is a reasonable fit, since it recruits a corepressor "
+       "complex far larger than its own footprint. The experiment is unchanged and is now a "
+       "test of the leading explanation rather than the weaker one: ChIP or CUT&amp;RUN for "
+       "REST in edited and unedited cells, with MNase in the same cells as the control that "
+       "this analysis had to borrow from another cell type."))
 
     a(("h2", "What this does not show"))
     a(("ol", [
@@ -728,11 +801,11 @@ def content():
         "Whether that is one unedited subpopulation shared across factors, or a different set of "
         "molecules each time, is answerable from the same reads and decides whether this is "
         "incomplete editing or position-specific resistance.",
-        "<b>Confirm the nucleosome at +114 to +208 directly.</b> Nineteen public T-cell tracks "
-        "say the gap is the least accessible part of the promoter and is covered by H3K4me3, "
-        "which makes the +1 nucleosome the leading explanation and the REST site the weaker "
-        "one. A nucleosome map in our own cells, or MNase in any T cell, would settle it; ChIP "
-        "for REST in edited and unedited cells remains the test of the alternative.",
+        "<b>Find what occupies +114 to +208.</b> The stretch carries no nucleosome in either "
+        "cell type with a nucleosome map, yet three enzymes cannot reach it, which points at a "
+        "bound complex rather than chromatin. ChIP or CUT&amp;RUN for REST in edited and "
+        "unedited cells is the first test, with ERG and ZNF395 behind it; MNase in the same "
+        "T cells would remove the one cross-cell-type step this argument still takes.",
         "<b>Get DNase or ATAC footprints in these T cells.</b> The one positive signal in our "
         "own reads &#8212; CpGs under a footprint being less methylated than their flanks, by "
         "more as more methylation is available &#8212; currently borrows its footprint "
@@ -996,9 +1069,10 @@ def build_deck(path, pm):
                   "Inside the island after CRISPRoff the sign reverses, but all thirteen CpGs "
                   "lie 4 to 176 bp from the protospacer. Confounded with where the editor "
                   "writes, so not reported as a finding.",
-                  "And the +114 to +208 gap is the least accessible part of the promoter in "
-                  f"{nud['ATAC-seq']['n']} T-cell ATAC libraries and is covered by H3K4me3: the "
-                  "+1 nucleosome, not a bound factor, is now the leading explanation."])
+                  "And the +114 to +208 gap carries no nucleosome in either cell type that has "
+                  f"a nucleosome map, while sitting at {nud['ATAC-seq']['median_gap_over_mirror']:.2f} "
+                  f"of its mirror in {nud['ATAC-seq']['n']} T-cell ATAC libraries: closed, "
+                  "nucleosome-free, and unwritten. A bound complex, not a histone."])
 
     dpd = json.loads((HERE / "results" / "tcell_dip_facts.json").read_text())
     dcd = {r["cluster"]: r for r in dpd["clusters"]}
@@ -1028,7 +1102,8 @@ def build_deck(path, pm):
                   f"K562 with ZFPoff, a different effector at the same place: "
                   f"{dw['gain_K562']:.2f} against {dw['mirror_gain_K562']:.2f}. Same "
                   "direction. It belongs to the locus.",
-                  "Still open: the +1 nucleosome would sit in exactly that stretch."])
+                  "Not a nucleosome: the MNase signal is zero across it in K562 and GM12878, "
+                  "over sequence that is uniquely alignable."])
 
     s = slide("Two honest negatives", "what this is not")
     textbox(s, [

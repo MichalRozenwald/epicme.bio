@@ -1,0 +1,4 @@
+track	kind	gap	mirror	island	window	gap_over_mirror	gap_over_island	pct_island_windows_below_gap	island_window_median	max_in_window	peak_rel_tss_0_to_400	peak_value
+CRG alignability 36mer	mappability	1	1	1	0.878518	1	1	0	1	1		
+Nucleosome occupancy K562	nucleosome	0	0.545745	0.41061	1.10438	0	0	0	0.210638	5	395	0.5
+Nucleosome occupancy GM12878	nucleosome	0	0.52234	0.441585	0.867078	0	0	0	0.382979	4.1	399	1.7

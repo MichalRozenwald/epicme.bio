@@ -1,0 +1,197 @@
+{
+ "gap": [
+  207321792,
+  207321886
+ ],
+ "mirror": [
+  207321470,
+  207321564
+ ],
+ "island": [
+  207321199,
+  207322019
+ ],
+ "tss": 207321678,
+ "mappability": {
+  "gap_mean": 1.0,
+  "gap_min": 1.0,
+  "gap_frac_unique": 1.0,
+  "mirror_mean": 1.0,
+  "island_mean": 1.0,
+  "window_mean": 0.8785183179087911,
+  "window_frac_unique": 0.8702830188679245
+ },
+ "mnase_zero_runs": {
+  "K562": {
+   "file": "ENCFF000VNN",
+   "n_runs": 9,
+   "max_run": 201,
+   "n_runs_at_least_gap_wide": 2,
+   "gap_inside_a_zero_run": true,
+   "gap_run": [
+    32,
+    232,
+    201
+   ],
+   "frac_window_zero": 0.09449685534591196,
+   "max_signal": 5.0,
+   "runs_at_least_40": [
+    [
+     -2745,
+     -2653,
+     93
+    ],
+    [
+     -1302,
+     -1250,
+     53
+    ],
+    [
+     -1200,
+     -1134,
+     67
+    ],
+    [
+     -1061,
+     -1022,
+     40
+    ],
+    [
+     32,
+     232,
+     201
+    ],
+    [
+     1471,
+     1565,
+     95
+    ]
+   ]
+  },
+  "GM12878": {
+   "file": "ENCFF000VME",
+   "n_runs": 8,
+   "max_run": 204,
+   "n_runs_at_least_gap_wide": 2,
+   "gap_inside_a_zero_run": true,
+   "gap_run": [
+    22,
+    225,
+    204
+   ],
+   "frac_window_zero": 0.11179245283018868,
+   "max_signal": 4.099999904632568,
+   "runs_at_least_40": [
+    [
+     -2745,
+     -2653,
+     93
+    ],
+    [
+     -1302,
+     -1250,
+     53
+    ],
+    [
+     -1197,
+     -1119,
+     79
+    ],
+    [
+     -1081,
+     -1016,
+     66
+    ],
+    [
+     22,
+     225,
+     204
+    ],
+    [
+     1463,
+     1607,
+     145
+    ]
+   ]
+  }
+ },
+ "mnase_zero_agreement": {
+  "bases_zero_in_both": 539,
+  "bases_zero_in_K562": 549,
+  "frac_of_K562_long_zeros_shared": 0.9817850637522769,
+  "n_shared_regions_outside_the_gap": 5
+ },
+ "mappability_by_run": {
+  "-2745:-2653": 0.0002895498598449468,
+  "-1302:-1250": 0.19027923670035066,
+  "-1200:-1134": 0.043972764833054484,
+  "-1061:-1022": 0.5244639715674566,
+  "32:232": 1.0,
+  "1471:1565": 0.9789473684210527
+ },
+ "gap_vs_mappable_windows": {
+  "K562": {
+   "observed_gap_mean": 0.0,
+   "n_comparable_windows": 4710,
+   "n_at_or_below": 108,
+   "p_among_mappable_windows": 0.022929936305732482,
+   "median_comparable_window": 1.018617024526317,
+   "frac_of_window_uniquely_alignable": 0.8702830188679245
+  },
+  "GM12878": {
+   "observed_gap_mean": 0.0,
+   "n_comparable_windows": 4710,
+   "n_at_or_below": 111,
+   "p_among_mappable_windows": 0.02356687898089172,
+   "median_comparable_window": 0.8340425550779129,
+   "frac_of_window_uniquely_alignable": 0.8702830188679245
+  }
+ },
+ "tracks": [
+  {
+   "track": "CRG alignability 36mer",
+   "kind": "mappability",
+   "gap": 1.0,
+   "mirror": 1.0,
+   "island": 1.0,
+   "window": 0.8785183179087911,
+   "gap_over_mirror": 1.0,
+   "gap_over_island": 1.0,
+   "pct_island_windows_below_gap": 0.0,
+   "island_window_median": 1.0,
+   "max_in_window": 1.0,
+   "peak_rel_tss_0_to_400": NaN,
+   "peak_value": NaN
+  },
+  {
+   "track": "Nucleosome occupancy K562",
+   "kind": "nucleosome",
+   "gap": 0.0,
+   "mirror": 0.545744684465388,
+   "island": 0.41060975941761235,
+   "window": 1.1043831195210578,
+   "gap_over_mirror": 0.0,
+   "gap_over_island": 0.0,
+   "pct_island_windows_below_gap": 0.0,
+   "island_window_median": 0.2106383021207566,
+   "max_in_window": 5.0,
+   "peak_rel_tss_0_to_400": 395.0,
+   "peak_value": 0.5
+  },
+  {
+   "track": "Nucleosome occupancy GM12878",
+   "kind": "nucleosome",
+   "gap": 0.0,
+   "mirror": 0.5223404337117012,
+   "island": 0.4415853704439431,
+   "window": 0.8670779248167362,
+   "gap_over_mirror": 0.0,
+   "gap_over_island": 0.0,
+   "pct_island_windows_below_gap": 0.0,
+   "island_window_median": 0.38297872847699105,
+   "max_in_window": 4.099999904632568,
+   "peak_rel_tss_0_to_400": 399.0,
+   "peak_value": 1.7000000476837158
+  }
+ ]
+}

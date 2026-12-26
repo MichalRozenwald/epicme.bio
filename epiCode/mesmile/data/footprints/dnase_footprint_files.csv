@@ -1,0 +1,445 @@
+panel,experiment,biosample,file,size,href,n_files_available
+T-cell,ENCSR000EQJ,"CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF478IIX,4057466,https://www.encodeproject.org/files/ENCFF478IIX/@@download/ENCFF478IIX.bigBed,3
+T-cell,ENCSR000EQK,"CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF500YZR,1145036,https://www.encodeproject.org/files/ENCFF500YZR/@@download/ENCFF500YZR.bigBed,1
+T-cell,ENCSR042WQA,"CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF790SOW,1599229,https://www.encodeproject.org/files/ENCFF790SOW/@@download/ENCFF790SOW.bigBed,3
+T-cell,ENCSR234FTX,"CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF345BBE,2206467,https://www.encodeproject.org/files/ENCFF345BBE/@@download/ENCFF345BBE.bigBed,3
+T-cell,ENCSR398CXD,"CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF128DGR,841761,https://www.encodeproject.org/files/ENCFF128DGR/@@download/ENCFF128DGR.bigBed,1
+T-cell,ENCSR534RXN,"CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF577MUH,1720226,https://www.encodeproject.org/files/ENCFF577MUH/@@download/ENCFF577MUH.bigBed,3
+T-cell,ENCSR036ELY,"CD4-positive, alpha-beta T cell",ENCFF044NXH,1085102,https://www.encodeproject.org/files/ENCFF044NXH/@@download/ENCFF044NXH.bigBed,1
+T-cell,ENCSR060ZXQ,"CD4-positive, alpha-beta T cell",ENCFF607FQL,830711,https://www.encodeproject.org/files/ENCFF607FQL/@@download/ENCFF607FQL.bigBed,1
+T-cell,ENCSR098YWP,"CD4-positive, alpha-beta T cell",ENCFF439CYP,2772924,https://www.encodeproject.org/files/ENCFF439CYP/@@download/ENCFF439CYP.bigBed,2
+T-cell,ENCSR111WTE,"CD4-positive, alpha-beta T cell",ENCFF130XUT,2401558,https://www.encodeproject.org/files/ENCFF130XUT/@@download/ENCFF130XUT.bigBed,3
+T-cell,ENCSR126EVX,"CD4-positive, alpha-beta T cell",ENCFF766FXO,1753846,https://www.encodeproject.org/files/ENCFF766FXO/@@download/ENCFF766FXO.bigBed,1
+T-cell,ENCSR129GCL,"CD4-positive, alpha-beta T cell",ENCFF641VLY,778822,https://www.encodeproject.org/files/ENCFF641VLY/@@download/ENCFF641VLY.bigBed,1
+T-cell,ENCSR134BSY,"CD4-positive, alpha-beta T cell",ENCFF429TFB,860785,https://www.encodeproject.org/files/ENCFF429TFB/@@download/ENCFF429TFB.bigBed,1
+T-cell,ENCSR152FWD,"CD4-positive, alpha-beta T cell",ENCFF294YFN,2426030,https://www.encodeproject.org/files/ENCFF294YFN/@@download/ENCFF294YFN.bigBed,3
+T-cell,ENCSR155NBS,"CD4-positive, alpha-beta T cell",ENCFF777MDK,1142049,https://www.encodeproject.org/files/ENCFF777MDK/@@download/ENCFF777MDK.bigBed,1
+T-cell,ENCSR163QXS,"CD4-positive, alpha-beta T cell",ENCFF613DQJ,771841,https://www.encodeproject.org/files/ENCFF613DQJ/@@download/ENCFF613DQJ.bigBed,1
+T-cell,ENCSR167JFX,"CD4-positive, alpha-beta T cell",ENCFF774OXO,6196456,https://www.encodeproject.org/files/ENCFF774OXO/@@download/ENCFF774OXO.bigBed,3
+T-cell,ENCSR206KJN,"CD4-positive, alpha-beta T cell",ENCFF346EBO,1031512,https://www.encodeproject.org/files/ENCFF346EBO/@@download/ENCFF346EBO.bigBed,1
+T-cell,ENCSR240TZG,"CD4-positive, alpha-beta T cell",ENCFF928KXG,621551,https://www.encodeproject.org/files/ENCFF928KXG/@@download/ENCFF928KXG.bigBed,1
+T-cell,ENCSR250GDW,"CD4-positive, alpha-beta T cell",ENCFF103VLK,2594144,https://www.encodeproject.org/files/ENCFF103VLK/@@download/ENCFF103VLK.bigBed,3
+T-cell,ENCSR259YKO,"CD4-positive, alpha-beta T cell",ENCFF217JUU,2765289,https://www.encodeproject.org/files/ENCFF217JUU/@@download/ENCFF217JUU.bigBed,2
+T-cell,ENCSR289GZQ,"CD4-positive, alpha-beta T cell",ENCFF739HRM,1047113,https://www.encodeproject.org/files/ENCFF739HRM/@@download/ENCFF739HRM.bigBed,3
+T-cell,ENCSR314IOV,"CD4-positive, alpha-beta T cell",ENCFF320ZPN,2542214,https://www.encodeproject.org/files/ENCFF320ZPN/@@download/ENCFF320ZPN.bigBed,3
+T-cell,ENCSR324OTS,"CD4-positive, alpha-beta T cell",ENCFF672UBK,2770500,https://www.encodeproject.org/files/ENCFF672UBK/@@download/ENCFF672UBK.bigBed,3
+T-cell,ENCSR336QAO,"CD4-positive, alpha-beta T cell",ENCFF523JAE,2281328,https://www.encodeproject.org/files/ENCFF523JAE/@@download/ENCFF523JAE.bigBed,1
+T-cell,ENCSR346GIP,"CD4-positive, alpha-beta T cell",ENCFF357NEC,1485276,https://www.encodeproject.org/files/ENCFF357NEC/@@download/ENCFF357NEC.bigBed,1
+T-cell,ENCSR363LUK,"CD4-positive, alpha-beta T cell",ENCFF484RGU,2900295,https://www.encodeproject.org/files/ENCFF484RGU/@@download/ENCFF484RGU.bigBed,1
+T-cell,ENCSR366KPR,"CD4-positive, alpha-beta T cell",ENCFF025IUF,1055132,https://www.encodeproject.org/files/ENCFF025IUF/@@download/ENCFF025IUF.bigBed,1
+T-cell,ENCSR376DAE,"CD4-positive, alpha-beta T cell",ENCFF469NAP,1739961,https://www.encodeproject.org/files/ENCFF469NAP/@@download/ENCFF469NAP.bigBed,1
+T-cell,ENCSR388NOI,"CD4-positive, alpha-beta T cell",ENCFF793CLT,3278708,https://www.encodeproject.org/files/ENCFF793CLT/@@download/ENCFF793CLT.bigBed,3
+T-cell,ENCSR389BWT,"CD4-positive, alpha-beta T cell",ENCFF506NEN,909959,https://www.encodeproject.org/files/ENCFF506NEN/@@download/ENCFF506NEN.bigBed,1
+T-cell,ENCSR408GYQ,"CD4-positive, alpha-beta T cell",ENCFF224GPI,3575837,https://www.encodeproject.org/files/ENCFF224GPI/@@download/ENCFF224GPI.bigBed,3
+T-cell,ENCSR424MWH,"CD4-positive, alpha-beta T cell",ENCFF731XVP,2953381,https://www.encodeproject.org/files/ENCFF731XVP/@@download/ENCFF731XVP.bigBed,3
+T-cell,ENCSR425MRQ,"CD4-positive, alpha-beta T cell",ENCFF310KIR,464850,https://www.encodeproject.org/files/ENCFF310KIR/@@download/ENCFF310KIR.bigBed,1
+T-cell,ENCSR452RAX,"CD4-positive, alpha-beta T cell",ENCFF300GRZ,1858407,https://www.encodeproject.org/files/ENCFF300GRZ/@@download/ENCFF300GRZ.bigBed,3
+T-cell,ENCSR483PGP,"CD4-positive, alpha-beta T cell",ENCFF105ZXL,3021311,https://www.encodeproject.org/files/ENCFF105ZXL/@@download/ENCFF105ZXL.bigBed,3
+T-cell,ENCSR498FCF,"CD4-positive, alpha-beta T cell",ENCFF106WPH,1876986,https://www.encodeproject.org/files/ENCFF106WPH/@@download/ENCFF106WPH.bigBed,3
+T-cell,ENCSR515DVK,"CD4-positive, alpha-beta T cell",ENCFF318XFS,487147,https://www.encodeproject.org/files/ENCFF318XFS/@@download/ENCFF318XFS.bigBed,1
+T-cell,ENCSR546FUC,"CD4-positive, alpha-beta T cell",ENCFF447XRI,1148210,https://www.encodeproject.org/files/ENCFF447XRI/@@download/ENCFF447XRI.bigBed,1
+T-cell,ENCSR566XSD,"CD4-positive, alpha-beta T cell",ENCFF217IYQ,2487834,https://www.encodeproject.org/files/ENCFF217IYQ/@@download/ENCFF217IYQ.bigBed,1
+T-cell,ENCSR567IWT,"CD4-positive, alpha-beta T cell",ENCFF812QZG,2651084,https://www.encodeproject.org/files/ENCFF812QZG/@@download/ENCFF812QZG.bigBed,1
+T-cell,ENCSR569ATD,"CD4-positive, alpha-beta T cell",ENCFF729NKZ,875242,https://www.encodeproject.org/files/ENCFF729NKZ/@@download/ENCFF729NKZ.bigBed,1
+T-cell,ENCSR572FSS,"CD4-positive, alpha-beta T cell",ENCFF055WPR,610601,https://www.encodeproject.org/files/ENCFF055WPR/@@download/ENCFF055WPR.bigBed,1
+T-cell,ENCSR601QTE,"CD4-positive, alpha-beta T cell",ENCFF754HAG,2518861,https://www.encodeproject.org/files/ENCFF754HAG/@@download/ENCFF754HAG.bigBed,2
+T-cell,ENCSR635VQU,"CD4-positive, alpha-beta T cell",ENCFF986QMU,2300660,https://www.encodeproject.org/files/ENCFF986QMU/@@download/ENCFF986QMU.bigBed,3
+T-cell,ENCSR642BXP,"CD4-positive, alpha-beta T cell",ENCFF641IWY,2894863,https://www.encodeproject.org/files/ENCFF641IWY/@@download/ENCFF641IWY.bigBed,3
+T-cell,ENCSR643GHI,"CD4-positive, alpha-beta T cell",ENCFF180RIS,732960,https://www.encodeproject.org/files/ENCFF180RIS/@@download/ENCFF180RIS.bigBed,1
+T-cell,ENCSR654WXX,"CD4-positive, alpha-beta T cell",ENCFF340ZYZ,784957,https://www.encodeproject.org/files/ENCFF340ZYZ/@@download/ENCFF340ZYZ.bigBed,1
+T-cell,ENCSR670KEJ,"CD4-positive, alpha-beta T cell",ENCFF253TCW,3090958,https://www.encodeproject.org/files/ENCFF253TCW/@@download/ENCFF253TCW.bigBed,2
+T-cell,ENCSR683QJJ,"CD4-positive, alpha-beta T cell",ENCFF720DJS,4871868,https://www.encodeproject.org/files/ENCFF720DJS/@@download/ENCFF720DJS.bigBed,3
+T-cell,ENCSR697FME,"CD4-positive, alpha-beta T cell",ENCFF171JXL,1058112,https://www.encodeproject.org/files/ENCFF171JXL/@@download/ENCFF171JXL.bigBed,1
+T-cell,ENCSR753LFV,"CD4-positive, alpha-beta T cell",ENCFF639VUD,2661835,https://www.encodeproject.org/files/ENCFF639VUD/@@download/ENCFF639VUD.bigBed,2
+T-cell,ENCSR769OIG,"CD4-positive, alpha-beta T cell",ENCFF070IVD,1873128,https://www.encodeproject.org/files/ENCFF070IVD/@@download/ENCFF070IVD.bigBed,3
+T-cell,ENCSR824YLD,"CD4-positive, alpha-beta T cell",ENCFF656LHB,978884,https://www.encodeproject.org/files/ENCFF656LHB/@@download/ENCFF656LHB.bigBed,1
+T-cell,ENCSR832IQN,"CD4-positive, alpha-beta T cell",ENCFF777PHA,3013931,https://www.encodeproject.org/files/ENCFF777PHA/@@download/ENCFF777PHA.bigBed,3
+T-cell,ENCSR883WDW,"CD4-positive, alpha-beta T cell",ENCFF541KVN,3874381,https://www.encodeproject.org/files/ENCFF541KVN/@@download/ENCFF541KVN.bigBed,1
+T-cell,ENCSR904GDU,"CD4-positive, alpha-beta T cell",ENCFF417XCO,870716,https://www.encodeproject.org/files/ENCFF417XCO/@@download/ENCFF417XCO.bigBed,1
+T-cell,ENCSR930USX,"CD4-positive, alpha-beta T cell",ENCFF312LMA,1503970,https://www.encodeproject.org/files/ENCFF312LMA/@@download/ENCFF312LMA.bigBed,1
+T-cell,ENCSR940UEK,"CD4-positive, alpha-beta T cell",ENCFF621SRU,3016165,https://www.encodeproject.org/files/ENCFF621SRU/@@download/ENCFF621SRU.bigBed,3
+T-cell,ENCSR941MHZ,"CD4-positive, alpha-beta T cell",ENCFF731WYM,3204390,https://www.encodeproject.org/files/ENCFF731WYM/@@download/ENCFF731WYM.bigBed,3
+T-cell,ENCSR239XNU,"CD4-positive, alpha-beta memory T cell",ENCFF128WKS,2153257,https://www.encodeproject.org/files/ENCFF128WKS/@@download/ENCFF128WKS.bigBed,1
+T-cell,ENCSR437PXY,"CD4-positive, alpha-beta memory T cell",ENCFF852HKD,2196309,https://www.encodeproject.org/files/ENCFF852HKD/@@download/ENCFF852HKD.bigBed,3
+T-cell,ENCSR526TFD,"CD4-positive, alpha-beta memory T cell",ENCFF489XHH,2070910,https://www.encodeproject.org/files/ENCFF489XHH/@@download/ENCFF489XHH.bigBed,3
+T-cell,ENCSR862ZDV,"CD4-positive, alpha-beta memory T cell",ENCFF863RRE,2351180,https://www.encodeproject.org/files/ENCFF863RRE/@@download/ENCFF863RRE.bigBed,3
+T-cell,ENCSR977UMU,"CD4-positive, alpha-beta memory T cell",ENCFF880PJQ,2475973,https://www.encodeproject.org/files/ENCFF880PJQ/@@download/ENCFF880PJQ.bigBed,3
+T-cell,ENCSR020LUD,"CD8-positive, alpha-beta T cell",ENCFF307LDC,6980689,https://www.encodeproject.org/files/ENCFF307LDC/@@download/ENCFF307LDC.bigBed,3
+T-cell,ENCSR086FTP,"CD8-positive, alpha-beta T cell",ENCFF032CDC,536582,https://www.encodeproject.org/files/ENCFF032CDC/@@download/ENCFF032CDC.bigBed,1
+T-cell,ENCSR097AMI,"CD8-positive, alpha-beta T cell",ENCFF454DUM,572152,https://www.encodeproject.org/files/ENCFF454DUM/@@download/ENCFF454DUM.bigBed,1
+T-cell,ENCSR129HDK,"CD8-positive, alpha-beta T cell",ENCFF242MQG,879070,https://www.encodeproject.org/files/ENCFF242MQG/@@download/ENCFF242MQG.bigBed,1
+T-cell,ENCSR133QZB,"CD8-positive, alpha-beta T cell",ENCFF177EAC,2493670,https://www.encodeproject.org/files/ENCFF177EAC/@@download/ENCFF177EAC.bigBed,3
+T-cell,ENCSR162JNV,"CD8-positive, alpha-beta T cell",ENCFF046SXS,807161,https://www.encodeproject.org/files/ENCFF046SXS/@@download/ENCFF046SXS.bigBed,1
+T-cell,ENCSR235OZX,"CD8-positive, alpha-beta T cell",ENCFF706EWS,672758,https://www.encodeproject.org/files/ENCFF706EWS/@@download/ENCFF706EWS.bigBed,1
+T-cell,ENCSR254BCA,"CD8-positive, alpha-beta T cell",ENCFF201OLQ,867734,https://www.encodeproject.org/files/ENCFF201OLQ/@@download/ENCFF201OLQ.bigBed,1
+T-cell,ENCSR316UDN,"CD8-positive, alpha-beta T cell",ENCFF999WUL,5289020,https://www.encodeproject.org/files/ENCFF999WUL/@@download/ENCFF999WUL.bigBed,3
+T-cell,ENCSR321KUC,"CD8-positive, alpha-beta T cell",ENCFF418KHC,1098764,https://www.encodeproject.org/files/ENCFF418KHC/@@download/ENCFF418KHC.bigBed,1
+T-cell,ENCSR363BTB,"CD8-positive, alpha-beta T cell",ENCFF504CFD,2329381,https://www.encodeproject.org/files/ENCFF504CFD/@@download/ENCFF504CFD.bigBed,1
+T-cell,ENCSR424JPH,"CD8-positive, alpha-beta T cell",ENCFF855IIB,1680867,https://www.encodeproject.org/files/ENCFF855IIB/@@download/ENCFF855IIB.bigBed,3
+T-cell,ENCSR559QCM,"CD8-positive, alpha-beta T cell",ENCFF152QHD,2197194,https://www.encodeproject.org/files/ENCFF152QHD/@@download/ENCFF152QHD.bigBed,3
+T-cell,ENCSR609DDQ,"CD8-positive, alpha-beta T cell",ENCFF574HRX,398200,https://www.encodeproject.org/files/ENCFF574HRX/@@download/ENCFF574HRX.bigBed,1
+T-cell,ENCSR649XRC,"CD8-positive, alpha-beta T cell",ENCFF251BIB,514046,https://www.encodeproject.org/files/ENCFF251BIB/@@download/ENCFF251BIB.bigBed,1
+T-cell,ENCSR662IRS,"CD8-positive, alpha-beta T cell",ENCFF329AGG,2320289,https://www.encodeproject.org/files/ENCFF329AGG/@@download/ENCFF329AGG.bigBed,3
+T-cell,ENCSR744UQK,"CD8-positive, alpha-beta T cell",ENCFF710FNV,972400,https://www.encodeproject.org/files/ENCFF710FNV/@@download/ENCFF710FNV.bigBed,1
+T-cell,ENCSR840TVG,"CD8-positive, alpha-beta T cell",ENCFF206ZLW,794,https://www.encodeproject.org/files/ENCFF206ZLW/@@download/ENCFF206ZLW.bigBed,1
+T-cell,ENCSR842VTJ,"CD8-positive, alpha-beta T cell",ENCFF818NNO,479670,https://www.encodeproject.org/files/ENCFF818NNO/@@download/ENCFF818NNO.bigBed,1
+T-cell,ENCSR937NLH,"CD8-positive, alpha-beta T cell",ENCFF995ZBP,1117446,https://www.encodeproject.org/files/ENCFF995ZBP/@@download/ENCFF995ZBP.bigBed,1
+T-cell,ENCSR946BPA,"CD8-positive, alpha-beta T cell",ENCFF493UGI,959594,https://www.encodeproject.org/files/ENCFF493UGI/@@download/ENCFF493UGI.bigBed,1
+T-cell,ENCSR984HIY,"CD8-positive, alpha-beta T cell",ENCFF905XJB,561116,https://www.encodeproject.org/files/ENCFF905XJB/@@download/ENCFF905XJB.bigBed,1
+T-cell,ENCSR025BWH,"CD8-positive, alpha-beta memory T cell",ENCFF454FNJ,1730981,https://www.encodeproject.org/files/ENCFF454FNJ/@@download/ENCFF454FNJ.bigBed,3
+T-cell,ENCSR071CAW,"CD8-positive, alpha-beta memory T cell",ENCFF164OPU,1726903,https://www.encodeproject.org/files/ENCFF164OPU/@@download/ENCFF164OPU.bigBed,2
+T-cell,ENCSR295UXT,"CD8-positive, alpha-beta memory T cell",ENCFF300IMR,2150928,https://www.encodeproject.org/files/ENCFF300IMR/@@download/ENCFF300IMR.bigBed,3
+T-cell,ENCSR625WLB,"CD8-positive, alpha-beta memory T cell",ENCFF726IKT,1484278,https://www.encodeproject.org/files/ENCFF726IKT/@@download/ENCFF726IKT.bigBed,1
+T-cell,ENCSR705GCU,"CD8-positive, alpha-beta memory T cell",ENCFF404TCI,2543126,https://www.encodeproject.org/files/ENCFF404TCI/@@download/ENCFF404TCI.bigBed,1
+T-cell,ENCSR938OKL,"CD8-positive, alpha-beta memory T cell",ENCFF798LWV,2227236,https://www.encodeproject.org/files/ENCFF798LWV/@@download/ENCFF798LWV.bigBed,1
+T-cell,ENCSR000EOS,"Jurkat, Clone E6-1",ENCFF087LQC,1747116,https://www.encodeproject.org/files/ENCFF087LQC/@@download/ENCFF087LQC.bigBed,2
+T-cell,ENCSR025EYJ,T-cell,ENCFF156QGX,955101,https://www.encodeproject.org/files/ENCFF156QGX/@@download/ENCFF156QGX.bigBed,1
+T-cell,ENCSR040DGJ,T-cell,ENCFF786OII,479371,https://www.encodeproject.org/files/ENCFF786OII/@@download/ENCFF786OII.bigBed,1
+T-cell,ENCSR041PCL,T-cell,ENCFF883OKR,2096138,https://www.encodeproject.org/files/ENCFF883OKR/@@download/ENCFF883OKR.bigBed,3
+T-cell,ENCSR051CYH,T-cell,ENCFF938HEC,800079,https://www.encodeproject.org/files/ENCFF938HEC/@@download/ENCFF938HEC.bigBed,1
+T-cell,ENCSR101RCL,T-cell,ENCFF652KTW,2098794,https://www.encodeproject.org/files/ENCFF652KTW/@@download/ENCFF652KTW.bigBed,1
+T-cell,ENCSR111LTT,T-cell,ENCFF370BHQ,1720902,https://www.encodeproject.org/files/ENCFF370BHQ/@@download/ENCFF370BHQ.bigBed,1
+T-cell,ENCSR140KPO,T-cell,ENCFF174DCY,1661865,https://www.encodeproject.org/files/ENCFF174DCY/@@download/ENCFF174DCY.bigBed,1
+T-cell,ENCSR186NTL,T-cell,ENCFF134GAD,1075973,https://www.encodeproject.org/files/ENCFF134GAD/@@download/ENCFF134GAD.bigBed,1
+T-cell,ENCSR198UKY,T-cell,ENCFF732NAE,1508710,https://www.encodeproject.org/files/ENCFF732NAE/@@download/ENCFF732NAE.bigBed,1
+T-cell,ENCSR213WNV,T-cell,ENCFF655NMV,999165,https://www.encodeproject.org/files/ENCFF655NMV/@@download/ENCFF655NMV.bigBed,1
+T-cell,ENCSR217PZP,T-cell,ENCFF711HNC,1020022,https://www.encodeproject.org/files/ENCFF711HNC/@@download/ENCFF711HNC.bigBed,1
+T-cell,ENCSR218FJD,T-cell,ENCFF170ADD,865343,https://www.encodeproject.org/files/ENCFF170ADD/@@download/ENCFF170ADD.bigBed,1
+T-cell,ENCSR251INE,T-cell,ENCFF363AED,2476115,https://www.encodeproject.org/files/ENCFF363AED/@@download/ENCFF363AED.bigBed,3
+T-cell,ENCSR270JQK,T-cell,ENCFF913ABE,972005,https://www.encodeproject.org/files/ENCFF913ABE/@@download/ENCFF913ABE.bigBed,1
+T-cell,ENCSR283MZJ,T-cell,ENCFF473KHH,1713679,https://www.encodeproject.org/files/ENCFF473KHH/@@download/ENCFF473KHH.bigBed,1
+T-cell,ENCSR290NGL,T-cell,ENCFF677WEQ,914801,https://www.encodeproject.org/files/ENCFF677WEQ/@@download/ENCFF677WEQ.bigBed,1
+T-cell,ENCSR299BQG,T-cell,ENCFF716PVM,1215412,https://www.encodeproject.org/files/ENCFF716PVM/@@download/ENCFF716PVM.bigBed,3
+T-cell,ENCSR305WLF,T-cell,ENCFF178VFZ,1016051,https://www.encodeproject.org/files/ENCFF178VFZ/@@download/ENCFF178VFZ.bigBed,1
+T-cell,ENCSR310ZGQ,T-cell,ENCFF521PWL,993100,https://www.encodeproject.org/files/ENCFF521PWL/@@download/ENCFF521PWL.bigBed,1
+T-cell,ENCSR342OGI,T-cell,ENCFF755QWB,1255348,https://www.encodeproject.org/files/ENCFF755QWB/@@download/ENCFF755QWB.bigBed,1
+T-cell,ENCSR354SDH,T-cell,ENCFF164ONN,1690088,https://www.encodeproject.org/files/ENCFF164ONN/@@download/ENCFF164ONN.bigBed,3
+T-cell,ENCSR366YTD,T-cell,ENCFF434AAJ,839460,https://www.encodeproject.org/files/ENCFF434AAJ/@@download/ENCFF434AAJ.bigBed,1
+T-cell,ENCSR385XHV,T-cell,ENCFF676BVF,914768,https://www.encodeproject.org/files/ENCFF676BVF/@@download/ENCFF676BVF.bigBed,1
+T-cell,ENCSR389IHS,T-cell,ENCFF848BAN,742267,https://www.encodeproject.org/files/ENCFF848BAN/@@download/ENCFF848BAN.bigBed,1
+T-cell,ENCSR396ZIN,T-cell,ENCFF995YHZ,1671321,https://www.encodeproject.org/files/ENCFF995YHZ/@@download/ENCFF995YHZ.bigBed,1
+T-cell,ENCSR410IYF,T-cell,ENCFF335JEB,1203178,https://www.encodeproject.org/files/ENCFF335JEB/@@download/ENCFF335JEB.bigBed,1
+T-cell,ENCSR414IHC,T-cell,ENCFF604CRC,991099,https://www.encodeproject.org/files/ENCFF604CRC/@@download/ENCFF604CRC.bigBed,1
+T-cell,ENCSR419OAR,T-cell,ENCFF104ZAX,1139852,https://www.encodeproject.org/files/ENCFF104ZAX/@@download/ENCFF104ZAX.bigBed,1
+T-cell,ENCSR420HOT,T-cell,ENCFF135MIJ,1115833,https://www.encodeproject.org/files/ENCFF135MIJ/@@download/ENCFF135MIJ.bigBed,1
+T-cell,ENCSR442GKD,T-cell,ENCFF989WDO,959916,https://www.encodeproject.org/files/ENCFF989WDO/@@download/ENCFF989WDO.bigBed,1
+T-cell,ENCSR457RVC,T-cell,ENCFF138GEP,968595,https://www.encodeproject.org/files/ENCFF138GEP/@@download/ENCFF138GEP.bigBed,1
+T-cell,ENCSR467MSP,T-cell,ENCFF899PTW,1566760,https://www.encodeproject.org/files/ENCFF899PTW/@@download/ENCFF899PTW.bigBed,1
+T-cell,ENCSR473LSX,T-cell,ENCFF293LRH,723759,https://www.encodeproject.org/files/ENCFF293LRH/@@download/ENCFF293LRH.bigBed,1
+T-cell,ENCSR496UER,T-cell,ENCFF194DZC,1127214,https://www.encodeproject.org/files/ENCFF194DZC/@@download/ENCFF194DZC.bigBed,1
+T-cell,ENCSR497NLU,T-cell,ENCFF883VMV,1758232,https://www.encodeproject.org/files/ENCFF883VMV/@@download/ENCFF883VMV.bigBed,1
+T-cell,ENCSR507XBY,T-cell,ENCFF084SAR,1678005,https://www.encodeproject.org/files/ENCFF084SAR/@@download/ENCFF084SAR.bigBed,1
+T-cell,ENCSR540VTN,T-cell,ENCFF496MAO,1222673,https://www.encodeproject.org/files/ENCFF496MAO/@@download/ENCFF496MAO.bigBed,1
+T-cell,ENCSR541PUY,T-cell,ENCFF542RLC,1102918,https://www.encodeproject.org/files/ENCFF542RLC/@@download/ENCFF542RLC.bigBed,1
+T-cell,ENCSR552TPH,T-cell,ENCFF230EXY,1125395,https://www.encodeproject.org/files/ENCFF230EXY/@@download/ENCFF230EXY.bigBed,1
+T-cell,ENCSR560MXA,T-cell,ENCFF705MVH,1236048,https://www.encodeproject.org/files/ENCFF705MVH/@@download/ENCFF705MVH.bigBed,3
+T-cell,ENCSR561ZLY,T-cell,ENCFF635OLZ,1839319,https://www.encodeproject.org/files/ENCFF635OLZ/@@download/ENCFF635OLZ.bigBed,3
+T-cell,ENCSR581RSO,T-cell,ENCFF942CVM,1231410,https://www.encodeproject.org/files/ENCFF942CVM/@@download/ENCFF942CVM.bigBed,1
+T-cell,ENCSR597URK,T-cell,ENCFF596GFW,1675044,https://www.encodeproject.org/files/ENCFF596GFW/@@download/ENCFF596GFW.bigBed,1
+T-cell,ENCSR627QIA,T-cell,ENCFF307TTS,1613615,https://www.encodeproject.org/files/ENCFF307TTS/@@download/ENCFF307TTS.bigBed,1
+T-cell,ENCSR627UDJ,T-cell,ENCFF212QRO,449436,https://www.encodeproject.org/files/ENCFF212QRO/@@download/ENCFF212QRO.bigBed,1
+T-cell,ENCSR628IRM,T-cell,ENCFF865UDW,4214296,https://www.encodeproject.org/files/ENCFF865UDW/@@download/ENCFF865UDW.bigBed,3
+T-cell,ENCSR630XDN,T-cell,ENCFF527FCC,954131,https://www.encodeproject.org/files/ENCFF527FCC/@@download/ENCFF527FCC.bigBed,1
+T-cell,ENCSR631XIF,T-cell,ENCFF338NIK,2585696,https://www.encodeproject.org/files/ENCFF338NIK/@@download/ENCFF338NIK.bigBed,3
+T-cell,ENCSR635URJ,T-cell,ENCFF726YOF,948797,https://www.encodeproject.org/files/ENCFF726YOF/@@download/ENCFF726YOF.bigBed,1
+T-cell,ENCSR642DZF,T-cell,ENCFF818TUX,1001458,https://www.encodeproject.org/files/ENCFF818TUX/@@download/ENCFF818TUX.bigBed,1
+T-cell,ENCSR715TMH,T-cell,ENCFF813YZE,1120286,https://www.encodeproject.org/files/ENCFF813YZE/@@download/ENCFF813YZE.bigBed,1
+T-cell,ENCSR784RMA,T-cell,ENCFF780LWF,1305983,https://www.encodeproject.org/files/ENCFF780LWF/@@download/ENCFF780LWF.bigBed,1
+T-cell,ENCSR785RIM,T-cell,ENCFF365QVS,1131825,https://www.encodeproject.org/files/ENCFF365QVS/@@download/ENCFF365QVS.bigBed,1
+T-cell,ENCSR788SKJ,T-cell,ENCFF366CPA,1041964,https://www.encodeproject.org/files/ENCFF366CPA/@@download/ENCFF366CPA.bigBed,1
+T-cell,ENCSR803JVQ,T-cell,ENCFF997GRL,1106953,https://www.encodeproject.org/files/ENCFF997GRL/@@download/ENCFF997GRL.bigBed,1
+T-cell,ENCSR815DWW,T-cell,ENCFF281TAK,1142249,https://www.encodeproject.org/files/ENCFF281TAK/@@download/ENCFF281TAK.bigBed,1
+T-cell,ENCSR837ZSS,T-cell,ENCFF541UHI,760393,https://www.encodeproject.org/files/ENCFF541UHI/@@download/ENCFF541UHI.bigBed,1
+T-cell,ENCSR863LZT,T-cell,ENCFF428SRL,960589,https://www.encodeproject.org/files/ENCFF428SRL/@@download/ENCFF428SRL.bigBed,1
+T-cell,ENCSR878ITC,T-cell,ENCFF838FJM,1171542,https://www.encodeproject.org/files/ENCFF838FJM/@@download/ENCFF838FJM.bigBed,1
+T-cell,ENCSR926SNI,T-cell,ENCFF547HWT,509759,https://www.encodeproject.org/files/ENCFF547HWT/@@download/ENCFF547HWT.bigBed,1
+T-cell,ENCSR934IKS,T-cell,ENCFF968ELD,1012504,https://www.encodeproject.org/files/ENCFF968ELD/@@download/ENCFF968ELD.bigBed,1
+T-cell,ENCSR965JHW,T-cell,ENCFF282PPA,1273738,https://www.encodeproject.org/files/ENCFF282PPA/@@download/ENCFF282PPA.bigBed,1
+T-cell,ENCSR000EIG,T-helper 1 cell,ENCFF113VSS,1325471,https://www.encodeproject.org/files/ENCFF113VSS/@@download/ENCFF113VSS.bigBed,1
+T-cell,ENCSR000EQC,T-helper 1 cell,ENCFF095BTY,4073140,https://www.encodeproject.org/files/ENCFF095BTY/@@download/ENCFF095BTY.bigBed,4
+T-cell,ENCSR000EQD,T-helper 1 cell,ENCFF479CKX,3562846,https://www.encodeproject.org/files/ENCFF479CKX/@@download/ENCFF479CKX.bigBed,3
+T-cell,ENCSR000EQE,T-helper 1 cell,ENCFF894TCI,909091,https://www.encodeproject.org/files/ENCFF894TCI/@@download/ENCFF894TCI.bigBed,2
+T-cell,ENCSR035SZE,T-helper 1 cell,ENCFF636CNA,1222484,https://www.encodeproject.org/files/ENCFF636CNA/@@download/ENCFF636CNA.bigBed,3
+T-cell,ENCSR058ELM,T-helper 1 cell,ENCFF617JVZ,1542740,https://www.encodeproject.org/files/ENCFF617JVZ/@@download/ENCFF617JVZ.bigBed,1
+T-cell,ENCSR260UJJ,T-helper 1 cell,ENCFF298CMR,775809,https://www.encodeproject.org/files/ENCFF298CMR/@@download/ENCFF298CMR.bigBed,1
+T-cell,ENCSR384GGJ,T-helper 1 cell,ENCFF052OGA,1165628,https://www.encodeproject.org/files/ENCFF052OGA/@@download/ENCFF052OGA.bigBed,1
+T-cell,ENCSR453RFW,T-helper 1 cell,ENCFF831IXG,909689,https://www.encodeproject.org/files/ENCFF831IXG/@@download/ENCFF831IXG.bigBed,1
+T-cell,ENCSR000EQF,T-helper 17 cell,ENCFF903NOX,3151150,https://www.encodeproject.org/files/ENCFF903NOX/@@download/ENCFF903NOX.bigBed,3
+T-cell,ENCSR139KYP,T-helper 17 cell,ENCFF961JEE,736156,https://www.encodeproject.org/files/ENCFF961JEE/@@download/ENCFF961JEE.bigBed,1
+T-cell,ENCSR306VGY,T-helper 17 cell,ENCFF131HPH,1622819,https://www.encodeproject.org/files/ENCFF131HPH/@@download/ENCFF131HPH.bigBed,2
+T-cell,ENCSR537TXP,T-helper 17 cell,ENCFF236ETY,1191330,https://www.encodeproject.org/files/ENCFF236ETY/@@download/ENCFF236ETY.bigBed,3
+T-cell,ENCSR623PVB,T-helper 17 cell,ENCFF218XJB,1555327,https://www.encodeproject.org/files/ENCFF218XJB/@@download/ENCFF218XJB.bigBed,3
+T-cell,ENCSR709YRE,T-helper 17 cell,ENCFF398SCV,861465,https://www.encodeproject.org/files/ENCFF398SCV/@@download/ENCFF398SCV.bigBed,1
+T-cell,ENCSR731KDL,T-helper 17 cell,ENCFF743AXD,1386574,https://www.encodeproject.org/files/ENCFF743AXD/@@download/ENCFF743AXD.bigBed,1
+T-cell,ENCSR747RGR,T-helper 17 cell,ENCFF508HER,1374572,https://www.encodeproject.org/files/ENCFF508HER/@@download/ENCFF508HER.bigBed,1
+T-cell,ENCSR000EQG,T-helper 2 cell,ENCFF370KHD,4964357,https://www.encodeproject.org/files/ENCFF370KHD/@@download/ENCFF370KHD.bigBed,4
+T-cell,ENCSR000EQH,T-helper 2 cell,ENCFF201IVK,513948,https://www.encodeproject.org/files/ENCFF201IVK/@@download/ENCFF201IVK.bigBed,1
+T-cell,ENCSR000EQI,T-helper 2 cell,ENCFF809XSJ,4632566,https://www.encodeproject.org/files/ENCFF809XSJ/@@download/ENCFF809XSJ.bigBed,3
+T-cell,ENCSR197ZNW,T-helper 2 cell,ENCFF700KPF,856527,https://www.encodeproject.org/files/ENCFF700KPF/@@download/ENCFF700KPF.bigBed,1
+T-cell,ENCSR223XND,T-helper 2 cell,ENCFF664QCI,2751573,https://www.encodeproject.org/files/ENCFF664QCI/@@download/ENCFF664QCI.bigBed,3
+T-cell,ENCSR655LUX,T-helper 2 cell,ENCFF883RIG,1707571,https://www.encodeproject.org/files/ENCFF883RIG/@@download/ENCFF883RIG.bigBed,1
+T-cell,ENCSR869JYO,T-helper 2 cell,ENCFF572HDD,1114017,https://www.encodeproject.org/files/ENCFF572HDD/@@download/ENCFF572HDD.bigBed,1
+T-cell,ENCSR872IXQ,T-helper 2 cell,ENCFF467FTH,871619,https://www.encodeproject.org/files/ENCFF467FTH/@@download/ENCFF467FTH.bigBed,1
+T-cell,ENCSR943KMD,T-helper 2 cell,ENCFF146AYD,1583240,https://www.encodeproject.org/files/ENCFF146AYD/@@download/ENCFF146AYD.bigBed,3
+T-cell,ENCSR944GPH,T-helper 22 cell,ENCFF882XZF,1290361,https://www.encodeproject.org/files/ENCFF882XZF/@@download/ENCFF882XZF.bigBed,1
+T-cell,ENCSR542GKI,T-helper 9 cell,ENCFF630AKX,1537332,https://www.encodeproject.org/files/ENCFF630AKX/@@download/ENCFF630AKX.bigBed,1
+T-cell,ENCSR040VOK,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF749JPG,3437282,https://www.encodeproject.org/files/ENCFF749JPG/@@download/ENCFF749JPG.bigBed,2
+T-cell,ENCSR067MLO,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF222TUY,4102312,https://www.encodeproject.org/files/ENCFF222TUY/@@download/ENCFF222TUY.bigBed,2
+T-cell,ENCSR101OTC,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF161HWN,4767598,https://www.encodeproject.org/files/ENCFF161HWN/@@download/ENCFF161HWN.bigBed,2
+T-cell,ENCSR105LXZ,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF913ZZD,2721066,https://www.encodeproject.org/files/ENCFF913ZZD/@@download/ENCFF913ZZD.bigBed,2
+T-cell,ENCSR133OSO,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF721HQT,804499,https://www.encodeproject.org/files/ENCFF721HQT/@@download/ENCFF721HQT.bigBed,1
+T-cell,ENCSR151UPI,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF968GCN,3487470,https://www.encodeproject.org/files/ENCFF968GCN/@@download/ENCFF968GCN.bigBed,2
+T-cell,ENCSR179DAP,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF898SRQ,1872689,https://www.encodeproject.org/files/ENCFF898SRQ/@@download/ENCFF898SRQ.bigBed,2
+T-cell,ENCSR182ZRL,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF339JMW,3298103,https://www.encodeproject.org/files/ENCFF339JMW/@@download/ENCFF339JMW.bigBed,2
+T-cell,ENCSR242CLA,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF786RPW,1844467,https://www.encodeproject.org/files/ENCFF786RPW/@@download/ENCFF786RPW.bigBed,3
+T-cell,ENCSR267DTS,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF586XSY,4791362,https://www.encodeproject.org/files/ENCFF586XSY/@@download/ENCFF586XSY.bigBed,2
+T-cell,ENCSR298SHM,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF609SGL,4133254,https://www.encodeproject.org/files/ENCFF609SGL/@@download/ENCFF609SGL.bigBed,2
+T-cell,ENCSR379LON,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF725PFK,4526776,https://www.encodeproject.org/files/ENCFF725PFK/@@download/ENCFF725PFK.bigBed,2
+T-cell,ENCSR497BYS,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF179FSK,4150772,https://www.encodeproject.org/files/ENCFF179FSK/@@download/ENCFF179FSK.bigBed,2
+T-cell,ENCSR747VKR,"activated CD4-positive, CD25-positive, alpha-beta regulatory T cell",ENCFF963CRX,4565510,https://www.encodeproject.org/files/ENCFF963CRX/@@download/ENCFF963CRX.bigBed,2
+T-cell,ENCSR121BSW,"activated CD4-positive, alpha-beta T cell",ENCFF579ISL,2064926,https://www.encodeproject.org/files/ENCFF579ISL/@@download/ENCFF579ISL.bigBed,3
+T-cell,ENCSR124PXN,"activated CD4-positive, alpha-beta T cell",ENCFF921ZKU,914070,https://www.encodeproject.org/files/ENCFF921ZKU/@@download/ENCFF921ZKU.bigBed,1
+T-cell,ENCSR139PLJ,"activated CD4-positive, alpha-beta T cell",ENCFF601JDU,755996,https://www.encodeproject.org/files/ENCFF601JDU/@@download/ENCFF601JDU.bigBed,1
+T-cell,ENCSR144NXI,"activated CD4-positive, alpha-beta T cell",ENCFF778GBS,3218135,https://www.encodeproject.org/files/ENCFF778GBS/@@download/ENCFF778GBS.bigBed,3
+T-cell,ENCSR154NOT,"activated CD4-positive, alpha-beta T cell",ENCFF132TRE,1142667,https://www.encodeproject.org/files/ENCFF132TRE/@@download/ENCFF132TRE.bigBed,1
+T-cell,ENCSR173HPQ,"activated CD4-positive, alpha-beta T cell",ENCFF452JDS,898300,https://www.encodeproject.org/files/ENCFF452JDS/@@download/ENCFF452JDS.bigBed,1
+T-cell,ENCSR180KMR,"activated CD4-positive, alpha-beta T cell",ENCFF425JUQ,1227294,https://www.encodeproject.org/files/ENCFF425JUQ/@@download/ENCFF425JUQ.bigBed,1
+T-cell,ENCSR252NVI,"activated CD4-positive, alpha-beta T cell",ENCFF375QOV,4552539,https://www.encodeproject.org/files/ENCFF375QOV/@@download/ENCFF375QOV.bigBed,3
+T-cell,ENCSR273USD,"activated CD4-positive, alpha-beta T cell",ENCFF420AVM,1002809,https://www.encodeproject.org/files/ENCFF420AVM/@@download/ENCFF420AVM.bigBed,1
+T-cell,ENCSR312ZTS,"activated CD4-positive, alpha-beta T cell",ENCFF073PNC,929714,https://www.encodeproject.org/files/ENCFF073PNC/@@download/ENCFF073PNC.bigBed,1
+T-cell,ENCSR322BYN,"activated CD4-positive, alpha-beta T cell",ENCFF496RTI,511794,https://www.encodeproject.org/files/ENCFF496RTI/@@download/ENCFF496RTI.bigBed,1
+T-cell,ENCSR323LVJ,"activated CD4-positive, alpha-beta T cell",ENCFF421PTW,4333023,https://www.encodeproject.org/files/ENCFF421PTW/@@download/ENCFF421PTW.bigBed,3
+T-cell,ENCSR365CUB,"activated CD4-positive, alpha-beta T cell",ENCFF760BFE,7285340,https://www.encodeproject.org/files/ENCFF760BFE/@@download/ENCFF760BFE.bigBed,3
+T-cell,ENCSR436JRE,"activated CD4-positive, alpha-beta T cell",ENCFF801KUU,2860698,https://www.encodeproject.org/files/ENCFF801KUU/@@download/ENCFF801KUU.bigBed,3
+T-cell,ENCSR457JOG,"activated CD4-positive, alpha-beta T cell",ENCFF487SRG,2202258,https://www.encodeproject.org/files/ENCFF487SRG/@@download/ENCFF487SRG.bigBed,1
+T-cell,ENCSR493IQY,"activated CD4-positive, alpha-beta T cell",ENCFF648UFP,1160607,https://www.encodeproject.org/files/ENCFF648UFP/@@download/ENCFF648UFP.bigBed,1
+T-cell,ENCSR516JCM,"activated CD4-positive, alpha-beta T cell",ENCFF318MVT,3274811,https://www.encodeproject.org/files/ENCFF318MVT/@@download/ENCFF318MVT.bigBed,3
+T-cell,ENCSR541ZOU,"activated CD4-positive, alpha-beta T cell",ENCFF025TEX,1021727,https://www.encodeproject.org/files/ENCFF025TEX/@@download/ENCFF025TEX.bigBed,1
+T-cell,ENCSR604FER,"activated CD4-positive, alpha-beta T cell",ENCFF899KZY,3405124,https://www.encodeproject.org/files/ENCFF899KZY/@@download/ENCFF899KZY.bigBed,3
+T-cell,ENCSR679EFH,"activated CD4-positive, alpha-beta T cell",ENCFF984TOZ,896081,https://www.encodeproject.org/files/ENCFF984TOZ/@@download/ENCFF984TOZ.bigBed,1
+T-cell,ENCSR696LPC,"activated CD4-positive, alpha-beta T cell",ENCFF011LAJ,2166673,https://www.encodeproject.org/files/ENCFF011LAJ/@@download/ENCFF011LAJ.bigBed,3
+T-cell,ENCSR698VDM,"activated CD4-positive, alpha-beta T cell",ENCFF435GJM,1634755,https://www.encodeproject.org/files/ENCFF435GJM/@@download/ENCFF435GJM.bigBed,1
+T-cell,ENCSR740DJQ,"activated CD4-positive, alpha-beta T cell",ENCFF700OGQ,1785222,https://www.encodeproject.org/files/ENCFF700OGQ/@@download/ENCFF700OGQ.bigBed,1
+T-cell,ENCSR768AWY,"activated CD4-positive, alpha-beta T cell",ENCFF420HLW,840135,https://www.encodeproject.org/files/ENCFF420HLW/@@download/ENCFF420HLW.bigBed,1
+T-cell,ENCSR799MVH,"activated CD4-positive, alpha-beta T cell",ENCFF337BPA,1526882,https://www.encodeproject.org/files/ENCFF337BPA/@@download/ENCFF337BPA.bigBed,3
+T-cell,ENCSR801VSK,"activated CD4-positive, alpha-beta T cell",ENCFF880ABL,2419985,https://www.encodeproject.org/files/ENCFF880ABL/@@download/ENCFF880ABL.bigBed,3
+T-cell,ENCSR841UCZ,"activated CD4-positive, alpha-beta T cell",ENCFF957TWV,958368,https://www.encodeproject.org/files/ENCFF957TWV/@@download/ENCFF957TWV.bigBed,1
+T-cell,ENCSR874DUP,"activated CD4-positive, alpha-beta T cell",ENCFF968UCD,1176595,https://www.encodeproject.org/files/ENCFF968UCD/@@download/ENCFF968UCD.bigBed,1
+T-cell,ENCSR935HEI,"activated CD4-positive, alpha-beta T cell",ENCFF036ZVU,4177468,https://www.encodeproject.org/files/ENCFF036ZVU/@@download/ENCFF036ZVU.bigBed,3
+T-cell,ENCSR021YFW,"activated CD4-positive, alpha-beta memory T cell",ENCFF770NSZ,3714681,https://www.encodeproject.org/files/ENCFF770NSZ/@@download/ENCFF770NSZ.bigBed,3
+T-cell,ENCSR720TCN,"activated CD4-positive, alpha-beta memory T cell",ENCFF117RZQ,2760859,https://www.encodeproject.org/files/ENCFF117RZQ/@@download/ENCFF117RZQ.bigBed,3
+T-cell,ENCSR294YEJ,"activated CD8-positive, alpha-beta T cell",ENCFF233OFW,4026068,https://www.encodeproject.org/files/ENCFF233OFW/@@download/ENCFF233OFW.bigBed,3
+T-cell,ENCSR776BTO,"activated CD8-positive, alpha-beta T cell",ENCFF486LEG,3158360,https://www.encodeproject.org/files/ENCFF486LEG/@@download/ENCFF486LEG.bigBed,3
+T-cell,ENCSR134CIY,"activated CD8-positive, alpha-beta memory T cell",ENCFF191IED,1110836,https://www.encodeproject.org/files/ENCFF191IED/@@download/ENCFF191IED.bigBed,1
+T-cell,ENCSR141RSN,"activated CD8-positive, alpha-beta memory T cell",ENCFF708EIS,3062248,https://www.encodeproject.org/files/ENCFF708EIS/@@download/ENCFF708EIS.bigBed,3
+T-cell,ENCSR167VIP,"activated CD8-positive, alpha-beta memory T cell",ENCFF974PNP,431453,https://www.encodeproject.org/files/ENCFF974PNP/@@download/ENCFF974PNP.bigBed,1
+T-cell,ENCSR171APM,"activated CD8-positive, alpha-beta memory T cell",ENCFF116VVC,558325,https://www.encodeproject.org/files/ENCFF116VVC/@@download/ENCFF116VVC.bigBed,1
+T-cell,ENCSR175OHT,"activated CD8-positive, alpha-beta memory T cell",ENCFF023GMW,464266,https://www.encodeproject.org/files/ENCFF023GMW/@@download/ENCFF023GMW.bigBed,1
+T-cell,ENCSR274XTS,"activated CD8-positive, alpha-beta memory T cell",ENCFF923DFB,2950450,https://www.encodeproject.org/files/ENCFF923DFB/@@download/ENCFF923DFB.bigBed,3
+T-cell,ENCSR442SDV,"activated CD8-positive, alpha-beta memory T cell",ENCFF866PBP,857436,https://www.encodeproject.org/files/ENCFF866PBP/@@download/ENCFF866PBP.bigBed,1
+T-cell,ENCSR534OJE,"activated CD8-positive, alpha-beta memory T cell",ENCFF436LFQ,832387,https://www.encodeproject.org/files/ENCFF436LFQ/@@download/ENCFF436LFQ.bigBed,1
+T-cell,ENCSR565RQI,"activated CD8-positive, alpha-beta memory T cell",ENCFF097XJO,398107,https://www.encodeproject.org/files/ENCFF097XJO/@@download/ENCFF097XJO.bigBed,1
+T-cell,ENCSR653ISV,"activated CD8-positive, alpha-beta memory T cell",ENCFF499HPG,3680123,https://www.encodeproject.org/files/ENCFF499HPG/@@download/ENCFF499HPG.bigBed,3
+T-cell,ENCSR860IDO,"activated CD8-positive, alpha-beta memory T cell",ENCFF451ULK,750942,https://www.encodeproject.org/files/ENCFF451ULK/@@download/ENCFF451ULK.bigBed,1
+T-cell,ENCSR933VOY,"activated CD8-positive, alpha-beta memory T cell",ENCFF339RCI,633946,https://www.encodeproject.org/files/ENCFF339RCI/@@download/ENCFF339RCI.bigBed,1
+T-cell,ENCSR950YTI,"activated CD8-positive, alpha-beta memory T cell",ENCFF186YDD,2155013,https://www.encodeproject.org/files/ENCFF186YDD/@@download/ENCFF186YDD.bigBed,3
+T-cell,ENCSR951MYM,"activated CD8-positive, alpha-beta memory T cell",ENCFF933GXL,841285,https://www.encodeproject.org/files/ENCFF933GXL/@@download/ENCFF933GXL.bigBed,1
+T-cell,ENCSR971MMF,"activated CD8-positive, alpha-beta memory T cell",ENCFF709IAB,923863,https://www.encodeproject.org/files/ENCFF709IAB/@@download/ENCFF709IAB.bigBed,1
+T-cell,ENCSR031UKN,activated T-cell,ENCFF667GAN,5969060,https://www.encodeproject.org/files/ENCFF667GAN/@@download/ENCFF667GAN.bigBed,2
+T-cell,ENCSR038POV,activated T-cell,ENCFF793FYQ,1813623,https://www.encodeproject.org/files/ENCFF793FYQ/@@download/ENCFF793FYQ.bigBed,3
+T-cell,ENCSR045TEW,activated T-cell,ENCFF412XQW,4101956,https://www.encodeproject.org/files/ENCFF412XQW/@@download/ENCFF412XQW.bigBed,2
+T-cell,ENCSR212ALN,activated T-cell,ENCFF529ALR,4631954,https://www.encodeproject.org/files/ENCFF529ALR/@@download/ENCFF529ALR.bigBed,2
+T-cell,ENCSR219KTW,activated T-cell,ENCFF106XBD,1135305,https://www.encodeproject.org/files/ENCFF106XBD/@@download/ENCFF106XBD.bigBed,1
+T-cell,ENCSR223KKX,activated T-cell,ENCFF766DQF,3571783,https://www.encodeproject.org/files/ENCFF766DQF/@@download/ENCFF766DQF.bigBed,3
+T-cell,ENCSR273GCF,activated T-cell,ENCFF921DTQ,1107196,https://www.encodeproject.org/files/ENCFF921DTQ/@@download/ENCFF921DTQ.bigBed,1
+T-cell,ENCSR300NZA,activated T-cell,ENCFF040VFZ,3145045,https://www.encodeproject.org/files/ENCFF040VFZ/@@download/ENCFF040VFZ.bigBed,3
+T-cell,ENCSR303JDG,activated T-cell,ENCFF502IKM,2989852,https://www.encodeproject.org/files/ENCFF502IKM/@@download/ENCFF502IKM.bigBed,3
+T-cell,ENCSR312INU,activated T-cell,ENCFF950XYN,4580856,https://www.encodeproject.org/files/ENCFF950XYN/@@download/ENCFF950XYN.bigBed,3
+T-cell,ENCSR343MCI,activated T-cell,ENCFF177LSI,2912514,https://www.encodeproject.org/files/ENCFF177LSI/@@download/ENCFF177LSI.bigBed,3
+T-cell,ENCSR364KAX,activated T-cell,ENCFF380HWN,4245981,https://www.encodeproject.org/files/ENCFF380HWN/@@download/ENCFF380HWN.bigBed,2
+T-cell,ENCSR416QNA,activated T-cell,ENCFF528ORE,538652,https://www.encodeproject.org/files/ENCFF528ORE/@@download/ENCFF528ORE.bigBed,1
+T-cell,ENCSR466SUZ,activated T-cell,ENCFF227WIH,1755373,https://www.encodeproject.org/files/ENCFF227WIH/@@download/ENCFF227WIH.bigBed,3
+T-cell,ENCSR472LSL,activated T-cell,ENCFF755ZZR,5275085,https://www.encodeproject.org/files/ENCFF755ZZR/@@download/ENCFF755ZZR.bigBed,2
+T-cell,ENCSR523VDT,activated T-cell,ENCFF245WOK,3022445,https://www.encodeproject.org/files/ENCFF245WOK/@@download/ENCFF245WOK.bigBed,2
+T-cell,ENCSR524XMS,activated T-cell,ENCFF188IFN,5566406,https://www.encodeproject.org/files/ENCFF188IFN/@@download/ENCFF188IFN.bigBed,2
+T-cell,ENCSR617NTY,activated T-cell,ENCFF239GHI,1077124,https://www.encodeproject.org/files/ENCFF239GHI/@@download/ENCFF239GHI.bigBed,1
+T-cell,ENCSR647OEG,activated T-cell,ENCFF374QBH,5892473,https://www.encodeproject.org/files/ENCFF374QBH/@@download/ENCFF374QBH.bigBed,2
+T-cell,ENCSR653OVF,activated T-cell,ENCFF192CUX,527520,https://www.encodeproject.org/files/ENCFF192CUX/@@download/ENCFF192CUX.bigBed,1
+T-cell,ENCSR660FSU,activated T-cell,ENCFF701INS,1044359,https://www.encodeproject.org/files/ENCFF701INS/@@download/ENCFF701INS.bigBed,1
+T-cell,ENCSR765HIX,activated T-cell,ENCFF300BYJ,3514461,https://www.encodeproject.org/files/ENCFF300BYJ/@@download/ENCFF300BYJ.bigBed,2
+T-cell,ENCSR768BZY,activated T-cell,ENCFF720EGA,5110968,https://www.encodeproject.org/files/ENCFF720EGA/@@download/ENCFF720EGA.bigBed,2
+T-cell,ENCSR771JQH,activated T-cell,ENCFF349DFL,3862248,https://www.encodeproject.org/files/ENCFF349DFL/@@download/ENCFF349DFL.bigBed,3
+T-cell,ENCSR776JYF,activated T-cell,ENCFF492KUQ,5038837,https://www.encodeproject.org/files/ENCFF492KUQ/@@download/ENCFF492KUQ.bigBed,2
+T-cell,ENCSR810CTB,activated T-cell,ENCFF651UBP,1052726,https://www.encodeproject.org/files/ENCFF651UBP/@@download/ENCFF651UBP.bigBed,1
+T-cell,ENCSR595THL,activated T-helper 1 cell,ENCFF409HRK,1005357,https://www.encodeproject.org/files/ENCFF409HRK/@@download/ENCFF409HRK.bigBed,1
+T-cell,ENCSR635QIZ,activated T-helper 1 cell,ENCFF388ZTL,948206,https://www.encodeproject.org/files/ENCFF388ZTL/@@download/ENCFF388ZTL.bigBed,1
+T-cell,ENCSR636DIR,activated T-helper 1 cell,ENCFF898ZBF,1523692,https://www.encodeproject.org/files/ENCFF898ZBF/@@download/ENCFF898ZBF.bigBed,3
+T-cell,ENCSR932OSG,activated T-helper 1 cell,ENCFF374YEQ,901713,https://www.encodeproject.org/files/ENCFF374YEQ/@@download/ENCFF374YEQ.bigBed,1
+T-cell,ENCSR780ABS,activated T-helper 2 cell,ENCFF423HBY,2079522,https://www.encodeproject.org/files/ENCFF423HBY/@@download/ENCFF423HBY.bigBed,3
+T-cell,ENCSR433WOV,activated T-helper 9 cell,ENCFF992NYJ,1095145,https://www.encodeproject.org/files/ENCFF992NYJ/@@download/ENCFF992NYJ.bigBed,1
+T-cell,ENCSR173BJC,"activated effector memory CD4-positive, alpha-beta T cell",ENCFF063HVU,1497084,https://www.encodeproject.org/files/ENCFF063HVU/@@download/ENCFF063HVU.bigBed,1
+T-cell,ENCSR692PKU,"activated effector memory CD4-positive, alpha-beta T cell",ENCFF553NNS,2043167,https://www.encodeproject.org/files/ENCFF553NNS/@@download/ENCFF553NNS.bigBed,3
+T-cell,ENCSR732IFV,"activated effector memory CD4-positive, alpha-beta T cell",ENCFF002ZYY,3245639,https://www.encodeproject.org/files/ENCFF002ZYY/@@download/ENCFF002ZYY.bigBed,3
+T-cell,ENCSR104QUE,activated gamma-delta T cell,ENCFF699LUB,987604,https://www.encodeproject.org/files/ENCFF699LUB/@@download/ENCFF699LUB.bigBed,1
+T-cell,ENCSR676GAW,activated gamma-delta T cell,ENCFF610GZU,2142686,https://www.encodeproject.org/files/ENCFF610GZU/@@download/ENCFF610GZU.bigBed,3
+T-cell,ENCSR100OSB,"activated naive CD4-positive, alpha-beta T cell",ENCFF182HRW,2507421,https://www.encodeproject.org/files/ENCFF182HRW/@@download/ENCFF182HRW.bigBed,3
+T-cell,ENCSR386BOX,"activated naive CD4-positive, alpha-beta T cell",ENCFF485GZL,2774755,https://www.encodeproject.org/files/ENCFF485GZL/@@download/ENCFF485GZL.bigBed,3
+T-cell,ENCSR396EWH,"activated naive CD4-positive, alpha-beta T cell",ENCFF667GOE,3024288,https://www.encodeproject.org/files/ENCFF667GOE/@@download/ENCFF667GOE.bigBed,1
+T-cell,ENCSR478SWA,"activated naive CD4-positive, alpha-beta T cell",ENCFF527HLI,3516873,https://www.encodeproject.org/files/ENCFF527HLI/@@download/ENCFF527HLI.bigBed,3
+T-cell,ENCSR515PDV,"activated naive CD4-positive, alpha-beta T cell",ENCFF902ZFP,1783244,https://www.encodeproject.org/files/ENCFF902ZFP/@@download/ENCFF902ZFP.bigBed,3
+T-cell,ENCSR593OUE,"activated naive CD4-positive, alpha-beta T cell",ENCFF338JIO,2270443,https://www.encodeproject.org/files/ENCFF338JIO/@@download/ENCFF338JIO.bigBed,3
+T-cell,ENCSR778DWG,"activated naive CD4-positive, alpha-beta T cell",ENCFF605ECF,986809,https://www.encodeproject.org/files/ENCFF605ECF/@@download/ENCFF605ECF.bigBed,1
+T-cell,ENCSR009MDC,"activated naive CD8-positive, alpha-beta T cell",ENCFF070HSO,3170879,https://www.encodeproject.org/files/ENCFF070HSO/@@download/ENCFF070HSO.bigBed,3
+T-cell,ENCSR044JIR,"activated naive CD8-positive, alpha-beta T cell",ENCFF921MOW,775870,https://www.encodeproject.org/files/ENCFF921MOW/@@download/ENCFF921MOW.bigBed,1
+T-cell,ENCSR518YYX,"activated naive CD8-positive, alpha-beta T cell",ENCFF651BHR,2468781,https://www.encodeproject.org/files/ENCFF651BHR/@@download/ENCFF651BHR.bigBed,3
+T-cell,ENCSR572HUG,"activated naive CD8-positive, alpha-beta T cell",ENCFF099GTZ,2910350,https://www.encodeproject.org/files/ENCFF099GTZ/@@download/ENCFF099GTZ.bigBed,3
+T-cell,ENCSR467YCD,"central memory CD4-positive, alpha-beta T cell",ENCFF594FGB,2177017,https://www.encodeproject.org/files/ENCFF594FGB/@@download/ENCFF594FGB.bigBed,3
+T-cell,ENCSR556ARS,"central memory CD4-positive, alpha-beta T cell",ENCFF072OKJ,854615,https://www.encodeproject.org/files/ENCFF072OKJ/@@download/ENCFF072OKJ.bigBed,1
+T-cell,ENCSR671ZRV,"central memory CD4-positive, alpha-beta T cell",ENCFF108VJO,962170,https://www.encodeproject.org/files/ENCFF108VJO/@@download/ENCFF108VJO.bigBed,1
+T-cell,ENCSR160VHJ,"central memory CD8-positive, alpha-beta T cell",ENCFF352QSK,1676521,https://www.encodeproject.org/files/ENCFF352QSK/@@download/ENCFF352QSK.bigBed,3
+T-cell,ENCSR560UTV,"central memory CD8-positive, alpha-beta T cell",ENCFF142NTU,1105770,https://www.encodeproject.org/files/ENCFF142NTU/@@download/ENCFF142NTU.bigBed,3
+T-cell,ENCSR355ARR,"effector CD4-positive, alpha-beta T cell",ENCFF250QRC,725898,https://www.encodeproject.org/files/ENCFF250QRC/@@download/ENCFF250QRC.bigBed,1
+T-cell,ENCSR525VCH,"effector CD4-positive, alpha-beta T cell",ENCFF035CQP,1664146,https://www.encodeproject.org/files/ENCFF035CQP/@@download/ENCFF035CQP.bigBed,3
+T-cell,ENCSR582QEW,"effector memory CD4-positive, alpha-beta T cell",ENCFF480YOR,1372645,https://www.encodeproject.org/files/ENCFF480YOR/@@download/ENCFF480YOR.bigBed,1
+T-cell,ENCSR607EJV,"effector memory CD4-positive, alpha-beta T cell",ENCFF651RUJ,1397158,https://www.encodeproject.org/files/ENCFF651RUJ/@@download/ENCFF651RUJ.bigBed,1
+T-cell,ENCSR724INK,"effector memory CD4-positive, alpha-beta T cell",ENCFF557ADO,1290698,https://www.encodeproject.org/files/ENCFF557ADO/@@download/ENCFF557ADO.bigBed,1
+T-cell,ENCSR162NNR,"effector memory CD8-positive, alpha-beta T cell",ENCFF972QUF,1749726,https://www.encodeproject.org/files/ENCFF972QUF/@@download/ENCFF972QUF.bigBed,2
+T-cell,ENCSR232FAS,"effector memory CD8-positive, alpha-beta T cell",ENCFF642MZD,1290837,https://www.encodeproject.org/files/ENCFF642MZD/@@download/ENCFF642MZD.bigBed,1
+T-cell,ENCSR582MYC,"effector memory CD8-positive, alpha-beta T cell",ENCFF860YCP,2076903,https://www.encodeproject.org/files/ENCFF860YCP/@@download/ENCFF860YCP.bigBed,3
+T-cell,ENCSR892LQT,"effector memory CD8-positive, alpha-beta T cell",ENCFF674ZTD,1922712,https://www.encodeproject.org/files/ENCFF674ZTD/@@download/ENCFF674ZTD.bigBed,3
+T-cell,ENCSR000EIF,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF876QYM,819435,https://www.encodeproject.org/files/ENCFF876QYM/@@download/ENCFF876QYM.bigBed,1
+T-cell,ENCSR000EML,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF613LXL,3903401,https://www.encodeproject.org/files/ENCFF613LXL/@@download/ENCFF613LXL.bigBed,3
+T-cell,ENCSR000EMM,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF979CYV,206027,https://www.encodeproject.org/files/ENCFF979CYV/@@download/ENCFF979CYV.bigBed,1
+T-cell,ENCSR125OEJ,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF921ZVQ,1107394,https://www.encodeproject.org/files/ENCFF921ZVQ/@@download/ENCFF921ZVQ.bigBed,1
+T-cell,ENCSR181OGW,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF633DCE,2604701,https://www.encodeproject.org/files/ENCFF633DCE/@@download/ENCFF633DCE.bigBed,3
+T-cell,ENCSR232NLA,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF434GJD,2249216,https://www.encodeproject.org/files/ENCFF434GJD/@@download/ENCFF434GJD.bigBed,3
+T-cell,ENCSR302MYX,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF393DXI,2375591,https://www.encodeproject.org/files/ENCFF393DXI/@@download/ENCFF393DXI.bigBed,3
+T-cell,ENCSR304CXS,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF675AQV,2127030,https://www.encodeproject.org/files/ENCFF675AQV/@@download/ENCFF675AQV.bigBed,3
+T-cell,ENCSR387EYA,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF182VJD,2121551,https://www.encodeproject.org/files/ENCFF182VJD/@@download/ENCFF182VJD.bigBed,1
+T-cell,ENCSR531AYV,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF604AMP,861670,https://www.encodeproject.org/files/ENCFF604AMP/@@download/ENCFF604AMP.bigBed,1
+T-cell,ENCSR614NSH,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF159OGU,1640335,https://www.encodeproject.org/files/ENCFF159OGU/@@download/ENCFF159OGU.bigBed,1
+T-cell,ENCSR787ERP,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF793AIO,868079,https://www.encodeproject.org/files/ENCFF793AIO/@@download/ENCFF793AIO.bigBed,1
+T-cell,ENCSR794KUS,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF566CYR,1965443,https://www.encodeproject.org/files/ENCFF566CYR/@@download/ENCFF566CYR.bigBed,1
+T-cell,ENCSR875IVR,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF830QOQ,2230054,https://www.encodeproject.org/files/ENCFF830QOQ/@@download/ENCFF830QOQ.bigBed,3
+T-cell,ENCSR969QKG,"naive thymus-derived CD4-positive, alpha-beta T cell",ENCFF292LEF,1737515,https://www.encodeproject.org/files/ENCFF292LEF/@@download/ENCFF292LEF.bigBed,3
+T-cell,ENCSR068KDQ,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF061QXM,2749385,https://www.encodeproject.org/files/ENCFF061QXM/@@download/ENCFF061QXM.bigBed,3
+T-cell,ENCSR237BOF,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF331ZZF,1472915,https://www.encodeproject.org/files/ENCFF331ZZF/@@download/ENCFF331ZZF.bigBed,1
+T-cell,ENCSR283TME,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF799XQX,1977140,https://www.encodeproject.org/files/ENCFF799XQX/@@download/ENCFF799XQX.bigBed,1
+T-cell,ENCSR291HMM,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF515JFQ,2709292,https://www.encodeproject.org/files/ENCFF515JFQ/@@download/ENCFF515JFQ.bigBed,3
+T-cell,ENCSR296TFH,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF208RDM,1748378,https://www.encodeproject.org/files/ENCFF208RDM/@@download/ENCFF208RDM.bigBed,1
+T-cell,ENCSR332HAD,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF136RKL,1442000,https://www.encodeproject.org/files/ENCFF136RKL/@@download/ENCFF136RKL.bigBed,1
+T-cell,ENCSR367WVH,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF125DAD,2089173,https://www.encodeproject.org/files/ENCFF125DAD/@@download/ENCFF125DAD.bigBed,3
+T-cell,ENCSR400YJR,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF377TQV,2828927,https://www.encodeproject.org/files/ENCFF377TQV/@@download/ENCFF377TQV.bigBed,3
+T-cell,ENCSR445QDZ,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF165SVW,1974461,https://www.encodeproject.org/files/ENCFF165SVW/@@download/ENCFF165SVW.bigBed,3
+T-cell,ENCSR703VGI,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF238TAX,1473362,https://www.encodeproject.org/files/ENCFF238TAX/@@download/ENCFF238TAX.bigBed,3
+T-cell,ENCSR889ONK,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF447CDO,1296572,https://www.encodeproject.org/files/ENCFF447CDO/@@download/ENCFF447CDO.bigBed,1
+T-cell,ENCSR953OBW,"naive thymus-derived CD8-positive, alpha-beta T cell",ENCFF702ZVR,2271793,https://www.encodeproject.org/files/ENCFF702ZVR/@@download/ENCFF702ZVR.bigBed,3
+T-cell,ENCSR010TMX,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF580EFR,1101356,https://www.encodeproject.org/files/ENCFF580EFR/@@download/ENCFF580EFR.bigBed,1
+T-cell,ENCSR015FZF,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF782QED,973001,https://www.encodeproject.org/files/ENCFF782QED/@@download/ENCFF782QED.bigBed,1
+T-cell,ENCSR019MZH,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF938DIF,973550,https://www.encodeproject.org/files/ENCFF938DIF/@@download/ENCFF938DIF.bigBed,1
+T-cell,ENCSR050VTC,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF238LBR,453294,https://www.encodeproject.org/files/ENCFF238LBR/@@download/ENCFF238LBR.bigBed,1
+T-cell,ENCSR075MQZ,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF158QUJ,1133182,https://www.encodeproject.org/files/ENCFF158QUJ/@@download/ENCFF158QUJ.bigBed,1
+T-cell,ENCSR107XZC,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF186RBN,1654259,https://www.encodeproject.org/files/ENCFF186RBN/@@download/ENCFF186RBN.bigBed,1
+T-cell,ENCSR147QLU,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF702SCA,1393828,https://www.encodeproject.org/files/ENCFF702SCA/@@download/ENCFF702SCA.bigBed,1
+T-cell,ENCSR152AVY,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF146VBQ,761690,https://www.encodeproject.org/files/ENCFF146VBQ/@@download/ENCFF146VBQ.bigBed,1
+T-cell,ENCSR207CQH,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF934YGF,1051613,https://www.encodeproject.org/files/ENCFF934YGF/@@download/ENCFF934YGF.bigBed,1
+T-cell,ENCSR226LVB,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF497RII,1086088,https://www.encodeproject.org/files/ENCFF497RII/@@download/ENCFF497RII.bigBed,1
+T-cell,ENCSR245AXW,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF906SAU,2977771,https://www.encodeproject.org/files/ENCFF906SAU/@@download/ENCFF906SAU.bigBed,3
+T-cell,ENCSR255OGF,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF965AJU,901814,https://www.encodeproject.org/files/ENCFF965AJU/@@download/ENCFF965AJU.bigBed,1
+T-cell,ENCSR266NDC,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF504ZRO,750758,https://www.encodeproject.org/files/ENCFF504ZRO/@@download/ENCFF504ZRO.bigBed,1
+T-cell,ENCSR284GAG,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF561NQH,748986,https://www.encodeproject.org/files/ENCFF561NQH/@@download/ENCFF561NQH.bigBed,1
+T-cell,ENCSR287GYT,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF251IKB,821812,https://www.encodeproject.org/files/ENCFF251IKB/@@download/ENCFF251IKB.bigBed,1
+T-cell,ENCSR315WAC,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF144YSI,1025144,https://www.encodeproject.org/files/ENCFF144YSI/@@download/ENCFF144YSI.bigBed,1
+T-cell,ENCSR323PWV,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF056IKZ,999182,https://www.encodeproject.org/files/ENCFF056IKZ/@@download/ENCFF056IKZ.bigBed,1
+T-cell,ENCSR323TXQ,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF758GXZ,2536647,https://www.encodeproject.org/files/ENCFF758GXZ/@@download/ENCFF758GXZ.bigBed,3
+T-cell,ENCSR324SGE,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF487YZA,671161,https://www.encodeproject.org/files/ENCFF487YZA/@@download/ENCFF487YZA.bigBed,1
+T-cell,ENCSR419CKG,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF912QMI,862187,https://www.encodeproject.org/files/ENCFF912QMI/@@download/ENCFF912QMI.bigBed,1
+T-cell,ENCSR438USP,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF086XQE,579862,https://www.encodeproject.org/files/ENCFF086XQE/@@download/ENCFF086XQE.bigBed,1
+T-cell,ENCSR467LJT,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF361IRW,989989,https://www.encodeproject.org/files/ENCFF361IRW/@@download/ENCFF361IRW.bigBed,1
+T-cell,ENCSR470QCE,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF168WZI,602731,https://www.encodeproject.org/files/ENCFF168WZI/@@download/ENCFF168WZI.bigBed,1
+T-cell,ENCSR486FMF,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF211LWG,1021205,https://www.encodeproject.org/files/ENCFF211LWG/@@download/ENCFF211LWG.bigBed,1
+T-cell,ENCSR494IWJ,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF079COX,620625,https://www.encodeproject.org/files/ENCFF079COX/@@download/ENCFF079COX.bigBed,1
+T-cell,ENCSR531UVE,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF209DHK,933078,https://www.encodeproject.org/files/ENCFF209DHK/@@download/ENCFF209DHK.bigBed,1
+T-cell,ENCSR543WNA,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF827GFZ,740748,https://www.encodeproject.org/files/ENCFF827GFZ/@@download/ENCFF827GFZ.bigBed,1
+T-cell,ENCSR548KXH,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF803SWF,845859,https://www.encodeproject.org/files/ENCFF803SWF/@@download/ENCFF803SWF.bigBed,1
+T-cell,ENCSR551LAH,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF672JKO,910433,https://www.encodeproject.org/files/ENCFF672JKO/@@download/ENCFF672JKO.bigBed,1
+T-cell,ENCSR553WJB,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF687PSA,2872405,https://www.encodeproject.org/files/ENCFF687PSA/@@download/ENCFF687PSA.bigBed,3
+T-cell,ENCSR566HLQ,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF066SNC,581541,https://www.encodeproject.org/files/ENCFF066SNC/@@download/ENCFF066SNC.bigBed,1
+T-cell,ENCSR579DBA,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF873PTJ,925995,https://www.encodeproject.org/files/ENCFF873PTJ/@@download/ENCFF873PTJ.bigBed,1
+T-cell,ENCSR605SQL,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF375BBP,1099078,https://www.encodeproject.org/files/ENCFF375BBP/@@download/ENCFF375BBP.bigBed,1
+T-cell,ENCSR607HIL,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF781OMK,1220495,https://www.encodeproject.org/files/ENCFF781OMK/@@download/ENCFF781OMK.bigBed,1
+T-cell,ENCSR616AEG,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF429GLH,1227003,https://www.encodeproject.org/files/ENCFF429GLH/@@download/ENCFF429GLH.bigBed,1
+T-cell,ENCSR618HFT,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF879ZTP,453388,https://www.encodeproject.org/files/ENCFF879ZTP/@@download/ENCFF879ZTP.bigBed,1
+T-cell,ENCSR634ZYB,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF527RVL,970123,https://www.encodeproject.org/files/ENCFF527RVL/@@download/ENCFF527RVL.bigBed,1
+T-cell,ENCSR658NVL,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF956QZU,1290959,https://www.encodeproject.org/files/ENCFF956QZU/@@download/ENCFF956QZU.bigBed,1
+T-cell,ENCSR703AYZ,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF388RSK,2690329,https://www.encodeproject.org/files/ENCFF388RSK/@@download/ENCFF388RSK.bigBed,3
+T-cell,ENCSR724QTW,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF515CNU,495293,https://www.encodeproject.org/files/ENCFF515CNU/@@download/ENCFF515CNU.bigBed,1
+T-cell,ENCSR731DJH,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF429GRT,598903,https://www.encodeproject.org/files/ENCFF429GRT/@@download/ENCFF429GRT.bigBed,1
+T-cell,ENCSR734VFU,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF019ZZQ,463401,https://www.encodeproject.org/files/ENCFF019ZZQ/@@download/ENCFF019ZZQ.bigBed,1
+T-cell,ENCSR765ZML,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF012BCT,2071480,https://www.encodeproject.org/files/ENCFF012BCT/@@download/ENCFF012BCT.bigBed,3
+T-cell,ENCSR799MAX,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF568RFB,959727,https://www.encodeproject.org/files/ENCFF568RFB/@@download/ENCFF568RFB.bigBed,1
+T-cell,ENCSR840QLA,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF906GAN,889195,https://www.encodeproject.org/files/ENCFF906GAN/@@download/ENCFF906GAN.bigBed,1
+T-cell,ENCSR840USW,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF479DWE,1163372,https://www.encodeproject.org/files/ENCFF479DWE/@@download/ENCFF479DWE.bigBed,1
+T-cell,ENCSR881CRY,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF972KOO,1075637,https://www.encodeproject.org/files/ENCFF972KOO/@@download/ENCFF972KOO.bigBed,1
+T-cell,ENCSR884ODJ,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF810LVI,930434,https://www.encodeproject.org/files/ENCFF810LVI/@@download/ENCFF810LVI.bigBed,1
+T-cell,ENCSR885AWF,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF633TNX,1009388,https://www.encodeproject.org/files/ENCFF633TNX/@@download/ENCFF633TNX.bigBed,1
+T-cell,ENCSR920JUM,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF750SXF,2117621,https://www.encodeproject.org/files/ENCFF750SXF/@@download/ENCFF750SXF.bigBed,3
+T-cell,ENCSR933HFM,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF201QTX,1637007,https://www.encodeproject.org/files/ENCFF201QTX/@@download/ENCFF201QTX.bigBed,1
+T-cell,ENCSR953UJL,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF390DKO,801829,https://www.encodeproject.org/files/ENCFF390DKO/@@download/ENCFF390DKO.bigBed,1
+T-cell,ENCSR965ZWZ,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF593AIM,867898,https://www.encodeproject.org/files/ENCFF593AIM/@@download/ENCFF593AIM.bigBed,1
+T-cell,ENCSR987GUS,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF162WMQ,3726130,https://www.encodeproject.org/files/ENCFF162WMQ/@@download/ENCFF162WMQ.bigBed,3
+T-cell,ENCSR998IXQ,"stimulated activated CD4-positive, alpha-beta T cell",ENCFF316QYK,941299,https://www.encodeproject.org/files/ENCFF316QYK/@@download/ENCFF316QYK.bigBed,1
+T-cell,ENCSR060TTR,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF525MZF,555222,https://www.encodeproject.org/files/ENCFF525MZF/@@download/ENCFF525MZF.bigBed,1
+T-cell,ENCSR130HIE,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF428OJF,555822,https://www.encodeproject.org/files/ENCFF428OJF/@@download/ENCFF428OJF.bigBed,1
+T-cell,ENCSR135XMY,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF091EFW,890688,https://www.encodeproject.org/files/ENCFF091EFW/@@download/ENCFF091EFW.bigBed,1
+T-cell,ENCSR177GYC,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF505OAA,720388,https://www.encodeproject.org/files/ENCFF505OAA/@@download/ENCFF505OAA.bigBed,1
+T-cell,ENCSR205ECC,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF150MII,895900,https://www.encodeproject.org/files/ENCFF150MII/@@download/ENCFF150MII.bigBed,1
+T-cell,ENCSR210JVF,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF690SUG,456947,https://www.encodeproject.org/files/ENCFF690SUG/@@download/ENCFF690SUG.bigBed,1
+T-cell,ENCSR284VNJ,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF551ICD,538109,https://www.encodeproject.org/files/ENCFF551ICD/@@download/ENCFF551ICD.bigBed,1
+T-cell,ENCSR294DND,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF161QJR,3114662,https://www.encodeproject.org/files/ENCFF161QJR/@@download/ENCFF161QJR.bigBed,3
+T-cell,ENCSR314IBN,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF388EHJ,692065,https://www.encodeproject.org/files/ENCFF388EHJ/@@download/ENCFF388EHJ.bigBed,1
+T-cell,ENCSR335EYA,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF219IVE,607482,https://www.encodeproject.org/files/ENCFF219IVE/@@download/ENCFF219IVE.bigBed,1
+T-cell,ENCSR335LOQ,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF899NNV,991377,https://www.encodeproject.org/files/ENCFF899NNV/@@download/ENCFF899NNV.bigBed,1
+T-cell,ENCSR377CRU,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF137GVR,913663,https://www.encodeproject.org/files/ENCFF137GVR/@@download/ENCFF137GVR.bigBed,1
+T-cell,ENCSR380TXB,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF320SWE,972600,https://www.encodeproject.org/files/ENCFF320SWE/@@download/ENCFF320SWE.bigBed,1
+T-cell,ENCSR471RHG,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF813FJK,1108428,https://www.encodeproject.org/files/ENCFF813FJK/@@download/ENCFF813FJK.bigBed,1
+T-cell,ENCSR474HQW,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF262IVZ,826851,https://www.encodeproject.org/files/ENCFF262IVZ/@@download/ENCFF262IVZ.bigBed,1
+T-cell,ENCSR502GWQ,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF142YTM,774125,https://www.encodeproject.org/files/ENCFF142YTM/@@download/ENCFF142YTM.bigBed,1
+T-cell,ENCSR536VAY,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF885XZW,425151,https://www.encodeproject.org/files/ENCFF885XZW/@@download/ENCFF885XZW.bigBed,1
+T-cell,ENCSR669NQZ,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF253ABZ,1145680,https://www.encodeproject.org/files/ENCFF253ABZ/@@download/ENCFF253ABZ.bigBed,1
+T-cell,ENCSR688DKY,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF747SUF,581982,https://www.encodeproject.org/files/ENCFF747SUF/@@download/ENCFF747SUF.bigBed,1
+T-cell,ENCSR688OIJ,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF790QTS,836977,https://www.encodeproject.org/files/ENCFF790QTS/@@download/ENCFF790QTS.bigBed,1
+T-cell,ENCSR735MJZ,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF211IPB,797684,https://www.encodeproject.org/files/ENCFF211IPB/@@download/ENCFF211IPB.bigBed,1
+T-cell,ENCSR749YCR,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF159AIY,574169,https://www.encodeproject.org/files/ENCFF159AIY/@@download/ENCFF159AIY.bigBed,1
+T-cell,ENCSR819EPD,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF043ZMH,555774,https://www.encodeproject.org/files/ENCFF043ZMH/@@download/ENCFF043ZMH.bigBed,1
+T-cell,ENCSR832THJ,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF068JCN,742468,https://www.encodeproject.org/files/ENCFF068JCN/@@download/ENCFF068JCN.bigBed,1
+T-cell,ENCSR889YWJ,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF485LIB,1029660,https://www.encodeproject.org/files/ENCFF485LIB/@@download/ENCFF485LIB.bigBed,1
+T-cell,ENCSR943BCO,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF175URV,538355,https://www.encodeproject.org/files/ENCFF175URV/@@download/ENCFF175URV.bigBed,1
+T-cell,ENCSR960EVM,"stimulated activated CD8-positive, alpha-beta memory T cell",ENCFF202DZX,936054,https://www.encodeproject.org/files/ENCFF202DZX/@@download/ENCFF202DZX.bigBed,1
+T-cell,ENCSR133QIE,"stimulated activated effector memory CD8-positive, alpha-beta T cell",ENCFF781IHD,1462219,https://www.encodeproject.org/files/ENCFF781IHD/@@download/ENCFF781IHD.bigBed,3
+T-cell,ENCSR917BSW,"stimulated activated effector memory CD8-positive, alpha-beta T cell",ENCFF966EVN,3262606,https://www.encodeproject.org/files/ENCFF966EVN/@@download/ENCFF966EVN.bigBed,3
+T-cell,ENCSR114XWV,"stimulated activated naive CD8-positive, alpha-beta T cell",ENCFF649EMV,3029329,https://www.encodeproject.org/files/ENCFF649EMV/@@download/ENCFF649EMV.bigBed,3
+T-cell,ENCSR154NYM,"stimulated activated naive CD8-positive, alpha-beta T cell",ENCFF907GYS,2976607,https://www.encodeproject.org/files/ENCFF907GYS/@@download/ENCFF907GYS.bigBed,3
+T-cell,ENCSR208YDK,"stimulated activated naive CD8-positive, alpha-beta T cell",ENCFF309TWX,2449284,https://www.encodeproject.org/files/ENCFF309TWX/@@download/ENCFF309TWX.bigBed,3
+T-cell,ENCSR164PQJ,thymus,ENCFF552IHM,1294474,https://www.encodeproject.org/files/ENCFF552IHM/@@download/ENCFF552IHM.bigBed,1
+T-cell,ENCSR342NCX,thymus,ENCFF745FQH,4342248,https://www.encodeproject.org/files/ENCFF745FQH/@@download/ENCFF745FQH.bigBed,3
+T-cell,ENCSR541UPY,thymus,ENCFF059TYD,1602487,https://www.encodeproject.org/files/ENCFF059TYD/@@download/ENCFF059TYD.bigBed,1
+T-cell,ENCSR544KDB,thymus,ENCFF162LGM,794,https://www.encodeproject.org/files/ENCFF162LGM/@@download/ENCFF162LGM.bigBed,1
+T-cell,ENCSR682PKY,thymus,ENCFF412BOU,862134,https://www.encodeproject.org/files/ENCFF412BOU/@@download/ENCFF412BOU.bigBed,1
+T-cell,ENCSR777USE,thymus,ENCFF703HOQ,571473,https://www.encodeproject.org/files/ENCFF703HOQ/@@download/ENCFF703HOQ.bigBed,1
+T-cell,ENCSR838IPF,thymus,ENCFF923CRT,528350,https://www.encodeproject.org/files/ENCFF923CRT/@@download/ENCFF923CRT.bigBed,1
+T-cell,ENCSR888UPQ,thymus,ENCFF501KND,453039,https://www.encodeproject.org/files/ENCFF501KND/@@download/ENCFF501KND.bigBed,1
+T-cell,ENCSR962EAP,thymus,ENCFF862WFV,973710,https://www.encodeproject.org/files/ENCFF862WFV/@@download/ENCFF862WFV.bigBed,1
+K562,ENCSR000EKN,K562,ENCFF681LVE,2657553,https://www.encodeproject.org/files/ENCFF681LVE/@@download/ENCFF681LVE.bigBed,1
+K562,ENCSR000EKO,K562,ENCFF585WJM,2099117,https://www.encodeproject.org/files/ENCFF585WJM/@@download/ENCFF585WJM.bigBed,1
+K562,ENCSR000EKP,K562,ENCFF576FLS,2416502,https://www.encodeproject.org/files/ENCFF576FLS/@@download/ENCFF576FLS.bigBed,1
+K562,ENCSR000EKQ,K562,ENCFF110BEF,2444583,https://www.encodeproject.org/files/ENCFF110BEF/@@download/ENCFF110BEF.bigBed,1
+K562,ENCSR000EKR,K562,ENCFF454YUW,1789251,https://www.encodeproject.org/files/ENCFF454YUW/@@download/ENCFF454YUW.bigBed,1
+K562,ENCSR000EKS,K562,ENCFF987GYT,2484491,https://www.encodeproject.org/files/ENCFF987GYT/@@download/ENCFF987GYT.bigBed,1
+K562,ENCSR000EOT,K562,ENCFF780LCE,5328787,https://www.encodeproject.org/files/ENCFF780LCE/@@download/ENCFF780LCE.bigBed,4
+K562,ENCSR160FPV,K562,ENCFF788UMJ,3433960,https://www.encodeproject.org/files/ENCFF788UMJ/@@download/ENCFF788UMJ.bigBed,2
+K562,ENCSR212ZFB,K562,ENCFF757CQQ,2160050,https://www.encodeproject.org/files/ENCFF757CQQ/@@download/ENCFF757CQQ.bigBed,2
+K562,ENCSR222XVJ,K562,ENCFF772NDF,3556662,https://www.encodeproject.org/files/ENCFF772NDF/@@download/ENCFF772NDF.bigBed,2
+K562,ENCSR335RHJ,K562,ENCFF302KXO,6251366,https://www.encodeproject.org/files/ENCFF302KXO/@@download/ENCFF302KXO.bigBed,18
+K562,ENCSR710DKJ,K562,ENCFF876IEM,1758302,https://www.encodeproject.org/files/ENCFF876IEM/@@download/ENCFF876IEM.bigBed,2
+K562,ENCSR911UZT,K562,ENCFF664ITK,1255856,https://www.encodeproject.org/files/ENCFF664ITK/@@download/ENCFF664ITK.bigBed,2

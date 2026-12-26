@@ -181,6 +181,37 @@ def load_tracks():
         tr.append(dict(track="DNase footprint K562", tf="(DNase)", cell="K562",
                        start0=int(r["start0"]), end=int(r["end"]), source=r["source"]))
 
+    # 5. DNase footprints called in T cells themselves (22_fetch_dnase_footprints.py).
+    #    The track above is the one the first version of this analysis had, and it is
+    #    the wrong cell type: footprints called in K562, used on T-cell molecules. A
+    #    single experiment's footprint calls are noisy, so the panel is also collapsed
+    #    into consensus tracks - ground called a footprint in at least a quarter, and
+    #    in at least half, of the experiments. Both thresholds are kept and tested
+    #    separately rather than one being chosen, because the answer differs between
+    #    them and that difference is the result.
+    fpw = os.path.join(HERE, "data", "footprints", "dnase_footprints_window.csv")
+    if os.path.exists(fpw):
+        dn = clip(pd.read_csv(fpw))
+        for panel, label in (("T-cell", "T-cell"), ("K562", "K562 ENCODE")):
+            g = dn[dn.panel == panel]
+            if not len(g):
+                continue
+            nfile = g.file.nunique()
+            for r in g.to_dict("records"):
+                tr.append(dict(track=f"DNase footprint {label}, any", tf="(DNase)",
+                               cell=r["biosample"], start0=int(r["start0"]),
+                               end=int(r["end"]), source=f"ENCODE {r['file']}"))
+            cov = np.zeros(W1 - W0, dtype=np.int32)
+            for s, e in zip(g.start0.astype(int), g.end.astype(int)):
+                cov[max(0, s - W0):max(0, e - W0)] += 1
+            for frac in (0.25, 0.50):
+                need = max(1, int(np.ceil(frac * nfile)))
+                for s, e in blocks(cov >= need):
+                    tr.append(dict(track=f"DNase footprint {label}, {int(frac*100)}%",
+                                   tf="(DNase)", cell=f"{nfile} ENCODE experiments",
+                                   start0=W0 + s, end=W0 + e,
+                                   source=f"consensus of >= {need} of {nfile}"))
+
     tr = pd.DataFrame(tr)
     # narrow variants: a wide ChIP peak covers nearly every CpG in the window and
     # so cannot be told apart from "anywhere in the promoter"
@@ -195,6 +226,34 @@ def load_tracks():
         n["track"] = name
         tr = pd.concat([tr, n], ignore_index=True)
     return tr
+
+
+def footprint_panels():
+    """How big each ENCODE DNase panel is, so the text can say so without being told."""
+    fpw = os.path.join(HERE, "data", "footprints", "dnase_footprints_window.csv")
+    if not os.path.exists(fpw):
+        return {}
+    dn = pd.read_csv(fpw)
+    out = {}
+    for panel, g in dn.groupby("panel"):
+        out[panel] = dict(n_experiments=int(g.file.nunique()),
+                          n_biosamples=int(g.biosample.nunique()),
+                          n_footprints=int(len(g)),
+                          median_width=int((g.end - g.start0).median()))
+    return out
+
+
+def blocks(mask):
+    """(start, end) of every maximal run of True, as offsets into the window."""
+    out, s = [], None
+    for i, b in enumerate(mask):
+        if b and s is None:
+            s = i
+        if not b and s is not None:
+            out.append((s, i)); s = None
+    if s is not None:
+        out.append((s, len(mask)))
+    return out
 
 
 def narrow(df, half=75):
@@ -491,7 +550,9 @@ def main():
     # aggregate profiles around site centres
     prof = {}
     for track in ("UniBind T-cell", "ChIP-Atlas T-cell centre", "UniBind K562",
-                  "meSMiLE best site", "DNase footprint K562"):
+                  "meSMiLE best site", "DNase footprint K562",
+                  "DNase footprint T-cell, any", "DNase footprint T-cell, 25%",
+                  "DNase footprint T-cell, 50%", "DNase footprint K562 ENCODE, any"):
         g = sites[sites.track == track]
         if len(g) == 0:
             continue
@@ -541,6 +602,7 @@ def main():
                          outside_meth=float(per[f"frac_{k}"][~island].mean()),
                          **detect[k]) for k in SAMPLES},
         hills=hl_all,
+        footprint_panels=footprint_panels(),
         tracks={t: dict(sites=int(len(g)), tfs=int(g.tf.nunique()),
                         bp=int((g.end - g.start0).sum()),
                         median_width=int((g.end - g.start0).median()),
