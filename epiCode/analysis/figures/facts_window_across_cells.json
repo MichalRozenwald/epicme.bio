@@ -1,0 +1,602 @@
+{
+ "window_bp": [
+  207320867,
+  207320897
+ ],
+ "window_tss": [
+  -811,
+  -781
+ ],
+ "island_bp": [
+  207321199,
+  207322019
+ ],
+ "protospacer_tss": [
+  35,
+  54
+ ],
+ "across_biosamples": {
+  "n_biosamples": 42,
+  "n_cpg": 137,
+  "n_cpg_window": 10,
+  "n_cpg_island": 72,
+  "n_cpg_rest": 55,
+  "regions": {
+   "window": {
+    "mean": 0.2177,
+    "sd": 0.1768,
+    "min": 0.016,
+    "max": 0.8298,
+    "iqr": 0.1929,
+    "rho_vs_tpm": -0.335,
+    "p_vs_tpm": 0.02991,
+    "n_vs_tpm": 42,
+    "median_cov": 36.0,
+    "min_cov": 5.0
+   },
+   "island": {
+    "mean": 0.0063,
+    "sd": 0.0052,
+    "min": 0.0005,
+    "max": 0.0278,
+    "iqr": 0.0045,
+    "rho_vs_tpm": 0.065,
+    "p_vs_tpm": 0.6815,
+    "n_vs_tpm": 42,
+    "median_cov": 37.0,
+    "min_cov": 1.0
+   },
+   "rest": {
+    "mean": 0.4815,
+    "sd": 0.0608,
+    "min": 0.3301,
+    "max": 0.5928,
+    "iqr": 0.0767,
+    "rho_vs_tpm": -0.513,
+    "p_vs_tpm": 0.00052,
+    "n_vs_tpm": 42,
+    "median_cov": 72.0,
+    "min_cov": 1.0
+   }
+  },
+  "by_cell": {
+   "adipose tissue": {
+    "window": 0.1599,
+    "island": 0.0027,
+    "rest": 0.4284,
+    "rank_window": 22,
+    "tpm": 2.48
+   },
+   "adrenal gland": {
+    "window": 0.4906,
+    "island": 0.0037,
+    "rest": 0.4941,
+    "rank_window": 38,
+    "tpm": 28.75
+   },
+   "aorta": {
+    "window": 0.093,
+    "island": 0.0041,
+    "rest": 0.4845,
+    "rank_window": 11,
+    "tpm": 1.61
+   },
+   "common myeloid progenitor, CD34-positive": {
+    "window": 0.0619,
+    "island": 0.0005,
+    "rest": 0.5059,
+    "rank_window": 3,
+    "tpm": 48.63
+   },
+   "ectodermal cell": {
+    "window": 0.1546,
+    "island": 0.0037,
+    "rest": 0.5729,
+    "rank_window": 20,
+    "tpm": 2.53
+   },
+   "endodermal cell": {
+    "window": 0.1596,
+    "island": 0.0018,
+    "rest": 0.5928,
+    "rank_window": 21,
+    "tpm": 1.82
+   },
+   "esophagus": {
+    "window": 0.3371,
+    "island": 0.0041,
+    "rest": 0.4925,
+    "rank_window": 33,
+    "tpm": 24.75
+   },
+   "esophagus squamous epithelium": {
+    "window": 0.1856,
+    "island": 0.0278,
+    "rest": 0.5298,
+    "rank_window": 26,
+    "tpm": 12.46
+   },
+   "GM12878": {
+    "window": 0.1131,
+    "island": 0.0077,
+    "rest": 0.4564,
+    "rank_window": 14,
+    "tpm": 13.71
+   },
+   "GM23248": {
+    "window": 0.3932,
+    "island": 0.0099,
+    "rest": 0.4071,
+    "rank_window": 36,
+    "tpm": 42.17
+   },
+   "heart left ventricle": {
+    "window": 0.0838,
+    "island": 0.0046,
+    "rest": 0.4614,
+    "rank_window": 9,
+    "tpm": 93.61
+   },
+   "heart right ventricle": {
+    "window": 0.1678,
+    "island": 0.0022,
+    "rest": 0.4402,
+    "rank_window": 23,
+    "tpm": 62.52
+   },
+   "HeLa-S3": {
+    "window": 0.0681,
+    "island": 0.0044,
+    "rest": 0.3466,
+    "rank_window": 7,
+    "tpm": 2742.48
+   },
+   "hepatocyte": {
+    "window": 0.1031,
+    "island": 0.0102,
+    "rest": 0.5066,
+    "rank_window": 12,
+    "tpm": 47.56
+   },
+   "HepG2": {
+    "window": 0.8298,
+    "island": 0.0096,
+    "rest": 0.4321,
+    "rank_window": 42,
+    "tpm": 7.84
+   },
+   "HUES64": {
+    "window": 0.1873,
+    "island": 0.0027,
+    "rest": 0.5625,
+    "rank_window": 27,
+    "tpm": 1.72
+   },
+   "K562": {
+    "window": 0.016,
+    "island": 0.0081,
+    "rest": 0.3301,
+    "rank_window": 1,
+    "tpm": 66.57
+   },
+   "liver": {
+    "window": 0.3701,
+    "island": 0.0089,
+    "rest": 0.555,
+    "rank_window": 35,
+    "tpm": 11.57
+   },
+   "lower leg skin": {
+    "window": 0.293,
+    "island": 0.0091,
+    "rest": 0.4184,
+    "rank_window": 32,
+    "tpm": 47.27
+   },
+   "lung": {
+    "window": 0.0633,
+    "island": 0.0013,
+    "rest": 0.4068,
+    "rank_window": 4,
+    "tpm": 212.44
+   },
+   "mesenchymal stem cell": {
+    "window": 0.0528,
+    "island": 0.0078,
+    "rest": 0.5818,
+    "rank_window": 2,
+    "tpm": 8.95
+   },
+   "mesodermal cell": {
+    "window": 0.205,
+    "island": 0.0044,
+    "rest": 0.5665,
+    "rank_window": 29,
+    "tpm": 10.14
+   },
+   "OCI-LY7": {
+    "window": 0.4924,
+    "island": 0.0104,
+    "rest": 0.5189,
+    "rank_window": 39,
+    "tpm": 10.5
+   },
+   "ovary": {
+    "window": 0.0822,
+    "island": 0.0043,
+    "rest": 0.4099,
+    "rank_window": 8,
+    "tpm": 68.47
+   },
+   "pancreas": {
+    "window": 0.5129,
+    "island": 0.0016,
+    "rest": 0.5017,
+    "rank_window": 40,
+    "tpm": 2.13
+   },
+   "prostate gland": {
+    "window": 0.1841,
+    "island": 0.0036,
+    "rest": 0.4625,
+    "rank_window": 25,
+    "tpm": 5.0
+   },
+   "psoas muscle": {
+    "window": 0.2745,
+    "island": 0.0046,
+    "rest": 0.424,
+    "rank_window": 31,
+    "tpm": 86.1
+   },
+   "right cardiac atrium": {
+    "window": 0.139,
+    "island": 0.0038,
+    "rest": 0.458,
+    "rank_window": 17,
+    "tpm": 17.56
+   },
+   "right lobe of liver": {
+    "window": 0.3518,
+    "island": 0.0041,
+    "rest": 0.5476,
+    "rank_window": 34,
+    "tpm": 3.74
+   },
+   "sigmoid colon": {
+    "window": 0.6608,
+    "island": 0.0023,
+    "rest": 0.4677,
+    "rank_window": 41,
+    "tpm": 0.75
+   },
+   "skeletal muscle myoblast": {
+    "window": 0.128,
+    "island": 0.0148,
+    "rest": 0.5038,
+    "rank_window": 16,
+    "tpm": 4.71
+   },
+   "small intestine": {
+    "window": 0.1917,
+    "island": 0.0035,
+    "rest": 0.4657,
+    "rank_window": 28,
+    "tpm": 40.37
+   },
+   "smooth muscle cell": {
+    "window": 0.1054,
+    "island": 0.0064,
+    "rest": 0.5476,
+    "rank_window": 13,
+    "tpm": 20.9
+   },
+   "spleen": {
+    "window": 0.1157,
+    "island": 0.0061,
+    "rest": 0.4639,
+    "rank_window": 15,
+    "tpm": 13.13
+   },
+   "stomach": {
+    "window": 0.1474,
+    "island": 0.0052,
+    "rest": 0.484,
+    "rank_window": 18,
+    "tpm": 7.05
+   },
+   "testis": {
+    "window": 0.0648,
+    "island": 0.0076,
+    "rest": 0.4714,
+    "rank_window": 6,
+    "tpm": 6.14
+   },
+   "thymus": {
+    "window": 0.1506,
+    "island": 0.0027,
+    "rest": 0.5679,
+    "rank_window": 19,
+    "tpm": 20.75
+   },
+   "thyroid gland": {
+    "window": 0.2225,
+    "island": 0.0192,
+    "rest": 0.5152,
+    "rank_window": 30,
+    "tpm": 3.01
+   },
+   "tibial nerve": {
+    "window": 0.0638,
+    "island": 0.0035,
+    "rest": 0.4444,
+    "rank_window": 5,
+    "tpm": 4.01
+   },
+   "transverse colon": {
+    "window": 0.4059,
+    "island": 0.014,
+    "rest": 0.4908,
+    "rank_window": 37,
+    "tpm": 4.75
+   },
+   "upper lobe of left lung": {
+    "window": 0.1704,
+    "island": 0.0017,
+    "rest": 0.4382,
+    "rank_window": 24,
+    "tpm": 39.71
+   },
+   "urinary bladder": {
+    "window": 0.0928,
+    "island": 0.005,
+    "rest": 0.4657,
+    "rank_window": 10,
+    "tpm": 65.6
+   }
+  },
+  "top_window": [
+   {
+    "cell": "HepG2",
+    "window": 0.8298,
+    "tpm": 7.84
+   },
+   {
+    "cell": "sigmoid colon",
+    "window": 0.6608,
+    "tpm": 0.75
+   },
+   {
+    "cell": "pancreas",
+    "window": 0.5129,
+    "tpm": 2.13
+   },
+   {
+    "cell": "OCI-LY7",
+    "window": 0.4924,
+    "tpm": 10.5
+   },
+   {
+    "cell": "adrenal gland",
+    "window": 0.4906,
+    "tpm": 28.75
+   }
+  ],
+  "noise_check": {
+   "observed_sd": 0.1768,
+   "binomial_sd_at_this_coverage": 0.022,
+   "ratio": 8.04,
+   "note": "observed spread divided by the spread sampling noise alone would give"
+  },
+  "without_hepg2": {
+   "rho": -0.334,
+   "p": 0.0329,
+   "n": 41
+  },
+  "coverage_at_least_10": {
+   "rho": -0.312,
+   "p": 0.05,
+   "n": 40
+  },
+  "sd_window_vs_random_rest": {
+   "sd_window": 0.1768,
+   "median_sd_random": 0.0722,
+   "p_empirical": 0.0,
+   "n_draws": 10000
+  }
+ },
+ "base_resolution": {
+  "available": true,
+  "wgbs": [
+   {
+    "cell": "GM12878",
+    "window_beta": 0.0,
+    "window_cov": 5,
+    "island_beta": 0.01,
+    "island_cov": 23,
+    "pearson_vs_jurkat": 0.689,
+    "median_abs_diff": 0.079,
+    "n_diff_over_0_3": 32
+   },
+   {
+    "cell": "HepG2",
+    "window_beta": 0.858,
+    "window_cov": 30,
+    "island_beta": 0.002,
+    "island_cov": 5,
+    "pearson_vs_jurkat": 0.589,
+    "median_abs_diff": 0.101,
+    "n_diff_over_0_3": 38
+   },
+   {
+    "cell": "K562",
+    "window_beta": 0.01,
+    "window_cov": 6,
+    "island_beta": 0.014,
+    "island_cov": 16,
+    "pearson_vs_jurkat": 0.635,
+    "median_abs_diff": 0.116,
+    "n_diff_over_0_3": 38
+   },
+   {
+    "cell": "T",
+    "window_beta": 0.035,
+    "window_cov": 10,
+    "island_beta": 0.004,
+    "island_cov": 68,
+    "pearson_vs_jurkat": 0.759,
+    "median_abs_diff": 0.09,
+    "n_diff_over_0_3": 33
+   }
+  ],
+  "n_matched_cpg": 137,
+  "jurkat_median_cov": 736.0,
+  "jurkat_n_cpg": 136,
+  "jurkat_coords": "aligned to CHM13 v2.0; hg38 = T2T + 734,704 here",
+  "jurkat_roi_beta": 0.3922,
+  "jurkat_roi_beta_unweighted": 0.3817,
+  "jurkat_roi_cov": 736.0,
+  "jurkat_roi_n": 136,
+  "jurkat_island_beta": 0.0928,
+  "jurkat_island_beta_unweighted": 0.095,
+  "jurkat_island_cov": 704.0,
+  "jurkat_island_n": 71,
+  "jurkat_window_beta": 0.3034,
+  "jurkat_window_beta_unweighted": 0.4704,
+  "jurkat_window_cov": 140.0,
+  "jurkat_window_n": 10,
+  "wgbs_window_range": [
+   0.0,
+   0.858
+  ],
+  "wgbs_island_range": [
+   0.002,
+   0.014
+  ],
+  "wgbs_cov_range": [
+   5,
+   30
+  ]
+ },
+ "distal_element": {
+  "available": true,
+  "ccre": "EH38E1416937",
+  "type": "dELS",
+  "start": 207311223,
+  "end": 207311534,
+  "rel_tss_kb": -10.46,
+  "rho": 0.608,
+  "p": 2.523713417909138e-05,
+  "bonferroni_p": 0.00106,
+  "partial_rho": 0.636,
+  "partial_p": 1e-05,
+  "n_active_h3k27ac": 9,
+  "n_elements_tested": 42,
+  "h3k27ac": {
+   "K562": 1,
+   "HepG2": 0,
+   "GM12878": 0,
+   "HeLa-S3": 1,
+   "pancreas": 0
+  },
+  "re2g": {
+   "n_biosamples_with_a_cd55_link": 369,
+   "n_linking_the_element": 75,
+   "n_where_it_ranks_first": 0,
+   "median_rank": 25.0,
+   "best_rank": 4,
+   "k562_rank": 47,
+   "hepg2_link": false
+  },
+  "occupancy": {
+   "K562": {
+    "assayed": 421,
+    "at_island": 288,
+    "at_best_element": 127
+   },
+   "HepG2": {
+    "assayed": 291,
+    "at_island": 251,
+    "at_best_element": 3
+   },
+   "HeLa-S3": {
+    "assayed": 45,
+    "at_island": 31,
+    "at_best_element": 8
+   },
+   "GM12878": {
+    "assayed": 125,
+    "at_island": 96,
+    "at_best_element": 0
+   }
+  },
+  "three_d": {
+   "K562": {
+    "hic_file": "K562.hic.npz",
+    "oe_promoter_element": 1.8298402845306523,
+    "oe_percentile_same_distance": 0.9241379310344827,
+    "n_pairs_same_distance": 290,
+    "tss_domains": [
+     {
+      "start": 207085000,
+      "end": 207405000,
+      "contains_element": true
+     }
+    ],
+    "element_in_a_tss_domain": true,
+    "chiapet_POLR2A": {
+     "links": 1,
+     "pets": 22
+    },
+    "chiapet_CTCF": {
+     "links": 0,
+     "pets": 0
+    }
+   },
+   "HepG2": {
+    "hic_file": "HepG2.hic.npz",
+    "oe_promoter_element": 1.7521485891996167,
+    "oe_percentile_same_distance": 0.9275862068965517,
+    "n_pairs_same_distance": 290,
+    "tss_domains": [
+     {
+      "start": 207080000,
+      "end": 207410000,
+      "contains_element": true
+     }
+    ],
+    "element_in_a_tss_domain": true,
+    "chiapet_POLR2A": {
+     "links": 1,
+     "pets": 6
+    },
+    "chiapet_CTCF": {
+     "links": 0,
+     "pets": 0
+    }
+   },
+   "GM12878": {
+    "hic_file": "GM12878.hic.npz",
+    "oe_promoter_element": 1.0671094054184076,
+    "oe_percentile_same_distance": 0.6275862068965518,
+    "n_pairs_same_distance": 290,
+    "tss_domains": [
+     {
+      "start": 207320000,
+      "end": 207400000,
+      "contains_element": false
+     }
+    ],
+    "element_in_a_tss_domain": false,
+    "chiapet_POLR2A": {
+     "links": 0,
+     "pets": 0
+    },
+    "chiapet_CTCF": {
+     "links": 1,
+     "pets": 7
+    }
+   }
+  }
+ }
+}

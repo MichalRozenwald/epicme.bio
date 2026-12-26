@@ -26,6 +26,11 @@ FONTS = HERE / "fonts"
 FIGDIR = HERE.parent / "epiCode/analysis/figures"   # computed panels, rebuilt by manuscript_figures.py
 EXPDIR = HERE / "figures_experimental"               # wet-lab + browser panels from Michal's own drafts
 def F(name): return str(FIGDIR / name)
+
+
+def _serial(items):
+    """a, b and c — so a list inside a sentence does not end on a bare comma."""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 def M(name): return str(MESFIG / name)
 
 
@@ -70,6 +75,7 @@ MESTCELL = HERE.parent / "epiCode/mesmile/results/tcell_facts.json"      # our r
 MESMOL  = HERE.parent / "epiCode/mesmile/results/per_molecule.tsv"       # predicted occupancy, one molecule at a time
 MESFIG  = HERE.parent / "epiCode/mesmile/report/figures"                 # that analysis's own figures
 ALLELESM = EMONT / "facts_alleles_single_molecule.json"   # per-molecule allele facts, both donors
+WINCELLS = FIGDIR / "facts_window_across_cells.json"   # the 31 bp window across cell types, and Jurkat
 PREDICT = FIGDIR / "facts_predict.json"             # models that predict CD55 from a cell type              # every public K562 occupancy source over the same CpGs
 STEM = "epicme_cd55_manuscript"
 DOC_FONT = "Red Hat Text"    # PDF and DOCX
@@ -79,7 +85,7 @@ TITLE = ("Single-molecule readout of targeted DNA methylation at the human CD55 
 SUBTITLE = ("Two epigenome editors, two cell systems, and a methylation fingerprint "
             "legible on one DNA molecule")
 BYLINE = "Michal Rozenwald · UC Berkeley · Streets & Urnov labs"
-STATUS = "Draft · 24 December 2026 · not for circulation"
+STATUS = "Draft · 26 December 2026 · not for circulation"
 
 
 # --------------------------------------------------------------------- content
@@ -93,6 +99,11 @@ def content(cm: dict) -> list[tuple]:
     rcs = f'{FACTS["fig4E_cross_system_r"]:.3f}'   # cross-system Pearson r, never typed
     TD = json.loads(TDIPS.read_text(encoding="utf-8"))
     MS = json.loads(MESMILE.read_text(encoding="utf-8"))     # the matrices scored on our window
+    WC = json.loads(WINCELLS.read_text(encoding="utf-8"))    # the 31 bp window asked across cell types
+    WB, WR = WC["across_biosamples"], WC["across_biosamples"]["regions"]
+    WZ, WS = WB["noise_check"], WB["sd_window_vs_random_rest"]
+    WJ, WE = WC["base_resolution"], WC["distal_element"]
+    wtop = {q["cell"]: q for q in WB["top_window"]}
     MT = json.loads(MESTCELL.read_text(encoding="utf-8"))    # our T-cell reads around T-lineage factor sites
     MM = mesmile_molecules()                                 # the same prediction, one molecule at a time
     MMtop = MM["by_tf"][MS["top_gain"]]
@@ -760,6 +771,61 @@ def content(cm: dict) -> list[tuple]:
             f'per-CpG values track the full-sample ones at rho = {NE["rho_vs_rho_donor"]:.2f} and the four '
             f'significant CpGs keep a median rho of {NE["median_rho_donor_of_sig"]:.2f}. The regional '
             "correlation reported above is thus carried by the flanks of the region, not by the island."))
+    a(("p", "That the island is invariant does not mean the region is, and the part of it that "
+            "differs most between cell types is the 31 bp window itself. Across the "
+            f'{WB["n_biosamples"]} ENCODE biosamples that carry WGBS and RNA-seq from the same '
+            f'biosample, the island averages {WR["island"]["mean"] * 100:.1f}% methylation with a '
+            f'between-biosample standard deviation of {WR["island"]["sd"] * 100:.1f} points and the rest '
+            f'of the region {WR["rest"]["mean"] * 100:.0f}% with {WR["rest"]["sd"] * 100:.1f} points, '
+            f'while the window averages {WR["window"]["mean"] * 100:.1f}% with '
+            f'{WR["window"]["sd"] * 100:.1f} points and spans {WR["window"]["min"] * 100:.1f}% to '
+            f'{WR["window"]["max"] * 100:.1f}%. That spread is not a mapping artefact of the (GC)9 repeat '
+            f'the window sits in: coverage there is a median of {WR["window"]["median_cov"]:.0f} reads, at '
+            f'which binomial sampling alone would give {WZ["binomial_sd_at_this_coverage"] * 100:.1f} '
+            f'points, {WZ["ratio"]:.0f} times less than observed, and no draw of '
+            f'{WB["n_cpg_window"]} CpGs from the rest of the region reached the observed spread in '
+            f'{WS["n_draws"]:,} attempts (median {WS["median_sd_random"] * 100:.1f} points). Where the '
+            "window is methylated, <i>CD55</i> is low: Spearman rho = "
+            f'{WR["window"]["rho_vs_tpm"]:.2f} (p = {WR["window"]["p_vs_tpm"]:.3f}), '
+            f'{WB["without_hepg2"]["rho"]:.2f} with HepG2 excluded and '
+            f'{WB["coverage_at_least_10"]["rho"]:.2f} over the {WB["coverage_at_least_10"]["n"]} '
+            "biosamples covered at least ten deep. HepG2 holds the highest value in the panel at "
+            f'{wtop["HepG2"]["window"] * 100:.0f}% with <i>CD55</i> at {wtop["HepG2"]["tpm"]:.1f} TPM, '
+            f'followed by sigmoid colon at {wtop["sigmoid colon"]["window"] * 100:.0f}% '
+            f'({wtop["sigmoid colon"]["tpm"]:.1f} TPM) and pancreas at '
+            f'{wtop["pancreas"]["window"] * 100:.0f}% ({wtop["pancreas"]["tpm"]:.1f} TPM). Two things stop '
+            "this being an independent predictor: the rest of the region correlates more strongly "
+            f'(rho = {WR["rest"]["rho_vs_tpm"]:.2f}, p = {WR["rest"]["p_vs_tpm"]:.4f}), and none of the '
+            f'window\'s {WB["n_cpg_window"]} CpGs passes a 5% false discovery rate on its own. We report '
+            "it as the most variable patch of an otherwise uniform region, and as the one place at this "
+            "locus where cell types differ in methylation by enough to matter."))
+    a(("p", "Read base by base rather than averaged, four WGBS samples show the same contrast, and our "
+            "own nanopore data add a fourth chemistry. The window\'s methylated fraction is "
+            + _serial([f'{q["window_beta"]:.2f} in {"primary T cells" if q["cell"] == "T" else q["cell"]}'
+                       for q in sorted(WJ["wgbs"], key=lambda q: q["window_beta"])])
+            + f', while the island beside it stays between {WJ["wgbs_island_range"][0]:.3f} and '
+            f'{WJ["wgbs_island_range"][1]:.3f} in all four; coverage at the window runs from '
+            f'{WJ["wgbs_cov_range"][0]} to {WJ["wgbs_cov_range"][1]} reads in these samples, so this '
+            "illustrates the "
+            f'{WB["n_biosamples"]}-biosample result rather than supporting it independently. A '
+            "Cas9-targeted nanopore run of our own on Jurkat, a T-cell line, reads "
+            f'{WJ["jurkat_n_cpg"]} of the same CpGs at a median of {WJ["jurkat_median_cov"]:.0f}-fold '
+            "coverage and agrees with those WGBS samples in shape but not in value: Pearson "
+            f'{min(q["pearson_vs_jurkat"] for q in WJ["wgbs"]):.2f} to '
+            f'{max(q["pearson_vs_jurkat"] for q in WJ["wgbs"]):.2f}, median absolute difference '
+            f'{min(q["median_abs_diff"] for q in WJ["wgbs"]):.2f} to '
+            f'{max(q["median_abs_diff"] for q in WJ["wgbs"]):.2f}, and '
+            f'{min(q["n_diff_over_0_3"] for q in WJ["wgbs"])} to '
+            f'{max(q["n_diff_over_0_3"] for q in WJ["wgbs"])} CpGs differing by more than 0.3. Its own '
+            "window value is the one number here we do not interpret. Coverage-weighted it is "
+            f'{WJ["jurkat_window_beta"]:.2f} and unweighted {WJ["jurkat_window_beta_unweighted"]:.2f} — the '
+            f'deep and the shallow CpGs of those {WJ["jurkat_window_n"]} disagree — and coverage falls to '
+            f'{WJ["jurkat_window_cov"]:.0f}-fold there against {WJ["jurkat_roi_cov"]:.0f} across the '
+            "region, a drop that lands exactly on the (GC)9 repeat. Separating a real intermediate state "
+            "in a leukaemic T-cell line from a basecalling artefact at that repeat needs the run "
+            "re-basecalled with a second caller, which the raw signal we hold makes possible. "
+            "[verify: the Jurkat line\'s identity and passage are taken from the run folder, not from an "
+            "authentication record.]"))
     a(("p", "The comparison also places the edited state on the natural scale. Over the island, the Day 35 "
             f'CRISPRoff T cells reach {NE["island_edited_mean"]:.1f}% methylation against '
             f'{NE["island_control_mean"]:.1f}% in the matched unedited control, while the most methylated of '
@@ -1489,6 +1555,20 @@ def content(cm: dict) -> list[tuple]:
             "perturbation is outside the natural range, so it is not confounded by whatever makes "
             "tissues differ — and a reason to be careful: nothing in the natural data licenses a "
             "prediction of how much silencing a given amount of written methylation will cause."))
+    a(("p", "One qualification belongs with that, because uniform is not the same as featureless. "
+            "The island is unmethylated in every cell type we can measure, but the 31 bp window "
+            f'{abs(WC["window_tss"][0])} bp upstream of the start site is the opposite: across the '
+            f'{WB["n_biosamples"]} paired biosamples it runs from '
+            f'{WR["window"]["min"] * 100:.1f}% to {WR["window"]["max"] * 100:.0f}% methylated, it is '
+            f'{WZ["ratio"]:.0f} times more variable than its own sampling error allows, and it is '
+            "methylated in the "
+            "cells that make least <i>CD55</i>. Whatever separates a cell type that expresses this gene "
+            "from one that does not, at this locus it is written there rather than on the island. We "
+            "cannot say whether that is cause or consequence, and the window is small enough, and its "
+            "per-CpG correlations weak enough, that it would be easy to over-read; but it is the only "
+            "part of this region where the cell types disagree, and it is already the part that carries "
+            "the (GC)9 length polymorphism, an expression-associated variant that destroys a CpG, and "
+            "the single CpG-bearing motif of a factor named in this promoter\'s literature."))
     a(("p", "The mechanistic hypothesis that follows from the positional analysis is specific and "
             "testable: methylation gained under editing displaces CTCF and/or NRF1 from sites "
             "inside the differential block, and the silencing we read is in part the consequence of "
@@ -1600,6 +1680,27 @@ def content(cm: dict) -> list[tuple]:
             "the natural variation \u2014 and the edited cells we characterise lie, at "
             f'{NE["n_above_natural_max"]} of {NE["n_cpg"]} CpGs, above the highest value any unedited sample reaches, '
             "which is precisely the regime epigenome editing creates and public data cannot reach."))
+    a(("p", "Looking outside the region for what the island does not explain produced one candidate "
+            "and one caution, and we report both. Scoring the "
+            f'{WE["n_elements_tested"]} ENCODE candidate cis-regulatory elements between 40 kb upstream '
+            "and 109 kb downstream of the start site for whether their H3K27ac tracks <i>CD55</i> across "
+            f'the same biosamples ranks a distal enhancer-like element {abs(WE["rel_tss_kb"]):.1f} kb '
+            f'upstream first: {WE["ccre"]}, chr1:{WE["start"]:,}-{WE["end"]:,}, Spearman '
+            f'{WE["rho"]:+.2f} (Bonferroni p = {WE["bonferroni_p"]:.4f}, partial rho '
+            f'{WE["partial_rho"]:+.2f} after removing how many H3K27ac experiments each biosample has). '
+            f'In K562 it is occupied by {WE["occupancy"]["K562"]["at_best_element"]} factors and in HepG2 '
+            f'by {WE["occupancy"]["HepG2"]["at_best_element"]}. It nonetheless fails the test that would '
+            "make it an enhancer of this gene. ENCODE-rE2G links <i>CD55</i> to it in "
+            f'{WE["re2g"]["n_linking_the_element"]} of {WE["re2g"]["n_biosamples_with_a_cd55_link"]} '
+            f'biosamples and never ranks it first, in K562 only {WE["re2g"]["k562_rank"]}th; it draws no '
+            "link at all in HepG2 or GM12878. The two cell lines make the point between them: GM12878 "
+            f'expresses <i>CD55</i> with no measurable contact to the element (observed over expected '
+            f'{WE["three_d"]["GM12878"]["oe_promoter_element"]:.2f}, outside the promoter\'s contact '
+            "domain), while HepG2 is silent while holding the element accessible and inside the same "
+            f'domain as the promoter at {WE["three_d"]["HepG2"]["oe_promoter_element"]:.2f}, against '
+            f'{WE["three_d"]["K562"]["oe_promoter_element"]:.2f} in K562. We therefore name it the best '
+            "cross-cell-type correlate we found and not a demonstrated enhancer, and we note that "
+            "deleting or silencing it in K562 is the experiment that would decide."))
 
     a(("h2", "Methods"))
     a(("note", "Items marked [fill] are wet-lab parameters not recorded in the analysis "
@@ -1713,6 +1814,22 @@ def content(cm: dict) -> list[tuple]:
             "Spearman, corrected by Benjamini-Hochberg over the "
             f'{NE["n_cpg"]} CpGs, and repeated on one randomly chosen sample per donor, 200 times, '
             "because samples from one donor are not independent."))
+    a(("p", "The 31 bp window was compared across cell types on the "
+            f'{WB["n_biosamples"]} of those biosamples that carry whole-genome bisulfite sequencing and '
+            "RNA-seq from the same biosample rather than merely the same donor, because the comparison "
+            "is between cell types and a donor-level pairing would mix them. Region means are over each "
+            f'region\'s own CpGs — {WB["n_cpg_window"]} in the window, {WB["n_cpg_island"]} in the island '
+            f'and {WB["n_cpg_rest"]} in the remainder. The spread expected from sampling alone is '
+            "sqrt(mean(p(1-p)/n)) over the window CpGs at each biosample's own coverage, and the "
+            "comparison against the rest of the region draws "
+            f'{WB["n_cpg_window"]} CpGs from it without replacement {WS["n_draws"]:,} times. Four ENCODE '
+            "bedMethyl files (GM12878, HepG2, K562 and primary T cells) give the same window at base "
+            "resolution. Our own Jurkat library is a Cas9-targeted nanopore run on R9.4.1 "
+            "([fill] flow cell count and library date from the lab notebook), basecalled by megalodon "
+            "and piled up with modkit at a 0.908 filter threshold; it is aligned to T2T-CHM13v2.0 and "
+            "lifted with the offset given above. The dorado-basecalled copies of the same run carry no "
+            "MM/ML tags and cannot be used, and megalodon caps mapping quality at 40, so the mapQ 60 "
+            "filter applied elsewhere in this paper would discard the run entirely."))
     a(("p", "The single-molecule protection score is defined per CpG per read, on reads whose own "
             "methylation lies strictly between 10% and 90%, as that CpG's call minus the mean call "
             "of the CpGs within 200 bp on the same read, with at least two such neighbours, "
@@ -1906,6 +2023,14 @@ def content(cm: dict) -> list[tuple]:
     a(("h2", "Open questions for co-authors"))
     a(("p", "Everything below is something this draft could not settle from the files on disk."))
     for t in [
+        "Added 26 December 2026, and all three need a decision. (a) The 31 bp window is now reported as the one part "
+        "of the region whose methylation differs between cell types, in Results and again in the Discussion; it is a "
+        "reanalysis of data already in the paper and I think it belongs in the main text, but it is the first claim "
+        "here that treats that window as biology rather than as a landmark. (b) The distal element 10.5 kb upstream "
+        "is a negative result dressed as a candidate — best correlate, no rE2G support — and could equally be a "
+        "supplementary note. (c) The Jurkat nanopore run is a fourth chemistry on the same CpGs, but it is one "
+        "library of a cell line nobody asked for, and its only interesting number is the one we decline to "
+        "interpret. Keep, move to supplementary, or cut?",
         "Settled 24 December 2026: the prediction and cross-cell-type work stays in this paper, as part of the Learn "
         "arm (Results 7 and 8). What is still open is how much of it the final version keeps \u2014 three figures and two "
         "sections at present \u2014 and whether the accessibility negatives belong in the text or in the supplement.",
