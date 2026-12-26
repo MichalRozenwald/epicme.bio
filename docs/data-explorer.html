@@ -1778,6 +1778,720 @@ function unb64(s){
   return arr;
 }
 
+/* ============================================================
+   A reader's own files.
+
+   Everything below runs in the browser. This site is static: there is no server to
+   send a file to, no request is made, and nothing leaves the tab. A file is read as a
+   stream, so it does not have to fit in memory, and gzip is undone on the way through.
+
+   Four shapes are recognised, by the header line rather than by the extension:
+
+     modkit extract calls TSV  -> a sample with single molecules, like ours
+     our ont_read_qc.csv       -> the read metrics an extract TSV cannot carry
+     bedMethyl                 -> a reference track, one value per CpG
+     our packer's JSON         -> samples exactly as export_explorer_data.py writes them
+
+   The hard part is not the parsing, it is the coordinates: a file almost certainly
+   comes from another assembly. The page does not ask the reader to know which. It
+   takes the positions in the file, lays them against our 137 CpGs, and keeps the
+   offset that makes the most of them land — then shows that number and lets it be
+   corrected by hand.
+   ============================================================ */
+
+const UP = { files: [], qc: {}, nqc: 0, seq: 0 };
+
+/* Our CpG grid in the coordinates the window is cut in, CHM13v2.0, 1-based. */
+let GRID = null, GRIDMAP = null;
+function grid(){
+  if(!GRID){
+    GRID = D.cpgs.hg38.map(h => h - D.window.offset);
+    GRIDMAP = new Map();
+    GRID.forEach((g, j) => GRIDMAP.set(g, j));
+  }
+  return GRID;
+}
+
+/* A CpG is read on both strands: the C of the plus strand sits on our stored position
+   and the C of the minus strand one base after it. Both belong to the same CpG, which
+   is what the packer does with ref_position + 1 and ref_position. */
+function slotOf(p){
+  const a = GRIDMAP.get(p);
+  if(a !== undefined) return a;
+  const b = GRIDMAP.get(p - 1);
+  return b === undefined ? -1 : b;
+}
+
+/* How many of our CpGs this offset hits, and how many of the file's positions land on
+   them. Both numbers are needed. Because a CpG is read on both strands, an offset that
+   is one too small still finds every CpG: the plus-strand position lands where the
+   minus-strand one should, and slotOf forgives it. What such an offset loses is the
+   other strand, which then falls off the grid and is dropped without a word. The
+   position count is what tells the two apart: the right offset lands both strands and
+   so lands about twice as many positions. */
+function scoreShift(positions, off){
+  const seen = new Set();
+  let hits = 0, exact = 0;
+  for(let i = 0; i < positions.length; i++){
+    const p = positions[i] + off;
+    const s = slotOf(p);
+    if(s >= 0){
+      seen.add(s); hits++;
+      if(GRIDMAP.has(p)) exact++;          // landed on the C of the plus strand itself
+    }
+  }
+  return { cpgs: seen.size, hits: hits, exact: exact };
+}
+
+/* The offset to add to a position in the file to land on CHM13v2.0. Every pair of
+   (our CpG, their position) that is within a few megabases votes for the difference
+   between them; the winning differences are then scored properly. hg38 runs 734,704 bp
+   ahead of CHM13v2.0 across this window and CHM13 v1.0 runs 169 ahead, but nothing
+   here knows those numbers — they fall out of the vote. */
+function detectShift(positions){
+  const g = grid();
+  if(!positions.length) return { shift: 0, hits: 0 };
+  const hist = new Map();
+  const step = Math.max(1, Math.ceil(positions.length / 40000));
+  for(let i = 0; i < positions.length; i += step){
+    const p = positions[i];
+    for(let j = 0; j < g.length; j++){
+      const d = g[j] - p;
+      if(d < -4000000 || d > 4000000) continue;
+      hist.set(d, (hist.get(d) || 0) + 1);
+    }
+  }
+  const peaks = [...hist.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(e => e[0]);
+  peaks.push(0);
+  let best = 0, bestN = -1, bestHits = -1, bestExact = -1;
+  for(const d0 of peaks){
+    for(const d of [d0 - 1, d0, d0 + 1]){
+      const r = scoreShift(positions, d);
+      // A file with one position per CpG - a bedMethyl - ties on both counts above,
+      // because the plus-strand position and the one after it land on the same slot.
+      // It is broken by which offset lands on the C itself, so the number the page
+      // shows is the assembly's real offset and not that number minus one.
+      const better = r.cpgs > bestN
+        || (r.cpgs === bestN && r.hits > bestHits)
+        || (r.cpgs === bestN && r.hits === bestHits && r.exact > bestExact)
+        || (r.cpgs === bestN && r.hits === bestHits && r.exact === bestExact
+            && Math.abs(d) < Math.abs(best));
+      if(better){ bestN = r.cpgs; bestHits = r.hits; bestExact = r.exact; best = d; }
+    }
+  }
+  return { shift: best, hits: bestN };
+}
+
+/* ---------------------------------------------------------------- reading */
+function isGz(file){ return /\.gz$/i.test(file.name); }
+
+function lineStream(file){
+  let st = file.stream();
+  if(isGz(file)){
+    if(typeof DecompressionStream === 'undefined') throw new Error('nogz');
+    st = st.pipeThrough(new DecompressionStream('gzip'));
+  }
+  return st.pipeThrough(new TextDecoderStream()).getReader();
+}
+
+/* Read a file line by line. onLine is called for every line; onChunk between chunks,
+   which is also where the browser gets to repaint. */
+async function readLines(file, onLine, onChunk){
+  const reader = lineStream(file);
+  let rest = '', nlines = 0;
+  for(;;){
+    const { value, done } = await reader.read();
+    if(done) break;
+    const parts = (rest + value).split('\n');
+    rest = parts.pop();
+    for(let i = 0; i < parts.length; i++){ onLine(parts[i]); nlines++; }
+    if(onChunk) await onChunk(nlines);
+  }
+  if(rest){ onLine(rest); nlines++; }
+  return nlines;
+}
+
+/* The first few kilobytes, enough to tell what the file is. */
+async function peek(file){
+  const blob = file.slice(0, 1 << 16);
+  let st = blob.stream();
+  if(isGz(file)){
+    if(typeof DecompressionStream === 'undefined') throw new Error('nogz');
+    st = st.pipeThrough(new DecompressionStream('gzip'));
+  }
+  const reader = st.pipeThrough(new TextDecoderStream()).getReader();
+  let txt = '';
+  try{
+    for(;;){
+      const { value, done } = await reader.read();
+      if(done) break;
+      txt += value;
+      if(txt.length > 12000) break;
+    }
+  }catch(e){ /* a gzip cut mid-stream throws at the end; what decoded is enough */ }
+  try{ reader.cancel(); }catch(e){ /* ignore */ }
+  return txt;
+}
+
+function classify(txt, file){
+  const lines = txt.split('\n').filter(l => l.length && !l.startsWith('#')
+                                        && !l.startsWith('track') && !l.startsWith('browser'));
+  const first = lines[0] || '';
+  if(/^\s*[{\[]/.test(first)) return 'pack';
+  const tab = first.split('\t');
+  if(tab[0] === 'read_id' && tab.indexOf('ref_position') >= 0 && tab.indexOf('call_prob') >= 0)
+    return 'calls';
+  const com = first.split(',');
+  if(com.indexOf('read_name_str') >= 0) return 'qc';
+  for(const l of lines){
+    const f = l.split('\t');
+    if(f.length >= 11 && /^\d+$/.test(f[1]) && /^\d+$/.test(f[2])) return 'bed';
+  }
+  return null;
+}
+
+/* ---------------------------------------------------------------- parsing */
+const MAXQ = 63;
+
+function modeOf(counts){
+  if(!counts) return -1;
+  let best = -1, bestN = 0;
+  for(let q = 0; q <= MAXQ; q++) if(counts[q] > bestN){ bestN = counts[q]; best = q; }
+  return bestN ? best : -1;
+}
+
+/* Pass one over an extract TSV or a bed: which positions it holds, so the offset can
+   be found. Positions are collected per chromosome, because a whole-genome file would
+   otherwise vote with positions from everywhere. */
+async function scanPositions(file, kind, onChunk){
+  const byChrom = new Map();
+  let head = null;
+  const onLine = (line) => {
+    if(!line) return;
+    if(kind === 'calls'){
+      // the column positions must be found here too: this pass runs before parseCalls,
+      // and without them every line is read from the wrong columns and silently skipped
+      if(head === null){
+        head = line.split('\t');
+        if(!indexCalls(head)) throw new Error('cols');
+        return;
+      }
+      const f = line.split('\t');
+      const c = f[IDX.chrom], p = +f[IDX.pos] + 1;
+      if(!c || !isFinite(p)) return;
+      let set = byChrom.get(c);
+      if(!set){ set = new Set(); byChrom.set(c, set); }
+      if(set.size < 200000) set.add(p);
+    }else{
+      if(line.charCodeAt(0) === 35 || line.startsWith('track') || line.startsWith('browser')) return;
+      const f = line.split('\t');
+      if(f.length < 11) return;
+      const p = +f[1] + 1;
+      if(!isFinite(p)) return;
+      let set = byChrom.get(f[0]);
+      if(!set){ set = new Set(); byChrom.set(f[0], set); }
+      if(set.size < 200000) set.add(p);
+    }
+  };
+  await readLines(file, onLine, onChunk);
+  let best = null;
+  byChrom.forEach((set, c) => {
+    const r = detectShift([...set]);
+    if(!best || r.hits > best.hits) best = { chrom: c, shift: r.shift, hits: r.hits };
+  });
+  return best || { chrom: null, shift: 0, hits: 0 };
+}
+
+const IDX = {};
+function indexCalls(head){
+  const want = ['read_id','ref_position','chrom','call_prob','call_code',
+                'base_qual','alignment_start','alignment_end','flag'];
+  const got = {};
+  for(const w of want) got[w] = head.indexOf(w);
+  IDX.rid = got.read_id; IDX.pos = got.ref_position; IDX.chrom = got.chrom;
+  IDX.prob = got.call_prob; IDX.code = got.call_code; IDX.bq = got.base_qual;
+  IDX.as = got.alignment_start; IDX.ae = got.alignment_end; IDX.flag = got.flag;
+  return IDX.rid >= 0 && IDX.pos >= 0 && IDX.prob >= 0 && IDX.code >= 0;
+}
+
+/* Pass two: build a sample. Only reads that touch one of our 137 CpGs are kept, so a
+   whole-genome file costs memory in proportion to this window, not to the genome. */
+async function parseCalls(file, chrom, off, onChunk){
+  const reads = new Map();
+  let head = null, bad = 0;
+  const onLine = (line) => {
+    if(!line) return;
+    if(head === null){
+      head = line.split('\t');
+      if(!indexCalls(head)) throw new Error('cols');
+      return;
+    }
+    const f = line.split('\t');
+    if(chrom && IDX.chrom >= 0 && f[IDX.chrom] !== chrom) return;
+    const slot = slotOf(+f[IDX.pos] + 1 + off);
+    if(slot < 0) return;
+    const prob = +f[IDX.prob];
+    if(!isFinite(prob)){ bad++; return; }
+    const code = f[IDX.code];
+    const pMeth = (code === 'm' || code === 'Z') ? prob : 1 - prob;
+    let b = Math.round(pMeth * 256 - 0.5);
+    b = b < 0 ? 0 : (b > 255 ? 255 : b);
+    const id = f[IDX.rid];
+    let r = reads.get(id);
+    if(!r){
+      r = { slots: new Map(), as: null, ae: null, fl: 0, bq: null };
+      reads.set(id, r);
+    }
+    const prev = r.slots.get(slot);
+    // a CpG is read on both strands; keep the more decided of the two calls
+    if(prev === undefined || Math.abs(b - 127.5) > Math.abs(prev - 127.5)) r.slots.set(slot, b);
+    if(r.as === null && IDX.as >= 0){
+      const a = +f[IDX.as], e = +f[IDX.ae];
+      if(isFinite(a) && isFinite(e)){ r.as = a; r.ae = e; }
+    }
+    if(IDX.flag >= 0) r.fl = +f[IDX.flag] || 0;
+    if(IDX.bq >= 0){
+      const q = +f[IDX.bq];
+      if(isFinite(q)){
+        if(!r.bq) r.bq = new Uint32Array(MAXQ + 1);
+        r.bq[Math.min(MAXQ, Math.max(0, Math.round(q)))]++;
+      }
+    }
+  };
+  await readLines(file, onLine, onChunk);
+  return { reads, bad };
+}
+
+async function parseBed(file, chrom, off, onChunk){
+  const meth = new Float64Array(N), cov = new Float64Array(N);
+  let rows = 0;
+  await readLines(file, (line) => {
+    if(!line || line.charCodeAt(0) === 35) return;
+    if(line.startsWith('track') || line.startsWith('browser')) return;
+    const f = line.split('\t');
+    if(f.length < 11) return;
+    if(chrom && f[0] !== chrom) return;
+    const slot = slotOf(+f[1] + 1 + off);
+    if(slot < 0) return;
+    const n = +f[9], pct = +f[10];
+    if(!isFinite(n) || !isFinite(pct) || n <= 0) return;
+    meth[slot] += n * pct;
+    cov[slot] += n;
+    rows++;
+  }, onChunk);
+  const vals = new Array(N);
+  let hit = 0;
+  for(let j = 0; j < N; j++){
+    vals[j] = cov[j] ? Math.round(meth[j] / cov[j] * 100) / 100 : null;
+    if(cov[j]) hit++;
+  }
+  const covs = [...cov].filter(v => v > 0).sort((a, b) => a - b);
+  return { vals, hit, rows, medcov: covs.length ? covs[covs.length >> 1] : 0 };
+}
+
+/* Our own read metrics, so a dropped TSV can answer all six filters. */
+async function parseQc(file, onChunk){
+  let head = null, got = 0;
+  const num = (v) => { const x = parseFloat(v); return isFinite(x) ? x : null; };
+  await readLines(file, (line) => {
+    if(!line) return;
+    const f = line.split(',');
+    if(head === null){ head = f; return; }
+    const h = (name) => { const i = head.indexOf(name); return i < 0 ? '' : f[i]; };
+    const id = h('read_name_str');
+    if(!id) return;
+    UP.qc[id] = {
+      q: num(h('mapping_qualities')),
+      m: num(h('mode_base_qualities')),
+      o: num(h('fraction_overlap_aligned')),
+      x: num(h('fraction_mismatches')),
+      s: num(h('spans_region')),
+      rev: num(h('is_reverse')),
+    };
+    got++;
+  }, onChunk);
+  UP.nqc += got;
+  return got;
+}
+
+/* ---------------------------------------------------------------- building */
+function pickCol(kind){
+  const used = {};
+  for(const name in P) used[P[name]] = 0;
+  for(const k in CAT) if(pen(k) === kind && used[CAT[k].col] !== undefined) used[CAT[k].col]++;
+  let best = P.sky, bestN = Infinity;
+  for(const name in P) if(used[P[name]] < bestN){ bestN = used[P[name]]; best = P[name]; }
+  return best;
+}
+
+function userSection(){
+  let sec = SECTIONS.filter(x => x.user)[0];
+  if(!sec){
+    sec = { user: true, ru: 'Ваши файлы', en: 'Your files', keys: [] };
+    SECTIONS.push(sec);
+  }
+  return sec;
+}
+
+function niceName(file){
+  return file.name.replace(/\.(gz)$/i, '').replace(/\.(tsv|txt|bed|bedmethyl|csv|json)$/i, '')
+             .replace(/\.calls$/i, '');
+}
+function shortName(file){
+  const n = niceName(file);
+  return n.length > 24 ? n.slice(0, 23) + '…' : n;
+}
+
+/* Attach whatever the read-QC file knows to a sample built from an extract TSV. */
+function applyQc(key){
+  const s = D.samples[key];
+  if(!s || !s.rid) return 0;
+  let n = 0;
+  for(let i = 0; i < s.rid.length; i++){
+    const r = UP.qc[s.rid[i]];
+    if(!r) continue;
+    if(r.q !== null) s.q[i] = r.q;
+    if(r.m !== null) s.m[i] = r.m;
+    if(r.o !== null) s.o[i] = r.o;
+    if(r.x !== null) s.x[i] = r.x;
+    if(r.s !== null) s.s[i] = r.s;
+    if(r.rev !== null) s.rev[i] = r.rev;
+    n++;
+  }
+  if(n){
+    s.avail = { mapq: true, mismatch: true };
+    s.approx = [];
+    s.qcMatched = n;
+    delete CUT_CACHE[key];
+    delete MODEQ_CACHE[key];
+  }
+  return n;
+}
+
+function buildSample(key, reads, off){
+  const names = [...reads.keys()];
+  const W = D.window.end - D.window.start;
+  const rec = { n_reads: names.length, q: [], m: [], o: [], x: [], s: [], rev: [],
+                start: [], end: [], user: true, rid: names,
+                avail: { mapq: false, mismatch: false }, approx: ['overlap','modeq'] };
+  const buf = new Uint8Array(names.length * N);
+  const mask = new Uint8Array((names.length * N + 7) >> 3);
+  for(let i = 0; i < names.length; i++){
+    const r = reads.get(names[i]);
+    const st = r.as === null ? 0 : r.as + off - D.window.start;
+    const en = r.as === null ? W : r.ae + off - D.window.start;
+    const ov = Math.max(0, Math.min(en, W) - Math.max(st, 0)) / W;
+    rec.q.push(-1);
+    rec.x.push(-1);
+    rec.m.push(modeOf(r.bq));
+    rec.o.push(Math.round(ov * 10000) / 10000);
+    rec.s.push((st <= 0 && en >= W) ? 1 : 0);
+    rec.rev.push((r.fl & 16) ? 1 : 0);
+    rec.start.push(st);
+    rec.end.push(en);
+    const base = i * N;
+    r.slots.forEach((b, slot) => {
+      buf[base + slot] = b;
+      const idx = base + slot;
+      mask[idx >> 3] |= 1 << (idx & 7);
+    });
+  }
+  if(r_hasNoAlignment(reads)) rec.approx = rec.approx.filter(a => a !== 'overlap');
+  D.samples[key] = rec;
+  CALLS[key] = buf;
+  MASK[key] = mask;
+  applyQc(key);
+  return rec;
+}
+
+/* If the TSV had no alignment columns there is nothing approximate about the window
+   fraction — there is no window fraction at all, and the filter is unavailable. */
+function r_hasNoAlignment(reads){
+  const first = reads.values().next().value;
+  return !first || first.as === null;
+}
+
+function registerSample(key, file, off, hits){
+  CAT[key] = { kind: 'ont', user: true, col: pickCol('ont'), cond: 'user', off: off,
+               ru: niceName(file), en: niceName(file),
+               sru: shortName(file), sen: shortName(file) };
+  userSection().keys.push(key);
+  if(D.samples[key] && !D.samples[key].avail.mapq) { /* nothing more to do */ }
+  S.series[key] = true;
+  S.preset = null;
+  if(D.samples[key] && D.samples[key].n_reads) S.funnel = key;
+}
+
+function registerRef(key, file, vals, off){
+  CAT[key] = { kind: 'ref', user: true, src: 'user', vals: vals, col: pickCol('ref'),
+               cond: 'user', off: off,
+               ru: niceName(file), en: niceName(file),
+               sru: shortName(file), sen: shortName(file) };
+  userSection().keys.push(key);
+  S.series[key] = true;
+  S.preset = null;
+}
+
+function dropSeries(key){
+  const sec = SECTIONS.filter(x => x.user)[0];
+  if(sec) sec.keys = sec.keys.filter(k => k !== key);
+  delete CAT[key]; delete S.series[key];
+  delete D.samples[key]; delete CALLS[key]; delete MASK[key];
+  delete CUT_CACHE[key]; delete MODEQ_CACHE[key];
+  if(S.funnel === key){
+    const left = loadedOnt();
+    S.funnel = left.length ? left[0] : 'd35_croff1';
+  }
+}
+
+/* ---------------------------------------------------------------- the panel */
+function upMsg(en, ru){ return lang0() ? en : ru; }
+
+function renderUploads(){
+  const host = document.getElementById('ufiles');
+  if(!host) return;
+  host.innerHTML = UP.files.map(f => {
+    const pct = f.progress === undefined ? null : Math.round(f.progress);
+    return '<div class="ufile' + (f.bad ? ' bad' : '') + '" data-uf="' + f.id + '">' +
+      (f.busy ? '' : '<button class="drop-x" data-rm="' + f.id + '" title="' +
+        upMsg('remove', 'убрать') + '">&times;</button>') +
+      '<span class="fname">' + esc(f.name) + '</span>' +
+      '<div class="fmeta">' + f.note + '</div>' +
+      (f.busy ? '<div class="bar"><i style="width:' + (pct === null ? 30 : pct) + '%"></i></div>' : '') +
+      (f.shiftable ? shiftRow(f) : '') +
+      '</div>';
+  }).join('');
+  host.querySelectorAll('[data-rm]').forEach(b =>
+    b.addEventListener('click', ev => { ev.preventDefault(); removeFile(b.dataset.rm); }));
+  host.querySelectorAll('[data-shift]').forEach(inp =>
+    inp.addEventListener('change', () => applyShift(inp.dataset.shift, parseInt(inp.value, 10))));
+  host.querySelectorAll('[data-auto]').forEach(b =>
+    b.addEventListener('click', ev => { ev.preventDefault(); applyShift(b.dataset.auto, null); }));
+}
+
+function shiftRow(f){
+  return '<div class="shiftrow">' +
+    '<span style="color:var(--ink-faint)">' + upMsg('offset', 'сдвиг') + '</span>' +
+    '<input type="number" step="1" value="' + f.shift + '" data-shift="' + f.id + '">' +
+    '<button class="mini" data-auto="' + f.id + '">' + upMsg('auto', 'подобрать') + '</button>' +
+    '</div>';
+}
+
+function esc(t){
+  return String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+}
+
+function removeFile(id){
+  const f = UP.files.filter(x => x.id === id)[0];
+  if(!f) return;
+  if(f.key) dropSeries(f.key);
+  UP.files = UP.files.filter(x => x.id !== id);
+  renderUploads(); renderSeriesChips(); renderFunnelPicker(); refresh();
+}
+
+/* Redo a file at a different offset. The file object is kept, so nothing is re-read
+   from disk beyond what the parse itself reads. */
+async function applyShift(id, shift){
+  const f = UP.files.filter(x => x.id === id)[0];
+  if(!f || !f.file || f.busy) return;
+  if(f.key) dropSeries(f.key);
+  f.key = null;
+  await ingest(f, shift);
+  renderSeriesChips(); renderFunnelPicker(); refresh();
+}
+
+/* ---------------------------------------------------------------- ingest */
+async function ingest(f, forceShift){
+  const en = lang0();
+  f.busy = true; f.bad = false; f.progress = undefined;
+  const tick = (what) => (nlines) => {
+    f.note = what + ' · ' + nlines.toLocaleString(en ? 'en' : 'ru') +
+      (en ? ' lines' : ' строк');
+    renderUploads();
+    return new Promise(r => setTimeout(r, 0));
+  };
+  try{
+    if(!f.kind){
+      f.note = en ? 'looking at the header…' : 'смотрю шапку…';
+      renderUploads();
+      f.kind = classify(await peek(f.file), f.file);
+    }
+    if(!f.kind) throw new Error('unknown');
+
+    if(f.kind === 'qc'){
+      const got = await parseQc(f.file, tick(en ? 'read metrics' : 'метрики прочтений'));
+      let touched = 0;
+      for(const k in D.samples) if(D.samples[k].user) touched += applyQc(k) ? 1 : 0;
+      f.note = (en ? 'read metrics · ' + got + ' reads'
+                   : 'метрики прочтений · ' + got + ' прочтений') +
+        (touched ? (en ? ' · attached to ' + touched + ' sample(s)'
+                       : ' · приклеено к образцам: ' + touched)
+                 : (en ? ' · waiting for a calls TSV' : ' · жду TSV с вызовами'));
+      f.shiftable = false;
+    }
+
+    else if(f.kind === 'pack'){
+      f.note = en ? 'reading the pack…' : 'читаю пакет…';
+      renderUploads();
+      const txt = await f.file.text();
+      const obj = JSON.parse(txt);
+      const sm = obj.samples || obj;
+      const keys = Object.keys(sm).filter(k => sm[k] && sm[k].calls && sm[k].n_reads);
+      if(!keys.length) throw new Error('pack');
+      let made = 0;
+      for(const k0 of keys){
+        const src = sm[k0];
+        const calls = unb64(src.calls);
+        if(calls.length !== src.n_reads * N) throw new Error('grid');
+        const key = 'u' + (++UP.seq);
+        D.samples[key] = Object.assign({}, src, { user: true });
+        CALLS[key] = calls;
+        MASK[key] = unb64(src.mask);
+        CAT[key] = { kind:'ont', user:true, col: pickCol('ont'), cond:'user', off: 0,
+                     ru: niceName(f.file) + ' · ' + k0, en: niceName(f.file) + ' · ' + k0,
+                     sru: k0, sen: k0 };
+        userSection().keys.push(key);
+        S.series[key] = true;
+        if(!made) { f.key = key; S.funnel = key; }
+        made++;
+      }
+      S.preset = null;
+      f.note = en ? 'our pack · ' + made + ' sample(s), all metrics present'
+                  : 'наш пакет · образцов: ' + made + ', метрики все на месте';
+      f.shiftable = false;
+    }
+
+    else {
+      let shift = forceShift, hits = null, chrom = null;
+      if(shift === null || shift === undefined || isNaN(shift)){
+        f.note = en ? 'finding the coordinate offset…' : 'подбираю сдвиг координат…';
+        renderUploads();
+        const sc = await scanPositions(f.file, f.kind,
+          tick(en ? 'finding the offset' : 'подбираю сдвиг'));
+        shift = sc.shift; hits = sc.hits; chrom = sc.chrom;
+      }else{
+        chrom = f.chrom || null;
+        hits = null;
+      }
+      f.shift = shift; f.chrom = chrom; f.shiftable = true;
+
+      if(hits !== null && hits < 5){
+        f.bad = true;
+        f.note = en
+          ? 'no offset puts more than ' + hits + ' of our 137 CpGs in this file — it is '
+            + 'probably not about this locus. Set an offset by hand if you know it.'
+          : 'ни при каком сдвиге в файле не находится больше ' + hits + ' из наших 137 CpG — '
+            + 'похоже, он не про этот локус. Если сдвиг известен, впишите его руками.';
+        f.busy = false; renderUploads(); return;
+      }
+
+      const key = 'u' + (++UP.seq);
+      if(f.kind === 'calls'){
+        const { reads } = await parseCalls(f.file, chrom, shift,
+          tick(en ? 'reading molecules' : 'читаю молекулы'));
+        if(!reads.size) throw new Error('empty');
+        buildSample(key, reads, shift);
+        registerSample(key, f.file, shift, hits);
+        f.key = key;
+        const s = D.samples[key];
+        const nqc = s.qcMatched || 0;
+        f.note = (en ? 'molecules · ' : 'молекулы · ') + s.n_reads +
+          (en ? ' reads' : ' прочтений') +
+          ' · ' + (chrom ? esc(chrom) + ' ' : '') + fmtShift(shift, en) +
+          (nqc ? (en ? ' · ' + nqc + ' matched in the QC file'
+                     : ' · ' + nqc + ' нашлось в файле метрик')
+               : (en ? ' · no mapQ, no mismatch' : ' · без mapQ и несовпадений'));
+      }else{
+        const r = await parseBed(f.file, chrom, shift,
+          tick(en ? 'reading positions' : 'читаю позиции'));
+        if(!r.hit) throw new Error('empty');
+        registerRef(key, f.file, r.vals, shift);
+        f.key = key;
+        f.note = (en ? 'reference track · ' : 'эталонный трек · ') + r.hit + '/' + N +
+          (en ? ' CpGs' : ' CpG') + ' · ' + (chrom ? esc(chrom) + ' ' : '') + fmtShift(shift, en) +
+          ' · ' + (en ? 'median coverage ' : 'медианное покрытие ') + Math.round(r.medcov) + '\u00d7';
+      }
+    }
+  }catch(err){
+    f.bad = true;
+    f.note = esc(upErr(err, f));
+  }
+  f.busy = false;
+  renderUploads();
+}
+
+function fmtShift(shift, en){
+  if(shift === 0) return en ? 'same coordinates as ours' : 'координаты как у нас';
+  const s = (shift > 0 ? '+' : '\u2212') + Math.abs(shift).toLocaleString(en ? 'en' : 'ru');
+  let known = '';
+  if(shift === -D.window.offset) known = en ? ' (hg38)' : ' (hg38)';
+  else if(shift === -169) known = en ? ' (CHM13 v1.0)' : ' (CHM13 v1.0)';
+  return (en ? 'offset ' : 'сдвиг ') + s + ' bp' + known;
+}
+
+function upErr(err, f){
+  const en = lang0(), m = err && err.message;
+  if(m === 'nogz') return en ? 'this browser cannot unzip a .gz — unzip it first'
+                             : 'этот браузер не умеет распаковывать .gz — распакуйте файл сам';
+  if(m === 'unknown') return en
+    ? 'the header does not look like any format this page reads — see “Your own data” below'
+    : 'шапка не похожа ни на один формат, который страница читает — смотрите раздел ниже';
+  if(m === 'cols') return en ? 'an extract TSV without read_id, ref_position or call_prob'
+                             : 'в TSV нет колонок read_id, ref_position или call_prob';
+  if(m === 'empty') return en ? 'nothing in this file lands on our 137 CpGs at that offset'
+                              : 'при этом сдвиге ни одна позиция файла не попадает в наши 137 CpG';
+  if(m === 'grid') return en
+    ? 'this pack was built on a different CpG grid, so it cannot share these charts'
+    : 'этот пакет собран на другой сетке CpG — на одни графики с нашими он не ляжет';
+  if(m === 'pack') return en ? 'this JSON holds no samples in our pack format'
+                             : 'в этом JSON нет образцов в формате нашего упаковщика';
+  return (en ? 'could not read this file: ' : 'не получилось прочитать файл: ') + (m || 'error');
+}
+
+async function takeFiles(list){
+  grid();
+  const files = [...list];
+  // the read metrics first, so a calls TSV dropped beside them is complete at once
+  const order = [];
+  for(const file of files){
+    const kind = classify(await peek(file).catch(() => ''), file);
+    order.push({ file, kind });
+  }
+  order.sort((a, b) => (a.kind === 'qc' ? 0 : 1) - (b.kind === 'qc' ? 0 : 1));
+  for(const o of order){
+    const f = { id: 'f' + (++UP.seq), name: o.file.name, file: o.file, kind: o.kind,
+                note: '', busy: true, shift: 0, key: null };
+    UP.files.push(f);
+    renderUploads();
+    await ingest(f, undefined);
+    renderSeriesChips(); renderFunnelPicker(); refresh();
+  }
+}
+
+function wireDrop(){
+  const zone = document.getElementById('drop');
+  const input = document.getElementById('drop-input');
+  if(!zone || !input) return;
+  input.addEventListener('change', () => {
+    if(input.files && input.files.length) takeFiles(input.files);
+    input.value = '';
+  });
+  ['dragenter','dragover'].forEach(ev => zone.addEventListener(ev, e => {
+    e.preventDefault(); zone.classList.add('over');
+  }));
+  ['dragleave','drop'].forEach(ev => zone.addEventListener(ev, e => {
+    e.preventDefault(); zone.classList.remove('over');
+  }));
+  zone.addEventListener('drop', e => {
+    const dt = e.dataTransfer;
+    if(dt && dt.files && dt.files.length) takeFiles(dt.files);
+  });
+  // the whole page accepts a drop, but only the zone lights up
+  ['dragover','drop'].forEach(ev => document.addEventListener(ev, e => {
+    if(!zone.contains(e.target)) e.preventDefault();
+  }));
+}
+
 function wire(){
   for(const f of FILTERS){
     document.getElementById('f-' + f).addEventListener('change', ev => {
@@ -1841,6 +2555,8 @@ function boot(){
   document.getElementById('main-ui').style.display = '';
   renderPresetChips();
   wire();
+  wireDrop();
+  renderUploads();
   setThrA(0.70);
   setThrB(0.995);
   applyPreset('day35');
@@ -1862,6 +2578,25 @@ const I18N = {
     'hero-sub': 'The same reads can be turned into very different methylation percentages, depending on which reads you keep, how confident a call has to be, and how you add it all up. Those decisions normally sit buried in scripts. Here they are on the panel at the left: move them and watch the per-CpG profile, the spread over molecules, the headline numbers and the single-read picture change on the right. There are four sets: Day 35 with EM-seq beside it, T cells across days 6, 28 and 35, the K562 and GM12878 cell lines, and the systems against each other.',
     'hero-note': '<strong>This is the real data.</strong> 22,283 nanopore reads from eleven samples, each with a methylation probability at every one of 137 CpGs and the quality metrics of the read, plus EM-seq and four ENCODE WGBS tracks as references. Nothing is pre-summarised: the page computes what <code>ont_filters_compare.py</code> computes, and returns the same numbers. A set is fetched only when you pick it; the largest, Day 6, is about a megabyte and a half.',
     'loading': 'Loading data…',
+    'ctrl-own-h': 'Your own data',
+    'own-hint': 'Drop your own files here and they join the same charts, under the same filters and the same threshold, beside our samples. Nothing is sent anywhere: the site is static, there is nowhere to send it, and the parsing happens entirely in your browser. The files live in this tab only \u2014 after a reload, drop them again. Which formats are taken and what each one becomes is <a href="#formats">below</a>.',
+    'drop-big': 'Drop files here, or click',
+    'drop-small': '<code>modkit extract calls</code> TSV \u00b7 bedMethyl \u00b7 <code>ont_read_qc.csv</code> \u00b7 <code>.json</code> from our packer. <code>.gz</code> is fine. Several at once is fine.',
+    'h2-formats': 'Your own data: which files the page takes',
+    'fmt-lede': 'Everything below is parsed in the browser itself: the page is static, it has no server, and there is nowhere for it to send your file. A large file is read as a stream, so it does not have to fit in memory all at once \u2014 but cutting the window out first, the way our <code>ont_roi_extract.bash</code> does, is the sensible thing. The format is recognised from the file\u2019s header rather than its extension, and <code>.gz</code> is unzipped on the way through.',
+    'fmt-th-1': 'File',
+    'fmt-th-2': 'Where it comes from',
+    'fmt-th-3': 'What it becomes on the page',
+    'fmt-r1-2': '<code>modkit extract calls --cpg --ref \u2026 --region \u2026</code> over your BAM with MM/ML tags',
+    'fmt-r1-3': 'A sample in full: single molecules, its own probability at every CpG, and the threshold plus four of the six filters apply',
+    'fmt-r2-2': 'Our <code>ont_read_qc.py</code> over the same BAM \u2014 or any CSV with the columns <code>read_name_str</code>, <code>mapping_qualities</code>, <code>mode_base_qualities</code>, <code>fraction_overlap_aligned</code>, <code>fraction_mismatches</code>, <code>spans_region</code>',
+    'fmt-r2-3': 'Attaches the missing metrics to the reads, after which all six filters apply',
+    'fmt-r3-2': '<code>modkit pileup</code>, or a bedMethyl from ENCODE \u2014 any format with coverage in column 10 and percentage in column 11',
+    'fmt-r3-3': 'A reference track: one value per CpG, both strands added up by coverage. It holds no reads, so neither the filters nor the threshold apply to it \u2014 it is drawn as points, like EM-seq',
+    'fmt-r4-2': 'What our <code>export_explorer_data.py</code> writes (the contents of <code>window.EXPL.samples</code>)',
+    'fmt-r4-3': 'The same samples as ours, with every metric: the format reads back whole',
+    'fmt-coord': '<strong>About coordinates.</strong> Our window is <code>chr1:206,583,354\u2013206,589,854</code> in CHM13v2.0, and it holds 137 CpGs. Your file is almost certainly aligned to another assembly: hg38 runs 734,704\u00a0bp ahead at this locus, CHM13 v1.0 runs 169\u00a0bp ahead. The page works the offset out for itself: it takes the positions in your file, lays them against our grid, and keeps the shift that makes the most CpGs land. The number it settled on is shown beside the file name, and it can be corrected by hand. If no offset finds even five CpGs in common, the page says so \u2014 most likely the file is simply not about this locus.',
+    'fmt-limits': '<strong>What a TSV cannot tell you.</strong> <code>modkit extract calls</code> writes neither the mapping quality nor the fraction of mismatches, so without <code>ont_read_qc.csv</code> those two filters are unavailable for your sample \u2014 the page will say \u201cnot in the file\u201d rather than silently drop every read. Two more metrics come out of a TSV only approximately: the fraction of the window aligned is computed from the alignment ends and knows nothing of the insertions and deletions inside, and the mode of the base qualities is taken over the CpG positions alone rather than the whole read. Where a metric is approximate, the page says so beside the sample. And the main warning is the same one as for GM12878: methylation probabilities live on the scale of the model that called them, so a threshold carried over from someone else\u2019s model does not mean quite the same thing.',
     'ctrl-sample-h': 'Sample',
     'funnel-pick': 'For the filter costs and the funnel',
     'ctrl-filters-h': 'Read filters',
