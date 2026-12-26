@@ -28,6 +28,13 @@ EXPDIR = HERE / "figures_experimental"               # wet-lab + browser panels 
 def F(name): return str(FIGDIR / name)
 
 
+def _ord(i: int) -> str:
+    """1 -> 1st.  Ranks here move with the expression measure, so never write the suffix in."""
+    if 11 <= i % 100 <= 13:
+        return f"{i}th"
+    return f"{i}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(i % 10, 'th') }"
+
+
 def _serial(items):
     """a, b and c — so a list inside a sentence does not end on a bare comma."""
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
@@ -113,6 +120,9 @@ def content(cm: dict) -> list[tuple]:
     WH = WC["h3k27ac_elements"]
     W49, W37 = WH["EH38E1416949"], WH["EH38E1416937"]
     wtop = {q["cell"]: q for q in WB["top_window"]}
+    # Expression rank, 1 = lowest, on the housekeeping-relative measure.  The raw-TPM order is a
+    # different order, and at least one claim in this section used to rest on it.
+    wrank = {c: i + 1 for i, c in enumerate(sorted(WB["by_cell"], key=lambda c: WB["by_cell"][c]["rel"]))}
     MT = json.loads(MESTCELL.read_text(encoding="utf-8"))    # our T-cell reads around T-lineage factor sites
     MM = mesmile_molecules()                                 # the same prediction, one molecule at a time
     MMtop = MM["by_tf"][MS["top_gain"]]
@@ -1981,11 +1991,15 @@ def content(cm: dict) -> list[tuple]:
             "a test the correlation cannot see. ENCODE-rE2G links <i>CD55</i> to it in "
             f'{WE["re2g"]["n_linking_the_element"]} of {WE["re2g"]["n_biosamples_with_a_cd55_link"]} '
             f'biosamples and never ranks it first, in K562 only {WE["re2g"]["k562_rank"]}th; it draws no '
-            "link at all in HepG2 or GM12878. The two cell lines then contradict each other: GM12878 "
-            "expresses <i>CD55</i> with no measurable contact to the element (observed over expected "
+            "link at all in HepG2 or GM12878. Only one of the two cell lines is then anomalous. "
+            f'GM12878 has no measurable contact with the element (observed over expected '
             f'{WE["three_d"]["GM12878"]["oe_promoter_element"]:.2f}, outside the promoter\'s contact '
-            "domain), while HepG2 is silent while holding it accessible and inside the same contact "
-            f'domain as the promoter, at {WE["three_d"]["HepG2"]["oe_promoter_element"]:.2f} against '
+            f'domain) and no factor on it, and it is also the {_ord(wrank["GM12878"])} lowest expresser '
+            f'of the {len(WB["by_cell"])}, so the three agree. On raw TPM it ranks mid-table at '
+            f'{WB["by_cell"]["GM12878"]["raw_tpm"]:.1f} TPM, which is where the appearance of a '
+            "contradiction came from. HepG2 is the anomaly: silent while holding the element accessible "
+            "and inside the same contact domain as the promoter, at "
+            f'{WE["three_d"]["HepG2"]["oe_promoter_element"]:.2f} against '
             f'{WE["three_d"]["K562"]["oe_promoter_element"]:.2f} in K562. Neither element is therefore '
             "a demonstrated enhancer of this gene; they are the best cross-cell-type correlates we "
             "could find, and deleting or silencing them in K562 is the experiment that would decide. "
