@@ -354,5 +354,73 @@
    }
   },
   "verdict": "the accessible core ends at +52 at the latest, in all 6 cell types, so the gap at +114..+208 lies beyond it in every one; in K562, where both measurements exist, that same stretch carries no nucleosome either"
+ },
+ "dnmt3a_domains": {
+  "note": "CRISPRoff is DNMT3A-DNMT3L-XTEN80-dCas9-HA-2xNLS-BFP-KRAB, Addgene 167981, insert 7,038 bp. dCas9 alone is ~4,100 bp and BFP, KRAB, NLS and linkers ~1,300, which leaves ~1,650 bp for DNMT3A plus DNMT3L: the catalytic modules, not the full proteins. So no ADD domain and no PWWP, and the chromatin-reading mechanisms reported for full-length DNMT3A cannot apply. The data agree.",
+  "h3k4me3_domain": {
+   "half_max_span": [
+    60,
+    896
+   ],
+   "max_at": 356,
+   "comment": "a broad promoter domain, far wider than a nucleosome, so it localises no particle"
+  },
+  "h3k4me3_vs_gain": {
+   "rho": 0.564503332275468,
+   "p": 6.755485892190987e-13,
+   "n": 137
+  },
+  "gain_in_top_half_of_h3k4me3": 0.4376599175,
+  "gain_in_bottom_half": 0.24125441594347827,
+  "h3k36me3_window_mean": 0.7457407581148179,
+  "verdict": "H3K4me3 does not hold this editor off -- the editor writes most where the mark is highest -- and H3K36me3 is essentially absent, so there is nothing for a PWWP domain to read. Both are what a catalytic-domain-only fusion predicts."
+ },
+ "sequence": {
+  "note": "DNMT3A disfavours a CpG followed by G. Tested against the gain with distance from the editor held constant, because every raw correlation at this locus is that distance.",
+  "gap_gc": 0.781,
+  "island_gc": null,
+  "gap_cgg": 7,
+  "gap_n": 10,
+  "island_cgg": 16,
+  "island_n": 62,
+  "cgg_vs_gain_raw": {
+   "rho": 0.07904880030120201,
+   "p": 0.35851275501561636,
+   "n": 137
+  },
+  "cgg_vs_gain_given_distance": {
+   "rho": -0.2853722566425915,
+   "p": 0.0007244289164566214,
+   "n": 137
+  },
+  "cgg_vs_gain_given_distance_island": {
+   "rho": -0.3061153942104369,
+   "p": 0.0089196757635777,
+   "n": 72
+  },
+  "per_base_given_distance": {
+   "A": {
+    "rho": -0.02215221627177674,
+    "p": 0.7972244387828047,
+    "n": 137
+   },
+   "C": {
+    "rho": 0.21531288612834032,
+    "p": 0.011510999331432596,
+    "n": 137
+   },
+   "G": {
+    "rho": -0.2853722566425915,
+    "p": 0.0007244289164566214,
+    "n": 137
+   },
+   "T": {
+    "rho": 0.1792761142929464,
+    "p": 0.036067982036717496,
+    "n": 137
+   }
+  },
+  "verdict": "CpGs followed by G take up less methylation once distance is controlled, and the gap is enriched for them -- a partial explanation that needs no bound protein",
+  "cgg_enrichment_fisher_p": 0.009575632131865054
  }
 }

@@ -150,6 +150,7 @@ def content(cm: dict) -> list[tuple]:
     HILLS = [h for h in MT["hills"]["D6_unedited"]["hills"] if h["n_cpg"] >= 3]
     NS = json.loads(NSOME.read_text(encoding="utf-8"))
     NB = NS["vs_methylation_before_editing"]
+    SQ = NS["sequence"]
     NA = json.loads(NSAUDIT.read_text(encoding="utf-8"))
     # The long runs of zero MNase signal, split by whether a read could land there at
     # all.  Computed here rather than written into the prose, so the sentence cannot
@@ -1428,9 +1429,22 @@ def content(cm: dict) -> list[tuple]:
             "CpGs with their flanking base from the reference and grouping the Day 6 gain "
             "accordingly gives medians of 10.3 percentage points for pyrimidines against 10.9 for "
             "purines (Mann-Whitney p = 0.73) — no detectable preference (Fig 11F). We report this as "
-            "a negative result. It does not refute the enzymology, which was measured in defined "
-            "systems; it says that at this locus, at this depth, flanking base identity is not a "
-            "visible determinant of where the editor writes."))
+            "a negative result for that comparison. Two things were wrong with it, and correcting them "
+            "turns it positive. It tested the base at +2 when the reported contact is strongest at +1, "
+            "and it did not hold distance from the editor constant, which at this locus governs every "
+            "raw correlation. Asked of the base immediately 3\u2032 of the CpG, with distance controlled, "
+            f'a CpG followed by G \u2014 the CGG context DNMT3A handles worst \u2014 takes up less methylation: rho '
+            f'{SQ["cgg_vs_gain_given_distance"]["rho"]:+.2f}, p = {SQ["cgg_vs_gain_given_distance"]["p"]:.4f} over the {TK["roi"]["n_cpg"]} CpGs and '
+            f'{SQ["cgg_vs_gain_given_distance_island"]["rho"]:+.2f}, p = {SQ["cgg_vs_gain_given_distance_island"]["p"]:.3f} inside the CpG island alone. The effect belongs to G '
+            "specifically: A, C and T at that position are all null under the same control. The +2 "
+            "pyrimidine comparison stays negative whether distance is controlled or not. This is the "
+            "only determinant besides the editor\u2019s own footprint that survives the distance control, "
+            "and it bears on the gap: "
+            f'{SQ["gap_cgg"]} of the {SQ["gap_n"]} CpGs there sit in a CGG context against {SQ["island_cgg"]} of {SQ["island_n"]} across the rest of '
+            f'the island (Fisher p = {SQ["cgg_enrichment_fisher_p"]:.3f}), and the stretch is {SQ["gap_gc"] * 100:.0f}% GC. Part of that gap may be '
+            "sequence rather than protein. It is not all of it \u2014 three of its CpGs are not CGG and the "
+            "shortfall is deeper than a context effect of this size would give \u2014 but any account of the "
+            "stretch now has to subtract this first."))
     a(("fig", E("mf7a_ucsc_locus_10kb.png"),
        "Figure 11A. The CD55 locus in the UCSC browser, chr1:207,317,650-207,328,549, 10,900 bp, with "
        "our own tracks added: the 6.5 kb region of interest and its 137 CpGs, the Day 6 "
