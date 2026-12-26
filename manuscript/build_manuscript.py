@@ -1445,17 +1445,23 @@ def content(cm: dict) -> list[tuple]:
             "accordingly gives medians of 10.3 percentage points for pyrimidines against 10.9 for "
             "purines (Mann-Whitney p = 0.73) — no detectable preference (Fig 11F). We report this as "
             "a negative result for that comparison. Two things were wrong with it, and correcting them "
-            "turns it positive. It tested the base at +2 when the reported contact is strongest at +1, "
+            "turns up a weak signal where there was none. It tested the base at +2 when the reported contact is strongest at +1, "
             "and it did not hold distance from the editor constant, which at this locus governs every "
             "raw correlation. Asked of the base immediately 3\u2032 of the CpG, with distance controlled, "
             f'a CpG followed by G \u2014 the CGG context DNMT3A handles worst \u2014 takes up less methylation: rho '
-            f'{SQ["cgg_vs_gain_given_distance"]["rho"]:+.2f}, p = {SQ["cgg_vs_gain_given_distance"]["p"]:.4f} over the {TK["roi"]["n_cpg"]} CpGs and '
-            f'{SQ["cgg_vs_gain_given_distance_island"]["rho"]:+.2f}, p = {SQ["cgg_vs_gain_given_distance_island"]["p"]:.4f} inside the CpG island alone. '
+            f'{SQ["permutation"]["rho"]:+.2f}, p = {SQ["permutation"]["p"]:.3f} over the {TK["roi"]["n_cpg"]} CpGs, by a permutation that shuffles the '
+            "context within strata of distance (the analytic p from a rank regression runs about ten times "
+            "smaller and should not be used for a binary predictor). "
             f'{SQ["n_cgg"]} of the {SQ["n_cpg"]} CpGs carry that context. G is the base that lowers the gain; C and T raise it '
             f'({SQ["per_base_given_distance"]["C"]["rho"]:+.2f} and {SQ["per_base_given_distance"]["T"]["rho"]:+.2f}) and A is flat ({SQ["per_base_given_distance"]["A"]["rho"]:+.2f}), which is '
-            "one fact seen from both sides rather than four. The +2 "
+            "one fact seen from both sides rather than four. How far to take this is set by three things. The "
+            f'effect is {abs(SQ["mean_gain_difference_within_300bp"]) * 100:.0f} percentage points. It is measurable only within 300 bp of the target '
+            f'(rho {SQ["near_target_within_300bp"]["rho"]:+.2f}, p = {SQ["near_target_within_300bp"]["p"]:.3f}, n = {SQ["near_target_within_300bp"]["n"]}), which is where the editor writes '
+            "enough to leave any range, so this locus cannot say whether it holds further out. And it does not "
+            "survive a Bonferroni correction over the number of tests run on these same CpGs. We report it as "
+            "suggestive and consistent with the published biochemistry, not as established here. The +2 "
             "pyrimidine comparison stays negative whether distance is controlled or not. This is the "
-            "only determinant besides the editor\u2019s own footprint that survives the distance control, "
+            "only candidate besides the editor\u2019s own footprint that the distance control does not remove outright, "
             "and it bears on the gap: "
             f'{SQ["gap_cgg"]} of the {SQ["gap_n"]} CpGs there sit in a CGG context against {SQ["island_cgg"]} of {SQ["island_n"]} across the rest of '
             f'the island (Fisher p = {SQ["cgg_enrichment_fisher_p"]:.3f}), and the stretch is {SQ["gap_gc"] * 100:.0f}% GC. Part of that gap may be '

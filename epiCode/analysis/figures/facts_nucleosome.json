@@ -390,6 +390,20 @@
    "p": 0.35851275501561636,
    "n": 137
   },
+  "permutation": {
+   "rho": -0.2853722566425915,
+   "p": 0.006199380061993801,
+   "n": 137,
+   "draws": 10000
+  },
+  "near_target_within_300bp": {
+   "rho": -0.3363509882636459,
+   "p": 0.013098690130986902,
+   "n": 54,
+   "draws": 10000
+  },
+  "mean_gain_difference_within_300bp": -0.06553986832352948,
+  "caution": "the rank-regression p is optimistic for a binary predictor; the permutation p, which shuffles the context within distance strata, is about ten times larger. The effect is ~7 percentage points and only measurable within 300 bp of the target, where the editor writes enough to leave range. It does NOT survive Bonferroni over the number of tests run on these 137 CpGs, so it is suggestive, not established.",
   "cgg_vs_gain_given_distance": {
    "rho": -0.2853722566425915,
    "p": 0.0007244289164566214,
