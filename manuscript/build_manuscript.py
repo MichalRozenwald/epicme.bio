@@ -116,7 +116,8 @@ def content(cm: dict) -> list[tuple]:
     WC = json.loads(WINCELLS.read_text(encoding="utf-8"))    # the 31 bp window asked across cell types
     WB, WR = WC["across_biosamples"], WC["across_biosamples"]["regions"]
     WZ, WS = WB["noise_check"], WB["sd_window_vs_random_rest"]
-    WJ, WE = WC["base_resolution"], WC["distal_element"]
+    WJ, WE = WC["base_resolution"], WC["element_first_on_raw_tpm"]
+    WNE = WC["element_first_on_rel"]            # the other of the two; both pinned by accession
     WH = WC["h3k27ac_elements"]
     W49, W37 = WH["EH38E1416949"], WH["EH38E1416937"]
     wtop = {q["cell"]: q for q in WB["top_window"]}
@@ -1992,11 +1993,15 @@ def content(cm: dict) -> list[tuple]:
             "depends on how expression is measured, which is itself the finding. Scoring the "
             f'{WH["n_elements_with_variation"]} ENCODE candidate cis-regulatory elements in the '
             "neighbourhood that vary at all for whether their H3K27ac tracks <i>CD55</i> across "
-            f'{WH["n_biosamples"]} biosamples, four clear a Bonferroni correction over all of them. On '
+            f'{WH["n_biosamples"]} biosamples, four clear a Bonferroni correction over all of them. '
+            "Every corrected p below counts all of those elements, not the "
+            f'{WE["n_elements_tested"]} of them with at least four biosamples on each side; the '
+            "smaller family is the one the correlation can actually be run on, and correcting over "
+            "it instead would make each p roughly half as large. On "
             "raw TPM the strongest is a distal enhancer-like element "
             f'{abs(W37["rel_tss_kb"]):.1f} kb upstream, {W37["ccre"]}, which is occupied by '
-            f'{WE["occupancy"]["K562"]["at_best_element"]} factors in K562 and '
-            f'{WE["occupancy"]["HepG2"]["at_best_element"]} in HepG2. On the housekeeping-relative '
+            f'{WE["occupancy"]["K562"]} of the {WE["factors_assayed"]["K562"]} factors assayed in K562 '
+            f'and {WE["occupancy"]["HepG2"]} of {WE["factors_assayed"]["HepG2"]} in HepG2. On the housekeeping-relative '
             f'measure it falls to second (rho {W37["rho_rel"]:+.2f}, Bonferroni p = '
             f'{W37["bonferroni_rel"]:.3f}) and first place goes to {W49["ccre"]}, '
             f'{abs(W49["rel_tss_kb"]):.2f} kb upstream (rho {W49["rho_rel"]:+.2f}, Bonferroni p = '
@@ -2004,27 +2009,50 @@ def content(cm: dict) -> list[tuple]:
             "lies inside the region we sequence, in the upstream flank that the per-CpG analysis had "
             "already named as the part carrying the correlation, so the two analyses agree once the "
             "expression measure is the same."))
-    a(("p", "The element "
-            f'{abs(W37["rel_tss_kb"]):.1f} kb upstream is worth one further paragraph because it fails '
-            "a test the correlation cannot see. ENCODE-rE2G links <i>CD55</i> to it in "
+    a(("p", "The correlation is where the resemblance between the two elements ends, and every other "
+            "assay separates them the same way round: in favour of the one raw TPM had put first. "
+            f'ENCODE-rE2G links <i>CD55</i> to the element {abs(W37["rel_tss_kb"]):.1f} kb upstream in '
             f'{WE["re2g"]["n_linking_the_element"]} of {WE["re2g"]["n_biosamples_with_a_cd55_link"]} '
-            f'biosamples and never ranks it first, in K562 only {WE["re2g"]["k562_rank"]}th; it draws no '
-            "link at all in HepG2 or GM12878. Only one of the two cell lines is then anomalous. "
-            f'GM12878 has no measurable contact with the element (observed over expected '
-            f'{WE["three_d"]["GM12878"]["oe_promoter_element"]:.2f}, outside the promoter\'s contact '
-            f'domain) and no factor on it, and it is also the {_ord(wrank["GM12878"])} lowest expresser '
-            f'of the {len(WB["by_cell"])}, so the three agree. On raw TPM it ranks mid-table at '
-            f'{WB["by_cell"]["GM12878"]["raw_tpm"]:.1f} TPM, which is where the appearance of a '
-            "contradiction came from. HepG2 is the anomaly: silent while holding the element accessible "
-            "and inside the same contact domain as the promoter, at "
-            f'{WE["three_d"]["HepG2"]["oe_promoter_element"]:.2f} against '
-            f'{WE["three_d"]["K562"]["oe_promoter_element"]:.2f} in K562. Neither element is therefore '
+            f'biosamples; it lies in the promoter\'s contact domain in K562 and HepG2 and contacts the '
+            "promoter more than the distance alone predicts (observed over expected "
+            f'{WE["three_d"]["K562"]["oe_promoter_element"]:.2f} in K562, '
+            f'{_ord(round(100 * WE["three_d"]["K562"]["oe_percentile_same_distance"]))} percentile among pairs '
+            f'the same distance apart, with {WE["three_d"]["K562"]["chiapet_POLR2A"]["pets"]} POLR2A '
+            "ChIA-PET contacts), and its accessibility tracks expression at the edge of significance "
+            f'(rho {WE["accessibility_vs_expression"]["rho"]:+.2f}, p = '
+            f'{WE["accessibility_vs_expression"]["p"]:.2f}). The element '
+            f'{abs(WNE["rel_tss_kb"]):.2f} kb upstream, the one the housekeeping-relative measure '
+            f'promotes to first, has none of that: {WNE["re2g"]["n_linking_the_element"]} rE2G links of '
+            f'the same {WNE["re2g"]["n_biosamples_with_a_cd55_link"]} biosamples, '
+            f'{WNE["occupancy"]["K562"]} factors bound in K562 against '
+            f'{WE["occupancy"]["K562"]}, no POLR2A contact in any cell, contact <i>below</i> what the '
+            f'distance predicts everywhere it can be measured '
+            f'({WNE["three_d"]["K562"]["oe_promoter_element"]:.2f} in K562, '
+            f'{_ord(round(100 * WNE["three_d"]["K562"]["oe_percentile_same_distance"]))} percentile, and it is '
+            "K562 where its H3K27ac is present), and accessibility that does not track expression at "
+            f'all (rho {WNE["accessibility_vs_expression"]["rho"]:+.2f}, p = '
+            f'{WNE["accessibility_vs_expression"]["p"]:.2f}). Neither element is therefore '
             "a demonstrated enhancer of this gene; they are the best cross-cell-type correlates we "
             "could find, and deleting or silencing them in K562 is the experiment that would decide. "
-            "We report the pair mainly as a caution: ranking regulatory elements by how their "
-            "chromatin tracks a gene reorders substantially when the gene\'s expression is made "
-            "comparable across library types, and the element that came first before that correction "
-            "is the one with the weakest independent support."))
+            "We report the pair as a caution with its direction stated, because the direction is the "
+            "uncomfortable one: making expression comparable across library types reorders the "
+            "elements substantially and is the right thing to do, but here the reordering promoted "
+            "the element with the weaker independent support over the stronger one. Correcting the "
+            "measure fixed the measure; it did not settle which element matters."))
+    a(("p", "The cell lines behave consistently around the better supported of the two. GM12878 "
+            "contacts it no more than the distance predicts (observed over expected "
+            f'{WE["three_d"]["GM12878"]["oe_promoter_element"]:.2f}, '
+            f'{_ord(round(100 * WE["three_d"]["GM12878"]["oe_percentile_same_distance"]))} percentile) and the '
+            "element falls outside the promoter's contact domain there; no factor of the "
+            f'{WE["factors_assayed"]["GM12878"]} assayed in GM12878 binds it, rE2G draws no link, and '
+            f'GM12878 is the {_ord(wrank["GM12878"])} lowest expresser of the {len(WB["by_cell"])}, so '
+            "the four measurements agree. On raw TPM it ranks mid-table at "
+            f'{WB["by_cell"]["GM12878"]["raw_tpm"]:.1f} TPM, which is where the appearance of a '
+            "contradiction came from, and that appearance is now withdrawn. HepG2 is the one real "
+            "anomaly: silent while holding the element accessible and inside the same contact domain "
+            f'as the promoter, at {WE["three_d"]["HepG2"]["oe_promoter_element"]:.2f} against '
+            f'{WE["three_d"]["K562"]["oe_promoter_element"]:.2f} in K562. What separates those two '
+            "cells is not this element."))
 
     a(("h2", "Methods"))
     a(("note", "Items marked [fill] are wet-lab parameters not recorded in the analysis "
@@ -2377,15 +2405,24 @@ def content(cm: dict) -> list[tuple]:
         "correlation with expression is significant only on raw TPM and disappears on the housekeeping-relative "
         "measure we use everywhere else. I have written it up as that contrast, because the paper already argues "
         "the raw-TPM point in Methods and this is a clean example of it; it could equally be cut to a sentence. "
-        "(b) The two distal elements are reported mainly as a caution about ranking elements on raw TPM \u2014 the one "
-        "that came first before the correction is the one with no rE2G support. (c) The Jurkat nanopore run is a "
+        "(b) The two distal elements are reported as a caution about ranking elements on raw TPM, and the caution "
+        "runs against us: the element the correction <i>promotes</i> to first is the one with almost no rE2G "
+        "support, no POLR2A contact and below-expectation promoter contact, while the one it demotes to second "
+        f'carries all three. Both clear the correction, and {W49["rho_rel"] - W37["rho_rel"]:.3f} separates their '
+        "rho, so the paper does not pick "
+        "between them \u2014 but a reader may fairly ask why we show a ranking that our other evidence contradicts. "
+        "(c) The Jurkat nanopore run is a "
         "fourth chemistry on the same CpGs, but it is one library of a cell line nobody asked for, and its only "
         "interesting number is the one we decline to interpret. Keep, move to supplementary, or cut?",
-        "Flagged 26 December 2026, and it is not only about the paragraphs above: the cd55-multiomics regulation "
-        "stage still computes its correlations against raw CD55 TPM rather than the housekeeping-relative measure. "
-        "Every number taken from it has been recomputed for this draft, but the stage itself should be fixed before "
-        "any further figure is drawn from it, and the same audit is still outstanding for the sliding-window "
-        "position scan.",
+        "Settled 26 December 2026, left here only so nobody repeats the audit: the cd55-multiomics regulation "
+        "stage and the sliding-window position scan both correlated against raw CD55 TPM rather than the "
+        "housekeeping-relative measure used everywhere else. Both now use the relative measure, every figure and "
+        "number in this draft is derived from the corrected stages, and the one conclusion that changed is the "
+        "element ranking discussed above. The position scan survived unchanged and strengthened: the same window "
+        "wins, with a higher held-out R\u00b2 and a smaller selection-null p. One defect found during that audit is "
+        "worth remembering \u2014 the permutation null was cached on a key that did not include the target, so it "
+        "silently returned a null built for the old measure; the cache key now carries a fingerprint of the "
+        "target vector.",
         "Settled 24 December 2026: the prediction and cross-cell-type work stays in this paper, as part of the Learn "
         "arm (Results 7 and 8). What is still open is how much of it the final version keeps \u2014 three figures and two "
         "sections at present \u2014 and whether the accessibility negatives belong in the text or in the supplement.",

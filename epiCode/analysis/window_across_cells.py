@@ -205,30 +205,57 @@ def four_wgbs_and_jurkat() -> dict:
     return out
 
 
-def distal_element() -> dict:
-    """The -10.5 kb cCRE, lifted from the cd55-multiomics regulation stage."""
+#: The two elements the scan cannot separate.  Which of them ranks first depends on how
+#: expression is measured, so neither may be addressed as "the best element": the facts below
+#: are pinned to the accession, and the rank is a field like any other.
+EL_CORR = "EH38E1416949"    # -2.46 kb, first once expression is housekeeping-relative
+EL_SUPP = "EH38E1416937"    # -10.46 kb, first on raw TPM, and the one the other assays support
+
+
+def element_dossier(ccre: str) -> dict:
+    """Everything the regulation stage knows about one cCRE, found by accession.
+
+    Reading `best_element` instead is how the earlier version of this file came to carry
+    -10.46 kb's contact, occupancy and rE2G numbers under a heading that the next run would
+    silently repoint at a different element.  Ask for the element by name.
+    """
     f = MO / "data/structure/regulation.json"
     if not f.exists():
         return {"available": False}
     g = json.loads(f.read_text())
-    b, e = g["best_element"], g["re2g_check"]
-    out = {"available": True, "ccre": b["ccre"], "type": b["type"],
-           "start": b["start"], "end": b["end"], "rel_tss_kb": b["rel_tss_kb"],
-           "rho": r(b["rho"], 3), "p": b["p"], "bonferroni_p": r(b["bonferroni_p"], 5),
-           "partial_rho": r(b["partial_rho"], 3), "partial_p": r(b.get("partial_p"), 5),
-           "n_active_h3k27ac": b["n_active"], "n_elements_tested": len(g["elements"]),
-           "h3k27ac": {c: b[c] for c in ("K562", "HepG2", "GM12878", "HeLa-S3", "pancreas")},
-           "re2g": {"n_biosamples_with_a_cd55_link": e["n_biosamples_with_a_cd55_link"],
-                    "n_linking_the_element": e["n_linking_the_element"],
-                    "n_where_it_ranks_first": e["n_where_it_ranks_first"],
-                    "median_rank": e["median_rank"], "best_rank": e["best_rank"],
-                    "k562_rank": (e["per_cell"].get("K562") or {}).get("rank"),
-                    "hepg2_link": e["per_cell"].get("HepG2") is not None},
-           "occupancy": {c: v for c, v in (g.get("occupancy") or {}).items()
-                         if c in ("K562", "HepG2", "GM12878", "HeLa-S3")},
-           "three_d": {c: v for c, v in (g.get("element_3d") or {}).items()
-                       if c in ("K562", "HepG2", "GM12878")}}
-    return out
+    # How many factors were assayed in each cell at all: 127 against 3 means nothing without it.
+    assayed = {c: v["assayed"] for c, v in g["occupancy"].items()}
+    if g["best_element"]["ccre"] == ccre:
+        b, e, occ = g["best_element"], g["re2g_check"], {c: v["at_best_element"] for c, v in g["occupancy"].items()}
+        d3, acc = g["element_3d"], (g.get("accessibility") or {}).get("vs_expression")
+    elif (g.get("runner_up") or {}).get("ccre") == ccre:
+        u = g["runner_up"]
+        b, e, occ = u, u["re2g_check"], u["occupancy"]
+        d3, acc = u["element_3d"], u.get("accessibility_vs_expression")
+    else:
+        return {"available": False, "ccre": ccre}
+    return {"available": True, "ccre": b["ccre"], "type": b["type"],
+            "start": b["start"], "end": b["end"], "rel_tss_kb": b["rel_tss_kb"],
+            "rho": r(b["rho"], 3), "p": b["p"],
+            # Both corrections, because the two write-ups were quoting different ones.
+            "bonferroni_p": r(b["bonferroni_p"], 5),
+            "bonferroni_p_varying": r(b["bonferroni_p_varying"], 5),
+            "partial_rho": r(b["partial_rho"], 3), "partial_p": r(b.get("partial_p"), 5),
+            "n_active_h3k27ac": b["n_active"],
+            "n_elements_tested": g["elements_tested"], "n_elements_varying": g["elements_varying"],
+            "rank_rel": 1 + [q["ccre"] for q in g["elements"]].index(ccre),
+            "h3k27ac": {c: b[c] for c in ("K562", "HepG2", "GM12878", "HeLa-S3", "pancreas") if c in b},
+            "re2g": {"n_biosamples_with_a_cd55_link": e["n_biosamples_with_a_cd55_link"],
+                     "n_linking_the_element": e["n_linking_the_element"],
+                     "n_where_it_ranks_first": e["n_where_it_ranks_first"],
+                     "median_rank": e["median_rank"], "best_rank": e["best_rank"],
+                     "k562_rank": (e["per_cell"].get("K562") or {}).get("rank"),
+                     "hepg2_link": e["per_cell"].get("HepG2") is not None,
+                     "gm12878_link": e["per_cell"].get("GM12878") is not None},
+            "occupancy": {c: occ[c] for c in ("K562", "HepG2", "GM12878", "HeLa-S3") if c in occ},
+            "factors_assayed": {c: assayed[c] for c in ("K562", "HepG2", "GM12878", "HeLa-S3") if c in assayed},
+            "accessibility_vs_expression": acc,
+            "three_d": {c: v for c, v in (d3 or {}).items() if c in ("K562", "HepG2", "GM12878")}}
 
 
 def h3k27ac_elements() -> dict:
@@ -281,8 +308,25 @@ def main():
              "island_bp": list(ISLAND), "protospacer_tss": [PROTO[0] - TSS, PROTO[1] - TSS],
              "across_biosamples": across_biosamples(),
              "base_resolution": four_wgbs_and_jurkat(),
-             "distal_element": distal_element(),
+             # Pinned by accession, both of them, so no sentence can inherit the wrong
+             # element's contact or occupancy when the ranking moves again.
+             "distal_element": element_dossier(EL_SUPP),
+             "element_first_on_rel": element_dossier(EL_CORR),
+             "element_first_on_raw_tpm": element_dossier(EL_SUPP),
              "h3k27ac_elements": h3k27ac_elements()}
+    # The two repositories correct the same test for multiplicity; if they ever stop agreeing
+    # on how many elements that is, say so here rather than in two different p values.
+    for tag, key in (("first on rel", "element_first_on_rel"), ("first on raw TPM", "element_first_on_raw_tpm")):
+        d = facts[key]
+        if not d.get("available"):
+            print(f"  !! {tag}: {d.get('ccre')} is in neither slot of regulation.json")
+            continue
+        q = [e for e in facts["h3k27ac_elements"]["top5_rel"] if e["ccre"] == d["ccre"]]
+        if q and abs(q[0]["bonferroni_rel"] - d["bonferroni_p_varying"]) > 5e-5:
+            print(f"  !! {tag}: Bonferroni disagrees, {q[0]['bonferroni_rel']} here vs "
+                  f"{d['bonferroni_p_varying']} in the regulation stage")
+    if facts["h3k27ac_elements"]["n_elements_with_variation"] != facts["distal_element"].get("n_elements_varying"):
+        print("  !! the two repositories disagree on how many elements vary at all")
     OUT.write_text(json.dumps(facts, indent=1), encoding="utf-8")
     a = facts["across_biosamples"]
     print(f"wrote {OUT}")

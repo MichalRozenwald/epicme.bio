@@ -545,13 +545,16 @@
   "start": 207311223,
   "end": 207311534,
   "rel_tss_kb": -10.46,
-  "rho": 0.608,
-  "p": 2.523713417909138e-05,
-  "bonferroni_p": 0.00106,
-  "partial_rho": 0.636,
-  "partial_p": 1e-05,
+  "rho": 0.553,
+  "p": 0.00017831235330029754,
+  "bonferroni_p": 0.00749,
+  "bonferroni_p_varying": 0.01302,
+  "partial_rho": 0.506,
+  "partial_p": 0.00074,
   "n_active_h3k27ac": 9,
   "n_elements_tested": 42,
+  "n_elements_varying": 73,
+  "rank_rel": 2,
   "h3k27ac": {
    "K562": 1,
    "HepG2": 0,
@@ -566,29 +569,286 @@
    "median_rank": 25.0,
    "best_rank": 4,
    "k562_rank": 47,
-   "hepg2_link": false
+   "hepg2_link": false,
+   "gm12878_link": false
   },
   "occupancy": {
+   "K562": 127,
+   "HepG2": 3,
+   "GM12878": 0,
+   "HeLa-S3": 8
+  },
+  "factors_assayed": {
+   "K562": 421,
+   "HepG2": 291,
+   "GM12878": 125,
+   "HeLa-S3": 45
+  },
+  "accessibility_vs_expression": {
+   "n": 38,
+   "n_open": 15,
+   "rho": 0.3068512715524494,
+   "p": 0.06094969226658277,
+   "n_experiments_vs_expression": [
+    0.38720749288116213,
+    0.01631916959558081
+   ],
+   "partial_rho": 0.20192559628538986,
+   "partial_p": 0.22408285570706582
+  },
+  "three_d": {
    "K562": {
-    "assayed": 421,
-    "at_island": 288,
-    "at_best_element": 127
+    "hic_file": "K562.hic.npz",
+    "oe_promoter_element": 1.8298402845306523,
+    "oe_percentile_same_distance": 0.9241379310344827,
+    "n_pairs_same_distance": 290,
+    "tss_domains": [
+     {
+      "start": 207085000,
+      "end": 207405000,
+      "contains_element": true
+     }
+    ],
+    "element_in_a_tss_domain": true,
+    "chiapet_POLR2A": {
+     "links": 1,
+     "pets": 22
+    },
+    "chiapet_CTCF": {
+     "links": 0,
+     "pets": 0
+    }
    },
    "HepG2": {
-    "assayed": 291,
-    "at_island": 251,
-    "at_best_element": 3
-   },
-   "HeLa-S3": {
-    "assayed": 45,
-    "at_island": 31,
-    "at_best_element": 8
+    "hic_file": "HepG2.hic.npz",
+    "oe_promoter_element": 1.7521485891996167,
+    "oe_percentile_same_distance": 0.9275862068965517,
+    "n_pairs_same_distance": 290,
+    "tss_domains": [
+     {
+      "start": 207080000,
+      "end": 207410000,
+      "contains_element": true
+     }
+    ],
+    "element_in_a_tss_domain": true,
+    "chiapet_POLR2A": {
+     "links": 1,
+     "pets": 6
+    },
+    "chiapet_CTCF": {
+     "links": 0,
+     "pets": 0
+    }
    },
    "GM12878": {
-    "assayed": 125,
-    "at_island": 96,
-    "at_best_element": 0
+    "hic_file": "GM12878.hic.npz",
+    "oe_promoter_element": 1.0671094054184076,
+    "oe_percentile_same_distance": 0.6275862068965518,
+    "n_pairs_same_distance": 290,
+    "tss_domains": [
+     {
+      "start": 207320000,
+      "end": 207400000,
+      "contains_element": false
+     }
+    ],
+    "element_in_a_tss_domain": false,
+    "chiapet_POLR2A": {
+     "links": 0,
+     "pets": 0
+    },
+    "chiapet_CTCF": {
+     "links": 1,
+     "pets": 7
+    }
    }
+  }
+ },
+ "element_first_on_rel": {
+  "available": true,
+  "ccre": "EH38E1416949",
+  "type": "dELS",
+  "start": 207319217,
+  "end": 207319540,
+  "rel_tss_kb": -2.46,
+  "rho": 0.566,
+  "p": 0.00011356047374225657,
+  "bonferroni_p": 0.00477,
+  "bonferroni_p_varying": 0.00829,
+  "partial_rho": 0.482,
+  "partial_p": 0.00143,
+  "n_active_h3k27ac": 19,
+  "n_elements_tested": 42,
+  "n_elements_varying": 73,
+  "rank_rel": 1,
+  "h3k27ac": {
+   "K562": 1,
+   "HepG2": 0,
+   "GM12878": 0,
+   "HeLa-S3": 1,
+   "pancreas": 0
+  },
+  "re2g": {
+   "n_biosamples_with_a_cd55_link": 369,
+   "n_linking_the_element": 2,
+   "n_where_it_ranks_first": 0,
+   "median_rank": 45.0,
+   "best_rank": 6,
+   "k562_rank": null,
+   "hepg2_link": false,
+   "gm12878_link": false
+  },
+  "occupancy": {
+   "K562": 6,
+   "HepG2": 0,
+   "GM12878": 0,
+   "HeLa-S3": 0
+  },
+  "factors_assayed": {
+   "K562": 421,
+   "HepG2": 291,
+   "GM12878": 125,
+   "HeLa-S3": 45
+  },
+  "accessibility_vs_expression": {
+   "n": 38,
+   "n_open": 4,
+   "rho": -0.11729493592391835,
+   "p": 0.48309862698567185,
+   "n_experiments_vs_expression": [
+    0.38720749288116213,
+    0.01631916959558081
+   ],
+   "partial_rho": -0.26883335207265785,
+   "partial_p": 0.10267026356395242
+  },
+  "three_d": {
+   "K562": {
+    "hic_file": "K562.hic.npz",
+    "oe_promoter_element": 0.4634929449943342,
+    "oe_percentile_same_distance": 0.050335570469798654,
+    "n_pairs_same_distance": 298,
+    "tss_domains": [
+     {
+      "start": 207085000,
+      "end": 207405000,
+      "contains_element": true
+     }
+    ],
+    "element_in_a_tss_domain": true,
+    "chiapet_POLR2A": {
+     "links": 0,
+     "pets": 0
+    },
+    "chiapet_CTCF": {
+     "links": 0,
+     "pets": 0
+    }
+   },
+   "HepG2": {
+    "hic_file": "HepG2.hic.npz",
+    "oe_promoter_element": 0.7853767773738561,
+    "oe_percentile_same_distance": 0.25838926174496646,
+    "n_pairs_same_distance": 298,
+    "tss_domains": [
+     {
+      "start": 207080000,
+      "end": 207410000,
+      "contains_element": true
+     }
+    ],
+    "element_in_a_tss_domain": true,
+    "chiapet_POLR2A": {
+     "links": 0,
+     "pets": 0
+    },
+    "chiapet_CTCF": {
+     "links": 0,
+     "pets": 0
+    }
+   },
+   "GM12878": {
+    "hic_file": "GM12878.hic.npz",
+    "oe_promoter_element": 0.41510016634533586,
+    "oe_percentile_same_distance": 0.050335570469798654,
+    "n_pairs_same_distance": 298,
+    "tss_domains": [
+     {
+      "start": 207320000,
+      "end": 207400000,
+      "contains_element": false
+     }
+    ],
+    "element_in_a_tss_domain": false,
+    "chiapet_POLR2A": {
+     "links": 0,
+     "pets": 0
+    },
+    "chiapet_CTCF": {
+     "links": 0,
+     "pets": 0
+    }
+   }
+  }
+ },
+ "element_first_on_raw_tpm": {
+  "available": true,
+  "ccre": "EH38E1416937",
+  "type": "dELS",
+  "start": 207311223,
+  "end": 207311534,
+  "rel_tss_kb": -10.46,
+  "rho": 0.553,
+  "p": 0.00017831235330029754,
+  "bonferroni_p": 0.00749,
+  "bonferroni_p_varying": 0.01302,
+  "partial_rho": 0.506,
+  "partial_p": 0.00074,
+  "n_active_h3k27ac": 9,
+  "n_elements_tested": 42,
+  "n_elements_varying": 73,
+  "rank_rel": 2,
+  "h3k27ac": {
+   "K562": 1,
+   "HepG2": 0,
+   "GM12878": 0,
+   "HeLa-S3": 1,
+   "pancreas": 0
+  },
+  "re2g": {
+   "n_biosamples_with_a_cd55_link": 369,
+   "n_linking_the_element": 75,
+   "n_where_it_ranks_first": 0,
+   "median_rank": 25.0,
+   "best_rank": 4,
+   "k562_rank": 47,
+   "hepg2_link": false,
+   "gm12878_link": false
+  },
+  "occupancy": {
+   "K562": 127,
+   "HepG2": 3,
+   "GM12878": 0,
+   "HeLa-S3": 8
+  },
+  "factors_assayed": {
+   "K562": 421,
+   "HepG2": 291,
+   "GM12878": 125,
+   "HeLa-S3": 45
+  },
+  "accessibility_vs_expression": {
+   "n": 38,
+   "n_open": 15,
+   "rho": 0.3068512715524494,
+   "p": 0.06094969226658277,
+   "n_experiments_vs_expression": [
+    0.38720749288116213,
+    0.01631916959558081
+   ],
+   "partial_rho": 0.20192559628538986,
+   "partial_p": 0.22408285570706582
   },
   "three_d": {
    "K562": {
