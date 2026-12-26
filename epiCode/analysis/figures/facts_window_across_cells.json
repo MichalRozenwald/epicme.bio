@@ -935,6 +935,8 @@
     "rho_raw": 0.32244,
     "p_raw": 0.03978,
     "rank_raw": 15,
+    "rank_rel_tested": 1.0,
+    "rank_raw_tested": 13.0,
     "start": 207319217.0,
     "end": 207319540.0
    },
@@ -950,6 +952,8 @@
     "rho_raw": 0.60757,
     "p_raw": 3e-05,
     "rank_raw": 1,
+    "rank_rel_tested": 2.0,
+    "rank_raw_tested": 1.0,
     "start": 207311223.0,
     "end": 207311534.0
    },
@@ -965,6 +969,8 @@
     "rho_raw": 0.3608,
     "p_raw": 0.02048,
     "rank_raw": 10,
+    "rank_rel_tested": 3.0,
+    "rank_raw_tested": 9.0,
     "start": 207317187.0,
     "end": 207317370.0
    },
@@ -980,6 +986,8 @@
     "rho_raw": 0.52789,
     "p_raw": 0.00039,
     "rank_raw": 2,
+    "rank_rel_tested": 4.0,
+    "rank_raw_tested": 2.0,
     "start": 207346544.0,
     "end": 207346889.0
    },
@@ -995,6 +1003,8 @@
     "rho_raw": 0.34647,
     "p_raw": 0.02648,
     "rank_raw": 13,
+    "rank_rel_tested": 5.0,
+    "rank_raw_tested": 12.0,
     "start": 207329104.0,
     "end": 207329279.0
    }
@@ -1011,6 +1021,8 @@
    "rho_raw": 0.60757,
    "p_raw": 3e-05,
    "rank_raw": 1,
+   "rank_rel_tested": 2.0,
+   "rank_raw_tested": 1.0,
    "start": 207311223.0,
    "end": 207311534.0
   },
@@ -1026,6 +1038,8 @@
    "rho_raw": 0.32244,
    "p_raw": 0.03978,
    "rank_raw": 15,
+   "rank_rel_tested": 1.0,
+   "rank_raw_tested": 13.0,
    "start": 207319217.0,
    "end": 207319540.0
   }

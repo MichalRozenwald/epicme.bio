@@ -290,8 +290,16 @@ def h3k27ac_elements() -> dict:
     d["bonferroni_rel"] = (d.p_rel * len(d)).clip(upper=1)
     d["rank_rel"] = np.arange(1, len(d) + 1)
     d["rank_raw"] = d.rho_raw.rank(ascending=False).astype(int)
+    # The same rank inside the family the regulation stage actually tests, so that the rank and the
+    # corrected p quoted beside it are never counted over different sets of elements.
+    tested = {e["ccre"] for e in json.loads((MO / "data/structure/regulation.json").read_text())["elements"]}
+    t = d[d.ccre.isin(tested)].copy()
+    t["rank_raw_tested"] = t.rho_raw.rank(ascending=False).astype(int)
+    t["rank_rel_tested"] = t.rho_rel.rank(ascending=False).astype(int)
+    d = d.merge(t[["ccre", "rank_raw_tested", "rank_rel_tested"]], on="ccre", how="left")
     keep = ["ccre", "rel_tss_kb", "type", "n_active", "rho_rel", "p_rel", "bonferroni_rel",
-            "rank_rel", "rho_raw", "p_raw", "rank_raw", "start", "end"]
+            "rank_rel", "rho_raw", "p_raw", "rank_raw",
+            "rank_rel_tested", "rank_raw_tested", "start", "end"]
     out = {"n_biosamples": int(ok.sum()), "n_elements_with_variation": int(len(d)),
            "top5_rel": [{k: (r(v, 5) if isinstance(v, float) else v) for k, v in q.items()}
                         for q in d[keep].head(5).to_dict("records")]}

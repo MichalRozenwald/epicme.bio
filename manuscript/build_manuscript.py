@@ -1991,21 +1991,22 @@ def content(cm: dict) -> list[tuple]:
             "which is precisely the regime epigenome editing creates and public data cannot reach."))
     a(("p", "Looking outside the region for what the island does not explain gave a result that "
             "depends on how expression is measured, which is itself the finding. Scoring the "
-            f'{WH["n_elements_with_variation"]} ENCODE candidate cis-regulatory elements in the '
-            "neighbourhood that vary at all for whether their H3K27ac tracks <i>CD55</i> across "
-            f'{WH["n_biosamples"]} biosamples, four clear a Bonferroni correction over all of them. '
-            "Every corrected p below counts all of those elements, not the "
-            f'{WE["n_elements_tested"]} of them with at least four biosamples on each side; the '
-            "smaller family is the one the correlation can actually be run on, and correcting over "
-            "it instead would make each p roughly half as large. On "
+            f'{WE["n_elements_tested"]} ENCODE candidate cis-regulatory elements in the '
+            "neighbourhood that carry H3K27ac in at least four biosamples and lack it in at least "
+            f'four for whether that tracks <i>CD55</i> across {WH["n_biosamples"]} biosamples, four '
+            "clear a Bonferroni correction over all of them. Corrected p values below are over that "
+            f'family; counting instead every one of the {WE["n_elements_varying"]} elements that '
+            "varies at all, including those a Spearman could never have called, leaves the same four "
+            f'significant at p \u2264 {WH["top5_rel"][3]["bonferroni_rel"]:.2f}. On '
             "raw TPM the strongest is a distal enhancer-like element "
             f'{abs(W37["rel_tss_kb"]):.1f} kb upstream, {W37["ccre"]}, which is occupied by '
             f'{WE["occupancy"]["K562"]} of the {WE["factors_assayed"]["K562"]} factors assayed in K562 '
             f'and {WE["occupancy"]["HepG2"]} of {WE["factors_assayed"]["HepG2"]} in HepG2. On the housekeeping-relative '
-            f'measure it falls to second (rho {W37["rho_rel"]:+.2f}, Bonferroni p = '
-            f'{W37["bonferroni_rel"]:.3f}) and first place goes to {W49["ccre"]}, '
-            f'{abs(W49["rel_tss_kb"]):.2f} kb upstream (rho {W49["rho_rel"]:+.2f}, Bonferroni p = '
-            f'{W49["bonferroni_rel"]:.3f}), which was only {W49["rank_raw"]}th on raw TPM. That element '
+            f'measure it falls to second (rho {WE["rho"]:+.2f}, Bonferroni p = '
+            f'{WE["bonferroni_p"]:.3f}) and first place goes to {WNE["ccre"]}, '
+            f'{abs(WNE["rel_tss_kb"]):.2f} kb upstream (rho {WNE["rho"]:+.2f}, Bonferroni p = '
+            f'{WNE["bonferroni_p"]:.3f}), which was only {_ord(int(W49["rank_raw_tested"]))} of the '
+            f'{WE["n_elements_tested"]} on raw TPM. That element '
             "lies inside the region we sequence, in the upstream flank that the per-CpG analysis had "
             "already named as the part carrying the correlation, so the two analyses agree once the "
             "expression measure is the same."))
