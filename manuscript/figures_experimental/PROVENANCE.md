@@ -73,3 +73,18 @@ and the Section 6 machine-learning slides.
 3. **The CS294 slides are synthetic.** They state "Create synthetic data via random
    sampling" and "sample from marginal distributions", use 10 CpG sites, and predict
    cell type, not expression. They cannot carry a Results claim as they stand.
+
+## Cropped copies, 2026-12-26
+
+The four blue placeholder boxes now have real artwork, so two source panels were
+re-cut to drop the box they carried. The originals are kept unchanged beside them.
+
+| Cropped file | From | What was removed |
+|---|---|---|
+| `mf4bc_timecourse_facs_browser.png` | `mf4abc_timecourse_facs_browser.png` | top 229 rows: the blue "Schematic of experiment" box, its `4A` tag and the slide logo |
+| `mf5_cross_system_995.png` | `mf5ab_outline_cross_system_995.png` | top 279 rows: the blue "Experiment outline" box and its `5A` tag; the stray baked-in `5B` tag was then painted out, because the caption letter for this panel is not B |
+
+The artwork that replaced the boxes is built by `epiCode/analysis/missing_panels.py`:
+`fig4a_design.png` (Fig 4A), `fig4f_replicates.png` (Fig 4F), `fig5n_editors.png`
+(Fig 5N) and `fig11n_motif_vs_chip.png` (Fig 11N-P). The fifth box, `image10.png`
+"Negative example", was never copied here; Fig 11N-P is what answers it.

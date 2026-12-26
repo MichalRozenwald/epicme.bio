@@ -66,12 +66,15 @@ DAYSJSON = EMONT / "facts_days_thresholds.json"
 EMSEQJSON = EMONT / "facts_emseq_libraries.json"
 EMCOORD = EMONT / "facts_emseq_ont.json"       # the 91 EM-seq positions mapped onto the 137 CpGs
 FPROB = EMONT / "facts_footprint_robustness.json"   # the dip under every processing variant
+REPS = EMONT / "facts_rep1_vs_rep2.json"            # the two Day 35 CRISPRoff libraries, compared
+MISSING = FIGDIR / "facts_missing_panels.json"      # the four panels the plan had left as blue boxes
 TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupancy source over the same CpGs
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
 TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types
 TDIPS   = HERE.parent / "epiCode/mesmile/results/tcell_dip_facts.json"   # gaps in the CRISPRoff profile, T cells
 NSOME   = FIGDIR / "facts_nucleosome.json"          # ENCODE MNase over the same CpGs, K562 and GM12878
+NSAUDIT = HERE.parent / "epiCode/mesmile/results/nucleosome_audit.json"  # mappability behind that signal
 MESMILE = HERE.parent / "epiCode/mesmile/report/figures/facts_report.json"  # meSMiLE-seq matrices on this window
 MESTCELL = HERE.parent / "epiCode/mesmile/results/tcell_facts.json"      # our reads scored around T-cell factor sites
 MESMOL  = HERE.parent / "epiCode/mesmile/results/per_molecule.tsv"       # predicted occupancy, one molecule at a time
@@ -115,8 +118,13 @@ def content(cm: dict) -> list[tuple]:
     MMtop = MM["by_tf"][MS["top_gain"]]
     MTs = MT["samples"]
     # the one track whose CpGs the score can be evaluated on outside the island
-    MTdn = {r["sample"]: r for r in MT["enrichment_footprint"]
-            if r["track"] == "DNase footprint K562" and r["scope"].startswith("outside")}
+    def _dn(track):
+        return {r["sample"]: r for r in MT["enrichment_footprint"]
+                if r["track"] == track and r["scope"].startswith("outside")}
+    MTdn = _dn("DNase footprint K562")              # Vierstra's K562 calls, the borrowed track
+    MTdnT = _dn("DNase footprint T-cell, any")      # footprints called in T cells themselves
+    MTdnKE = _dn("DNase footprint K562 ENCODE, any")  # ENCODE's own K562 calls, same locus
+    MTdnFiles = MT.get("footprint_panels", {})
     MTmeas = sum(1 for r in MT["enrichment_footprint"] if r["measurable"])
     MTtot = len(MT["enrichment_footprint"])
     FE = json.loads((HERE.parent / "epiCode/analysis/figures/facts_manuscript_figures.json")
@@ -131,6 +139,19 @@ def content(cm: dict) -> list[tuple]:
     # only hills with more than a couple of CpGs under them; a one-CpG bump is noise
     HILLS = [h for h in MT["hills"]["D6_unedited"]["hills"] if h["n_cpg"] >= 3]
     NS = json.loads(NSOME.read_text(encoding="utf-8"))
+    NA = json.loads(NSAUDIT.read_text(encoding="utf-8"))
+    # The long runs of zero MNase signal, split by whether a read could land there at
+    # all.  Computed here rather than written into the prose, so the sentence cannot
+    # drift away from the file it describes.
+    _gaprel = (NA["gap"][0] - NA["tss"], NA["gap"][1] - NA["tss"])
+    _runs = NA["mnase_zero_runs"]["K562"]["runs_at_least_40"]
+    _bym = NA["mappability_by_run"]
+    _unmap = [r for r in _runs
+              if not (r[0] <= _gaprel[0] and r[1] >= _gaprel[1] - 1)
+              and _bym[f"{r[0]}:{r[1]}"] < 0.9]
+    NAruns = dict(n_runs=len(_runs), n_unmappable=len(_unmap),
+                  lo=min((_bym[f"{r[0]}:{r[1]}"] for r in _unmap), default=0.0),
+                  hi=max((_bym[f"{r[0]}:{r[1]}"] for r in _unmap), default=0.0))
     XED = TK["protection"]["cross_editor"]
     GAP = TK["protection"]["gap_114_208"]
     PT = TK["protection"]["tests_HIGH_0.7"]
@@ -161,6 +182,8 @@ def content(cm: dict) -> list[tuple]:
     dip6 = DT["days"]["day6"]["gain 0.7"]["footprint_dip_fold"]
     dip35 = DT["days"]["day35"]["gain 0.7"]["footprint_dip_fold"]
     FR = json.loads(FPROB.read_text(encoding="utf-8"))   # dip re-derived under every variant
+    RR = json.loads(REPS.read_text(encoding="utf-8"))    # Day 35 replicate 1 against replicate 2B
+    MP = json.loads(MISSING.read_text(encoding="utf-8"))  # the four formerly-missing panels
     AL = json.loads(ALLELESM.read_text(encoding="utf-8"))
     ALL6, ALL6C = AL["libraries"]["d6_control"], AL["libraries"]["d6_croff"]
     AL35A, AL35B = AL["libraries"]["d35_croff_rep1"], AL["libraries"]["d35_croff_rep2b"]
@@ -497,8 +520,11 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Having established the signature at a single timepoint, we next set out to determine "
             "whether it decays. To that end, primary T cells were followed for five weeks after one "
             "electroporation, with flow cytometry at Days 6, 11, 14, 19 before and after "
-            "restimulation, and 35, and with targeted nanopore sequencing at Days 0, 6, 28 and 35 "
-            "(Fig 4A). As shown in Fig 4B, CRISPRoff-treated cells stayed CD55-negative at every "
+            "restimulation, and 35, and with targeted nanopore sequencing at Days 6, 28 and 35 "
+            "(Fig 4A). The nanopore timepoints do not all come from the same person: Day 6 is one "
+            "donor and Days 28 and 35 are a second, which Fig 4A marks, so the series is a test of "
+            "reproducibility across donors as much as a time course within one. "
+            "As shown in Fig 4B, CRISPRoff-treated cells stayed CD55-negative at every "
             "timepoint while untreated cells stayed positive, and two rounds of restimulation did "
             "not restore expression."))
     a(("p", "The single-molecule reads tell the same story at base resolution (Fig 4C), and the "
@@ -507,9 +533,17 @@ def content(cm: dict) -> list[tuple]:
             "later. The Day 35 minus Day 6 difference is small and mostly positive across the "
             "window at both calling thresholds, so the pattern consolidates slightly rather than "
             "eroding."))
-    a(("fig", E("mf4abc_timecourse_facs_browser.png"),
-       "Figure 4A-C. The 35-day time course. (A) Schematic of the experiment [placeholder in the "
-       "source draft; artwork still to be made]. (B) Flow cytometry of untreated against "
+    a(("fig", F("fig4a_design.png"),
+       "Figure 4A. The design of the time course, and the depth behind it. Above, which assay ran "
+       "on which day after a single electroporation: flow cytometry at six timepoints, targeted "
+       "nanopore sequencing at three, and the enzymatic amplicon at one. The two shaded spans are "
+       "the two donors, Day 6 in the first and Days 28 and 35 in the second, so the three nanopore "
+       "points are not three samples of one culture. Below, the molecules sequenced at each "
+       "nanopore timepoint on a log scale, unedited against CRISPRoff, with the second Day 35 "
+       "CRISPRoff library of Fig 4F hatched. Day 28 is twelve edited molecules, which is why it "
+       "carries levels in this paper and never an effect size."))
+    a(("fig", E("mf4bc_timecourse_facs_browser.png"),
+       "Figure 4B-C. The 35-day time course as measured. (B) Flow cytometry of untreated against "
        "CRISPRoff-treated primary T cells at Days 6, 11, 14, 19 non-restimulated, 19 restimulated "
        "and 35. (C) Single-read CpG methylation browser plots for unedited cells and for "
        "CRISPRoff-silenced cells at Days 6 and 35 post-electroporation."))
@@ -534,10 +568,33 @@ def content(cm: dict) -> list[tuple]:
             "points. What it cannot carry is a precise effect size: with 12 molecules every "
             "per-CpG fraction moves in steps of 8 percentage points. It belongs in the per-CpG "
             "figures with its depth stated, not in any quantitative comparison."))
-    a(("note", "One panel of this figure still does not exist. Panel A is a blue placeholder box "
-               "reading 'Schematic of experiment'. Panel F of the plan, Day 35 replicate 1 "
-               "against replicate 2 from the same donor, has no artwork and no analysis in this "
-               "repository: only replica_1 was sequenced, so it cannot be drawn from what is here."))
+    a(("p", "The Day 35 timepoint was sequenced twice from the same donor and the same day, in two "
+            "libraries five weeks apart, and the second had never been processed. Comparing them "
+            "(Fig 4F) answers whether a per-CpG number from this assay is a measurement or a "
+            "library. Over the 91 CpGs the two agree at Pearson r = "
+            f'{RR["per_cpg"]["0.7"]["pearson_r"]:.3f} with a bias of '
+            f'{RR["per_cpg"]["0.7"]["mean_diff_pp"]:+.1f} percentage points and a median absolute '
+            f'difference of {RR["per_cpg"]["0.7"]["median_abs_diff_pp"]:.1f}; '
+            f'{RR["per_cpg"]["0.7"]["n_cpgs_over_10pp"]} of the 91 differ by more than ten points, '
+            "and Fisher exact tests with Benjamini-Hochberg correction find "
+            f'{RR["fisher_rep1_vs_rep2"]["n_significant_q05"]} position significant at a corrected '
+            "0.05. At the level of molecules the two libraries are also alike, "
+            f'{RR["molecules"]["rep1"]["n"]} against {RR["molecules"]["rep2"]["n"]} molecules with '
+            f'{RR["molecules"]["rep1"]["pct_over_50"]:.0f}% and '
+            f'{RR["molecules"]["rep2"]["pct_over_50"]:.0f}% above half methylated '
+            f'(Kolmogorov-Smirnov {RR["molecules"]["ks_statistic"]:.3f}, p = '
+            f'{RR["molecules"]["ks_p"]:.2f}). The last panel puts that gap on the scale of every '
+            "other source of variation we can measure here, and it is the third smallest of seven: "
+            "two libraries of the same material differ by about four percentage points per CpG "
+            "while the same reads processed under two thresholds differ by twenty. Processing "
+            "choices move a CpG further than replication does."))
+    a(("fig", F("fig4f_replicates.png"),
+       "Figure 4F. The Day 35 CRISPRoff library sequenced twice. (F) The two per-CpG profiles over "
+       "the window, counted calls at a 0.7 modification threshold; the grey band is the protospacer "
+       "and PAM. The scatter is the same data per CpG against the line of equality, and the "
+       "agreement panel is the difference against the mean with its bias and limits of agreement. "
+       "The last panel places this pair on the project's own ladder of variation, every pair "
+       "measured over the same 91 CpGs on the same scale."))
     a(("p", "Taken together, these data demonstrate that a single delivery of CRISPRoff produces a "
             "methylation pattern at <i>CD55</i> that is stable in both position and magnitude over "
             "35 days and across two restimulations, and that silencing of the surface protein "
@@ -554,7 +611,7 @@ def content(cm: dict) -> list[tuple]:
             "heterozygous at several positions inside the sequenced window, and because a nanopore "
             "read is a single molecule, every read belongs to one copy of the gene in one cell and "
             "can be assigned to its haplotype by the variants it carries."))
-    a(("p", f"As shown in Fig 4F, the two haplotypes are indistinguishable wherever the editor acts. "
+    a(("p", f"As shown in Fig 4G, the two haplotypes are indistinguishable wherever the editor acts. "
             f"Over the six CpGs of the differential peak, Day 6 CRISPRoff cells carry "
             f"{ALL6C['peak']['pct_hap1']:.1f}% methylation on one haplotype and "
             f"{ALL6C['peak']['pct_hap2']:.1f}% on the other, a difference of "
@@ -590,7 +647,7 @@ def content(cm: dict) -> list[tuple]:
             f"CRISPRoff is not included: it has too few reads at each variant for any read to be "
             f"phased."))
     a(("fig", F("fig4g_alleles.png"),
-       "Figure 4F-H. The editor against the two copies of the gene. (G) Methylation difference "
+       "Figure 4G-I. The editor against the two copies of the gene. (G) Methylation difference "
        "between the two haplotypes at the differential peak, per library, with 95% confidence "
        "intervals; a marker on the zero line means the two copies behave alike. (H) Fraction of "
        "molecules carrying deposited methylation, against the 50% ceiling that monoallelic editing "
@@ -622,11 +679,10 @@ def content(cm: dict) -> list[tuple]:
     a(("fig", E("mf5b_timecourse_four_groups.png"),
        "Figure 5B. Time course of CD55 surface expression for unstained, ZFPoff, non-treated and "
        "CRISPRoff cells at Days 6, 11, 14, 19 non-restimulated, 19 restimulated and 35."))
-    a(("fig", E("mf5ab_outline_cross_system_995.png"),
+    a(("fig", E("mf5_cross_system_995.png"),
        "Figure 5C. Per-CpG methylated fraction for four groups on one axis: K562 ZFPoff-High, "
-       "T cells CRISPRoff, T cells unedited and K562 unedited, at a 99.5% call threshold. The panel "
-       "labelled 5A in the source draft is a blue placeholder box reading 'Experiment outline' and "
-       "still needs artwork."))
+       "T cells CRISPRoff, T cells unedited and K562 unedited, at a 99.5% call threshold. The "
+       "outline the source draft had planned beside this panel is Fig 5N."))
     a(("fig", E("mf5c_cross_system_70.png"),
        "Figure 5D. The same four groups at a 70% call threshold. Relaxing the threshold raises "
        "every series without changing their order or the shape of the profile, which is why both "
@@ -758,11 +814,41 @@ def content(cm: dict) -> list[tuple]:
             "Decoding their published per-CpG heatmap and comparing it with ours gives r = 0.58 against our Day 35 "
             "enzymatic profile and r = 0.57 against our nanopore profile, with footprint dips of 5.7-fold theirs "
             "against 5.5-fold ours — agreement across two cell types, two timepoints and two laboratories."))
+    a(("p", "Having two editors on one amplicon makes a control possible that neither editor "
+            "gives alone. CRISPRoff and ZFPoff carry the same Dnmt3A/L and KRAB effectors to "
+            "overlapping sites on this promoter, sharing "
+            f'{MP["fig5n_editors"]["shared_bp"]} of 20 base pairs, but they occupy different '
+            "footprints: a dCas9 ribonucleoprotein of about 10 nm against a zinc-finger protein of "
+            "about 3.8 nm, and only the first needs a PAM (Fig 5N). If the dip in methylation at "
+            "the target were a property of the sequence, of the CpGs themselves or of the way "
+            "methylation is called there, both editors would leave the same gap. They do not. At "
+            f'CpG 73, {MP["fig5n_editors"]["per_cpg_gain"]["73"]["rel_to_TSS"]:+d} from the start '
+            "site, which lies inside the ZFPoff target and outside the dCas9 footprint, CRISPRoff "
+            f'adds {MP["fig5n_editors"]["per_cpg_gain"]["73"]["crisproff_gain_pp"]:.0f} percentage '
+            f'points and ZFPoff only {MP["fig5n_editors"]["per_cpg_gain"]["73"]["zfpoff_gain_pp"]:.0f}. '
+            f'At CpG 77, {MP["fig5n_editors"]["per_cpg_gain"]["77"]["rel_to_TSS"]:+d}, which is under '
+            "the PAM and outside the zinc-finger target, the two swap places: CRISPRoff adds "
+            f'{MP["fig5n_editors"]["per_cpg_gain"]["77"]["crisproff_gain_pp"]:.0f} points and ZFPoff '
+            f'{MP["fig5n_editors"]["per_cpg_gain"]["77"]["zfpoff_gain_pp"]:.0f}. Each editor leaves '
+            "its own site less methylated than the other editor leaves it, on the same DNA, in the "
+            "same assay, so the gap tracks which protein was bound rather than which CpG it was."))
+    a(("fig", F("fig5n_editors.png"),
+       "Figure 5N. The two editors on one promoter, and the control that follows. Above, the "
+       "geometry to scale in base pairs: the CpGs as lollipops, the ZFPoff target at +29 to +48, "
+       "the CRISPRoff protospacer at +35 to +54 with its CGG PAM, and the two DNA-binding modules "
+       "drawn at their reported dimensions converted at 0.34 nm per base pair. Below left, the "
+       "methylation each editor adds over the non-targeting control at CpG 71 to CpG 80, measured "
+       "by the enzymatic amplicon on the same material; C marks a CpG under the dCas9 footprint "
+       "and Z one inside the zinc-finger target. Below right, the domain order of the two "
+       "constructs as printed on the source panels. Box widths there are not lengths: only the "
+       "DNA-binding module keeps the scale of the panel above."))
     a(("p", "Taken together, these data demonstrate that the methylation gain at <i>CD55</i> is not "
             "a nanopore artefact, that its absolute magnitude is close to 58 percentage points "
-            "rather than the 39 the filtered nanopore arrays suggest, and that ZFPoff writes at "
+            "rather than the 39 the filtered nanopore arrays suggest, that ZFPoff writes at "
             "least as much methylation on this amplicon as CRISPRoff despite targeting the locus "
-            "without a guide RNA."))
+            "without a guide RNA, and that the gap each editor leaves at its target is the "
+            "footprint of the bound protein rather than a property of the sequence or of the "
+            "methylation call."))
     a(("h3", "In unedited human samples, methylation across this region tracks CD55 expression "
               "within a donor"))
     a(("p", "Our findings establish what an editor writes, but not what the written mark is worth "
@@ -1295,6 +1381,21 @@ def content(cm: dict) -> list[tuple]:
             f'{NS["agreement_between_cell_types"]["rho"]:+.2f}: occupancy at the gap\'s CpGs is {NS["gap"]["occupancy_K562"]:.3f} against '
             f'{NS["gap"]["occupancy_elsewhere_K562"]:.2f} across the rest of the window, only {NS["gap"]["cpgs_at_or_below"]} of 137 CpGs sit at or below it, and '
             f'the first nucleosome downstream is at +{[q["rel"] for q in NS["peaks_near_promoter"]["K562"] if q["rel"] > 300][0]}. '
+            "An absence of signal invites the obvious objection, that the reads could not be placed there rather than "
+            "that nothing was bound, and the objection does not hold: CRG 36-mer alignability over the gap is "
+            f'{NA["mappability"]["gap_mean"]:.3f}, every base of it uniquely placeable, against '
+            f'{NA["mappability"]["window_mean"]:.2f} across the window as a whole. That control matters here because the '
+            "window does contain stretches where no read can land, and they behave as the gap does: of the "
+            f'{NAruns["n_runs"]} runs of zero MNase signal at least 40 bp long in K562, {NAruns["n_unmappable"]} sit in '
+            f'sequence with alignability between {NAruns["lo"]:.2f} and {NAruns["hi"]:.2f}, and those are also the runs '
+            "the two cell types share base for base. The gap is the only long one in "
+            "uniquely alignable sequence. It is a weaker exclusion than its flatness suggests, though, because the "
+            f'tracks are shallow \u2014 {NA["mnase_zero_runs"]["K562"]["max_signal"]:.0f} reads at the highest point in '
+            "the whole window. Scored against every equally wide stretch of the window in which a read could have "
+            f'landed, {NA["gap_vs_mappable_windows"]["K562"]["n_at_or_below"]} of '
+            f'{NA["gap_vs_mappable_windows"]["K562"]["n_comparable_windows"]:,} are as empty '
+            f'(p = {NA["gap_vs_mappable_windows"]["K562"]["p_among_mappable_windows"]:.3f} in K562, '
+            f'p = {NA["gap_vs_mappable_windows"]["GM12878"]["p_among_mappable_windows"]:.3f} in GM12878). '
             "This is the most open DNA in the region, not the most occluded. We report it as the one position in this locus "
             "where the displacement hypothesis has a concrete address and a feasible experiment "
             "(Fig 11J, Fig 11K, Fig 11L, Fig 11M)."))
@@ -1415,6 +1516,46 @@ def content(cm: dict) -> list[tuple]:
             "nucleosomal against free DNA. It does not, however, explain which CpGs resist on single molecules "
             f'(rho {NS["vs_protection"]["rho"]:+.2f}, p = {NS["vs_protection"]["p"]:.2f}), and it makes the gap at +114 to +208 harder to account '
             "for rather than easier: the editor under-writes there in the most nucleosome-free DNA of the region."))
+    a(("p", "One check belongs with that conclusion, because the occupancy evidence above rests on "
+            "catalogues of peaks and the alternative to a peak is a predicted site. Asking how far "
+            "a prediction can be trusted here gives a clean negative (Fig 11N-P). "
+            f'{MP["fig11n_motif_vs_chip"]["funnel"]["a motif match here"]} transcription factors have '
+            "a JASPAR match somewhere in this region, which is most of the human repertoire with a "
+            "matrix; only "
+            f'{MP["fig11n_motif_vs_chip"]["funnel"]["ever assayed in K562"]} of them have ever been '
+            "assayed here by ChIP-seq in K562, "
+            f'{MP["fig11n_motif_vs_chip"]["funnel"]["a ChIP-seq peak here"]} have a peak, '
+            f'{MP["fig11n_motif_vs_chip"]["funnel"]["a motif under a peak (UniBind)"]} have a match that '
+            "falls under one, and "
+            f'{MP["fig11n_motif_vs_chip"]["funnel"]["that site in a footprint"]} of those sites lie in a '
+            "DNase footprint. Among the factors that were testable, "
+            f'{MP["fig11n_motif_vs_chip"]["n_motif_tfs_assayed_and_unbound"]} have a match here and no '
+            "peak in any of the four catalogues. "
+            f'{MP["fig11n_motif_vs_chip"]["negative_example"]} is the clearest case, with '
+            f'{MP["fig11n_motif_vs_chip"]["negative_example_detail"]["jaspar_hits"]} matches across the '
+            "region and nothing bound at any of them, against SP1, which has fewer matches and is "
+            "bound. Two measurements explain why a prediction carries so little here: an ENCODE peak "
+            "has a median width of "
+            f'{MP["fig11n_motif_vs_chip"]["median_width_bp"]["encode_peak"]:.0f} bp against '
+            f'{MP["fig11n_motif_vs_chip"]["median_width_bp"]["jaspar"]:.0f} bp for a motif, about '
+            f'{MP["fig11n_motif_vs_chip"]["median_width_bp"]["ratio"]:.0f} motif widths to a peak, so a '
+            "peak cannot place a site inside itself; and motif score does not separate bound from "
+            "unbound matches at all (median "
+            f'{MP["fig11n_motif_vs_chip"]["motif_score_by_occupancy"]["median_with_peak"]:.0f} with a peak '
+            f'against {MP["fig11n_motif_vs_chip"]["motif_score_by_occupancy"]["median_without_peak"]:.0f} '
+            "without, Mann-Whitney p = "
+            f'{MP["fig11n_motif_vs_chip"]["motif_score_by_occupancy"]["mannwhitney_p"]:.2f}). '
+            "We therefore report motif geometry in this paper as geometry and never as occupancy."))
+    a(("fig", F("fig11n_motif_vs_chip.png"),
+       "Figure 11N-P. What a predicted binding site is worth in this region. (N) Of the factors "
+       "with a JASPAR match here, how many were ever assayed in K562, how many have a ChIP-seq "
+       "peak, how many have a match that falls under a peak, and how many of those sites lie in a "
+       "DNase footprint. (O) One positive and one negative example drawn the same way along the "
+       "region: down triangles are JASPAR matches, bars are ENCODE peaks, up triangles are matches "
+       "that fall under a peak. SP1, named in the first description of this promoter, is bound; "
+       "TCFL5 has the most matches of any assayed factor here and no peak in any catalogue. "
+       "(P) Why the two disagree: peak widths against motif widths in this region on a log scale, "
+       "and the motif scores of matches with and without a peak."))
     a(("p", "Taken together, these data demonstrate that two of the three determinants we tested "
             "predict the shape of the written profile and the third does not. The physical footprint "
             "of the editor is written into the data at single-CpG resolution and reproduces across "
@@ -1428,7 +1569,8 @@ def content(cm: dict) -> list[tuple]:
             "being excluded by them — and it is not testable with occupancy data from an unsorted, "
             "unedited population. It does now have one address, however: the gap at +114 to +208, which "
             "two independent statistics select, and which a ChIP or CUT&RUN for REST in edited and "
-            "unedited cells would settle, now that distance from the target and a nucleosome are both excluded."))
+            "unedited cells would settle, now that distance from the target is excluded and a nucleosome "
+            "argued against by the only occupancy data this locus has."))
 
     a(("h3", "Measured methylation-sensitive binding energies predict a shift in equilibrium at "
             "this promoter, and converge with our own data on a position rather than on a factor"))
@@ -1545,25 +1687,38 @@ def content(cm: dict) -> list[tuple]:
        "the scale; cream bands are hills, meaning stretches where the smoothed profile sits above its "
        "own median across the window, and the grey band is the CpG island. Below, where the factors "
        "sit, one row per catalogue at the same scale."))
-    a(("p", "Where the score does apply, outside the island, it is not uniformly negative either. "
-            f'The {MTdn["D35_CRISPRoff"]["n_cpg_under"]} CpGs there that fall under a consensus DNase '
-            "footprint score as protected in the same direction in all four libraries, and more "
-            "strongly the more methylation surrounds them, which is why the two edited libraries are "
-            "also the two in which the statistic is measurable at all, reaching "
+    a(("p", "Outside the island, where the score does apply, one track appeared at first to break "
+            "the negative, and the cell type it was called in is what settles it. The "
+            f'{MTdn["D35_CRISPRoff"]["n_cpg_under"]} CpGs there that fall under a DNase footprint '
+            "called in K562 score as protected in the same direction in all four libraries, reaching "
             f'{-MTdn["D35_CRISPRoff"]["diff"]:+.2f} at Day 35 under CRISPRoff and '
             f'{-MTdn["D6_CRISPRoff"]["diff"]:+.2f} at Day 6, in the convention used throughout, where '
-            "protection is negative. Against a permutation matched on neighbour count and distance to "
-            f'the protospacer that is p = {MTdn["D35_CRISPRoff"]["p_stratified"]:.4f}; against the '
-            "stricter null that circularly shifts the whole site set around the window, which asks "
-            "whether this place rather than this set of CpGs is special, it is "
-            f'p = {MTdn["D35_CRISPRoff"]["p_circular_shift"]:.3f} and does not survive correction '
-            f'within its family of tests (q = {MTdn["D35_CRISPRoff"]["q_shift_bh"]:.2f}). We therefore '
-            "report it as a direction rather than a result, and we do not read it as overturning the "
-            "K562 negative: these are different cells, a different region restriction, and "
-            f'{MTdn["D35_CRISPRoff"]["n_cpg_under"]} CpGs against '
-            f'{TK["protection"]["n_evaluable_cpgs"]}. Inside the island after editing the sign reverses, '
-            "but every CpG involved lies within 176 bp of the protospacer, so that figure is confounded "
-            "with the editor's own reach and we do not interpret it."))
+            "protection is negative, at "
+            f'p = {MTdn["D35_CRISPRoff"]["p_stratified"]:.4f} against a permutation matched on '
+            "neighbour count and distance to the protospacer. Those footprints, however, were called "
+            "in the wrong cells: K562 sites used on T-cell molecules. Repeating the test with "
+            f'footprints called in T cells themselves \u2014 {MTdnFiles["T-cell"]["n_experiments"]} '
+            f'released ENCODE DNase-seq experiments across {MTdnFiles["T-cell"]["n_biosamples"]} '
+            f'T-lineage biosamples, {MTdnFiles["T-cell"]["n_footprints"]:,} footprints over this window '
+            f'at a median width of {MTdnFiles["T-cell"]["median_width"]} bp \u2014 removes it. Those '
+            f'footprints cover {MTdnT["D35_CRISPRoff"]["n_cpg_under"]} of the CpGs outside the island '
+            f'rather than {MTdn["D35_CRISPRoff"]["n_cpg_under"]}, and the contrast is '
+            f'{-MTdnT["D35_CRISPRoff"]["diff"]:+.2f} at Day 35 '
+            f'(p = {MTdnT["D35_CRISPRoff"]["p_stratified"]:.2f}) and '
+            f'{-MTdnT["D6_CRISPRoff"]["diff"]:+.2f} at Day 6 '
+            f'(p = {MTdnT["D6_CRISPRoff"]["p_stratified"]:.2f}), with three of the four libraries on '
+            "the opposite sign to the K562 result. Nor is it K562 chromatin that carries it: "
+            f'ENCODE\'s own K562 footprint calls, {MTdnFiles["K562"]["n_experiments"]} experiments at '
+            f'the same locus, give {-MTdnKE["D6_CRISPRoff"]["diff"]:+.2f} at Day 6 '
+            f'(p = {MTdnKE["D6_CRISPRoff"]["p_stratified"]:.2f}). The direction belonged to one '
+            "published footprint set rather than to T-cell chromatin, and we withdraw it. The reason "
+            "the question cannot be pushed further here is worth stating: outside the island there is "
+            "no ground the T-cell panel agrees on. Not one base is called a footprint in even a "
+            f'quarter of the {MTdnFiles["T-cell"]["n_experiments"]} experiments, so the only threshold '
+            "at which the test runs at all is a footprint called in a single experiment. Inside the "
+            "island after editing the sign reverses, but every CpG involved lies within 176 bp of the "
+            "protospacer, so that figure is confounded with the editor's own reach and we do not "
+            "interpret it."))
     a(("task", "A parallel analysis by Ella [fill: surname and affiliation] placed 14 factors to "
                "the nucleotide in this "
                "window by intersecting ENCODE K562 ChIP-seq peaks with DNase footprints, and found "
@@ -1670,8 +1825,12 @@ def content(cm: dict) -> list[tuple]:
             "across the whole window in K562 they do not, in any catalogue we tested, while the editor's "
             "own footprint does. That is the weight of the evidence rather than all of it: the test is "
             "inapplicable in the unmethylated island, which is where most of these factors sit, and "
-            "outside the island in T cells the CpGs under a DNase footprint do score protected, in a "
-            "direction consistent across four libraries but not surviving the strictest null. Blocking "
+            "the one track that appeared to break the negative outside it does not survive being "
+            "called in the right cells: the CpGs under a K562 DNase footprint do score protected, "
+            "but under footprints called in T cells themselves, across "
+            f'{MTdnFiles["T-cell"]["n_experiments"]} released ENCODE DNase-seq experiments in '
+            f'{MTdnFiles["T-cell"]["n_biosamples"]} T-lineage biosamples, the contrast is absent '
+            "and in three of the four libraries runs the other way. Blocking "
             "is therefore the less likely of the two on what we have, and displacement the hypothesis "
             "worth the experiment \u2014 but the comparison that would settle it has to be made where "
             "methylation is present to be excluded. The occupancy data we have cannot test it, because they come from an "
@@ -1713,8 +1872,9 @@ def content(cm: dict) -> list[tuple]:
             "43 motifs has a site here that beats a shuffled sequence. Our own within-molecule score finds that across "
             "the whole window in K562 no binding catalogue predicts which CpGs resist, and that the only clear "
             "protection is the editor's \u2014 with the two qualifications that the test cannot run inside the "
-            "unmethylated island at all, and that outside it, in T cells, the CpGs under a DNase footprint do score "
-            "protected. And "
+            "unmethylated island at all. The one apparent exception outside it \u2014 CpGs under a DNase "
+            "footprint scoring protected \u2014 held only while the footprints were borrowed from K562, "
+            "and is gone when they are called in T cells. And "
             "across cell types, occupancy does not predict the level and depleting a bound factor does not change it. "
             "The three factor lists barely intersect \u2014 none of the factors the matrices or the DNase footprints "
             "nominate clears the bar set by ordinary genes in the cross-cell-type comparison, and none of the factors "
@@ -1977,7 +2137,20 @@ def content(cm: dict) -> list[tuple]:
             "were taken from T-lineage experiments rather than from K562 ones: UniBind sites, which "
             "are a motif match inside a T-cell ChIP peak, and ChIP-Atlas peaks from Jurkat, CD4+ "
             "and CD8+ T cells, DND-41, CUTLL1, MOLT-4, Loucy, PF-382, Th1, Th17, Treg, thymus and "
-            "PBMC. Three nulls are reported for every comparison: a circular shift of the whole "
+            "PBMC. DNase footprints were added in the same way and from the same lineage: every "
+            f'released ENCODE DNase-seq experiment in a T-lineage biosample that publishes called '
+            f'footprints \u2014 {MTdnFiles["T-cell"]["n_experiments"]} experiments over '
+            f'{MTdnFiles["T-cell"]["n_biosamples"]} biosamples \u2014 read over the window from each '
+            "experiment's bigBed by HTTP range request, so only the bytes overlapping the window "
+            f'were transferred. That gives {MTdnFiles["T-cell"]["n_footprints"]:,} footprints at a '
+            f'median width of {MTdnFiles["T-cell"]["median_width"]} bp. Because a single experiment\'s '
+            "footprint calls are noisy, the panel is also collapsed into consensus tracks at a "
+            "quarter and at half of the experiments, and all three thresholds are tested rather than "
+            "one being chosen: outside the CpG island no base reaches even the quarter threshold, "
+            "which is itself part of the result. The same was done for K562, "
+            f'{MTdnFiles["K562"]["n_experiments"]} experiments, so that the two panels are built and '
+            "tested identically rather than one being a published footprint set and the other ours. "
+            "Three nulls are reported for every comparison: a circular shift of the whole "
             "site set around the window, which asks whether this place is special; a free "
             "permutation of the scores across CpGs, which asks whether this set of CpGs is special; "
             "and a permutation restricted to CpGs matched on neighbour count and on distance to the "
@@ -2012,19 +2185,24 @@ def content(cm: dict) -> list[tuple]:
             "validation reported in Methods, <i>13_per_molecule.py</i> scores molecules "
             "individually, <i>15_tcell_footprints.py</i> arranges our T-cell methylation around "
             "factor sites against the three nulls, and <i>17_tcell_dips.py</i> finds the gaps in the "
-            "written profile with their mirror controls."))
+            "written profile with their mirror controls. "
+            "<i>22_fetch_dnase_footprints.py</i> builds the T-cell and K562 DNase footprint panels "
+            "from ENCODE by range request, and <i>23_nucleosome_audit.py</i> carries the "
+            "mappability control for the nucleosome result: CRG 36-mer alignability over the same "
+            "window, against which the gap's MNase signal is read."))
 
     a(("h2", "Figure plan: the source drafts against this draft"))
     a(("p", "This draft now follows the seven-figure plan in Michal's own two drafts "
             "(<i>Results section FIGURES draft November 1_2026.pdf</i> and the September .docx, "
             "both in manuscript/results_section/). Panels she had already made are reproduced "
-            "here; panels that existed only as a blue placeholder box are named as such; computed "
+            "here; the five panels that existed only as a blue placeholder box have now been drawn "
+            "from this repository's own data, and are marked Computed below; other computed "
             "panels from this repository fill the analysis slots she had marked but not drawn. "
             "The table is the audit trail."))
     a(("table",
-       "Table 2. Every panel in the plan, where it now comes from, and what is still missing. "
+       "Table 2. Every panel in the plan and where it now comes from. "
        "\u201cSource draft\u201d means a panel Michal had already made. \u201cComputed\u201d means a panel "
-       "built by epiCode/analysis/manuscript_figures.py in this repository. The Panel column follows the numbering of the source plan, which is this draft's numbering up to Figure 6 and diverges above it: the plan's Fig 7 is this draft's Figure 11.",
+       "built in this repository, by epiCode/analysis/manuscript_figures.py or, for the five that replaced a blue placeholder box, by epiCode/analysis/missing_panels.py. Nothing in the plan is missing artwork any longer. The Panel column follows the numbering of the source plan, which is this draft's numbering up to Figure 6 and diverges above it: the plan's Fig 7 is this draft's Figure 11, and the plan's unlettered Fig 5 outline and Fig 7 negative example are this draft's Fig 5N and Fig 11N-P.",
        ["Panel", "Content", "Where it comes from"],
        [
         ["Fig 1A-C", "Framework, CRISPRoff construct, Day 6 flow", "Source draft"],
@@ -2034,31 +2212,37 @@ def content(cm: dict) -> list[tuple]:
         ["Fig 3C-H", "Region map, floor estimates, per-molecule load", "Computed"],
         ["Table 1", "Model accuracies, the slot marked \u201c+Table 1\u201d", "Computed"],
         ["Fig 3I-K", "Single-molecule classifier and its sparse coefficients", "Computed"],
-        ["Fig 4A", "Time-course schematic", "MISSING \u2014 blue placeholder box"],
+        ["Fig 4A", "Time-course schematic", "Computed \u2014 drawn from the design, the depths and the donors"],
         ["Fig 4B-C", "Five-week flow and single-read browser plots", "Source draft"],
         ["Fig 4D", "Day 6, 28, 35 footprints and their differences", "Source draft"],
         ["Fig 4E", "Statistical analysis of the time course",
-         "MISSING \u2014 blue placeholder; the tests exist (Fig 3G) but need re-running per timepoint"],
-        ["Fig 4F", "Day 35 replicate 1 against replicate 2", "MISSING \u2014 no artwork, no analysis on disk"],
+         "Computed \u2014 the same test run separately at each timepoint"],
+        ["Fig 4F", "Day 35 replicate 1 against replicate 2", "Computed \u2014 both libraries processed since"],
         ["Fig 5A", "ZFPoff silencing in K562", "Source draft (November PDF only)"],
         ["Fig 5B", "Four-group flow time course", "Source draft (November PDF only)"],
         ["Fig 5C-D", "Four-group per-CpG fractions, 99.5% and 70% thresholds", "Source draft"],
         ["Fig 5E-I", "Sorted K562 fractions, significance, AUC", "Computed"],
         ["Fig 5J", "K562 against T-cell difference profiles", "Computed"],
         ["Fig 5K-M", "EM-seq orthogonal chemistry", "Computed \u2014 new, not in the plan"],
-        ["Fig 5, outline", "ZFPoff and CRISPRoff drawn to scale", "MISSING \u2014 blue placeholder box"],
+        ["Fig 5N", "ZFPoff and CRISPRoff drawn to scale", "Computed \u2014 geometry plus the mutual-sparing control"],
         ["Fig 6", "Expression across cell types from public data", "Computed"],
         ["Fig 7A-B", "UCSC locus at 10.9 kb and at 109 bp", "Source draft"],
         ["Fig 7C-F", "Editor footprint geometry, TF occupancy, flanking base", "Computed"],
-        ["Fig 7, negative", "Negative example", "MISSING \u2014 blue placeholder box"],
+        ["Fig 11N-P", "Negative example", "Computed \u2014 motif matches against K562 occupancy"],
         ["Fig 12A-C", "meSMiLE-seq predicted shifts, the energy-against-measurement convergence, "
                       "and occupancy per molecule", "Computed \u2014 new, not in the plan"],
        ]))
-    a(("p", "Four panels in the plan have no artwork at all, and all four are schematics or "
-            "controls rather than data: the time-course schematic (4A), the time-course "
-            "statistics panel (4E), the Day 35 replicate comparison (4F), and the editor "
-            "size-comparison outline in Fig 5. A negative example for Fig 11 is also still a "
-            "placeholder. Everything else in the plan now has a figure file behind it."))
+    a(("p", "Every panel in the plan now has a figure file behind it. The four that had none, and "
+            "the negative example beside them, were drawn last: the time-course design with its "
+            "depths and its two donors (Fig 4A), the Day 35 replicate comparison (Fig 4F), the two "
+            "editors to scale with the control their overlap makes possible (Fig 5N), and what a "
+            "predicted binding site is worth against the K562 occupancy catalogues (Fig 11N-P). "
+            "Two of those had been called undrawable in an earlier version of this draft. The "
+            "replicate panel was: the second Day 35 library has been processed since, and the two "
+            "agree. The editor outline was: the domain order is recorded on the source panels, and "
+            "the part that decides the biology is the geometry on the DNA, which is measured here. "
+            "The two source panels that carried a blue box in their top band are reproduced "
+            "cropped, with the box removed."))
     a(("note", "Four numbers in this draft were recomputed rather than copied from the source "
                "drafts and the project website, and they disagree with the older values: classifier "
                "accuracy is 87-98% on 564 and 101 held-out molecules rather than 100% on about "
@@ -2115,9 +2299,10 @@ def content(cm: dict) -> list[tuple]:
         "a 75/25 train and held-out test split with no separate validation set, because no "
         "hyperparameter was tuned on held-out data; nothing was selected that a validation split "
         "would have protected against.",
-        "<b>Time course.</b> Aim 2b proposes sampling at 2, 4 and 14 days. Sequencing exists for "
-        "Days 0, 6, 28 and 35. Day 28 is too shallow to carry a claim \u2014 12 edited and 23 "
-        "unedited molecules at the strict threshold \u2014 and is reported as coverage only.",
+        "<b>Time course.</b> Aim 2b proposes sampling at 2, 4 and 14 days. Nanopore sequencing "
+        "exists for Days 6, 28 and 35, and none of the three is an early timepoint; there is no "
+        "Day 0 library in this repository. Day 28 is too shallow to carry a claim \u2014 12 edited "
+        "and 23 unedited molecules at the strict threshold \u2014 and is reported as coverage only.",
         "<b>Aim 2 is not attempted here.</b> No DiMeLo-seq run and no RNA polymerase II "
         "measurement is part of this draft. The Discussion states what that experiment would add "
         "and why the present design cannot substitute for it.",
@@ -2163,15 +2348,14 @@ def content(cm: dict) -> list[tuple]:
         "3.85, CD55-positive 96.2) but does not say which histogram they belong to, and no "
         "T-cell panel prints a percentage at all. One number per group per timepoint would "
         "close this.",
-        "Of the four planned panels with no artwork, Fig 4E is now drawn from the data and the "
-        "remaining three are not equivalent. The Day 35 replicate-against-replicate comparison "
-        "(Fig 4F) cannot be drawn at all: only replica_1 was sequenced, so there is no second "
-        "replicate in this repository, and the panel should either be dropped from the plan or "
-        "wait for the material. The time-course schematic (Fig 4A) and the "
-        "ZFPoff-against-CRISPRoff size outline in Fig 5 are artwork rather than analysis \u2014 "
-        "I can draw both, but the size outline needs the two constructs' actual domain "
-        "composition and lengths, which are not in this repository. Send those and it is a "
-        "half-hour job; otherwise I would be drawing a diagram of my own assumptions.",
+        "All five panels that the plan carried as blue placeholder boxes are now drawn: Fig 4A, "
+        "Fig 4E, Fig 4F, Fig 5N and Fig 11N-P. Two claims in earlier versions of this draft are "
+        "withdrawn with them. Day 35 was sequenced twice, not once, and the two libraries agree "
+        "within about four percentage points per CpG with no position significant between them. "
+        "The editor size comparison did not need the plasmid maps: the domain order is printed on "
+        "the source panels and the geometry that matters is on the DNA. What the editor outline "
+        "still lacks is the amino-acid length of each domain, so its cassette row is drawn as "
+        "order rather than as length and says so.",
         "The ZFPoff primary T-cell material is in the freezer and unsequenced, by your own "
         "note in the draft. Until it is run, the editor comparison in T cells is flow only "
         "and the methylation comparison crosses a cell-type boundary. Is sequencing it in "

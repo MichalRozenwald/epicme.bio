@@ -1,0 +1,208 @@
+{
+  "fig4a_design": {
+    "flow_days": [
+      6,
+      11,
+      14,
+      "19 before restimulation",
+      "19 after restimulation",
+      35
+    ],
+    "nanopore_days": [
+      6,
+      28,
+      35
+    ],
+    "emseq_days": [
+      35
+    ],
+    "molecules": {
+      "6": {
+        "unedited": 1134,
+        "CRISPRoff": 2282
+      },
+      "28": {
+        "unedited": 24,
+        "CRISPRoff": 12
+      },
+      "35": {
+        "unedited": 202,
+        "CRISPRoff": 326
+      }
+    },
+    "day35_CRISPRoff_replicate_2b_molecules": 245,
+    "donors": {
+      "day6": "donor 1",
+      "day28": "donor 2",
+      "day35": "donor 2"
+    },
+    "note": "no Day 0 nanopore dataset exists in epiEditData; the Results text that named Days 0, 6, 28 and 35 was wrong"
+  },
+  "fig4f_replicates": {
+    "design": {
+      "replicate_1": "20250908_nCATs_T_CRoff_Day_35, two libraries, MinION R9",
+      "replicate_2b": "20251028_D35_repl2B_CRoff_Tcel_1368ngDNA, two libraries, 1368 ng input",
+      "same_donor_same_day": "one donor, Day 35 after electroporation, parallel cultures",
+      "caveat": "the 2B label is read from the run folder name"
+    },
+    "per_cpg_0.7": {
+      "n": 91,
+      "pearson_r": 0.9852862397464405,
+      "spearman_rho": 0.972101338203828,
+      "mean_diff_pp": -1.7860063638518213,
+      "median_abs_diff_pp": 2.0858343337334873,
+      "loa_pp": [
+        -8.681576062608537,
+        5.109563334904895
+      ],
+      "n_cpgs_over_10pp": 0,
+      "rep1_mean_pct": 72.0372274804655,
+      "rep2_mean_pct": 70.25122111661369
+    },
+    "reads": {
+      "rep1": {
+        "n_reads": 512,
+        "pct_covering_over_90pct_of_roi": 85.546875
+      },
+      "rep2": {
+        "n_reads": 448,
+        "pct_covering_over_90pct_of_roi": 71.65178571428571
+      }
+    },
+    "molecules": {
+      "rep1": {
+        "n": 326,
+        "mean_pct": 55.64956515876762,
+        "median_pct": 58.24175824175824,
+        "pct_over_50": 75.4601226993865,
+        "pct_over_90": 0.0,
+        "pct_under_10": 3.6809815950920246
+      },
+      "rep2": {
+        "n": 245,
+        "mean_pct": 49.760035882484864,
+        "median_pct": 57.142857142857146,
+        "pct_over_50": 69.79591836734694,
+        "pct_over_90": 0.0,
+        "pct_under_10": 12.244897959183673
+      },
+      "ks_statistic": 0.11309628145736822,
+      "ks_p": 0.050552794270026506
+    },
+    "ladder_median_pp": {
+      "one library, two slices": 0.6913484525424825,
+      "one tube, two EM-seq runs": 1.9231,
+      "two CRISPRoff libraries": 4.231223164112265,
+      "two cultures, one donor": 5.67015,
+      "two chemistries": 5.969784313725491,
+      "same reads, two statistics": 14.038774294317506,
+      "same reads, two thresholds": 19.79926396788224
+    }
+  },
+  "fig5n_editors": {
+    "crisproff_protospacer_rel": [
+      35,
+      54
+    ],
+    "pam_rel": [
+      55,
+      57
+    ],
+    "zfpoff_target_rel": [
+      29,
+      48
+    ],
+    "shared_bp": 14,
+    "dcas9_nm": 10.0,
+    "zfp_nm": 3.8,
+    "nm_per_bp": 0.34,
+    "per_cpg_gain": {
+      "71": {
+        "rel_to_TSS": 20,
+        "crisproff_gain_pp": 94.2,
+        "zfpoff_gain_pp": 94.9
+      },
+      "72": {
+        "rel_to_TSS": 24,
+        "crisproff_gain_pp": 93.9,
+        "zfpoff_gain_pp": 60.5
+      },
+      "73": {
+        "rel_to_TSS": 31,
+        "crisproff_gain_pp": 95.3,
+        "zfpoff_gain_pp": 54.5
+      },
+      "74": {
+        "rel_to_TSS": 39,
+        "crisproff_gain_pp": 17.1,
+        "zfpoff_gain_pp": 39.9
+      },
+      "75": {
+        "rel_to_TSS": 44,
+        "crisproff_gain_pp": 17.0,
+        "zfpoff_gain_pp": 63.5
+      },
+      "76": {
+        "rel_to_TSS": 47,
+        "crisproff_gain_pp": 42.9,
+        "zfpoff_gain_pp": 51.8
+      },
+      "77": {
+        "rel_to_TSS": 55,
+        "crisproff_gain_pp": 14.2,
+        "zfpoff_gain_pp": 96.1
+      },
+      "78": {
+        "rel_to_TSS": 58,
+        "crisproff_gain_pp": 20.6,
+        "zfpoff_gain_pp": 96.7
+      },
+      "79": {
+        "rel_to_TSS": 61,
+        "crisproff_gain_pp": 26.7,
+        "zfpoff_gain_pp": 96.8
+      },
+      "80": {
+        "rel_to_TSS": 63,
+        "crisproff_gain_pp": 94.6,
+        "zfpoff_gain_pp": 97.3
+      }
+    },
+    "editor_vs_editor_pearson_r": 0.6386938487515524,
+    "cassette_order": [
+      "Dnmt3A/L",
+      "DNA-binding module",
+      "BFP",
+      "KRAB"
+    ],
+    "cassette_source": "printed on the source panels; see figures_experimental/PROVENANCE.md"
+  },
+  "fig11n_motif_vs_chip": {
+    "funnel": {
+      "a motif match here": 594,
+      "ever assayed in K562": 120,
+      "a ChIP-seq peak here": 75,
+      "a motif under a peak (UniBind)": 32,
+      "that site in a footprint": 26
+    },
+    "positive_example": "SP1",
+    "negative_example": "TCFL5",
+    "negative_example_detail": {
+      "jaspar_hits": 13,
+      "encode_experiments_k562": 1,
+      "peaks_in_roi": 0,
+      "bound_by_any_catalogue": false
+    },
+    "n_motif_tfs_assayed_and_unbound": 34,
+    "median_width_bp": {
+      "jaspar": 10.0,
+      "encode_peak": 416.0,
+      "ratio": 41.6
+    },
+    "motif_score_by_occupancy": {
+      "median_with_peak": 421.0,
+      "median_without_peak": 430.0,
+      "mannwhitney_p": 0.15545442075198015
+    }
+  }
+}
