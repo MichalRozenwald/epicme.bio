@@ -587,9 +587,9 @@ def content(cm: dict) -> list[tuple]:
        "labelled 5A in the source draft is a blue placeholder box reading 'Experiment outline' and "
        "still needs artwork."))
     a(("fig", E("mf5c_cross_system_70.png"),
-       "Figure 5C, continued. The same four groups at a 70% call threshold. Relaxing the threshold "
-       "raises every series without changing their order or the shape of the profile, which is the "
-       "point of showing both."))
+       "Figure 5D. The same four groups at a 70% call threshold. Relaxing the threshold raises "
+       "every series without changing their order or the shape of the profile, which is why both "
+       "thresholds are shown rather than one chosen."))
     a(("note", "Michal's note in the source draft, kept here because it bounds the claim: the ZFPoff "
                "primary T-cell material from the same donor is in the freezer but has not been "
                "sequenced, so the editor comparison in T cells rests on flow cytometry, and the "
@@ -601,8 +601,8 @@ def content(cm: dict) -> list[tuple]:
             "<i>CD55</i>, and 16 days later sorted by flow cytometry on surface CD55 protein into a "
             "low-methylation fraction (CD55-LOW) and a high-methylation fraction (CD55-HIGH), named "
             "for their methylation status and sorted using surface expression as the readout "
-            "(Fig 5D). A mock-edited K562 population at Day 2 of passaging served as a baseline."))
-    a(("p", "As shown in Fig 5E, the two sorted fractions differ in promoter methylation in the "
+            "(Fig 5E). A mock-edited K562 population at Day 2 of passaging served as a baseline."))
+    a(("p", "As shown in Fig 5F, the two sorted fractions differ in promoter methylation in the "
             "direction the canonical model predicts: 29.4% in CD55-HIGH against 9.2% in CD55-LOW "
             "(n = 1,433 and 2,163 molecules). Per-position Fisher exact tests with "
             "Benjamini–Hochberg correction found 117 of 137 CpGs significant between the fractions, "
@@ -616,7 +616,7 @@ def content(cm: dict) -> list[tuple]:
             "whether the per-CpG pattern of that difference is specific to K562 and to sorting, or "
             "recurs in an independent system. To that end, we computed the per-CpG difference "
             "between the K562 fractions and the per-CpG difference from the independent T-cell "
-            "dataset, and compared them across all 137 positions. The result, shown in Fig 5I, "
+            "dataset, and compared them across all 137 positions. The result, shown in Fig 5J, "
             f"reveals a Pearson correlation of r = {rcs} between the two difference profiles. The "
             "same positions gain methylation, in the same relative order, in a different cell type, "
             "with a different editor, and with a different definition of the two groups being "
@@ -625,15 +625,15 @@ def content(cm: dict) -> list[tuple]:
                "gate, so the inverse relationship between them follows from the sorting logic and "
                "the canonical model, not from a paired single-cell readout."))
     a(("fig", F("fig4_k562.png"),
-       "Figure 5D-H. Sorted K562 fractions after ZFPoff. (D) The design: the two fractions are taken "
+       "Figure 5E-I. Sorted K562 fractions after ZFPoff. (E) The design: the two fractions are taken "
        "on the same day after the same procedure and differ only in the sort gate, which is why "
-       "they, and not the Day 2 mock, carry the comparison. (E) Methylated fraction at each of the "
-       "137 CpGs. (F) Every molecule, sorted by methylation density. (G) Per-CpG significance "
-       "between the fractions, Fisher exact with Benjamini-Hochberg correction. (H) Cross-validated "
+       "they, and not the Day 2 mock, carry the comparison. (F) Methylated fraction at each of the "
+       "137 CpGs. (G) Every molecule, sorted by methylation density. (H) Per-CpG significance "
+       "between the fractions, Fisher exact with Benjamini-Hochberg correction. (I) Cross-validated "
        "AUC for each group pair; the near-chance LOW against mock comparison is shown rather than "
        "omitted."))
     a(("fig", F("fig4e_cross_system.png"),
-       "Figure 5I. The per-CpG difference between the K562 fractions against the per-CpG difference "
+       "Figure 5J. The per-CpG difference between the K562 fractions against the per-CpG difference "
        "from the independent T-cell dataset, all 137 positions. The same positions move, in the "
        "same relative order, in a different cell type, with a different editor, and with a "
        "different definition of the two groups compared."))
@@ -646,12 +646,12 @@ def content(cm: dict) -> list[tuple]:
             "took the same donor at the same Day 35 timepoint and performed enzymatic methyl "
             "sequencing (EM-seq), which uses enzymatic rather than bisulfite conversion and reads "
             f"a {amp_bp} bp amplicon containing 91 CpG positions, a subset "
-            "of the nanopore window (Fig 5J). Conversion makes methylation a sequence difference, so "
+            "of the nanopore window (Fig 5K). Conversion makes methylation a sequence difference, so "
             "the readout does not depend on the 5mC basecalling model or its threshold; the converted "
             "amplicon was itself sequenced on nanopore, so it is not independent of the platform. The design covered three conditions on one donor with "
             "biological and technical replicates: non-targeting control, CRISPRoff and ZFPoff, ten "
             "libraries in all."))
-    a(("p", "As shown in Fig 5K, the two editors raised CpG methylation and the control did not. "
+    a(("p", "As shown in Fig 5L, the two editors raised CpG methylation and the control did not. "
             "Weighted across all 91 positions, methylation was 4.9% in the non-targeting control, "
             "62.7% in CRISPRoff and 66.0% in ZFPoff. Per-position Fisher exact tests with "
             "Benjamini–Hochberg correction found 91 of 91 positions significant for CRISPRoff "
@@ -659,7 +659,7 @@ def content(cm: dict) -> list[tuple]:
             "ZFPoff. Non-CpG methylation stayed between 0.02% and 0.22% in every library, "
             "confirming that conversion was clean."))
     a(("p", "Having established agreement in direction, we next compared the two platforms "
-            "quantitatively on the same material (Fig 5L). For CRISPRoff the two methods converge: "
+            "quantitatively on the same material (Fig 5M). For CRISPRoff the two methods converge: "
             "62.7% by EM-seq against 58.7% by nanopore, within about four percentage points despite "
             "entirely different conversion chemistry, sequencing platform and calling procedure. "
             "For the control they diverge: 4.9% against 19.7%. The divergence is explained by the "
@@ -674,14 +674,14 @@ def content(cm: dict) -> list[tuple]:
             "of the 137-CpG window, and the flanks it omits carry high background methylation in "
             "every condition. Restricting the nanopore window to those same CpGs moves the control "
             "from 19.7% to 6.0%, against 4.9% by EM-seq, and the edited condition from 58.7% to "
-            "55.6%, against 62.7% (Fig 5L). On matched CpGs the two chemistries therefore agree "
+            "55.6%, against 62.7% (Fig 5M). On matched CpGs the two chemistries therefore agree "
             "within about one percentage point in the control and seven in the edited condition, "
             "and the apparent disagreement was mostly a coverage artefact rather than a calling one."))
     a(("fig", F("fig3_emseq.png"),
-       "Figure 5J-L. An orthogonal chemistry on the same donor and day. (J) Coverage-weighted CpG "
+       "Figure 5K-M. An orthogonal chemistry on the same donor and day. (K) Coverage-weighted CpG "
        "methylation by EM-seq across all 91 amplicon positions, for the non-targeting control and "
-       "the two editors. (K) Per-position Fisher exact tests with Benjamini-Hochberg correction at "
-       "5% FDR. (L) The two platforms side by side, with the nanopore window shown both in full and "
+       "the two editors. (L) Per-position Fisher exact tests with Benjamini-Hochberg correction at "
+       "5% FDR. (M) The two platforms side by side, with the nanopore window shown both in full and "
        "restricted to the CpGs the amplicon actually covers."))
     a(("p", "We also attempted to compare the two platforms position by position, by interpolating "
             "both difference profiles onto a shared relative-position axis. That comparison failed: "
@@ -1821,10 +1821,10 @@ def content(cm: dict) -> list[tuple]:
         ["Fig 4F", "Day 35 replicate 1 against replicate 2", "MISSING \u2014 no artwork, no analysis on disk"],
         ["Fig 5A", "ZFPoff silencing in K562", "Source draft (November PDF only)"],
         ["Fig 5B", "Four-group flow time course", "Source draft (November PDF only)"],
-        ["Fig 5C", "Four-group per-CpG fractions at two thresholds", "Source draft"],
-        ["Fig 5D-H", "Sorted K562 fractions, significance, AUC", "Computed"],
-        ["Fig 5I", "K562 against T-cell difference profiles", "Computed"],
-        ["Fig 5J-L", "EM-seq orthogonal chemistry", "Computed \u2014 new, not in the plan"],
+        ["Fig 5C-D", "Four-group per-CpG fractions, 99.5% and 70% thresholds", "Source draft"],
+        ["Fig 5E-I", "Sorted K562 fractions, significance, AUC", "Computed"],
+        ["Fig 5J", "K562 against T-cell difference profiles", "Computed"],
+        ["Fig 5K-M", "EM-seq orthogonal chemistry", "Computed \u2014 new, not in the plan"],
         ["Fig 5, outline", "ZFPoff and CRISPRoff drawn to scale", "MISSING \u2014 blue placeholder box"],
         ["Fig 6", "Expression across cell types from public data", "Computed"],
         ["Fig 7A-B", "UCSC locus at 10.9 kb and at 109 bp", "Source draft"],
@@ -2353,10 +2353,48 @@ def md(text: str) -> str:
                 .replace("<b>", "**").replace("</b>", "**"))
 
 
+def check_figure_labels(C) -> None:
+    """No two panels may carry the same label, and nothing may be referred to that
+    does not exist.
+
+    This is here because "Figure 5C" was once written twice, on two different
+    images, and nothing caught it until a reader did. A duplicate label fails the
+    build; a reference with no panel only warns, because the draft deliberately
+    cites panels that are listed as missing artwork and tracks them in its own
+    gaps table.
+    """
+    import collections, re
+    caps = [b[2] for b in C if b[0] == "fig"]
+    labels, panels, refs = [], collections.defaultdict(set), collections.defaultdict(set)
+    for cap in caps:
+        m = re.match(r"Figure (\d+)([A-Z])?(?:-([A-Z]))?[.,]", cap)
+        if not m:
+            continue
+        labels.append(m.group(0).rstrip(".,"))
+        n, a, b = m.group(1), m.group(2), m.group(3)
+        if a:
+            panels[n] |= {chr(c) for c in range(ord(a), ord(b or a) + 1)}
+        panels[n] |= set(re.findall(r"\(([A-Z])\)", cap))
+    text = " ".join(str(x) for b in C for x in b[1:] if isinstance(x, str))
+    for m in re.finditer(r"Fig (\d+)([A-Z])(?:-([A-Z]))?", text):
+        n, a, b = m.group(1), m.group(2), m.group(3)
+        refs[n] |= {chr(c) for c in range(ord(a), ord(b or a) + 1)}
+    dup = sorted(k for k, v in collections.Counter(labels).items() if v > 1)
+    if dup:
+        raise SystemExit(f"  FAIL: two panels share a label: {', '.join(dup)}")
+    for n in sorted(set(refs), key=int):
+        missing = sorted(refs[n] - panels[n])
+        if missing:
+            print(f"  note: Fig {n}{''.join(missing)} is cited but has no panel "
+                  f"(check it is in the missing-artwork table)")
+    print(f"  labels: {len(labels)} panels, none duplicated")
+
+
 def main() -> None:
     cm = json.loads(COMETH.read_text(encoding="utf-8"))
     C = content(cm)
     print(f"building {STEM}.{{pdf,docx,pptx}} from {len(C)} blocks")
+    check_figure_labels(C)
     build_pdf(C, HERE / f"{STEM}.pdf")
     build_docx(C, HERE / f"{STEM}.docx")
     build_pptx(C, HERE / f"{STEM}.pptx")
