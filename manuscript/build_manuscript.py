@@ -1297,7 +1297,7 @@ def content(cm: dict) -> list[tuple]:
             f'the first nucleosome downstream is at +{[q["rel"] for q in NS["peaks_near_promoter"]["K562"] if q["rel"] > 300][0]}. '
             "This is the most open DNA in the region, not the most occluded. We report it as the one position in this locus "
             "where the displacement hypothesis has a concrete address and a feasible experiment "
-            "(Fig 11J, Fig 11K)."))
+            "(Fig 11J, Fig 11K, Fig 11L, Fig 11M)."))
     a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "
             "pyrimidine immediately 3' of its target CpG, which predicts that CpGs with C or T at "
             "position +2 should gain more methylation than those with A or G. Annotating all 137 "
@@ -1388,6 +1388,24 @@ def content(cm: dict) -> list[tuple]:
        "distance from the target on the other side, which is the control for the editor simply "
        "reaching less far. Below, every binding site with its factor named. Left: the gap on the "
        "protospacer, which is dCas9 itself. Right: +114 to +208, which is not."))
+    a(("fig", str(FIGDIR / "fig11l_nucleosomes.png"),
+       "Figure 11L. Nucleosomes over the same coordinates, and what the editor wrote there. "
+       "Above, ENCODE nucleosome signal in K562 (solid) and GM12878 (dashed), each a 75 bp mean over "
+       f'the per-base track; the depleted stretch is +{NS["depleted_blocks"]["K562"][0][0]} to '
+       f'+{NS["depleted_blocks"]["K562"][0][1]} in K562. Below, the methylation the editor added at each CpG, on '
+       "the same axis. Orange band: the gap at +114 to +208. It falls in the trough, not under a "
+       "particle, and the first nucleosome downstream is at "
+       f'+{[q["rel"] for q in NS["peaks_near_promoter"]["K562"] if q["rel"] > 300][0]}. The signal is hg19 and was lifted onto our '
+       f'coordinates by one offset shared by all {TK["roi"]["n_cpg"]} CpGs.'))
+    a(("fig", str(FIGDIR / "fig11m_accessibility.png"),
+       "Figure 11M. The same question in cells that have no nucleosome map. No MNase-seq exists for "
+       "any T cell, so DNase accessibility stands in, with K562 as the row where both measurements "
+       "exist. Black bar: the hypersensitive core, at half of each track's maximum. The core ends "
+       f'just downstream of the start site in every cell type, at +{max(c["half_max_span"][1] for c in NS["accessibility"]["hypersensitive_core"].values())} at the latest, so the gap '
+       "lies beyond it in all of them. Accessibility and nucleosome depletion are adjacent here "
+       "rather than the same region, which is why the two K562 measurements agree only at rho "
+       f'{NS["accessibility"]["correlation_with_nucleosomes_in_K562"]["rho"]:+.2f}: this panel shows the geometry is shared across cell types, not that '
+       "T cells lack a nucleosome there."))
     a(("p", "Asking that question of the whole window turns up the one determinant besides the editor's own "
             "footprint that does predict where the mark lands. Nucleosome occupancy and the methylation the editor "
             f'added run opposite each other at rho {NS["vs_methylation_gain"]["all"]["rho"]:+.2f} over the 137 CpGs, and unlike protein occupancy '

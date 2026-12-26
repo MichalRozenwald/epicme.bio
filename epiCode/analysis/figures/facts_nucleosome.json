@@ -125,5 +125,126 @@
   "rho": 0.2690175936579612,
   "p": 0.0014792166665509713,
   "n": 137
+ },
+ "accessibility": {
+  "note": "DNase, GRCh38, each track divided by its own mean over the window; no MNase-seq exists for any T cell. Accessibility is NOT a synonym for nucleosome depletion here: in K562 the two regions are adjacent, not the same, which is why the hypersensitive core is reported as its own span.",
+  "sources": {
+   "K562": {
+    "experiment": "ENCSR000EOT",
+    "file": "ENCFF338LXW",
+    "bases": 6359,
+    "nan": 0,
+    "mean": 1.8044410158574984
+   },
+   "Jurkat": {
+    "experiment": "ENCSR000EOS",
+    "file": "ENCFF150LUL",
+    "bases": 6359,
+    "nan": 1190,
+    "mean": 0.6879344808222777
+   },
+   "CD4+ T cell": {
+    "experiment": "ENCSR569ATD",
+    "file": "ENCFF425ANY",
+    "bases": 6359,
+    "nan": 280,
+    "mean": 1.1469584076721568
+   },
+   "T cell": {
+    "experiment": "ENCSR414IHC",
+    "file": "ENCFF612MNY",
+    "bases": 6359,
+    "nan": 240,
+    "mean": 1.0242541171178103
+   },
+   "naive CD4+ T cell": {
+    "experiment": "ENCSR641HZO",
+    "file": "ENCFF865CYB",
+    "bases": 6359,
+    "nan": 500,
+    "mean": 4.280248528380754
+   },
+   "T-helper 1 cell": {
+    "experiment": "ENCSR384GGJ",
+    "file": "ENCFF142UFM",
+    "bases": 6359,
+    "nan": 1409,
+    "mean": 3.5118894876630016
+   }
+  },
+  "correlation_with_nucleosomes_in_K562": {
+   "rho": -0.36353431417211923,
+   "p": 1.2629918272785107e-05,
+   "n": 137
+  },
+  "hypersensitive_core": {
+   "K562": {
+    "max_at": -60,
+    "half_max_span": [
+     -287,
+     46
+    ],
+    "gap_inside_core": false,
+    "gap_mean": 1.2549981569071038,
+    "window_mean": 1.0,
+    "distal_mean": 0.3132768145856724
+   },
+   "Jurkat": {
+    "max_at": -115,
+    "half_max_span": [
+     -355,
+     52
+    ],
+    "gap_inside_core": false,
+    "gap_mean": 1.7407290037998393,
+    "window_mean": 1.0,
+    "distal_mean": 0.1205974019515765
+   },
+   "CD4+ T cell": {
+    "max_at": -95,
+    "half_max_span": [
+     -431,
+     45
+    ],
+    "gap_inside_core": false,
+    "gap_mean": 1.7246749841252735,
+    "window_mean": 1.0,
+    "distal_mean": 0.29657037414685117
+   },
+   "T cell": {
+    "max_at": -100,
+    "half_max_span": [
+     -401,
+     39
+    ],
+    "gap_inside_core": false,
+    "gap_mean": 1.6171335086627399,
+    "window_mean": 1.0,
+    "distal_mean": 0.2341384713454976
+   },
+   "naive CD4+ T cell": {
+    "max_at": -120,
+    "half_max_span": [
+     -328,
+     21
+    ],
+    "gap_inside_core": false,
+    "gap_mean": 1.3730132647532627,
+    "window_mean": 1.0,
+    "distal_mean": 0.09323997350294375
+   },
+   "T-helper 1 cell": {
+    "max_at": -120,
+    "half_max_span": [
+     -316,
+     17
+    ],
+    "gap_inside_core": false,
+    "gap_mean": 1.110082896567897,
+    "window_mean": 1.0,
+    "distal_mean": 0.06521836732551702
+   }
+  },
+  "verdict": "the accessible core ends at +52 at the latest, in all 6 cell types, so the gap at +114..+208 lies beyond it in every one; in K562, where both measurements exist, that same stretch carries no nucleosome either"
  }
 }
