@@ -172,6 +172,9 @@ want('the K562 replication is stated',
      /K562/.test(dpt) && /ZFPoff/.test(dpt));
 want('the nucleosome alternative is given its own callout',
      /нуклеосом|nucleosome/i.test(doc.querySelector('#dips .callout.warn').textContent));
+want('and the callout says the nucleosome is ruled out, not supported',
+     /нуклеосомы там нет|нуклеосомы на нём нет|no nucleosome|нет ни в одном|without a nucleosome|без нуклеосомы/i
+       .test(dpt));
 want('the section does not claim REST as the cause',
      !/REST holds the|is caused by REST/i.test(dpt));
 want('the nucleosome evidence is on the page, with its figure',
@@ -179,10 +182,14 @@ want('the nucleosome evidence is on the page, with its figure',
      /H3K4me3/.test(dpt) && /ATAC/.test(dpt));
 want('it gives the numbers both ways round',
      /0[.,]19/.test(dpt) && /2[.,]16/.test(dpt) && /\+0[.,]34|0[.,]34/.test(dpt));
-want('the disagreeing MNase tracks are kept, not dropped',
-     /MNase/.test(dpt) && /hg19|173\s?345|173,345/.test(dpt));
+want('the nucleosome map is there, with the audit that makes its zero readable',
+     /MNase/.test(dpt) && /NaN/.test(dpt) &&
+     /36-мер|36-mer/i.test(dpt) && /1[.,]000/.test(dpt));
 want('the old "cannot tell them apart" wording is gone',
      !/различить это нельзя|the distinction stays open|no MNase or nucleosome map/i.test(dpt));
+want('and so is the retracted nucleosome reading',
+     !/дыр[ауе] в картируемости|mappability hole|Every modern track says nucleosome|covered by H3K4me3|покрытая H3K4me3/i
+       .test(dpt));
 want('the table of contents links to it', !!doc.querySelector('.toc a[href="#dips"]'));
 
 console.log();

@@ -577,7 +577,9 @@ def content(cm: dict) -> list[tuple]:
             f'difference of {RR["per_cpg"]["0.7"]["median_abs_diff_pp"]:.1f}; '
             f'{RR["per_cpg"]["0.7"]["n_cpgs_over_10pp"]} of the 91 differ by more than ten points, '
             "and Fisher exact tests with Benjamini-Hochberg correction find "
-            f'{RR["fisher_rep1_vs_rep2"]["n_significant_q05"]} position significant at a corrected '
+            f'{RR["fisher_rep1_vs_rep2"]["n_significant_q05"]} position'
+            f'{"" if RR["fisher_rep1_vs_rep2"]["n_significant_q05"] == 1 else "s"} '
+            "significant at a corrected "
             "0.05. At the level of molecules the two libraries are also alike, "
             f'{RR["molecules"]["rep1"]["n"]} against {RR["molecules"]["rep2"]["n"]} molecules with '
             f'{RR["molecules"]["rep1"]["pct_over_50"]:.0f}% and '
@@ -1396,7 +1398,13 @@ def content(cm: dict) -> list[tuple]:
             f'{NA["gap_vs_mappable_windows"]["K562"]["n_comparable_windows"]:,} are as empty '
             f'(p = {NA["gap_vs_mappable_windows"]["K562"]["p_among_mappable_windows"]:.3f} in K562, '
             f'p = {NA["gap_vs_mappable_windows"]["GM12878"]["p_among_mappable_windows"]:.3f} in GM12878). '
-            "This is the most open DNA in the region, not the most occluded. We report it as the one position in this locus "
+            "What that excludes is a histone octamer, not an occupant. It is not the same as calling the stretch open: "
+            "the DNase hypersensitive core of this promoter ends at "
+            f'+{max(c["half_max_span"][1] for c in NS["accessibility"]["hypersensitive_core"].values())} at the latest '
+            "in every cell type we could read, so the gap lies beyond it in all of them (Fig 11M). Two hundred base pairs "
+            "that carry no nucleosome and still admit neither DNase I nor the editor are what a large, stably bound "
+            "non-histone complex looks like, and a corepressor complex is larger than the footprint of the factor that "
+            "recruits it. We report it as the one position in this locus "
             "where the displacement hypothesis has a concrete address and a feasible experiment "
             "(Fig 11J, Fig 11K, Fig 11L, Fig 11M)."))
     a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "

@@ -316,9 +316,10 @@ def main():
     check("the gap is the closed part of the promoter, in every ATAC library",
           (nt[nt.assay == "ATAC-seq"].gap_over_mirror < 0.5).all(),
           f"worst gap/mirror {nt[nt.assay == 'ATAC-seq'].gap_over_mirror.max():.2f}")
-    check("and it carries H3K4me3, the mark that sits on the +1 nucleosome",
-          ba["H3K4me3"]["median_gap_over_mirror"] > 1.3,
-          f"{ba['H3K4me3']['median_gap_over_mirror']:.2f} x its mirror")
+    check("H3K4me3 summits downstream of the gap, not over it",
+          ba["H3K4me3"]["median_summit_rel_tss"] > nu["gap"][1] - nu["tss"],
+          f"summit {ba['H3K4me3']['median_summit_rel_tss']:+.0f}, gap ends "
+          f"{nu['gap'][1] - nu['tss']:+d}")
     check("accessibility predicts where the editor wrote, in every ATAC library",
           (nt[nt.assay == "ATAC-seq"].p_gain_D6 < 0.05).all()
           and (nt[nt.assay == "ATAC-seq"].rho_gain_D6 > 0).all(),
@@ -328,14 +329,40 @@ def main():
           and ba["ATAC-seq"]["median_rho_partial_D6"] > 0.2,
           f"partial rho {ba['ATAC-seq']['median_rho_partial_D6']:+.2f}, "
           f"{ba['ATAC-seq']['n_partial_significant']}/{ba['ATAC-seq']['n']} significant")
-    check("H3K4me3 runs the other way, as a nucleosome explanation requires",
+    check("H3K4me3 runs the other way from accessibility",
           ba["H3K4me3"]["median_rho_partial_D6"] < 0
           and ba["H3K4me3"]["n_partial_significant"] == ba["H3K4me3"]["n"],
           f"partial rho {ba['H3K4me3']['median_rho_partial_D6']:+.2f}")
-    check("the MNase tracks that disagree are kept and labelled, not dropped",
+    check("the only two nucleosome maps there are, both reported with their assembly",
           ba["MNase-seq"]["n"] == 2
           and (nt[nt.assay == "MNase-seq"].assembly == "hg19").all(),
-          "2 hg19 tracks, K562 and GM12878, reported with their caveat")
+          "2 hg19 tracks, K562 and GM12878")
+    check("both read zero over the gap, in agreement",
+          (nt[nt.assay == "MNase-seq"].gap == 0).all(),
+          "K562 and GM12878 both 0.00 over +114..+208")
+    # The whole nucleosome conclusion rests on that zero being a measurement
+    # rather than an absence, so the two things that would make it an absence
+    # are checked here and not taken on trust.
+    aud = nu["mnase_audit"]
+    check("the zero is data, not missing data: these files do mark NaN, elsewhere",
+          aud["distinguishes_nan_from_zero"]
+          and all(t["n_nan"] > 0 and not t["gap_is_nan"] for t in aud["tracks"].values()),
+          ", ".join(f"{k}: {t['n_nan']} NaN bases, none in the gap"
+                    for k, t in aud["tracks"].items()))
+    check("and the sequence under the zero run is uniquely alignable",
+          aud["uniquely_mappable"]
+          and all(t[k]["min_over_zero_run"] >= 1.0
+                  for t in aud["tracks"].values() for k in ("crg36", "crg50")),
+          "36-mer and 50-mer alignability 1.000 across the run, both cell types")
+    check("the two cell types put the zero run in the same place",
+          abs(aud["tracks"]["K562"]["zero_run_at_gap"]["from"]
+              - aud["tracks"]["GM12878"]["zero_run_at_gap"]["from"]) <= 25
+          and abs(aud["tracks"]["K562"]["zero_run_at_gap"]["to"]
+                  - aud["tracks"]["GM12878"]["zero_run_at_gap"]["to"]) <= 25,
+          f"K562 {aud['tracks']['K562']['zero_run_at_gap']['from']:+d}.."
+          f"{aud['tracks']['K562']['zero_run_at_gap']['to']:+d}, GM12878 "
+          f"{aud['tracks']['GM12878']['zero_run_at_gap']['from']:+d}.."
+          f"{aud['tracks']['GM12878']['zero_run_at_gap']['to']:+d}")
 
     # ---- the report must not still propose work that is already done ----
     # The deck duplicates prose that also lives in the note, so it has twice
@@ -357,10 +384,21 @@ def main():
          "the test is seven CpGs with K562 footprints, reported as a lead"),
         ("bound factors attract the editor",
          "that reading is confounded with the protospacer and is not claimed"),
-        ("REST holds the", "the +1 nucleosome is the better-supported explanation"),
-        ("no MNase or nucleosome map", "19 T-cell accessibility tracks were read"),
-        ("the distinction stays open", "the accessibility data separate the two"),
-        ("is caused by REST", "a nucleosome explains the same dip and is not excluded"),
+        ("no MNase or nucleosome map", "two nucleosome maps were read over this window"),
+        ("the distinction stays open", "the nucleosome map settles that half of it"),
+        ("is caused by REST", "REST is the leading candidate to test, not a result"),
+        # The nucleosome reading was wrong: the MNase zero is a measurement over
+        # uniquely alignable sequence, not a hole, and the gap carries no
+        # nucleosome. None of the sentences that said otherwise may return.
+        ("mappability hole", "the sequence under the zero run is uniquely alignable"),
+        ("Every modern track says nucleosome", "the nucleosome map says there is none"),
+        ("+1 nucleosome, not a bound factor",
+         "nucleosome-free and still closed points the other way"),
+        ("covered by the histone mark", "H3K4me3 summits downstream of the gap"),
+        ("covered by H3K4me3", "H3K4me3 summits downstream of the gap"),
+        ("Confirm the nucleosome", "there is no nucleosome there to confirm"),
+        ("the +1 nucleosome would sit in exactly that stretch",
+         "the nucleosome map puts the first nucleosome past it"),
     ]
     rep = os.path.join(HERE, "..", "report", "epicme_mesmile_cd55_report")
     texts = {}

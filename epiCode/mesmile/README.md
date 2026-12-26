@@ -225,9 +225,15 @@ at its mirror, the same asymmetry across the whole 60-210 bp band, and the same
 direction in K562 edited with ZFPoff rather than CRISPRoff. In it sit a REST site
 called in CD4+ T cells and Jurkat, an ERG site, four of our own panel's best
 sites including ZNF395 and TET2, and twenty more factors with a JASPAR motif
-inside a DNase footprint. A nucleosome would also explain it and is not excluded;
-there is no MNase map for this locus in the project. `18_tcell_dip_figures.py`
-draws figures 11 and 12.
+inside a DNase footprint. It is not a nucleosome: ENCODE's two MNase-seq
+experiments, the only nucleosome maps that exist for any human cell at this
+locus, read exactly zero across it in both K562 (+32 to +232) and GM12878 (+22
+to +225), over sequence where every 36-mer and 50-mer is uniquely alignable, and
+in files that mark genuinely absent data as NaN elsewhere in the same window.
+The stretch is nucleosome-free and still closed to Tn5, to DNase I and to
+DNMT3A, which points at a bound complex rather than chromatin.
+`18_tcell_dip_figures.py` draws figures 11 and 12; `20_nucleosome_check.py` and
+`21_nucleosome_figure.py` do the nucleosome work and figure 15.
 
 ## Running it
 

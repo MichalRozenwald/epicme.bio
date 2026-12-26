@@ -70,6 +70,95 @@
    "p_partial_D6": 0.046108612635115176
   }
  ],
+ "mnase_audit": {
+  "tracks": {
+   "K562": {
+    "biosample": "K562",
+    "file": "ENCFF000VNN",
+    "n_nan": 200,
+    "n_zero": 401,
+    "nan_runs": [
+     {
+      "from": -2745,
+      "to": -2653,
+      "length": 93
+     },
+     {
+      "from": -1302,
+      "to": -1250,
+      "length": 53
+     },
+     {
+      "from": -1187,
+      "to": -1134,
+      "length": 54
+     }
+    ],
+    "zero_run_at_gap": {
+     "from": 32,
+     "to": 232,
+     "length": 201
+    },
+    "gap_is_nan": false,
+    "crg36": {
+     "mean_over_zero_run": 1.0,
+     "min_over_zero_run": 1.0,
+     "mean_over_window": 0.8785183179087911,
+     "frac_window_below_1": 0.12971698113207547
+    },
+    "crg50": {
+     "mean_over_zero_run": 1.0,
+     "min_over_zero_run": 1.0,
+     "mean_over_window": 0.9053433221987148,
+     "frac_window_below_1": 0.09874213836477988
+    }
+   },
+   "GM12878": {
+    "biosample": "GM12878",
+    "file": "ENCFF000VME",
+    "n_nan": 200,
+    "n_zero": 511,
+    "nan_runs": [
+     {
+      "from": -2745,
+      "to": -2653,
+      "length": 93
+     },
+     {
+      "from": -1302,
+      "to": -1250,
+      "length": 53
+     },
+     {
+      "from": -1187,
+      "to": -1134,
+      "length": 54
+     }
+    ],
+    "zero_run_at_gap": {
+     "from": 22,
+     "to": 225,
+     "length": 204
+    },
+    "gap_is_nan": false,
+    "crg36": {
+     "mean_over_zero_run": 1.0,
+     "min_over_zero_run": 1.0,
+     "mean_over_window": 0.8785183179087911,
+     "frac_window_below_1": 0.12971698113207547
+    },
+    "crg50": {
+     "mean_over_zero_run": 1.0,
+     "min_over_zero_run": 1.0,
+     "mean_over_window": 0.9053433221987148,
+     "frac_window_below_1": 0.09874213836477988
+    }
+   }
+  },
+  "uniquely_mappable": true,
+  "distinguishes_nan_from_zero": true,
+  "verdict": "measured depletion: the file marks no-data as NaN elsewhere in this window and the gap is not NaN, and the sequence under the zero run is uniquely alignable"
+ },
  "accessibility_summary": {
   "n": 14,
   "median_gap_over_mirror": 0.19291069863375926,

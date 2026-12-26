@@ -39,6 +39,19 @@ PROTO = (207321713, 207321732)
 ISLAND = (207321199, 207322019)
 UA = {"Accept": "application/json", "User-Agent": "research-script/1.0"}
 
+# The MNase signal reads exactly zero over the gap, which for an assay that measures
+# nucleosome protection means the opposite of a nucleosome. Before that zero can be
+# read as biology it has to be told apart from an absence of data, so the audit below
+# asks two questions of it: does the file distinguish no-data (NaN) from measured zero,
+# and is the sequence under the zero uniquely alignable at the read lengths of the era?
+# These are UCSC's own tracks and need no redirect.
+MAPPABILITY = {
+    "crg36": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/"
+             "wgEncodeCrgMapabilityAlign36mer.bigWig",
+    "crg50": "https://hgdownload.soe.ucsc.edu/goldenPath/hg19/encodeDCC/wgEncodeMapability/"
+             "wgEncodeCrgMapabilityAlign50mer.bigWig",
+}
+
 MNASE = [  # ENCODE's only two MNase-seq experiments, both hg19
     dict(assay="MNase-seq", biosample="K562", exp="ENCSR000CXQ", file="ENCFF000VNN",
          output="signal", assembly="hg19"),
@@ -77,6 +90,29 @@ def load_tracks(track_json):
     return tracks
 
 
+def runs_of(mask, least=1):
+    """Runs of True as (from, to, length), the ends relative to the TSS."""
+    out, start = [], None
+    for j, v in enumerate(mask):
+        if v and start is None:
+            start = j
+        elif not v and start is not None:
+            if j - start >= least:
+                out.append((start + W0 - TSS, j - 1 + W0 - TSS, j - start))
+            start = None
+    if start is not None and len(mask) - start >= least:
+        out.append((start + W0 - TSS, len(mask) - 1 + W0 - TSS, len(mask) - start))
+    return out
+
+
+def run_around(mask, pos):
+    """The run of True that contains `pos` (absolute), or None."""
+    for lo, hi, n in runs_of(mask):
+        if lo <= pos - TSS <= hi:
+            return dict(**{"from": lo, "to": hi}, length=n)
+    return None
+
+
 def mean_in(v, a, b):
     s = v[a - W0:b - W0]
     return float(np.nanmean(s)) if np.isfinite(s).any() else np.nan
@@ -101,6 +137,14 @@ def main():
             print(f"  fetched {t['file']}  {t['assay']:9s} {t['biosample'][:44]}", file=sys.stderr)
         except Exception as exc:
             print(f"  FAILED  {t['file']}  {exc}", file=sys.stderr)
+    for key, url in MAPPABILITY.items():
+        if key in have:
+            continue
+        try:
+            have[key] = window_signal(url, "hg19")
+            print(f"  fetched {key}    mappability", file=sys.stderr)
+        except Exception as exc:
+            print(f"  FAILED  {key}  {exc}", file=sys.stderr)
     np.savez_compressed(npz, **have)
     tracks = [t for t in tracks if t["file"] in have]
 
@@ -180,6 +224,43 @@ def main():
                         **{t["file"]: have[t["file"]] for t in tracks},
                         pos=np.arange(W0, W1))
 
+    # --- can the MNase zero be read as biology? -------------------------------
+    # The zero is only evidence of depletion if the file would have said NaN had it
+    # held no data, and if the sequence underneath can be mapped at all.
+    audit = {}
+    for t in tracks:
+        if t["assay"] != "MNase-seq":
+            continue
+        v = have[t["file"]]
+        zero = run_around(np.nan_to_num(v, nan=-1.0) == 0.0, GAP[0])
+        nan_runs = runs_of(np.isnan(v), least=5)
+        e = dict(biosample=t["biosample"], file=t["file"],
+                 n_nan=int(np.isnan(v).sum()), n_zero=int((v == 0).sum()),
+                 nan_runs=[dict(**{"from": a_}, to=b_, length=n_) for a_, b_, n_ in nan_runs],
+                 zero_run_at_gap=zero,
+                 gap_is_nan=bool(np.isnan(v[GAP[0] - W0:GAP[1] - W0]).all()))
+        for key in MAPPABILITY:
+            if key not in have:
+                continue
+            m = have[key]
+            seg = m[zero["from"] + TSS - W0: zero["to"] + TSS - W0 + 1] if zero else m[GAP[0] - W0:GAP[1] - W0]
+            e[key] = dict(mean_over_zero_run=float(np.nanmean(seg)),
+                          min_over_zero_run=float(np.nanmin(seg)),
+                          mean_over_window=float(np.nanmean(m)),
+                          frac_window_below_1=float(np.mean(np.nan_to_num(m, nan=0.0) < 1.0)))
+        audit[t["biosample"]] = e
+    # the verdict is read off the numbers, never typed
+    uniquely_mappable = all(
+        e.get(k, {}).get("min_over_zero_run", 0.0) >= 1.0
+        for e in audit.values() for k in MAPPABILITY if k in e)
+    distinguishes_nan = all(e["n_nan"] > 0 and not e["gap_is_nan"] for e in audit.values())
+    mnase_verdict = (
+        "measured depletion: the file marks no-data as NaN elsewhere in this window and "
+        "the gap is not NaN, and the sequence under the zero run is uniquely alignable"
+        if (uniquely_mappable and distinguishes_nan) else
+        "cannot be read as depletion: either the zero is indistinguishable from missing "
+        "data or the sequence under it is not uniquely alignable")
+
     atac = tr[tr.assay.isin(["ATAC-seq", "DNase-seq"])]
     mn = tr[tr.assay == "MNase-seq"]
     facts = dict(
@@ -187,6 +268,8 @@ def main():
         hg19_offset=HG19_OFFSET,
         n_tracks=len(tr), n_accessibility=len(atac), n_mnase=len(mn),
         mnase=mn.to_dict("records"),
+        mnase_audit=dict(tracks=audit, uniquely_mappable=uniquely_mappable,
+                         distinguishes_nan_from_zero=distinguishes_nan, verdict=mnase_verdict),
         accessibility_summary=dict(
             n=len(atac),
             median_gap_over_mirror=float(atac.gap_over_mirror.median()),
@@ -209,6 +292,15 @@ def main():
         json.dump(facts, fh, indent=1, default=float)
 
     pd.set_option("display.width", 200)
+    print("\n== is the MNase zero data or absence of data ==", file=sys.stderr)
+    for name, e in audit.items():
+        z = e["zero_run_at_gap"]
+        print(f"  {name:8s} zero run {z['from']:+5d}..{z['to']:+5d} ({z['length']} bp), "
+              f"NaN elsewhere {e['n_nan']} bp, gap itself NaN: {e['gap_is_nan']}, "
+              f"36-mer alignability over the run min {e.get('crg36', {}).get('min_over_zero_run', float('nan')):.3f}",
+              file=sys.stderr)
+    print(f"  -> {mnase_verdict}", file=sys.stderr)
+
     print("\n== signal over the +114..+208 gap ==", file=sys.stderr)
     print(tr[["assay", "biosample", "gap", "mirror", "gap_over_mirror",
               "summit_rel_tss", "trough_rel_tss", "rho_gain_D6", "p_gain_D6"]].to_string(index=False),

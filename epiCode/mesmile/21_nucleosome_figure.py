@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Figure: the +114..+208 gap against accessibility and the +1 nucleosome mark.
+"""Figure: the +114..+208 gap against nucleosomes, accessibility and H3K4me3.
 
-Left, the promoter in profile: where T cells are open, where H3K4me3 sits, and
-what CRISPRoff managed to write. Right, the same thing as a test rather than a
-picture - across the island's CpGs, how much methylation the editor added
+Left, the promoter in profile: where the nucleosomes are, where T cells are
+open, where H3K4me3 sits, and what CRISPRoff managed to write. The three traces
+disagree about the gap, and that disagreement is the finding - no nucleosome
+over it, yet no access to it either. Right, the same thing as a test rather than
+a picture: across the island's CpGs, how much methylation the editor added
 against how accessible that base is.
 
-Colour: blue is accessibility, orange is the histone mark, grey is our own
-methylation. Each also has its own marker and line, so the figure survives
-greyscale and colour-vision deficiency; 08 checks that.
+Colour: blue is accessibility, orange is the histone mark, black is the
+nucleosome signal, grey is our own methylation. Each also has its own marker and
+line style, so the figure survives greyscale and colour-vision deficiency; 08
+checks that.
 """
 import argparse, json, os
 import matplotlib
@@ -60,16 +63,18 @@ def main():
 
     acc = mean_of("ATAC-seq")
     k4 = mean_of("H3K4me3")
+    nsome = mean_of("MNase-seq")
     n_acc = int((tr.assay == "ATAC-seq").sum())
     n_k4 = int((tr.assay == "H3K4me3").sum())
+    n_ns = int((tr.assay == "MNase-seq").sum())
 
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.8, 3.3),
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.8, 3.5),
                                  gridspec_kw=dict(width_ratios=[1.5, 1.0]))
     ax.axvspan(GAP[0] - TSS, GAP[1] - TSS, color="#DCE9F2", lw=0, zorder=0)
     ax.axvspan(PROTO[0] - TSS, PROTO[1] - TSS, facecolor="none", edgecolor="#9A6B20",
                lw=0.8, hatch="////", zorder=1)
-    ax.text(np.mean(GAP) - TSS, 1.005, "the gap", transform=ax.get_xaxis_transform(),
-            ha="center", va="bottom", fontsize=7, color="#2B6A99")
+    ax.text(np.mean(GAP) - TSS, 0.965, "the gap", transform=ax.get_xaxis_transform(),
+            ha="center", va="top", fontsize=7, color="#2B6A99")
 
     ax.plot(x, acc / np.nanmax(acc), color=BLUE, lw=1.5, marker="", zorder=3,
             label=f"open chromatin, T cells (ATAC, n = {n_acc})")
@@ -77,14 +82,27 @@ def main():
     ax.plot(x, k4 / np.nanmax(k4), color=ORANGE, lw=1.5, ls=(0, (5, 2)), zorder=3,
             label=f"H3K4me3, T cells (n = {n_k4})")
     ax.plot(x[::40], (k4 / np.nanmax(k4))[::40], "^", ms=3.4, color=ORANGE, zorder=4)
+    if nsome is not None:
+        ax.plot(x, nsome / np.nanmax(nsome), color=INK, lw=1.3, ls=(0, (1, 1.6)), zorder=3,
+                label=f"nucleosomes (MNase, K562 + GM12878, n = {n_ns})")
+        ax.plot(x[20::40], (nsome / np.nanmax(nsome))[20::40], "s", ms=2.8, color=INK, zorder=4)
+        aud = json.load(open(f"{a.results}/nucleosome_facts.json"))["mnase_audit"]["tracks"]
+        z0 = min(t["zero_run_at_gap"]["from"] for t in aud.values())
+        z1 = max(t["zero_run_at_gap"]["to"] for t in aud.values())
+        ax.plot([z0, z1], [-0.035, -0.035], color=INK, lw=3.0, solid_capstyle="butt",
+                clip_on=False, zorder=5)
+        ax.text((z0 + z1) / 2, -0.175, f"no nucleosome signal, {z0:+d} to {z1:+d}",
+                transform=ax.get_xaxis_transform(), ha="center", va="top",
+                fontsize=6.8, color=INK)
 
     d = dips[(dips.pos_hg38 >= lo) & (dips.pos_hg38 < hi)]
     ax.bar(d.dist_to_tss, d.gain_D6, width=6, color=GREY, alpha=0.65, zorder=2,
            label="methylation CRISPRoff added (day 6)")
-    ax.set_xlabel("distance from the CD55 TSS (bp)")
+    ax.set_xlabel("distance from the CD55 TSS (bp)", labelpad=22)
     ax.set_ylabel("signal, scaled to its own maximum")
     ax.set_ylim(0, 1.05)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.32), frameon=False, fontsize=7.2)
+    ax.spines["bottom"].set_position(("data", 0))
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.42), frameon=False, fontsize=7.0)
 
     # the test
     isl = dips[dips.pos_hg38.between(207321199, 207322019)]
