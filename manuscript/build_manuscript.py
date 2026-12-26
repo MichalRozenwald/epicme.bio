@@ -563,11 +563,15 @@ def content(cm: dict) -> list[tuple]:
        "70% call threshold, above the Day 35 minus Day 6 difference at 70% and at 99.5%."))
     a(("fig", F("fig4e_timecourse_stats.png"),
        "Figure 4E. The same comparison tested, separately at each timepoint. Fisher exact per "
-       "CpG, CRISPRoff against unedited, Benjamini-Hochberg over the 137, at the 70% call "
-       "threshold. Left, the corrected p-values along the window, capped at 50 because Day 6 "
-       "runs to 300; the grey band is the protospacer and PAM. Middle, the same comparison as "
-       "an effect size. Right, how many CpGs clear a corrected 0.05 at each timepoint, and on "
-       "how many edited molecules."))
+       "CpG, CRISPRoff against unedited, Benjamini-Hochberg over the 137, on the per-molecule "
+       "arrays at the 70% call threshold, so every level behind it is a floor estimate. Each "
+       "timepoint is labelled with its donor: Day 6 is the first donor and Days 28 and 35 the "
+       "second, which is why this panel is a test repeated at three timepoints rather than a "
+       "trajectory. Left, the corrected p-values along the window on a symmetric log scale; the "
+       "dotted line at 300 is where the exact test underflows rather than a measured value, and "
+       "the dashed vertical line is the editor's 23 bp target, too narrow to shade at this width. "
+       "Middle, the same comparison as an effect size. Right, how many CpGs clear a corrected "
+       "0.05 at each timepoint, and on how many edited molecules."))
     a(("p", "The per-timepoint test settles a question the draft had left open about Day 28. That "
             f'library is {FE["per_day"][1]["n_crisproff"]} edited molecules against '
             f'{FE["per_day"][1]["n_unedited"]}, two orders of magnitude below the other two, and '

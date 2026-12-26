@@ -675,47 +675,60 @@ def fig4e_timecourse(plt, ref):
     same as uninformative, and the figure should show which it is.
     """
     thr = "0.7"
-    days = [("Day 6", "d6_un", "d6_cr", BLUE, "-"),
-            ("Day 28", "d28_un", "d28_cr", MUT, ":"),
-            ("Day 35", "d35_un", "d35_cr", ORANGE, "-")]
+    days = [("Day 6", "d6_un", "d6_cr", BLUE, "-", "donor 1"),
+            ("Day 28", "d28_un", "d28_cr", MUT, ":", "donor 2"),
+            ("Day 35", "d35_un", "d35_cr", ORANGE, "-", "donor 2")]
     fig = plt.figure(figsize=(12.4, 4.4))
     gs = fig.add_gridspec(1, 4, width_ratios=[2.4, 2.4, 1.0, 1.0], wspace=0.55)
-    QCAP = 50.0      # Day 6 runs past 300; the cap keeps the other two readable
     axq = fig.add_subplot(gs[0, 0])
     axd = fig.add_subplot(gs[0, 1], sharex=axq)
     axn = fig.add_subplot(gs[0, 2])
     axp = fig.add_subplot(gs[0, 3])
 
     rows, counts = [], []
-    for name, ku, kc, col, ls in days:
+    for name, ku, kc, col, ls, donor in days:
         un, cr = load(ku, thr), load(kc, thr)
         q = per_cpg_fisher(cr, un)
         d = (cr.mean(axis=0) - un.mean(axis=0)) * 100
         sig = int((q < 0.05).sum())
-        counts.append(dict(day=name, n_unedited=len(un), n_crisproff=len(cr),
+        counts.append(dict(day=name, donor=donor, n_unedited=len(un), n_crisproff=len(cr),
                            n_significant=sig,
                            median_gain=float(np.median(d)),
                            min_q=float(q.min())))
-        lab = f"{name}  (n = {len(cr):,} / {len(un):,})"
-        axq.plot(ref["rel"], np.minimum(-np.log10(np.maximum(q, 1e-300)), QCAP), ls,
+        lab = f"{name}, {donor}  (n = {len(cr):,} / {len(un):,})"
+        axq.plot(ref["rel"], -np.log10(np.maximum(q, 1e-300)), ls,
                  lw=1.3, color=col, label=lab,
                  alpha=0.95 if name != "Day 28" else 0.55)
         axd.plot(ref["rel"], d, ls, lw=1.3, color=col, alpha=0.95 if name != "Day 28" else 0.55)
         rows.append((name, q, d))
 
-    axq.axhline(-np.log10(0.05), color=INK, lw=0.8, ls=(0, (4, 3)))
-    axq.text(ref["rel"].min(), -np.log10(0.05), " q = 0.05", fontsize=7.0, color=INK,
-             va="bottom", ha="left")
+    # the target is 23 bp on a 6,400 bp axis, so it is marked, not shaded
+    target = (PROTO[0] + PAM[1]) / 2 - TSS
     for ax in (axq, axd):
-        ax.axvspan(PROTO[0] - TSS, PAM[1] - TSS, color=MUT, alpha=0.18, lw=0)
+        ax.axvline(target, color=INK, lw=0.9, ls=(0, (2, 2)), alpha=0.6, zorder=1)
+        ax.annotate("editor target, 23 bp", xy=(target, 0.985),
+                    xycoords=("data", "axes fraction"), xytext=(3, 0),
+                    textcoords="offset points", ha="left", va="top", rotation=90,
+                    fontsize=6.6, color=INK,
+                    bbox=dict(facecolor="white", edgecolor="none", pad=0.9))
         ax.set_xlabel("bp relative to the TSS")
-    axq.set_ylim(0, QCAP * 1.06)
-    axq.set_ylabel(f"$-\\log_{{10}}$ q, capped at {QCAP:.0f}\n"
-                   "(Fisher, BH over 137; Day 6 reaches 300)")
+
+    axq.set_yscale("symlog", linthresh=2.0)
+    axq.set_ylim(0, 600)
+    axq.set_yticks([0, 1, 2, 10, 100, 300])
+    axq.set_yticklabels(["0", "1", "2", "10", "100", "300"])
+    axq.axhline(300, color=MUT, lw=0.8, ls=(0, (1, 2)))
+    axq.text(ref["rel"].min(), 300, " q underflows here", fontsize=6.6, color=MUT,
+             va="bottom", ha="left")
+    axq.axhline(-np.log10(0.05), color=INK, lw=0.8, ls=(0, (4, 3)))
+    axq.text(ref["rel"].max(), -np.log10(0.05), "q = 0.05 ", fontsize=7.0, color=INK,
+             va="bottom", ha="right")
+    axq.set_ylabel("minus log10 q, symlog\n(Fisher, BH over 137)")
     axq.set_title("E   Tested separately at each timepoint")
-    axq.legend(fontsize=7.0, loc="upper left")
+    axq.legend(fontsize=6.8, loc="lower left", bbox_to_anchor=(0.0, 0.015),
+               frameon=True, framealpha=0.92, edgecolor="none")
     axd.axhline(0, color=INK, lw=0.8)
-    axd.set_ylabel("methylation gained\n(percentage points)")
+    axd.set_ylabel("methylation gained\n(percentage points, floor estimate)")
     axd.set_title("     The same, as an effect size")
 
     cnt = pd.DataFrame(counts)
@@ -723,8 +736,9 @@ def fig4e_timecourse(plt, ref):
     bars = [to_rgba(BLUE, 0.95), to_rgba(MUT, 0.55), to_rgba(ORANGE, 0.95)]
     axn.bar(range(len(cnt)), cnt.n_significant, color=bars)
     axn.set_xticks(range(len(cnt)))
-    axn.set_xticklabels([d.replace(" ", "\n") for d in cnt.day], fontsize=7.2)
+    axn.set_xticklabels([d.replace(" ", chr(10)) for d in cnt.day], fontsize=7.2)
     axn.set_ylabel("CpGs with q < 0.05")
+    axn.set_ylim(0, 150)
     axn.set_title("     CpGs that clear it")
     for i, r in enumerate(cnt.itertuples()):
         axn.text(i, r.n_significant, f" {r.n_significant}", ha="center", va="bottom",
@@ -732,8 +746,9 @@ def fig4e_timecourse(plt, ref):
 
     axp.bar(range(len(cnt)), cnt.n_crisproff, color=bars)
     axp.set_yscale("log")
+    axp.set_ylim(8, 9000)
     axp.set_xticks(range(len(cnt)))
-    axp.set_xticklabels([d.replace(" ", "\n") for d in cnt.day], fontsize=7.2)
+    axp.set_xticklabels([d.replace(" ", chr(10)) for d in cnt.day], fontsize=7.2)
     axp.set_ylabel("edited molecules sequenced")
     axp.set_title("     Molecules behind it")
     for i, r in enumerate(cnt.itertuples()):

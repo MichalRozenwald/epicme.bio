@@ -95,6 +95,7 @@
     "per_day": [
       {
         "day": "Day 6",
+        "donor": "donor 1",
         "n_unedited": 1134,
         "n_crisproff": 2282,
         "n_significant": 131,
@@ -103,6 +104,7 @@
       },
       {
         "day": "Day 28",
+        "donor": "donor 2",
         "n_unedited": 24,
         "n_crisproff": 12,
         "n_significant": 70,
@@ -111,6 +113,7 @@
       },
       {
         "day": "Day 35",
+        "donor": "donor 2",
         "n_unedited": 202,
         "n_crisproff": 326,
         "n_significant": 118,
