@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """A figure-led deck of the CD55 manuscript, for Aaron Streets and Fyodor Urnov.
 
-The paper walks through its argument in figures; this deck does the same thing
-in one slide per Results section. Each slide carries that section's claim as its
-title, its headline figure, and the conclusion the section itself draws. Every
-other figure follows in an appendix, one to a slide, so nothing is hidden.
+The paper walks through its argument in figures; this deck shows those figures
+in the paper's own order, one to a slide, so the two can be read side by side.
+The first slide of each Results section carries that section's claim as its
+title; the rest carry the figure's own caption. The last slide of a section
+carries the conclusion that section draws.
 
-Nothing here is written twice. The content tree comes from build_manuscript, so
-a heading, a figure or a conclusion changed in the paper is changed here on the
-next build; only the choice of which figure leads a section lives in this file.
+Nothing here is written twice and nothing is reordered. The content tree comes
+from build_manuscript, so a heading, a figure or a conclusion changed in the
+paper is changed here on the next build, in the same place.
 
 Run:  ~/miniconda3/envs/cd55mo/bin/python build_deck.py
 Out:  epicme_cd55_figures_deck.{pptx,pdf,docx}
@@ -31,28 +32,16 @@ bm = importlib.util.module_from_spec(_spec)
 sys.modules["bm"] = bm
 _spec.loader.exec_module(bm)
 
-# The one editorial choice in this file: which figure leads each Results section.
-# Keyed by file name so it survives renumbering. A section whose pick is missing
-# falls back to its first figure and says so on the console.
-LEAD = [
-    "mf1_framework_construct_facs.png",
-    "fig2d_comethylation.png",
-    "fig1_tcells.png",
-    "mf4de_timecourse_footprints.png",
-    "fig4g_alleles.png",
-    "fig4_k562.png",
-    "fig3_emseq.png",
-    "fig6gh_natural_vs_edited.png",
-    "fig8_binding_vs_expression.png",
-    "fig9_predictions.png",
-    None,                      # the processing audit carries no figure
-    "fig5_position.png",
-    "fig7_tcell_window.png",
-]
-
-
 def plain(t: str) -> str:
     return bm.strip(t) if hasattr(bm, "strip") else re.sub(r"</?[ib]>", "", t)
+
+
+def caphead(cap: str):
+    """A caption's figure label and its first real sentence, separately."""
+    m = re.match(r"((?:Figure|Table) [0-9]+[A-Z]?(?:-[A-Z])?\.)\s*(.*)", cap, re.S)
+    label, rest = (m.group(1), m.group(2)) if m else ("", cap)
+    first = rest.split(". ")[0].strip()
+    return label.rstrip("."), (first + "." if first and not first.endswith(".") else first)
 
 
 def sections():
@@ -88,29 +77,18 @@ def sections():
 
 
 def plan():
-    """The deck as a list of slides: (kind, *args)."""
+    """The deck as a list of slides, in the paper's own figure order."""
     secs = sections()
-    S = []
-    S.append(("title",))
-    S.append(("outline", [s["claim"] for s in secs]))
-    rest = []
-    for i, s in enumerate(secs):
-        pick = LEAD[i] if i < len(LEAD) else None
-        lead = next((f for f in s["figs"] if Path(f).name == pick), None)
-        if pick and lead is None:
-            print(f"  ! section {i+1}: {pick} is not in this section any more")
-            lead = s["figs"][0] if s["figs"] else None
-        elif pick is None:
-            lead = None
-        cap = s["caps"][s["figs"].index(lead)] if lead else ""
-        S.append(("claim", i + 1, s["claim"], lead, cap, s["takeaway"]))
-        for f, c in zip(s["figs"], s["caps"]):
-            if f != lead:
-                rest.append((i + 1, s["claim"], f, c))
+    S = [("title",), ("outline", [s["claim"] for s in secs])]
+    for i, sec in enumerate(secs, 1):
+        if not sec["figs"]:                      # a section that argues without a figure
+            S.append(("stext", i, sec["claim"], sec["takeaway"]))
+            continue
+        last = len(sec["figs"]) - 1
+        for j, (f, c) in enumerate(zip(sec["figs"], sec["caps"])):
+            S.append(("sfig", i, sec["claim"], j == 0, f, c,
+                      sec["takeaway"] if j == last else ""))
     S.append(("asks",))
-    S.append(("divider", "Appendix: every other figure, in the order the paper uses them"))
-    for n, claim, f, c in rest:
-        S.append(("figure", n, claim, f, c))
     return S
 
 
@@ -186,14 +164,31 @@ def build_pptx(S, path: Path) -> None:
             tb(s, "The argument, one line per section", 0.6, 0.5, 12.1, 0.7, 24, True)
             tb(s, [f"{i+1}.  {c}" for i, c in enumerate(sl[1])],
                0.6, 1.5, 12.1, 5.6, 12.5, space=7)
-        elif k == "claim":
-            n, claim, fp, cap, take = sl[1], sl[2], sl[3], sl[4], sl[5]
-            tb(s, f"RESULT {n}", 0.6, 0.32, 11, 0.3, 11, True, ACC)
-            tb(s, claim, 0.6, 0.62, 12.1, 0.95, 19, True)
-            if fp and Path(fp).exists():
-                picture(s, fp, 1.75, 6.05)
+        elif k == "sfig":
+            n, claim, first, fp, cap, take = sl[1], sl[2], sl[3], sl[4], sl[5], sl[6]
+            if first:
+                tb(s, f"RESULT {n}", 0.6, 0.32, 11, 0.3, 11, True, ACC)
+                tb(s, claim, 0.6, 0.62, 12.1, 0.95, 19, True)
+                top = 1.75
+            else:
+                lab, head = caphead(cap)
+                tb(s, f"RESULT {n}  \u00b7  {claim}", 0.6, 0.32, 12.1, 0.5, 10.5, True, ACC)
+                tb(s, f"{lab}  \u00b7  {head}" if lab else head,
+                   0.6, 0.78, 12.1, 0.62, 15, True)
+                top = 1.55
+            bottom = 6.05 if take else 6.9
+            if Path(fp).exists():
+                picture(s, fp, top, bottom)
             if take:
-                tb(s, take, 0.6, 6.25, 12.1, 1.0, 12, False, MUT)
+                tb(s, take, 0.6, 6.2, 12.1, 1.05, 12, False, MUT)
+        elif k == "stext":
+            n, claim, take = sl[1], sl[2], sl[3]
+            tb(s, f"RESULT {n}", 0.6, 0.32, 11, 0.3, 11, True, ACC)
+            tb(s, claim, 0.6, 0.62, 12.1, 1.3, 19, True)
+            tb(s, "No figure: this section is an audit of how every number in the "
+                  "paper was produced.", 0.6, 2.2, 12.1, 0.5, 13, False, MUT)
+            if take:
+                tb(s, take, 0.6, 3.0, 12.1, 2.2, 14)
         elif k == "asks":
             tb(s, "What the draft still needs, and what only you can decide",
                0.6, 0.5, 12.1, 0.8, 23, True)
@@ -201,19 +196,6 @@ def build_pptx(S, path: Path) -> None:
             tb(s, ["\u2022  " + m for m in MISSING], 0.6, 1.95, 5.8, 4.8, 11, space=9)
             tb(s, "Decisions", 7.0, 1.5, 5.7, 0.4, 13, True, ACC)
             tb(s, ["\u2022  " + a for a in ASKS], 7.0, 1.95, 5.7, 4.8, 11, space=9)
-        elif k == "divider":
-            tb(s, sl[1], 0.9, 3.2, 11.5, 1.2, 24, True, MUT)
-        elif k == "figure":
-            n, claim, fp, cap = sl[1], sl[2], sl[3], sl[4]
-            tb(s, f"RESULT {n}  \u00b7  {claim}", 0.6, 0.32, 12.1, 0.55, 11, True, ACC)
-            head = cap.split(". ")[0] + "."
-            tb(s, head, 0.6, 0.85, 12.1, 0.6, 16, True)
-            if Path(fp).exists():
-                picture(s, fp, 1.6, 6.3)
-            tail = cap[len(head):].strip()
-            if tail:
-                tb(s, tail[:300] + ("\u2026" if len(tail) > 300 else ""),
-                   0.6, 6.45, 12.1, 0.8, 10, False, MUT)
     prs.save(str(path))
     print(f"  PPTX -> {path.name}  ({len(prs.slides.__iter__.__self__._sldIdLst)} slides)")
 
@@ -269,13 +251,26 @@ def build_pdf(S, path: Path) -> None:
             flow.append(Spacer(1, 3 * mm))
             for n, c in enumerate(sl[1], 1):
                 flow.append(Paragraph(f"{n}.&nbsp;&nbsp;{c}", st))
-        elif k == "claim":
-            n, claim, fp, capt, take = sl[1], sl[2], sl[3], sl[4], sl[5]
-            flow += [Paragraph(f"RESULT {n}", kick), Paragraph(claim, h)]
-            if fp and Path(fp).exists():
-                pic(fp, 128 * mm)
+        elif k == "sfig":
+            n, claim, first, fp, capt, take = sl[1], sl[2], sl[3], sl[4], sl[5], sl[6]
+            if first:
+                flow += [Paragraph(f"RESULT {n}", kick), Paragraph(claim, h)]
+            else:
+                lab, head = caphead(capt)
+                flow.append(Paragraph(f"RESULT {n} &nbsp;\u00b7&nbsp; {claim}", kick))
+                flow.append(Paragraph(f"{lab} &nbsp;\u00b7&nbsp; {head}" if lab else head,
+                                      ParagraphStyle("hh", parent=h, fontSize=13, leading=17)))
+            if Path(fp).exists():
+                pic(fp, (122 if take else 134) * mm)
             if take:
                 flow.append(Paragraph(take, cap))
+        elif k == "stext":
+            n, claim, take = sl[1], sl[2], sl[3]
+            flow += [Paragraph(f"RESULT {n}", kick), Paragraph(claim, h), Spacer(1, 4 * mm),
+                     Paragraph("No figure: this section is an audit of how every number in "
+                               "the paper was produced.", cap), Spacer(1, 4 * mm)]
+            if take:
+                flow.append(Paragraph(take, st))
         elif k == "asks":
             flow.append(Paragraph("What the draft still needs, and what only you can decide", h))
             bullet = ParagraphStyle("bu", parent=st, leftIndent=5 * mm,
@@ -288,18 +283,6 @@ def build_pdf(S, path: Path) -> None:
             flow.append(Paragraph("Decisions", kick))
             for a in ASKS:
                 flow.append(Paragraph("\u2022&nbsp;&nbsp;" + a, bullet))
-        elif k == "divider":
-            flow += [Spacer(1, 55 * mm), Paragraph(sl[1], h)]
-        elif k == "figure":
-            n, claim, fp, capt = sl[1], sl[2], sl[3], sl[4]
-            flow.append(Paragraph(f"RESULT {n} &nbsp;\u00b7&nbsp; {claim}", kick))
-            head = capt.split(". ")[0] + "."
-            flow.append(Paragraph(head, ParagraphStyle("hh", parent=h, fontSize=13, leading=17)))
-            if Path(fp).exists():
-                pic(fp, 130 * mm)
-            tail = capt[len(head):].strip()
-            if tail:
-                flow.append(Paragraph(tail, cap))
     doc.build(flow)
     print(f"  PDF  -> {path.name}")
 
@@ -330,13 +313,22 @@ def build_docx(S, path: Path) -> None:
             para("The argument, one line per section", "Heading 2")
             for n, c in enumerate(sl[1], 1):
                 para(f"{n}. {c}")
-        elif k == "claim":
-            n, claim, fp, capt, take = sl[1], sl[2], sl[3], sl[4], sl[5]
-            para(f"Result {n}", grey=True); para(claim, "Heading 2")
-            if fp and Path(fp).exists():
+        elif k == "sfig":
+            n, claim, first, fp, capt, take = sl[1], sl[2], sl[3], sl[4], sl[5], sl[6]
+            if first:
+                para(f"Result {n}", grey=True); para(claim, "Heading 2")
+            if Path(fp).exists():
                 d.add_picture(fp, width=Inches(6.3))
+            para(capt, grey=True)
             if take:
-                para(take, grey=True)
+                para(take)
+        elif k == "stext":
+            n, claim, take = sl[1], sl[2], sl[3]
+            para(f"Result {n}", grey=True); para(claim, "Heading 2")
+            para("No figure: this section is an audit of how every number in the paper "
+                 "was produced.", grey=True)
+            if take:
+                para(take)
         elif k == "asks":
             para("What the draft still needs, and what only you can decide", "Heading 2")
             para("Missing from the paper", grey=True)
@@ -345,14 +337,6 @@ def build_docx(S, path: Path) -> None:
             para("Decisions", grey=True)
             for a in ASKS:
                 d.add_paragraph(a, style="List Bullet")
-        elif k == "divider":
-            para(sl[1], "Heading 1")
-        elif k == "figure":
-            n, claim, fp, capt = sl[1], sl[2], sl[3], sl[4]
-            para(f"Result {n} \u00b7 {claim}", grey=True)
-            if Path(fp).exists():
-                d.add_picture(fp, width=Inches(6.3))
-            para(capt, grey=True)
     d.save(str(path))
     print(f"  DOCX -> {path.name}")
 
@@ -360,8 +344,8 @@ def build_docx(S, path: Path) -> None:
 def main() -> None:
     S = plan()
     kinds = [x[0] for x in S]
-    print(f"building {STEM}: {len(S)} slides "
-          f"({kinds.count('claim')} results, {kinds.count('figure')} appendix figures)")
+    print(f"building {STEM}: {len(S)} slides, "
+          f"{kinds.count('sfig')} figures in the paper's own order")
     build_pptx(S, HERE / f"{STEM}.pptx")
     build_pdf(S, HERE / f"{STEM}.pdf")
     build_docx(S, HERE / f"{STEM}.docx")
