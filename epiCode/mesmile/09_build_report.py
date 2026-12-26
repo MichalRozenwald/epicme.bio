@@ -661,6 +661,11 @@ def content():
     dn = ba.get("DNase", {})
     mna = ba.get("MNase-seq", {})
     aud = nu["mnase_audit"]
+    au2 = json.loads((HERE / "results" / "nucleosome_audit.json").read_text())
+    mbr = au2["mappability_by_run"]
+    gaprun = next(k for k in mbr if k.startswith("32:"))
+    otherruns = [v for k, v in mbr.items() if k != gaprun]
+    gvw = au2["gap_vs_mappable_windows"]
     ak, ag = aud["tracks"]["K562"], aud["tracks"]["GM12878"]
     zk, zg = ak["zero_run_at_gap"], ag["zero_run_at_gap"]
     fmt_rel = lambda r: f"{r['from']:+d}"
@@ -696,7 +701,23 @@ def content():
        "over the zero run is uniquely alignable (minimum alignability "
        f"{ak['crg36']['min_over_zero_run']:.3f} and {ak['crg50']['min_over_zero_run']:.3f} "
        f"against {100 * ak['crg36']['frac_window_below_1']:.0f}% of the wider window below 1). "
-       "The zero is a measurement, and the measurement says nucleosome-free."))
+       "That control earns its place, because this window does contain stretches where no read "
+       f"can land and they behave exactly as the gap does: of the {len(mbr)} zero runs at least "
+       f"40 bp long, the other {len(otherruns)} sit in sequence with alignability between "
+       f"{min(otherruns):.2f} and {max(otherruns):.2f}, and those are the runs the two cell types "
+       "share base for base. The gap is the only long one in uniquely alignable sequence."))
+    a(("p",
+       "<b>How far that goes, and no further.</b> These tracks are shallow &#8212; "
+       f"{au2['mnase_zero_runs']['K562']['max_signal']:.0f} reads at the highest point in the "
+       "whole window &#8212; and an MNase fragment is about 150 bp, so a 200 bp run of zero is a "
+       "couple of fragments that did not land. Scored against every equally wide stretch of the "
+       "window in which a read could have landed, the gap is as empty as "
+       f"{gvw['K562']['n_at_or_below']} of {gvw['K562']['n_comparable_windows']:,} of them "
+       f"(p = {gvw['K562']['p_among_mappable_windows']:.3f} in K562, "
+       f"p = {gvw['GM12878']['p_among_mappable_windows']:.3f} in GM12878). So: unusual, not "
+       "unanswerable. The honest reading is that no nucleosome is detectable there, on the only "
+       "nucleosome data that exists for this locus, and that deeper data could still overturn "
+       "it."))
     a(("fig", str(FIGS / "fig15_nucleosome.png"),
        "<b>Figure 15.</b> The gap against nucleosomes, open chromatin and the +1 nucleosome "
        "mark."))

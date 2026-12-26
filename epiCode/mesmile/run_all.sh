@@ -127,6 +127,9 @@ echo "== 20 is the gap a nucleosome? ENCODE accessibility and H3K4me3 over the w
 REFETCH=""; [ "${MESMILE_REFETCH:-0}" = "1" ] && REFETCH="--refetch"
 "$PY" -I -W ignore "$HERE/20_nucleosome_check.py" $REFETCH ||   echo "   20 skipped: no network, keeping the committed profiles"
 
+echo "== 23 does the MNase zero survive a look at how it was measured"
+"$PY" -I -W ignore "$HERE/23_nucleosome_audit.py" ||   echo "   23 skipped: no network, keeping the committed audit"
+
 echo "== 21 the nucleosome figure"
 "$PY" -I -W ignore "$HERE/21_nucleosome_figure.py" --results "$HERE/results" \
   --out-dir "$HERE/report/figures"

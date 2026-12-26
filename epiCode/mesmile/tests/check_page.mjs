@@ -183,8 +183,10 @@ want('the nucleosome evidence is on the page, with its figure',
 want('it gives the numbers both ways round',
      /0[.,]19/.test(dpt) && /2[.,]16/.test(dpt) && /\+0[.,]34|0[.,]34/.test(dpt));
 want('the nucleosome map is there, with the audit that makes its zero readable',
-     /MNase/.test(dpt) && /NaN/.test(dpt) &&
-     /36-мер|36-mer/i.test(dpt) && /1[.,]000/.test(dpt));
+     /MNase/.test(dpt) && /NaN/.test(dpt) && /36-мер|36-mer/i.test(dpt));
+want('and the audit states how far the zero goes, not just that it is there',
+     /0[.,]023/.test(dpt) && /0[.,]0003/.test(dpt) &&
+     /неглубок|shallow/i.test(dpt));
 want('the old "cannot tell them apart" wording is gone',
      !/различить это нельзя|the distinction stays open|no MNase or nucleosome map/i.test(dpt));
 want('and so is the retracted nucleosome reading',
