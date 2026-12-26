@@ -28,9 +28,11 @@
     "min": 0.016,
     "max": 0.8298,
     "iqr": 0.1929,
-    "rho_vs_tpm": -0.335,
-    "p_vs_tpm": 0.02991,
+    "rho_vs_tpm": -0.222,
+    "p_vs_tpm": 0.15714,
     "n_vs_tpm": 42,
+    "rho_vs_raw_tpm": -0.335,
+    "p_vs_raw_tpm": 0.02991,
     "median_cov": 36.0,
     "min_cov": 5.0
    },
@@ -40,9 +42,11 @@
     "min": 0.0005,
     "max": 0.0278,
     "iqr": 0.0045,
-    "rho_vs_tpm": 0.065,
-    "p_vs_tpm": 0.6815,
+    "rho_vs_tpm": -0.175,
+    "p_vs_tpm": 0.26826,
     "n_vs_tpm": 42,
+    "rho_vs_raw_tpm": 0.065,
+    "p_vs_raw_tpm": 0.6815,
     "median_cov": 37.0,
     "min_cov": 1.0
    },
@@ -52,9 +56,11 @@
     "min": 0.3301,
     "max": 0.5928,
     "iqr": 0.0767,
-    "rho_vs_tpm": -0.513,
-    "p_vs_tpm": 0.00052,
+    "rho_vs_tpm": -0.532,
+    "p_vs_tpm": 0.00029,
     "n_vs_tpm": 42,
+    "rho_vs_raw_tpm": -0.513,
+    "p_vs_raw_tpm": 0.00052,
     "median_cov": 72.0,
     "min_cov": 1.0
    }
@@ -65,323 +71,377 @@
     "island": 0.0027,
     "rest": 0.4284,
     "rank_window": 22,
-    "tpm": 2.48
+    "rel": -1.74,
+    "raw_tpm": 2.48
    },
    "adrenal gland": {
     "window": 0.4906,
     "island": 0.0037,
     "rest": 0.4941,
     "rank_window": 38,
-    "tpm": 28.75
+    "rel": -0.39,
+    "raw_tpm": 28.75
    },
    "aorta": {
     "window": 0.093,
     "island": 0.0041,
     "rest": 0.4845,
     "rank_window": 11,
-    "tpm": 1.61
+    "rel": -1.79,
+    "raw_tpm": 1.61
    },
    "common myeloid progenitor, CD34-positive": {
     "window": 0.0619,
     "island": 0.0005,
     "rest": 0.5059,
     "rank_window": 3,
-    "tpm": 48.63
+    "rel": -0.69,
+    "raw_tpm": 48.63
    },
    "ectodermal cell": {
     "window": 0.1546,
     "island": 0.0037,
     "rest": 0.5729,
     "rank_window": 20,
-    "tpm": 2.53
+    "rel": -2.54,
+    "raw_tpm": 2.53
    },
    "endodermal cell": {
     "window": 0.1596,
     "island": 0.0018,
     "rest": 0.5928,
     "rank_window": 21,
-    "tpm": 1.82
+    "rel": -3.49,
+    "raw_tpm": 1.82
    },
    "esophagus": {
     "window": 0.3371,
     "island": 0.0041,
     "rest": 0.4925,
     "rank_window": 33,
-    "tpm": 24.75
+    "rel": -0.47,
+    "raw_tpm": 24.75
    },
    "esophagus squamous epithelium": {
     "window": 0.1856,
     "island": 0.0278,
     "rest": 0.5298,
     "rank_window": 26,
-    "tpm": 12.46
+    "rel": -1.37,
+    "raw_tpm": 12.46
    },
    "GM12878": {
     "window": 0.1131,
     "island": 0.0077,
     "rest": 0.4564,
     "rank_window": 14,
-    "tpm": 13.71
+    "rel": -3.24,
+    "raw_tpm": 13.71
    },
    "GM23248": {
     "window": 0.3932,
     "island": 0.0099,
     "rest": 0.4071,
     "rank_window": 36,
-    "tpm": 42.17
+    "rel": -2.03,
+    "raw_tpm": 42.17
    },
    "heart left ventricle": {
     "window": 0.0838,
     "island": 0.0046,
     "rest": 0.4614,
     "rank_window": 9,
-    "tpm": 93.61
+    "rel": -0.56,
+    "raw_tpm": 93.61
    },
    "heart right ventricle": {
     "window": 0.1678,
     "island": 0.0022,
     "rest": 0.4402,
     "rank_window": 23,
-    "tpm": 62.52
+    "rel": -0.89,
+    "raw_tpm": 62.52
    },
    "HeLa-S3": {
     "window": 0.0681,
     "island": 0.0044,
     "rest": 0.3466,
     "rank_window": 7,
-    "tpm": 2742.48
+    "rel": 3.95,
+    "raw_tpm": 2742.48
    },
    "hepatocyte": {
     "window": 0.1031,
     "island": 0.0102,
     "rest": 0.5066,
     "rank_window": 12,
-    "tpm": 47.56
+    "rel": -1.67,
+    "raw_tpm": 47.56
    },
    "HepG2": {
     "window": 0.8298,
     "island": 0.0096,
     "rest": 0.4321,
     "rank_window": 42,
-    "tpm": 7.84
+    "rel": -3.02,
+    "raw_tpm": 7.84
    },
    "HUES64": {
     "window": 0.1873,
     "island": 0.0027,
     "rest": 0.5625,
     "rank_window": 27,
-    "tpm": 1.72
+    "rel": -2.89,
+    "raw_tpm": 1.72
    },
    "K562": {
     "window": 0.016,
     "island": 0.0081,
     "rest": 0.3301,
     "rank_window": 1,
-    "tpm": 66.57
+    "rel": -0.7,
+    "raw_tpm": 66.57
    },
    "liver": {
     "window": 0.3701,
     "island": 0.0089,
     "rest": 0.555,
     "rank_window": 35,
-    "tpm": 11.57
+    "rel": -2.61,
+    "raw_tpm": 11.57
    },
    "lower leg skin": {
     "window": 0.293,
     "island": 0.0091,
     "rest": 0.4184,
     "rank_window": 32,
-    "tpm": 47.27
+    "rel": 0.45,
+    "raw_tpm": 47.27
    },
    "lung": {
     "window": 0.0633,
     "island": 0.0013,
     "rest": 0.4068,
     "rank_window": 4,
-    "tpm": 212.44
+    "rel": 0.62,
+    "raw_tpm": 212.44
    },
    "mesenchymal stem cell": {
     "window": 0.0528,
     "island": 0.0078,
     "rest": 0.5818,
     "rank_window": 2,
-    "tpm": 8.95
+    "rel": -3.48,
+    "raw_tpm": 8.95
    },
    "mesodermal cell": {
     "window": 0.205,
     "island": 0.0044,
     "rest": 0.5665,
     "rank_window": 29,
-    "tpm": 10.14
+    "rel": -1.5,
+    "raw_tpm": 10.14
    },
    "OCI-LY7": {
     "window": 0.4924,
     "island": 0.0104,
     "rest": 0.5189,
     "rank_window": 39,
-    "tpm": 10.5
+    "rel": -2.87,
+    "raw_tpm": 10.5
    },
    "ovary": {
     "window": 0.0822,
     "island": 0.0043,
     "rest": 0.4099,
     "rank_window": 8,
-    "tpm": 68.47
+    "rel": -0.19,
+    "raw_tpm": 68.47
    },
    "pancreas": {
     "window": 0.5129,
     "island": 0.0016,
     "rest": 0.5017,
     "rank_window": 40,
-    "tpm": 2.13
+    "rel": -2.09,
+    "raw_tpm": 2.13
    },
    "prostate gland": {
     "window": 0.1841,
     "island": 0.0036,
     "rest": 0.4625,
     "rank_window": 25,
-    "tpm": 5.0
+    "rel": -2.49,
+    "raw_tpm": 5.0
    },
    "psoas muscle": {
     "window": 0.2745,
     "island": 0.0046,
     "rest": 0.424,
     "rank_window": 31,
-    "tpm": 86.1
+    "rel": -0.22,
+    "raw_tpm": 86.1
    },
    "right cardiac atrium": {
     "window": 0.139,
     "island": 0.0038,
     "rest": 0.458,
     "rank_window": 17,
-    "tpm": 17.56
+    "rel": -1.89,
+    "raw_tpm": 17.56
    },
    "right lobe of liver": {
     "window": 0.3518,
     "island": 0.0041,
     "rest": 0.5476,
     "rank_window": 34,
-    "tpm": 3.74
+    "rel": -1.75,
+    "raw_tpm": 3.74
    },
    "sigmoid colon": {
     "window": 0.6608,
     "island": 0.0023,
     "rest": 0.4677,
     "rank_window": 41,
-    "tpm": 0.75
+    "rel": -2.23,
+    "raw_tpm": 0.75
    },
    "skeletal muscle myoblast": {
     "window": 0.128,
     "island": 0.0148,
     "rest": 0.5038,
     "rank_window": 16,
-    "tpm": 4.71
+    "rel": -1.29,
+    "raw_tpm": 4.71
    },
    "small intestine": {
     "window": 0.1917,
     "island": 0.0035,
     "rest": 0.4657,
     "rank_window": 28,
-    "tpm": 40.37
+    "rel": -1.26,
+    "raw_tpm": 40.37
    },
    "smooth muscle cell": {
     "window": 0.1054,
     "island": 0.0064,
     "rest": 0.5476,
     "rank_window": 13,
-    "tpm": 20.9
+    "rel": -2.83,
+    "raw_tpm": 20.9
    },
    "spleen": {
     "window": 0.1157,
     "island": 0.0061,
     "rest": 0.4639,
     "rank_window": 15,
-    "tpm": 13.13
+    "rel": -1.26,
+    "raw_tpm": 13.13
    },
    "stomach": {
     "window": 0.1474,
     "island": 0.0052,
     "rest": 0.484,
     "rank_window": 18,
-    "tpm": 7.05
+    "rel": -2.25,
+    "raw_tpm": 7.05
    },
    "testis": {
     "window": 0.0648,
     "island": 0.0076,
     "rest": 0.4714,
     "rank_window": 6,
-    "tpm": 6.14
+    "rel": -1.55,
+    "raw_tpm": 6.14
    },
    "thymus": {
     "window": 0.1506,
     "island": 0.0027,
     "rest": 0.5679,
     "rank_window": 19,
-    "tpm": 20.75
+    "rel": -0.96,
+    "raw_tpm": 20.75
    },
    "thyroid gland": {
     "window": 0.2225,
     "island": 0.0192,
     "rest": 0.5152,
     "rank_window": 30,
-    "tpm": 3.01
+    "rel": -2.29,
+    "raw_tpm": 3.01
    },
    "tibial nerve": {
     "window": 0.0638,
     "island": 0.0035,
     "rest": 0.4444,
     "rank_window": 5,
-    "tpm": 4.01
+    "rel": -0.49,
+    "raw_tpm": 4.01
    },
    "transverse colon": {
     "window": 0.4059,
     "island": 0.014,
     "rest": 0.4908,
     "rank_window": 37,
-    "tpm": 4.75
+    "rel": -0.67,
+    "raw_tpm": 4.75
    },
    "upper lobe of left lung": {
     "window": 0.1704,
     "island": 0.0017,
     "rest": 0.4382,
     "rank_window": 24,
-    "tpm": 39.71
+    "rel": 1.94,
+    "raw_tpm": 39.71
    },
    "urinary bladder": {
     "window": 0.0928,
     "island": 0.005,
     "rest": 0.4657,
     "rank_window": 10,
-    "tpm": 65.6
+    "rel": -0.85,
+    "raw_tpm": 65.6
    }
   },
   "top_window": [
    {
     "cell": "HepG2",
     "window": 0.8298,
-    "tpm": 7.84
+    "rel": -3.02,
+    "raw_tpm": 7.84,
+    "expr_rank_low_first": 4
    },
    {
     "cell": "sigmoid colon",
     "window": 0.6608,
-    "tpm": 0.75
+    "rel": -2.23,
+    "raw_tpm": 0.75,
+    "expr_rank_low_first": 13
    },
    {
     "cell": "pancreas",
     "window": 0.5129,
-    "tpm": 2.13
+    "rel": -2.09,
+    "raw_tpm": 2.13,
+    "expr_rank_low_first": 14
    },
    {
     "cell": "OCI-LY7",
     "window": 0.4924,
-    "tpm": 10.5
+    "rel": -2.87,
+    "raw_tpm": 10.5,
+    "expr_rank_low_first": 6
    },
    {
     "cell": "adrenal gland",
     "window": 0.4906,
-    "tpm": 28.75
+    "rel": -0.39,
+    "raw_tpm": 28.75,
+    "expr_rank_low_first": 36
    }
   ],
+  "n_expr_ranked": 42,
+  "expression_target": "log2((CD55 TPM + 0.5) / (median housekeeping TPM + 0.5))",
   "noise_check": {
    "observed_sd": 0.1768,
    "binomial_sd_at_this_coverage": 0.022,
@@ -389,13 +449,13 @@
    "note": "observed spread divided by the spread sampling noise alone would give"
   },
   "without_hepg2": {
-   "rho": -0.334,
-   "p": 0.0329,
+   "rho": -0.179,
+   "p": 0.2616,
    "n": 41
   },
   "coverage_at_least_10": {
-   "rho": -0.312,
-   "p": 0.05,
+   "rho": -0.214,
+   "p": 0.1855,
    "n": 40
   },
   "sd_window_vs_random_rest": {
@@ -597,6 +657,117 @@
      "pets": 7
     }
    }
+  }
+ },
+ "h3k27ac_elements": {
+  "n_biosamples": 41,
+  "n_elements_with_variation": 73,
+  "top5_rel": [
+   {
+    "ccre": "EH38E1416949",
+    "rel_tss_kb": -2.46,
+    "type": "dELS",
+    "n_active": 19,
+    "rho_rel": 0.56633,
+    "p_rel": 0.00011,
+    "bonferroni_rel": 0.00829,
+    "rank_rel": 1,
+    "rho_raw": 0.32244,
+    "p_raw": 0.03978,
+    "rank_raw": 15,
+    "start": 207319217.0,
+    "end": 207319540.0
+   },
+   {
+    "ccre": "EH38E1416937",
+    "rel_tss_kb": -10.46,
+    "type": "dELS",
+    "n_active": 9,
+    "rho_rel": 0.55279,
+    "p_rel": 0.00018,
+    "bonferroni_rel": 0.01302,
+    "rank_rel": 2,
+    "rho_raw": 0.60757,
+    "p_raw": 3e-05,
+    "rank_raw": 1,
+    "start": 207311223.0,
+    "end": 207311534.0
+   },
+   {
+    "ccre": "EH38E1416945",
+    "rel_tss_kb": -4.49,
+    "type": "dELS",
+    "n_active": 27,
+    "rho_rel": 0.53468,
+    "p_rel": 0.00032,
+    "bonferroni_rel": 0.02312,
+    "rank_rel": 3,
+    "rho_raw": 0.3608,
+    "p_raw": 0.02048,
+    "rank_raw": 10,
+    "start": 207317187.0,
+    "end": 207317370.0
+   },
+   {
+    "ccre": "EH38E1416981",
+    "rel_tss_kb": 24.87,
+    "type": "dELS",
+    "n_active": 9,
+    "rho_rel": 0.52789,
+    "p_rel": 0.00039,
+    "bonferroni_rel": 0.02843,
+    "rank_rel": 4,
+    "rho_raw": 0.52789,
+    "p_raw": 0.00039,
+    "rank_raw": 2,
+    "start": 207346544.0,
+    "end": 207346889.0
+   },
+   {
+    "ccre": "EH38E1416965",
+    "rel_tss_kb": 7.43,
+    "type": "dELS,CTCF-bound",
+    "n_active": 5,
+    "rho_rel": 0.47875,
+    "p_rel": 0.00154,
+    "bonferroni_rel": 0.11264,
+    "rank_rel": 5,
+    "rho_raw": 0.34647,
+    "p_raw": 0.02648,
+    "rank_raw": 13,
+    "start": 207329104.0,
+    "end": 207329279.0
+   }
+  ],
+  "EH38E1416937": {
+   "ccre": "EH38E1416937",
+   "rel_tss_kb": -10.46,
+   "type": "dELS",
+   "n_active": 9,
+   "rho_rel": 0.55279,
+   "p_rel": 0.00018,
+   "bonferroni_rel": 0.01302,
+   "rank_rel": 2,
+   "rho_raw": 0.60757,
+   "p_raw": 3e-05,
+   "rank_raw": 1,
+   "start": 207311223.0,
+   "end": 207311534.0
+  },
+  "EH38E1416949": {
+   "ccre": "EH38E1416949",
+   "rel_tss_kb": -2.46,
+   "type": "dELS",
+   "n_active": 19,
+   "rho_rel": 0.56633,
+   "p_rel": 0.00011,
+   "bonferroni_rel": 0.00829,
+   "rank_rel": 1,
+   "rho_raw": 0.32244,
+   "p_raw": 0.03978,
+   "rank_raw": 15,
+   "start": 207319217.0,
+   "end": 207319540.0
   }
  }
 }

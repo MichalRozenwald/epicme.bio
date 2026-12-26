@@ -103,6 +103,8 @@ def content(cm: dict) -> list[tuple]:
     WB, WR = WC["across_biosamples"], WC["across_biosamples"]["regions"]
     WZ, WS = WB["noise_check"], WB["sd_window_vs_random_rest"]
     WJ, WE = WC["base_resolution"], WC["distal_element"]
+    WH = WC["h3k27ac_elements"]
+    W49, W37 = WH["EH38E1416949"], WH["EH38E1416937"]
     wtop = {q["cell"]: q for q in WB["top_window"]}
     MT = json.loads(MESTCELL.read_text(encoding="utf-8"))    # our T-cell reads around T-lineage factor sites
     MM = mesmile_molecules()                                 # the same prediction, one molecule at a time
@@ -113,6 +115,8 @@ def content(cm: dict) -> list[tuple]:
             if r["track"] == "DNase footprint K562" and r["scope"].startswith("outside")}
     MTmeas = sum(1 for r in MT["enrichment_footprint"] if r["measurable"])
     MTtot = len(MT["enrichment_footprint"])
+    FE = json.loads((HERE.parent / "epiCode/analysis/figures/facts_manuscript_figures.json")
+                    .read_text(encoding="utf-8"))["fig4e_timecourse"]
     DIP = next(c for c in TD["clusters"] if c["cluster"] == 5)          # +114..+208, the gap distance does not explain
     ONTGT = next(c for c in TD["clusters"] if c["on_target"])           # the gap on the editor's own target
     CPG73_GAIN = next(r["gain_D6"] for r in TD["target_neighbourhood"]
@@ -499,15 +503,30 @@ def content(cm: dict) -> list[tuple]:
        "and 35. (C) Single-read CpG methylation browser plots for unedited cells and for "
        "CRISPRoff-silenced cells at Days 6 and 35 post-electroporation."))
     a(("fig", E("mf4de_timecourse_footprints.png"),
-       "Figure 4D-E. (D) Per-CpG methylated fraction in CRISPRoff T cells at Days 6, 28 and 35 at a "
-       "70% call threshold, above the Day 35 minus Day 6 difference at 70% and at 99.5%. "
-       "(E) Statistical analysis [placeholder in the source draft]. The Fisher exact tests with "
-       "Benjamini-Hochberg correction that belong in this slot are already computed and are shown in "
-       "Fig 3G; they need re-running per timepoint before this panel can be drawn."))
-    a(("note", "Two panels of this figure do not exist yet. Panel A is a blue placeholder box reading "
-               "'Schematic of experiment', and panel E is a blue box reading 'Statistical analysis'. "
-               "Panel F of the plan, Day 35 replicate 1 against replicate 2 from the same donor, has "
-               "no artwork and no analysis in this repository."))
+       "Figure 4D. Per-CpG methylated fraction in CRISPRoff T cells at Days 6, 28 and 35 at a "
+       "70% call threshold, above the Day 35 minus Day 6 difference at 70% and at 99.5%."))
+    a(("fig", F("fig4e_timecourse_stats.png"),
+       "Figure 4E. The same comparison tested, separately at each timepoint. Fisher exact per "
+       "CpG, CRISPRoff against unedited, Benjamini-Hochberg over the 137, at the 70% call "
+       "threshold. Left, the corrected p-values along the window, capped at 50 because Day 6 "
+       "runs to 300; the grey band is the protospacer and PAM. Middle, the same comparison as "
+       "an effect size. Right, how many CpGs clear a corrected 0.05 at each timepoint, and on "
+       "how many edited molecules."))
+    a(("p", "The per-timepoint test settles a question the draft had left open about Day 28. That "
+            f'library is {FE["per_day"][1]["n_crisproff"]} edited molecules against '
+            f'{FE["per_day"][1]["n_unedited"]}, two orders of magnitude below the other two, and '
+            "it was on the table to be dropped. Tested, it is shallow but not uninformative: "
+            f'{FE["per_day"][1]["n_significant"]} of the 137 CpGs still clear a corrected 0.05, '
+            f'against {FE["per_day"][0]["n_significant"]} at Day 6 and '
+            f'{FE["per_day"][2]["n_significant"]} at Day 35, because the effect it is measuring '
+            f'is large \u2014 a median gain of {FE["per_day"][1]["median_gain"]:.0f} percentage '
+            "points. What it cannot carry is a precise effect size: with 12 molecules every "
+            "per-CpG fraction moves in steps of 8 percentage points. It belongs in the per-CpG "
+            "figures with its depth stated, not in any quantitative comparison."))
+    a(("note", "One panel of this figure still does not exist. Panel A is a blue placeholder box "
+               "reading 'Schematic of experiment'. Panel F of the plan, Day 35 replicate 1 "
+               "against replicate 2 from the same donor, has no artwork and no analysis in this "
+               "repository: only replica_1 was sequenced, so it cannot be drawn from what is here."))
     a(("p", "Taken together, these data demonstrate that a single delivery of CRISPRoff produces a "
             "methylation pattern at <i>CD55</i> that is stable in both position and magnitude over "
             "35 days and across two restimulations, and that silencing of the surface protein "
@@ -784,21 +803,29 @@ def content(cm: dict) -> list[tuple]:
             f'which binomial sampling alone would give {WZ["binomial_sd_at_this_coverage"] * 100:.1f} '
             f'points, {WZ["ratio"]:.0f} times less than observed, and no draw of '
             f'{WB["n_cpg_window"]} CpGs from the rest of the region reached the observed spread in '
-            f'{WS["n_draws"]:,} attempts (median {WS["median_sd_random"] * 100:.1f} points). Where the '
-            "window is methylated, <i>CD55</i> is low: Spearman rho = "
-            f'{WR["window"]["rho_vs_tpm"]:.2f} (p = {WR["window"]["p_vs_tpm"]:.3f}), '
-            f'{WB["without_hepg2"]["rho"]:.2f} with HepG2 excluded and '
-            f'{WB["coverage_at_least_10"]["rho"]:.2f} over the {WB["coverage_at_least_10"]["n"]} '
-            "biosamples covered at least ten deep. HepG2 holds the highest value in the panel at "
-            f'{wtop["HepG2"]["window"] * 100:.0f}% with <i>CD55</i> at {wtop["HepG2"]["tpm"]:.1f} TPM, '
-            f'followed by sigmoid colon at {wtop["sigmoid colon"]["window"] * 100:.0f}% '
-            f'({wtop["sigmoid colon"]["tpm"]:.1f} TPM) and pancreas at '
-            f'{wtop["pancreas"]["window"] * 100:.0f}% ({wtop["pancreas"]["tpm"]:.1f} TPM). Two things stop '
-            "this being an independent predictor: the rest of the region correlates more strongly "
-            f'(rho = {WR["rest"]["rho_vs_tpm"]:.2f}, p = {WR["rest"]["p_vs_tpm"]:.4f}), and none of the '
-            f'window\'s {WB["n_cpg_window"]} CpGs passes a 5% false discovery rate on its own. We report '
-            "it as the most variable patch of an otherwise uniform region, and as the one place at this "
-            "locus where cell types differ in methylation by enough to matter."))
+            f'{WS["n_draws"]:,} attempts (median {WS["median_sd_random"] * 100:.1f} points). The window is '
+            "methylated in cells that make little <i>CD55</i>: HepG2 holds the highest value in the "
+            f'panel at {wtop["HepG2"]["window"] * 100:.0f}% and is the '
+            f'{wtop["HepG2"]["expr_rank_low_first"]}th lowest expresser of the '
+            f'{WB["n_expr_ranked"]}, with sigmoid colon at '
+            f'{wtop["sigmoid colon"]["window"] * 100:.0f}% and pancreas at '
+            f'{wtop["pancreas"]["window"] * 100:.0f}% next, both in the bottom third. That impression '
+            "does not survive being tested."))
+    a(("p", "It does not survive because of how expression is measured, and the failure is worth "
+            "reporting in full because the first version of this analysis did not notice it. Against "
+            "raw <i>CD55</i> TPM the window correlates at Spearman "
+            f'{WR["window"]["rho_vs_raw_tpm"]:.2f} (p = {WR["window"]["p_vs_raw_tpm"]:.3f}), which looks '
+            "like a result. Against the measure used everywhere else in this paper — <i>CD55</i> "
+            "relative to the median of the always-on genes, because polyA and total-RNA libraries "
+            "differ systematically in composition and raw TPM follows the library — it falls to "
+            f'{WR["window"]["rho_vs_tpm"]:.2f} (p = {WR["window"]["p_vs_tpm"]:.2f}), and to '
+            f'{WB["without_hepg2"]["rho"]:.2f} with HepG2 excluded. The rest of the region is unaffected '
+            f'by the same change ({WR["rest"]["rho_vs_raw_tpm"]:.2f} raw against '
+            f'{WR["rest"]["rho_vs_tpm"]:.2f} relative, p = {WR["rest"]["p_vs_tpm"]:.4f}) and remains the '
+            "part that carries the correlation, as the per-CpG analysis above already indicated. The "
+            "window is therefore the most variable patch of an otherwise uniform region and not a "
+            "predictor of expression: what differs between cell types at this locus is concentrated "
+            "there, but we cannot show that it matters to the gene."))
     a(("p", "Read base by base rather than averaged, four WGBS samples show the same contrast, and our "
             "own nanopore data add a fourth chemistry. The window\'s methylated fraction is "
             + _serial([f'{q["window_beta"]:.2f} in {"primary T cells" if q["cell"] == "T" else q["cell"]}'
@@ -1558,17 +1585,17 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "One qualification belongs with that, because uniform is not the same as featureless. "
             "The island is unmethylated in every cell type we can measure, but the 31 bp window "
             f'{abs(WC["window_tss"][0])} bp upstream of the start site is the opposite: across the '
-            f'{WB["n_biosamples"]} paired biosamples it runs from '
-            f'{WR["window"]["min"] * 100:.1f}% to {WR["window"]["max"] * 100:.0f}% methylated, it is '
-            f'{WZ["ratio"]:.0f} times more variable than its own sampling error allows, and it is '
-            "methylated in the "
-            "cells that make least <i>CD55</i>. Whatever separates a cell type that expresses this gene "
-            "from one that does not, at this locus it is written there rather than on the island. We "
-            "cannot say whether that is cause or consequence, and the window is small enough, and its "
-            "per-CpG correlations weak enough, that it would be easy to over-read; but it is the only "
-            "part of this region where the cell types disagree, and it is already the part that carries "
-            "the (GC)9 length polymorphism, an expression-associated variant that destroys a CpG, and "
-            "the single CpG-bearing motif of a factor named in this promoter\'s literature."))
+            f'{WB["n_biosamples"]} paired biosamples it runs from {WR["window"]["min"] * 100:.1f}% to '
+            f'{WR["window"]["max"] * 100:.0f}% methylated, {WZ["ratio"]:.0f} times more variable than '
+            "its own sampling error allows and more variable than any comparable stretch of the rest "
+            "of the region. It is also already the part that carries the (GC)9 length polymorphism, "
+            "an expression-associated variant that destroys a CpG, and the single CpG-bearing motif of "
+            "a factor named in this promoter\'s literature. What we cannot do is connect that "
+            "variation to the gene: its correlation with expression is significant on raw TPM and "
+            "gone on the housekeeping-relative measure this paper uses throughout, and the "
+            "correlation that does survive sits in the rest of the region. We report the window as a "
+            "place worth looking at rather than as a mechanism, and note that the same measurement "
+            "issue would have made it look like one."))
     a(("p", "The mechanistic hypothesis that follows from the positional analysis is specific and "
             "testable: methylation gained under editing displaces CTCF and/or NRF1 from sites "
             "inside the differential block, and the silencing we read is in part the consequence of "
@@ -1680,27 +1707,39 @@ def content(cm: dict) -> list[tuple]:
             "the natural variation \u2014 and the edited cells we characterise lie, at "
             f'{NE["n_above_natural_max"]} of {NE["n_cpg"]} CpGs, above the highest value any unedited sample reaches, '
             "which is precisely the regime epigenome editing creates and public data cannot reach."))
-    a(("p", "Looking outside the region for what the island does not explain produced one candidate "
-            "and one caution, and we report both. Scoring the "
-            f'{WE["n_elements_tested"]} ENCODE candidate cis-regulatory elements between 40 kb upstream '
-            "and 109 kb downstream of the start site for whether their H3K27ac tracks <i>CD55</i> across "
-            f'the same biosamples ranks a distal enhancer-like element {abs(WE["rel_tss_kb"]):.1f} kb '
-            f'upstream first: {WE["ccre"]}, chr1:{WE["start"]:,}-{WE["end"]:,}, Spearman '
-            f'{WE["rho"]:+.2f} (Bonferroni p = {WE["bonferroni_p"]:.4f}, partial rho '
-            f'{WE["partial_rho"]:+.2f} after removing how many H3K27ac experiments each biosample has). '
-            f'In K562 it is occupied by {WE["occupancy"]["K562"]["at_best_element"]} factors and in HepG2 '
-            f'by {WE["occupancy"]["HepG2"]["at_best_element"]}. It nonetheless fails the test that would '
-            "make it an enhancer of this gene. ENCODE-rE2G links <i>CD55</i> to it in "
+    a(("p", "Looking outside the region for what the island does not explain gave a result that "
+            "depends on how expression is measured, which is itself the finding. Scoring the "
+            f'{WH["n_elements_with_variation"]} ENCODE candidate cis-regulatory elements in the '
+            "neighbourhood that vary at all for whether their H3K27ac tracks <i>CD55</i> across "
+            f'{WH["n_biosamples"]} biosamples, four clear a Bonferroni correction over all of them. On '
+            "raw TPM the strongest is a distal enhancer-like element "
+            f'{abs(W37["rel_tss_kb"]):.1f} kb upstream, {W37["ccre"]}, which is occupied by '
+            f'{WE["occupancy"]["K562"]["at_best_element"]} factors in K562 and '
+            f'{WE["occupancy"]["HepG2"]["at_best_element"]} in HepG2. On the housekeeping-relative '
+            f'measure it falls to second (rho {W37["rho_rel"]:+.2f}, Bonferroni p = '
+            f'{W37["bonferroni_rel"]:.3f}) and first place goes to {W49["ccre"]}, '
+            f'{abs(W49["rel_tss_kb"]):.2f} kb upstream (rho {W49["rho_rel"]:+.2f}, Bonferroni p = '
+            f'{W49["bonferroni_rel"]:.3f}), which was only {W49["rank_raw"]}th on raw TPM. That element '
+            "lies inside the region we sequence, in the upstream flank that the per-CpG analysis had "
+            "already named as the part carrying the correlation, so the two analyses agree once the "
+            "expression measure is the same."))
+    a(("p", "The element "
+            f'{abs(W37["rel_tss_kb"]):.1f} kb upstream is worth one further paragraph because it fails '
+            "a test the correlation cannot see. ENCODE-rE2G links <i>CD55</i> to it in "
             f'{WE["re2g"]["n_linking_the_element"]} of {WE["re2g"]["n_biosamples_with_a_cd55_link"]} '
             f'biosamples and never ranks it first, in K562 only {WE["re2g"]["k562_rank"]}th; it draws no '
-            "link at all in HepG2 or GM12878. The two cell lines make the point between them: GM12878 "
-            f'expresses <i>CD55</i> with no measurable contact to the element (observed over expected '
+            "link at all in HepG2 or GM12878. The two cell lines then contradict each other: GM12878 "
+            "expresses <i>CD55</i> with no measurable contact to the element (observed over expected "
             f'{WE["three_d"]["GM12878"]["oe_promoter_element"]:.2f}, outside the promoter\'s contact '
-            "domain), while HepG2 is silent while holding the element accessible and inside the same "
-            f'domain as the promoter at {WE["three_d"]["HepG2"]["oe_promoter_element"]:.2f}, against '
-            f'{WE["three_d"]["K562"]["oe_promoter_element"]:.2f} in K562. We therefore name it the best '
-            "cross-cell-type correlate we found and not a demonstrated enhancer, and we note that "
-            "deleting or silencing it in K562 is the experiment that would decide."))
+            "domain), while HepG2 is silent while holding it accessible and inside the same contact "
+            f'domain as the promoter, at {WE["three_d"]["HepG2"]["oe_promoter_element"]:.2f} against '
+            f'{WE["three_d"]["K562"]["oe_promoter_element"]:.2f} in K562. Neither element is therefore '
+            "a demonstrated enhancer of this gene; they are the best cross-cell-type correlates we "
+            "could find, and deleting or silencing them in K562 is the experiment that would decide. "
+            "We report the pair mainly as a caution: ranking regulatory elements by how their "
+            "chromatin tracks a gene reorders substantially when the gene\'s expression is made "
+            "comparable across library types, and the element that came first before that correction "
+            "is the one with the weakest independent support."))
 
     a(("h2", "Methods"))
     a(("note", "Items marked [fill] are wet-lab parameters not recorded in the analysis "
@@ -2023,14 +2062,20 @@ def content(cm: dict) -> list[tuple]:
     a(("h2", "Open questions for co-authors"))
     a(("p", "Everything below is something this draft could not settle from the files on disk."))
     for t in [
-        "Added 26 December 2026, and all three need a decision. (a) The 31 bp window is now reported as the one part "
-        "of the region whose methylation differs between cell types, in Results and again in the Discussion; it is a "
-        "reanalysis of data already in the paper and I think it belongs in the main text, but it is the first claim "
-        "here that treats that window as biology rather than as a landmark. (b) The distal element 10.5 kb upstream "
-        "is a negative result dressed as a candidate — best correlate, no rE2G support — and could equally be a "
-        "supplementary note. (c) The Jurkat nanopore run is a fourth chemistry on the same CpGs, but it is one "
-        "library of a cell line nobody asked for, and its only interesting number is the one we decline to "
-        "interpret. Keep, move to supplementary, or cut?",
+        "Added 26 December 2026, and all three are negative or hedged results, so all three need a decision. "
+        "(a) The 31 bp window is the most variable part of this region between cell types by a wide margin, but its "
+        "correlation with expression is significant only on raw TPM and disappears on the housekeeping-relative "
+        "measure we use everywhere else. I have written it up as that contrast, because the paper already argues "
+        "the raw-TPM point in Methods and this is a clean example of it; it could equally be cut to a sentence. "
+        "(b) The two distal elements are reported mainly as a caution about ranking elements on raw TPM \u2014 the one "
+        "that came first before the correction is the one with no rE2G support. (c) The Jurkat nanopore run is a "
+        "fourth chemistry on the same CpGs, but it is one library of a cell line nobody asked for, and its only "
+        "interesting number is the one we decline to interpret. Keep, move to supplementary, or cut?",
+        "Flagged 26 December 2026, and it is not only about the paragraphs above: the cd55-multiomics regulation "
+        "stage still computes its correlations against raw CD55 TPM rather than the housekeeping-relative measure. "
+        "Every number taken from it has been recomputed for this draft, but the stage itself should be fixed before "
+        "any further figure is drawn from it, and the same audit is still outstanding for the sliding-window "
+        "position scan.",
         "Settled 24 December 2026: the prediction and cross-cell-type work stays in this paper, as part of the Learn "
         "arm (Results 7 and 8). What is still open is how much of it the final version keeps \u2014 three figures and two "
         "sections at present \u2014 and whether the accessibility negatives belong in the text or in the supplement.",

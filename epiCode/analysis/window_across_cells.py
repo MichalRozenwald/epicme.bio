@@ -65,8 +65,20 @@ def across_biosamples() -> dict:
 
     V = M[cpg].astype(float).to_numpy()
     bio = M["biosample_term"].to_numpy()
-    tpm = pd.read_csv(MO / "data/structure/regulation_by_biosample.csv").set_index("cell")["tpm"]
-    expr = np.array([tpm.get(b, np.nan) for b in bio], float)
+    # Expression must be CD55 relative to the always-on genes, not raw TPM: these
+    # libraries are polyA and total-RNA, the median TPM of the housekeeping genes
+    # differs many-fold between them, and CD55 TPM follows it. This is the same
+    # target regdata.py uses, and the paper states it as a method, so taking the
+    # tpm column straight out of the per-biosample table would contradict it.
+    S = pd.read_csv(MO / "data/samedonor/samples.csv").set_index("biosample_term")
+    T = pd.read_parquet(MO / "data/samedonor/expression_tpm.parquet")
+    hk = [v["gene_id"] for v in
+          json.loads((MO / "data/samedonor/reference_genes.json").read_text()).values()]
+    S["hk_tpm"] = T.loc[hk].median().reindex(S.index).astype(float)
+    S["rel"] = np.log2((S.cd55_tpm + 0.5) / (S.hk_tpm + 0.5))
+    expr = np.array([S["rel"].get(b, np.nan) for b in bio], float)
+    raw = pd.read_csv(MO / "data/structure/regulation_by_biosample.csv").set_index("cell")["tpm"]
+    rawv = np.array([raw.get(b, np.nan) for b in bio], float)
 
     out = {"n_biosamples": int(len(M)), "n_cpg": int(len(pos)),
            "n_cpg_window": int(inw.sum()), "n_cpg_island": int(ini.sum()),
@@ -89,10 +101,25 @@ def across_biosamples() -> dict:
     rank = {b: int(np.where(order == i)[0][0]) + 1 for i, b in enumerate(bio)}
     out["by_cell"] = {b: {"window": r(means["window"][i]), "island": r(means["island"][i]),
                           "rest": r(means["rest"][i]), "rank_window": rank[b],
-                          "tpm": r(expr[i], 2)}
+                          "rel": r(expr[i], 2), "raw_tpm": r(rawv[i], 2)}
                       for i, b in enumerate(bio)}
-    out["top_window"] = [{"cell": str(bio[i]), "window": r(w[i]), "tpm": r(expr[i], 2)}
+    # where each cell sits on expression too, lowest first, so a claim about the
+    # top of the window list can say how low those cells actually are
+    erank = {b: int(k) + 1 for k, b in
+             enumerate(np.array(bio)[np.argsort(np.where(np.isfinite(expr), expr, np.inf))])}
+    out["top_window"] = [{"cell": str(bio[i]), "window": r(w[i]), "rel": r(expr[i], 2),
+                          "raw_tpm": r(rawv[i], 2), "expr_rank_low_first": erank[bio[i]]}
                          for i in order[::-1][:5]]
+    out["n_expr_ranked"] = int(np.isfinite(expr).sum())
+    # the raw-TPM answer too, because it is the one an earlier pass reported and
+    # it is materially different: keeping both on record stops it coming back
+    for name, m in reg.items():
+        v = means[name]
+        ok = np.isfinite(v) & np.isfinite(rawv)
+        rho, p = stats.spearmanr(v[ok], rawv[ok])
+        out["regions"][name]["rho_vs_raw_tpm"] = r(rho, 3)
+        out["regions"][name]["p_vs_raw_tpm"] = r(p, 5)
+    out["expression_target"] = "log2((CD55 TPM + 0.5) / (median housekeeping TPM + 0.5))"
     # Coverage, because the window sits inside a (GC)9 repeat where short reads
     # map badly: sampling noise alone would inflate its spread without meaning
     # anything. Compare the spread we see against the spread binomial noise
@@ -204,12 +231,58 @@ def distal_element() -> dict:
     return out
 
 
+def h3k27ac_elements() -> dict:
+    """Rank every cCRE in the neighbourhood twice: on raw TPM and on the measure
+    this paper actually uses. The element the earlier pass named first was first
+    on raw TPM only, and that has to be on record rather than quietly corrected."""
+    A = pd.read_csv(MO / "data/structure/regulation_h3k27ac_ccre.csv").set_index("cell")
+    S = pd.read_csv(MO / "data/samedonor/samples.csv").set_index("biosample_term")
+    T = pd.read_parquet(MO / "data/samedonor/expression_tpm.parquet")
+    hk = [v["gene_id"] for v in
+          json.loads((MO / "data/samedonor/reference_genes.json").read_text()).values()]
+    S["hk_tpm"] = T.loc[hk].median().reindex(S.index).astype(float)
+    rel = np.log2((S.cd55_tpm + 0.5) / (S.hk_tpm + 0.5)).reindex(A.index)
+    raw = pd.read_csv(MO / "data/structure/regulation_by_biosample.csv"
+                      ).set_index("cell")["tpm"].reindex(A.index)
+    pos = {e["ccre"]: e for e in
+           json.loads((MO / "data/structure/regulation.json").read_text())["elements"]}
+    ok = rel.notna().to_numpy()
+    rows = []
+    for c in A.columns:
+        v = A[c].to_numpy(float)
+        if np.nanstd(v[ok]) == 0:
+            continue                      # no variation: no correlation to have
+        r1, p1 = stats.spearmanr(v[ok], rel[ok])
+        r2, p2 = stats.spearmanr(v[ok], raw[ok])
+        rows.append(dict(ccre=c, rho_rel=r1, p_rel=p1, rho_raw=r2, p_raw=p2,
+                         n_active=int(np.nansum(v)),
+                         rel_tss_kb=pos.get(c, {}).get("rel_tss_kb"),
+                         type=pos.get(c, {}).get("type"),
+                         start=pos.get(c, {}).get("start"), end=pos.get(c, {}).get("end")))
+    d = pd.DataFrame(rows).sort_values("rho_rel", ascending=False).reset_index(drop=True)
+    d["bonferroni_rel"] = (d.p_rel * len(d)).clip(upper=1)
+    d["rank_rel"] = np.arange(1, len(d) + 1)
+    d["rank_raw"] = d.rho_raw.rank(ascending=False).astype(int)
+    keep = ["ccre", "rel_tss_kb", "type", "n_active", "rho_rel", "p_rel", "bonferroni_rel",
+            "rank_rel", "rho_raw", "p_raw", "rank_raw", "start", "end"]
+    out = {"n_biosamples": int(ok.sum()), "n_elements_with_variation": int(len(d)),
+           "top5_rel": [{k: (r(v, 5) if isinstance(v, float) else v) for k, v in q.items()}
+                        for q in d[keep].head(5).to_dict("records")]}
+    for c in ("EH38E1416937", "EH38E1416949"):
+        q = d[d.ccre == c]
+        if len(q):
+            out[c] = {k: (r(v, 5) if isinstance(v, float) else v)
+                      for k, v in q[keep].iloc[0].to_dict().items()}
+    return out
+
+
 def main():
     facts = {"window_bp": list(WINDOW), "window_tss": [WINDOW[0] - TSS, WINDOW[1] - TSS],
              "island_bp": list(ISLAND), "protospacer_tss": [PROTO[0] - TSS, PROTO[1] - TSS],
              "across_biosamples": across_biosamples(),
              "base_resolution": four_wgbs_and_jurkat(),
-             "distal_element": distal_element()}
+             "distal_element": distal_element(),
+             "h3k27ac_elements": h3k27ac_elements()}
     OUT.write_text(json.dumps(facts, indent=1), encoding="utf-8")
     a = facts["across_biosamples"]
     print(f"wrote {OUT}")
