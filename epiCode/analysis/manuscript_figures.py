@@ -376,7 +376,7 @@ def fig3(plt):
         ax.text(i, v + 1.5, f"{v}%", ha="center", fontsize=8.4)
     ax.set_ylim(0, 78)
     ax.set_ylabel("CpG methylation (%), coverage weighted")
-    ax.set_title("J   EM-seq, one donor, Day 35\n91 CpGs on a 1,341 bp amplicon", fontsize=8.8)
+    ax.set_title("K   EM-seq, one donor, Day 35\n91 CpGs over 1,418 bp", fontsize=8.8)
 
     # B: per-position significance
     ax = axes[1]
@@ -389,7 +389,7 @@ def fig3(plt):
                 fontsize=8, color="white", fontweight="bold")
     ax.set_xlim(0, 95)
     ax.set_xlabel("CpG positions significant, Fisher exact with BH at 5% FDR")
-    ax.set_title("K   Almost every position moves", fontsize=8.8)
+    ax.set_title("L   Almost every position moves", fontsize=8.8)
 
     # C: the two platforms, full window vs the range the amplicon covers
     ax = axes[2]
@@ -408,7 +408,7 @@ def fig3(plt):
     ax.set_xticks(xs); ax.set_xticklabels(["unedited", "CRISPRoff"])
     ax.set_ylim(0, 78)
     ax.set_ylabel("methylation (%)")
-    ax.set_title("L   Restricting nanopore to the amplicon's own\nCpGs closes most of the gap", fontsize=8.8)
+    ax.set_title("M   Restricting nanopore to the amplicon's own\nCpGs closes most of the gap", fontsize=8.8)
     ax.legend(fontsize=6.8, loc="upper left")
     FACTS["fig3C"] = {"emseq": d["emseq_pct"], "ont_core": d["ont_core_pct"],
                       "ont_full": d["ont_full_pct"], "core_range": d["core_range"]}
@@ -429,7 +429,7 @@ def fig4(plt, ref):
 
     # A: design
     ax = fig.add_subplot(gs[0, 0]); ax.axis("off")
-    ax.set_title("D   Same day, same procedure,\n      split only by the sort gate", fontsize=9.4)
+    ax.set_title("E   Same day, same procedure,\n      split only by the sort gate", fontsize=9.4)
     ax.text(0.0, 0.80, "K562 + ZFPoff, Day 16", fontsize=8.6, color=INK)
     ax.text(0.0, 0.68, "sorted on surface CD55", fontsize=7.8, color=MUT)
     ax.add_patch(plt.Rectangle((0.0, 0.46), 0.46, 0.15, color=BLUE, alpha=0.85))
@@ -451,13 +451,13 @@ def fig4(plt, ref):
     ax.axvspan(PROTO[0] - TSS, PAM[1] - TSS, color=MUT, alpha=0.18, lw=0)
     ax.set_xlabel("bp relative to the TSS")
     ax.set_ylabel("molecules with a\nmethylated call (%)")
-    ax.set_title("E   The sorted fractions differ in the direction the canonical model predicts")
+    ax.set_title("F   The sorted fractions differ in the direction the canonical model predicts")
     ax.legend(fontsize=7.2, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.30))
 
     # C: molecules
     for i, (m, lab) in enumerate(((low, "CD55-LOW"), (high, "CD55-HIGH"), (base, "mock baseline"))):
         ax = fig.add_subplot(gs[1, i])
-        heatmap(ax, m, ("F   " if i == 0 else "") + lab)
+        heatmap(ax, m, ("G   " if i == 0 else "") + lab)
         ax.set_xlabel("CpG 1 to 137", fontsize=7.4)
         if i == 0:
             ax.set_ylabel("one row = one molecule", fontsize=7.6)
@@ -472,7 +472,7 @@ def fig4(plt, ref):
     ax.set_xlabel("bp relative to the TSS")
     ax.set_ylabel("significance,\nminus log10 adjusted p")
     nsig = int((q < 0.05).sum())
-    ax.set_title(f"G   CD55-HIGH vs CD55-LOW: {nsig} of 137 CpGs pass 5% FDR")
+    ax.set_title(f"H   CD55-HIGH vs CD55-LOW: {nsig} of 137 CpGs pass 5% FDR")
 
     ax = fig.add_subplot(gs[2, 2])
     pairs = {"HIGH\nvs LOW": (high, low), "HIGH\nvs mock": (high, base), "LOW\nvs mock": (low, base)}
@@ -492,7 +492,7 @@ def fig4(plt, ref):
     ax.axhline(0.5, color=INK, ls=":", lw=0.9)
     ax.set_xticks(xs); ax.set_xticklabels(list(aucs), fontsize=7.4)
     ax.set_ylim(0.4, 1.02); ax.set_ylabel("AUC, 5-fold CV")
-    ax.set_title("H   Separability", fontsize=9.0)
+    ax.set_title("I   Separability", fontsize=9.0)
     ax.legend(fontsize=6.8, loc="lower center", bbox_to_anchor=(0.5, -0.56), ncol=2)
     FACTS["fig4"] = {"n_significant_high_vs_low": nsig,
                      "auc": {k: [round(v[0], 3), round(v[1], 3)] for k, v in aucs.items()},
@@ -514,7 +514,7 @@ def fig4(plt, ref):
     ax.set_xlim(lim); ax.set_ylim(lim)
     ax.set_xlabel("K562, CD55-HIGH minus CD55-LOW (percentage points)")
     ax.set_ylabel("T cells, CRISPRoff minus unedited\nDay 6 (percentage points)")
-    ax.set_title(f"I   The same CpGs move, in two systems\n      Pearson r = {r:.3f}, all 137 positions",
+    ax.set_title(f"J   The same CpGs move, in two systems\n      Pearson r = {r:.3f}, all 137 positions",
                  fontsize=9.2)
     FACTS["fig4E_cross_system_r"] = round(r, 4)
     save(fig, "fig4e_cross_system")

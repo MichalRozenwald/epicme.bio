@@ -305,6 +305,70 @@
     font-family:'IBM Plex Mono',monospace; font-size:10.6px; color:var(--ink-faint);
     margin-top:3px;
   }
+  /* ---------- added with the upload panel: a reader's own files ---------- */
+  .drop{
+    border:1px dashed var(--line); border-radius:var(--radius);
+    padding:14px 13px; text-align:center; cursor:pointer;
+    background:var(--surface); transition:border-color .15s, background .15s;
+  }
+  .drop:hover, .drop.over{ border-color:var(--blue); background:var(--surface-2); }
+  .drop.over{ border-style:solid; }
+  .drop .big{ font-size:13px; color:var(--ink); display:block; }
+  .drop .small{
+    font-size:11px; color:var(--ink-faint); display:block; margin-top:4px; line-height:1.45;
+  }
+  .drop input[type=file]{ display:none; }
+
+  .ufiles{ margin:9px 0 0; display:flex; flex-direction:column; gap:7px; }
+  .ufile{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:10px; padding:8px 10px; font-size:11.5px; line-height:1.45;
+    position:relative;
+  }
+  .ufile .fname{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink);
+    word-break:break-all; padding-right:18px; display:block;
+  }
+  .ufile .fmeta{ color:var(--ink-faint); margin-top:3px; }
+  .ufile .fmeta b{ color:var(--ink-dim); font-weight:500; }
+  .ufile.bad{ border-color:var(--orange); }
+  .ufile.bad .fmeta{ color:var(--orange); }
+  .ufile .drop-x{
+    position:absolute; top:5px; right:6px; width:18px; height:18px; line-height:16px;
+    text-align:center; border:none; background:none; color:var(--ink-faint);
+    cursor:pointer; font-size:14px; border-radius:4px; padding:0;
+  }
+  .ufile .drop-x:hover{ color:var(--orange); background:var(--surface-2); }
+  .ufile .bar{
+    height:3px; border-radius:2px; background:var(--surface-2); margin-top:6px; overflow:hidden;
+  }
+  .ufile .bar i{ display:block; height:100%; background:var(--blue); width:0; }
+
+  .shiftrow{
+    display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap;
+  }
+  .shiftrow input[type=number]{
+    width:92px; background:var(--surface-2); border:1px solid var(--line);
+    color:var(--ink); border-radius:6px; padding:3px 6px; font-size:11px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .shiftrow .mini{
+    font-size:10px; padding:3px 7px; border-radius:6px; border:1px solid var(--line);
+    background:var(--surface-2); color:var(--ink-dim); cursor:pointer;
+  }
+  .shiftrow .mini:hover{ color:var(--ink); border-color:var(--ink-faint); }
+  .chip.series .usertag{
+    font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--blue); margin-left:6px;
+  }
+  .fmt-table{ width:100%; border-collapse:collapse; font-size:13px; margin:10px 0 0; }
+  .fmt-table th, .fmt-table td{
+    text-align:left; padding:7px 10px; border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  .fmt-table th{ color:var(--ink-faint); font-weight:500; font-size:11.5px;
+    text-transform:uppercase; letter-spacing:0.05em; }
+  .fmt-table code{ font-size:11.5px; }
 </style>
 </head>
 <body>
@@ -358,6 +422,15 @@
         <p class="encode-hint" data-i18n="preset-hint">Это просто быстрые заготовки. Ниже, в «Что показывать», доступны все серии сразу — можно включить любые и сравнивать что угодно с чем угодно, хоть всё разом.</p>
         <div class="chip-row" id="group-pick"></div>
         <div class="pack-note" id="pack-note" style="display:none"></div>
+
+        <h3 data-i18n="ctrl-own-h">Свои данные</h3>
+        <p class="encode-hint" data-i18n="own-hint">Перетащите сюда свои файлы — и они встанут в те же графики, под те же фильтры и тот же порог, рядом с нашими образцами. Ничего никуда не отправляется: сайт статический, отправлять некуда, разбор идёт целиком в вашем браузере. Файлы живут только в этой вкладке — после перезагрузки перетащите снова. Какие форматы принимаются и что из них получается — <a href="#formats">ниже</a>.</p>
+        <label class="drop" id="drop">
+          <span class="big" data-i18n="drop-big">Перетащите файлы или нажмите</span>
+          <span class="small" data-i18n="drop-small"><code>modkit extract calls</code> TSV · bedMethyl · <code>ont_read_qc.csv</code> · <code>.json</code> от нашего упаковщика. Можно <code>.gz</code>. Можно несколько сразу.</span>
+          <input type="file" id="drop-input" multiple accept=".tsv,.txt,.bed,.bedmethyl,.bedMethyl,.csv,.json,.gz">
+        </label>
+        <div class="ufiles" id="ufiles"></div>
 
         <h3 data-i18n="ctrl-sample-h">Образец</h3>
         <div class="ctrl-label" style="margin-top:0" data-i18n="funnel-pick">Для цены фильтров и воронки</div>
@@ -521,6 +594,42 @@
       <div class="note warm" data-i18n="gm-note"><strong>GM12878 стоит особняком.</strong> Это не наш эксперимент, а публичный полногеномный прогон DiMeLo-seq: в окне CD55 он даёт всего 45 прочтений, выровнен на CHM13 v1.0 (мы сдвинули координаты на 169 п.н., чтобы попасть на те же 137 CpG) и размечен другой моделью. Поэтому его вероятности метилирования живут не в той же шкале, что наши, и ползунок порога для него означает не совсем то же самое. Ещё две ловушки видны прямо на панели. В этих прочтениях нет качеств оснований, так что фильтр по моде качества к ним неприменим — страница показывает «нет», а не молча пропускает все прочтения. И выравнивал их другой инструмент, у которого mapQ упирается в 40, тогда как у нашего потолок 60. Качество выравнивания вообще нельзя переносить между пайплайнами: это не величина, а место на шкале конкретного выравнивателя. Фильтр на самом деле спрашивает «прочтение на потолке шкалы», поэтому порог берётся как меньшее из 60 и лучшего, что этот прогон вообще выдаёт, — для GM12878 это 40, и панель показывает именно то число, которое применилось. Буквальный «mapQ ≥ 60» убрал бы все 46 прочтений не по качеству, а по разнице шкал. После полного каскада от GM12878 остаётся 16 молекул — мало, так что для него надёжнее трек WGBS.</div>
       <p data-i18n="read-src">Разбор целиком, с числами и статистикой: отчёт <code>ONT_READ_FILTERS.pdf</code> в репозитории проекта. Окна вырезает <code>epiCode/analysis/ont_roi_extract.bash</code>, метрики прочтений считает <code>ont_read_qc.py</code>, данные для страницы готовит <code>export_explorer_data.py</code>, палитру подбирает <code>palette_pick.py</code>, а арифметику повторяет <code>ont_filters_compare.py</code>.</p>
     </section>
+
+    <section id="formats">
+      <h2 data-i18n="h2-formats">Свои данные: какие файлы страница принимает</h2>
+      <p data-i18n="fmt-lede">Всё, что описано ниже, разбирается прямо в браузере: страница статическая, сервера у неё нет и отправить ваш файл ей некуда. Большой файл читается потоком, так что он не обязан помещаться в память целиком — но разумнее сначала вырезать окно, как это делает наш <code>ont_roi_extract.bash</code>. Формат определяется по шапке файла, а не по расширению; <code>.gz</code> распаковывается на лету.</p>
+      <table class="fmt-table">
+        <thead><tr>
+          <th data-i18n="fmt-th-1">Файл</th>
+          <th data-i18n="fmt-th-2">Откуда берётся</th>
+          <th data-i18n="fmt-th-3">Что получается на странице</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><code>*.calls.tsv</code></td>
+            <td data-i18n="fmt-r1-2"><code>modkit extract calls --cpg --ref … --region …</code> по вашему BAM с тегами MM/ML</td>
+            <td data-i18n="fmt-r1-3">Полноценный образец: отдельные молекулы, своя вероятность в каждом CpG, работают порог и четыре фильтра из шести</td>
+          </tr>
+          <tr>
+            <td><code>ont_read_qc.csv</code></td>
+            <td data-i18n="fmt-r2-2">Наш <code>ont_read_qc.py</code> по тому же BAM — или любой CSV с колонками <code>read_name_str</code>, <code>mapping_qualities</code>, <code>mode_base_qualities</code>, <code>fraction_overlap_aligned</code>, <code>fraction_mismatches</code>, <code>spans_region</code></td>
+            <td data-i18n="fmt-r2-3">Доклеивает к прочтениям недостающие метрики, после чего работают все шесть фильтров</td>
+          </tr>
+          <tr>
+            <td><code>*.bed</code>, <code>*.bedMethyl</code></td>
+            <td data-i18n="fmt-r3-2"><code>modkit pileup</code> или bedMethyl из ENCODE — любой формат, где в 10-й колонке покрытие, а в 11-й процент</td>
+            <td data-i18n="fmt-r3-3">Эталонный трек: одно значение на CpG, оба стренда сложены по покрытию. Прочтений в нём нет, поэтому ни фильтры, ни порог к нему не применяются — рисуется точками, как EM-seq</td>
+          </tr>
+          <tr>
+            <td><code>*.json</code></td>
+            <td data-i18n="fmt-r4-2">Выгрузка нашего <code>export_explorer_data.py</code> (содержимое <code>window.EXPL.samples</code>)</td>
+            <td data-i18n="fmt-r4-3">Те же образцы, что и у нас, со всеми метриками: формат читается обратно целиком</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note" data-i18n="fmt-coord"><strong>Про координаты.</strong> Наше окно — <code>chr1:206 583 354–206 589 854</code> в CHM13v2.0, и в нём 137 CpG. Ваш файл почти наверняка выровнен на другую сборку: hg38 в этом месте идёт на 734 704 п.н. впереди, CHM13 v1.0 — на 169 п.н. Страница подбирает сдвиг сама: она берёт координаты из файла, прикладывает их к нашей сетке и выбирает смещение, при котором совпадает больше всего CpG. Подобранное число показано рядом с именем файла, и его можно исправить вручную. Если ни при каком сдвиге не набирается хотя бы пять общих CpG, страница так и скажет — скорее всего, файл просто не про этот локус.</div>
+      <div class="note warm" data-i18n="fmt-limits"><strong>Чего из TSV не узнать.</strong> <code>modkit extract calls</code> не пишет ни качество выравнивания, ни долю несовпадений, поэтому без <code>ont_read_qc.csv</code> эти два фильтра для вашего образца недоступны — страница покажет «нет» и не станет молча пропускать все прочтения. Ещё две метрики из TSV получаются приблизительно: доля покрытого окна считается по границам выравнивания и не знает про вставки и делеции внутри, а мода качества оснований берётся только по позициям CpG, а не по всему прочтению. Там, где метрика приближённая, страница пишет это рядом с образцом. И главное предупреждение то же, что для GM12878: вероятности метилирования живут в шкале той модели, которая их позвала, так что порог, перенесённый с чужой модели на вашу, означает не совсем то же самое.</div>
+    </section>
   </div>
 
 </main>
@@ -628,7 +737,7 @@ const CAT = {
 
 /* Every series is always available; the panel only groups them under headings so a
    long list stays navigable. */
-const SECTIONS = [
+let SECTIONS = [
   { ru:'T-клетки · ONT', en:'T cells · ONT',
     keys:['d6_control','d6_croff','d28_control','d28_croff',
           'd35_control','d35_croff1','d35_croff2'] },
@@ -638,7 +747,9 @@ const SECTIONS = [
     keys:['em_control','em_croff','em_zfp',
           'wgbs_tcell','wgbs_gm12878','wgbs_k562','wgbs_hepg2'] },
 ];
-const ALL_KEYS = SECTIONS.reduce((a, sec) => a.concat(sec.keys), []);
+/* A function, not a constant: a file a reader drops in adds a series to the
+   catalogue while the page is open. */
+function allKeys(){ return SECTIONS.reduce((a, sec) => a.concat(sec.keys), []); }
 const ALL_PACKS = ['tcells_d35','tcells_days','k562','gm12878'];
 
 /* Presets are shortcuts, not fences: they tick a useful set, and anything else can
@@ -656,7 +767,7 @@ const PRESETS = [
     on:['d6_control','d28_control','d35_control','k562_unedited','gm12878',
         'wgbs_tcell','wgbs_k562'], funnel:'d35_control' },
   { id:'all', ru:'ВСЁ сразу', en:'Everything at once',
-    on:ALL_KEYS.slice(), funnel:'d35_croff1' },
+    on:'*', funnel:'d35_croff1' },
 ];
 
 function lang0(){ return document.documentElement.getAttribute('lang') === 'en' ? 1 : 0; }
@@ -681,12 +792,12 @@ const CALLS = {}, MASK = {};
    arrived. Order follows the catalogue, so a series keeps its place — and with it its
    colour — however it was ticked. */
 function shown(){
-  return ALL_KEYS.filter(k => S.series[k] &&
+  return allKeys().filter(k => S.series[k] &&
     (CAT[k].kind === 'ref' || (D.samples && D.samples[k])));
 }
 function shownOnt(){ return shown().filter(k => CAT[k].kind === 'ont'); }
 function loadedOnt(){
-  return ALL_KEYS.filter(k => CAT[k].kind === 'ont' && D.samples && D.samples[k]);
+  return allKeys().filter(k => CAT[k].kind === 'ont' && D.samples && D.samples[k]);
 }
 
 /* A colour that moved when something else was switched on turned out to be worse
@@ -717,6 +828,7 @@ function clashNote(keys, en){
 
 function refProfile(k){
   const c = CAT[k];
+  if(c.src === 'user') return c.vals;
   if(c.src === 'emseq') return D.emseq[c.field];
   const w = D.wgbs && D.wgbs[c.field];
   return w ? w.pct : new Array(N).fill(null);
@@ -730,7 +842,57 @@ function pm(key, idx){ return (CALLS[key][idx] + 0.5) / 256; }
 /* A sample with no per-base qualities cannot be put through the mode base quality
    filter at all; it is stored as -1 and the filter is reported as unavailable rather
    than silently passing every read. */
-function hasModeQ(key){ const s = D.samples[key]; return s && s.m.some(v => v >= 0); }
+const MODEQ_CACHE = {};
+function hasModeQ(key){
+  if(MODEQ_CACHE[key] === undefined){
+    const s = D.samples[key];
+    MODEQ_CACHE[key] = !!(s && s.m.some(v => v >= 0));
+  }
+  return MODEQ_CACHE[key];
+}
+
+/* Not every sample can answer every filter. Ours answer all six, because they were
+   measured from the BAM. A file a reader drops in may carry no mapping quality and no
+   mismatch count at all — `modkit extract calls` does not write either. An absent
+   metric must never be read as a passing one, so the filter is switched off for that
+   sample and reported as unavailable, which is the same treatment the public GM12878
+   run already gets for base qualities. */
+function avail(key, f){
+  const s = D.samples[key];
+  if(!s) return true;
+  if(f === 'modeq') return hasModeQ(key);
+  if(s.avail && f in s.avail) return !!s.avail[f];
+  return true;
+}
+
+/* The filters as this sample can actually apply them. */
+function effFilters(key, f){
+  let out = null;
+  for(const k of FILTERS){
+    if(f[k] && !avail(key, k)){ out = out || Object.assign({}, f); out[k] = false; }
+  }
+  return out || f;
+}
+
+function naReason(key, f){
+  const en = lang0();
+  if(f === 'modeq') return en ? 'this sample carries no per-base qualities'
+                              : 'в этом образце нет качеств оснований';
+  if(f === 'mapq') return en ? 'this file carries no mapping quality — add ont_read_qc.csv'
+                             : 'в этом файле нет качества выравнивания — добавьте ont_read_qc.csv';
+  if(f === 'mismatch') return en ? 'this file carries no mismatch count — add ont_read_qc.csv'
+                                 : 'в этом файле нет доли несовпадений — добавьте ont_read_qc.csv';
+  return '';
+}
+
+/* Two metrics can be rebuilt from an extract TSV, but not exactly as the BAM gives
+   them. Say which, beside the sample, rather than let the number pass as measured. */
+const APPROX = {
+  overlap: ['доля окна посчитана по границам выравнивания, без вставок и делеций внутри',
+            'fraction of the window taken from the alignment span, indels not accounted for'],
+  modeq: ['мода качества взята только по позициям CpG, а не по всему прочтению',
+          'mode base quality over the CpG calls only, not the whole read'],
+};
 
 function maxQ(key){
   const q = D.samples[key].q; let m = 0;
@@ -753,16 +915,39 @@ function mapqCut(key){
 }
 
 function sampleWarn(key){
-  if(!D.samples[key]) return null;
-  const en = lang0(), c = mapqCut(key);
-  if(S.filters.mapq && c < 60){
-    return en ? 'this run never exceeds mapQ ' + c + ', so the filter asks for ' + c +
-                ' here — the top of its aligner\'s scale, not of ours'
-              : 'в этом прогоне mapQ не бывает выше ' + c + ', поэтому фильтр требует ' + c +
-                ' — потолок его выравнивателя, а не нашего';
+  const s = D.samples[key];
+  if(!s) return null;
+  const en = lang0(), c = mapqCut(key), bits = [];
+  if(S.filters.mapq && avail(key, 'mapq') && c < 60){
+    bits.push(en ? 'this run never exceeds mapQ ' + c + ', so the filter asks for ' + c +
+                   ' here — the top of its aligner\'s scale, not of ours'
+                 : 'в этом прогоне mapQ не бывает выше ' + c + ', поэтому фильтр требует ' + c +
+                   ' — потолок его выравнивателя, а не нашего');
   }
-  return null;
+  if(s.user){
+    const miss = FILTERS.filter(f => S.filters[f] && !avail(key, f));
+    if(miss.length){
+      bits.push((en ? 'not in this file, so switched off here: ' : 'нет в файле, поэтому здесь выключено: ')
+        + miss.map(f => FILTER_SHORT[f][en]).join(', '));
+    }
+    const apx = (s.approx || []).filter(a => APPROX[a] && S.filters[a === 'modeq' ? 'modeq' : 'overlap']);
+    if(apx.length) bits.push(apx.map(a => APPROX[a][en]).join('; '));
+    bits.push(en ? 'probabilities come from whichever model called this file, so the threshold'
+                 + ' does not mean exactly what it means for our samples'
+                 : 'вероятности пришли от той модели, которая размечала этот файл, так что порог'
+                 + ' означает здесь не совсем то же, что для наших образцов');
+  }
+  return bits.length ? bits.join(' · ') : null;
 }
+
+const FILTER_SHORT = {
+  mapq: ['качество выравнивания', 'mapping quality'],
+  modeq: ['мода качества оснований', 'mode base quality'],
+  overlap: ['доля окна', 'fraction of the window'],
+  mismatch: ['доля несовпадений', 'mismatch fraction'],
+  span: ['полное перекрытие', 'spans the window'],
+  nofully: ['есть метилирование', 'has a methylated call'],
+};
 
 /* ---------------------------------------------------------------- compute */
 function passes(s, i, f, cut){
@@ -785,10 +970,10 @@ function hasMeth(key, i, thr){
 }
 
 function keptRows(key, f, thr){
-  const s = D.samples[key], out = [], cut = mapqCut(key);
+  const s = D.samples[key], out = [], cut = mapqCut(key), ef = effFilters(key, f);
   for(let i = 0; i < s.n_reads; i++){
-    if(!passes(s, i, f, cut)) continue;
-    if(f.nofully && !hasMeth(key, i, thr)) continue;
+    if(!passes(s, i, ef, cut)) continue;
+    if(ef.nofully && !hasMeth(key, i, thr)) continue;
     out.push(i);
   }
   return out;
@@ -882,17 +1067,17 @@ function settingsLine(thr){
 function renderCosts(){
   const key = S.funnel, thr = S.thrA;
   const cutEl = document.getElementById('mapq-cut');
-  if(cutEl) cutEl.textContent = 'mapQ \u2265 ' + mapqCut(key);
+  if(cutEl) cutEl.textContent = avail(key, 'mapq')
+    ? 'mapQ \u2265 ' + mapqCut(key)
+    : (lang0() ? 'not in the file' : 'нет в файле');
   const base = keptRows(key, S.filters, thr).length;
-  const na = !hasModeQ(key);
   for(const f of FILTERS){
     const el = document.getElementById('c-' + f);
     const row = document.querySelector('.filter-row[data-f="' + f + '"]');
-    if(f === 'modeq' && na){
+    if(!avail(key, f)){
       el.textContent = lang0() ? 'n/a' : 'нет';
       row.classList.add('dead');
-      row.title = lang0() ? 'this sample carries no per-base qualities'
-                          : 'в этом образце нет качеств оснований';
+      row.title = naReason(key, f);
       continue;
     }
     row.title = '';
@@ -1572,13 +1757,14 @@ function applyPreset(id){
   S.preset = id;
   const g = PRESETS.find(x => x.id === id);
   S.series = {};
+  const on = g ? (g.on === '*' ? allKeys() : g.on) : [];
   if(g){
-    for(const k of g.on) S.series[k] = true;
+    for(const k of on) S.series[k] = true;
     S.funnel = g.funnel;
   }
   document.querySelectorAll('[data-group]').forEach(b =>
     b.classList.toggle('on', b.dataset.group === id));
-  const need = g ? ALL_PACKS.filter(pk => g.on.some(k => CAT[k].pack === pk)) : [];
+  const need = g ? ALL_PACKS.filter(pk => on.some(k => CAT[k].pack === pk)) : [];
   ensurePacks(need, () => {
     renderSeriesChips();
     renderFunnelPicker();

@@ -69,7 +69,7 @@ def main() -> None:
     ax.set_yticks(ys)
     ax.set_yticklabels([SHORT[k].replace("\n", " ") + f"  (d{L[k]['donor']})" for k in keys], fontsize=8)
     ax.set_xlabel("haplotype 1 − haplotype 2 (percentage points)")
-    ax.set_title("G   No allelic preference at the target")
+    ax.set_title("F   No allelic preference at the target")
     ax.grid(axis="y", visible=False)
     ax.set_xlim(-8.5, 7.5)
 
@@ -94,7 +94,7 @@ def main() -> None:
     ax.set_xlabel("NT unedited · CR CRISPRoff", fontsize=7.4, color=MUT)
     ax.set_ylim(0, 112)
     ax.set_ylabel("molecules carrying the mark (%)")
-    ax.set_title("H   Editing is biallelic")
+    ax.set_title("G   Editing is biallelic")
     ax.grid(axis="x", visible=False)
 
     # ---- I: repeat length against apparent allelic methylation, unedited only ----
@@ -110,7 +110,7 @@ def main() -> None:
     ax.set_xlim(0, 13.5); ax.set_ylim(-0.6, 3.6)
     ax.set_xlabel("(GC)n repeat: haplotype\nlength difference (bp)")
     ax.set_ylabel("allelic methylation\ndifference (pp)")
-    ax.set_title("I   It tracks the repeat")
+    ax.set_title("H   It tracks the repeat")
     ax.annotate("donor 1", (L["d6_control"]["repeat"]["diff_bp"],
                             abs(L["d6_control"]["amplicon"]["diff_pp"])),
                 xytext=(-6, 9), textcoords="offset points", ha="right",

@@ -64,6 +64,7 @@ NATEDIT = FIGDIR / "facts_natural_vs_edited.json"   # 46 ENCODE samples joined t
 EMONT = HERE.parent / "epiCode/analysis/data/emseq_ont"
 DAYSJSON = EMONT / "facts_days_thresholds.json"
 EMSEQJSON = EMONT / "facts_emseq_libraries.json"
+EMCOORD = EMONT / "facts_emseq_ont.json"       # the 91 EM-seq positions mapped onto the 137 CpGs
 FPROB = EMONT / "facts_footprint_robustness.json"   # the dip under every processing variant
 TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupancy source over the same CpGs
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
@@ -94,6 +95,8 @@ def content(cm: dict) -> list[tuple]:
     g = cm["groups"]
     sub = cm["common_cpg_subset"]["n_cpgs"]
     FACTS = json.loads(FACTSJSON.read_text(encoding="utf-8"))
+    EC = json.loads(EMCOORD.read_text(encoding="utf-8"))     # EM-seq against nanopore on real coordinates
+    ECm, ECa, ECd = EC["mapping"], EC["agreement"], EC["delta"]["pileup_thr0.7"]
     NE = json.loads(NATEDIT.read_text(encoding="utf-8"))     # natural variation against the written mark
     TK = json.loads(TFK562.read_text(encoding="utf-8"))      # K562 occupancy against the single molecules
     rcs = f'{FACTS["fig4E_cross_system_r"]:.3f}'   # cross-system Pearson r, never typed
@@ -349,7 +352,7 @@ def content(cm: dict) -> list[tuple]:
        "(B) Browser view of real CD55 coverage in CRISPRoff-silenced against unedited primary T "
        "cells. (C) The extracted single-molecule CpG matrix that the analysis uses, 853 unedited and "
        "853 silenced molecules by 137 CpGs."))
-    a(("p", "Having established that a molecule can be classified, we next set out to determine how "
+    a(("p", "Having reduced each molecule to its epiallele, we next set out to determine how "
             "far along one molecule the methylation state stays correlated. To that end, we "
             "computed the correlation between every pair of CpGs across molecules within a group, "
             "binned those pairs by the genomic distance separating them, and compared the result "
@@ -406,9 +409,14 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Having established that the mark appears, we next set out to determine whether it is "
             "distributed uniformly along the locus or concentrated at particular positions. To that "
             "end, we plotted the per-CpG methylated fraction for each group at native resolution "
-            "rather than as a regional mean (Fig 3E). The result demonstrates that the profile is "
+            "rather than as a regional mean (Fig 3B, Fig 3E). The result demonstrates that the profile is "
             "not flat: individual CpGs moved from near zero to strong methylation while neighbours "
-            "30 bp away barely moved, and the same uneven shape recurred in both donors."))
+            "30 bp away barely moved, and the same uneven shape recurred in both donors. The same "
+            "unevenness is visible as a difference profile along the genomic axis (Fig 3A), and "
+            "the region it falls in, with all 137 CpGs and the editor target drawn to scale, is "
+            "Fig 3C. Reading the same data one molecule to a row rather than one CpG to a point "
+            "(Fig 3F) shows that the gain is carried broadly across molecules rather than by a "
+            "methylated subset, which is the distinction Fig 3G and Fig 3H quantify."))
     a(("p", "Taken together, these data demonstrate that CRISPRoff writes a positionally structured "
             "methylation pattern across the <i>CD55</i> region of interest in primary human T cells, "
             "and that this pattern is still present 35 days after a single delivery."))
@@ -491,7 +499,7 @@ def content(cm: dict) -> list[tuple]:
             "timepoint while untreated cells stayed positive, and two rounds of restimulation did "
             "not restore expression."))
     a(("p", "The single-molecule reads tell the same story at base resolution (Fig 4C), and the "
-            "per-CpG footprints at Days 6, 28 and 35 are close to superimposable (Fig 4D): the "
+            "per-CpG footprints at Day 6 and Day 35 are close to superimposable (Fig 4D): the "
             "positions that gain methylation early are the positions that still carry it five weeks "
             "later. The Day 35 minus Day 6 difference is small and mostly positive across the "
             "window at both calling thresholds, so the pattern consolidates slightly rather than "
@@ -543,7 +551,7 @@ def content(cm: dict) -> list[tuple]:
             "heterozygous at several positions inside the sequenced window, and because a nanopore "
             "read is a single molecule, every read belongs to one copy of the gene in one cell and "
             "can be assigned to its haplotype by the variants it carries."))
-    a(("p", f"As shown in Fig 4G, the two haplotypes are indistinguishable wherever the editor acts. "
+    a(("p", f"As shown in Fig 4F, the two haplotypes are indistinguishable wherever the editor acts. "
             f"Over the six CpGs of the differential peak, Day 6 CRISPRoff cells carry "
             f"{ALL6C['peak']['pct_hap1']:.1f}% methylation on one haplotype and "
             f"{ALL6C['peak']['pct_hap2']:.1f}% on the other, a difference of "
@@ -579,7 +587,7 @@ def content(cm: dict) -> list[tuple]:
             f"CRISPRoff is not included: it has too few reads at each variant for any read to be "
             f"phased."))
     a(("fig", F("fig4g_alleles.png"),
-       "Figure 4G-I. The editor against the two copies of the gene. (G) Methylation difference "
+       "Figure 4F-H. The editor against the two copies of the gene. (G) Methylation difference "
        "between the two haplotypes at the differential peak, per library, with 95% confidence "
        "intervals; a marker on the zero line means the two copies behave alike. (H) Fraction of "
        "molecules carrying deposited methylation, against the 50% ceiling that monoallelic editing "
@@ -670,6 +678,8 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Taken together, these data demonstrate that the methylation pattern written at "
             "<i>CD55</i> is a reproducible property of the locus and the tool rather than an "
             "artefact of one cell line or one sorting strategy."))
+    a(("h3", "An orthogonal chemistry on the same donor and day confirms the gain, and agrees "
+              "with nanopore CpG by CpG once the amplicon is placed in the genome"))
     a(("p", "Our findings above rest on nanopore 5mC calls, which are model-dependent and carry "
             "their own error profile. We therefore set out to determine whether the methylation "
             "gain is reproduced by a chemistry that shares none of that machinery. To that end, we "
@@ -713,16 +723,31 @@ def content(cm: dict) -> list[tuple]:
        "the two editors. (L) Per-position Fisher exact tests with Benjamini-Hochberg correction at "
        "5% FDR. (M) The two platforms side by side, with the nanopore window shown both in full and "
        "restricted to the CpGs the amplicon actually covers."))
-    a(("p", "We also attempted to compare the two platforms position by position, by interpolating "
-            "both difference profiles onto a shared relative-position axis. That comparison failed: "
-            "Pearson r = −0.008 (p = 0.94) and Spearman rho = −0.123 (p = 0.24). We report this as "
-            "a negative result about the method rather than about the biology — relative position "
-            "within a window is a poor substitute for genomic coordinates when the two assays cover "
-            "the promoter with different boundaries, and a per-CpG cross-platform comparison "
-            "requires explicit coordinate mapping, which remains to be done."))
+    a(("p", "Comparing the two platforms position by position needed the amplicon placed in the "
+            "genome, which the published table does not give. We recovered it without assuming it: "
+            "each of the 91 EM-seq positions is the C of a CpG, so the set carries a spacing "
+            "fingerprint, and sliding that fingerprint along the reference leaves one offset at "
+            f"which all {ECm['n_positions']} land on real CpGs against {ECm['runner_up_hits']} "
+            "anywhere else. The amplicon is therefore CpG "
+            f"{ECm['cpg_index_first']} to CpG {ECm['cpg_index_last']} of our 137, hg38 "
+            f"chr1:{ECm['hg38_first']:,}–{ECm['hg38_last']:,}, spanning {ECm['span_bp']:,} bp from "
+            f"{ECm['rel_to_TSS_first']:+,} to {ECm['rel_to_TSS_last']:+,} relative to the "
+            "transcription start site — confirming by measurement the range inferred above."))
+    a(("p", "On those coordinates the two chemistries agree per CpG. Across the 91 shared "
+            f"positions the control correlates at Pearson r = {ECa['NT']['pileup_thr0.7']['pearson_r']:.2f} "
+            f"and CRISPRoff at r = {ECa['CRISPRoff']['pileup_thr0.7']['pearson_r']:.2f}, and the two "
+            f"difference profiles — what the editor added at each CpG, measured twice — correlate at "
+            f"r = {ECd['pearson_r']:.2f} (Spearman rho = {ECd['spearman_rho']:.2f}, n = {ECd['n']}). "
+            "An earlier attempt that interpolated both profiles onto a shared relative-position axis "
+            "instead of onto genomic coordinates returned r = −0.008 (p = 0.94); we record that here "
+            "because the failure was entirely in the axis, and a relative position inside a window is "
+            "a poor substitute for a coordinate when two assays cover a promoter with different "
+            "boundaries."))
     a(("p", "While this work was in preparation, Christenson, Xu, Lubin, Divekar and colleagues described "
             "the same assay and applied it to the same locus: a targeted long-read enzymatic methylation "
-            "protocol, the same 1.43 kb <i>CD55</i> amplicon, the same 91 CpGs, in HEK293T cells 72 hours after "
+            f"protocol, the same 91 CpGs on a 1.43 kb <i>CD55</i> amplicon — which is our own insert between "
+            f"primers to the base, the {amp_bp} bp above being the product that carries them — in "
+            "HEK293T cells 72 hours after "
             "CRISPRoff mRNA, with a guide centred at TSS+43 — inside our own protospacer "
             "(Christenson, Xu, Lubin, Divekar et al., 2026). They report the same depletion of methylation at the guide site and attribute it to "
             "the dCas9 footprint. We cite them for the feature and claim only what this work adds: two readouts "
@@ -926,7 +951,7 @@ def content(cm: dict) -> list[tuple]:
             f'(GTEx Consortium, 2020; Uhlen et al., 2015). To determine what differs, we assembled every public measurement of '
             f'protein binding over this locus — ENCODE, ReMap, ChIP-Atlas and UniBind, {TA["binding"]["n_tf_at_promoter"]:,} '
             f'factors with a peak at the promoter across {TA["binding"]["n_cells_with_promoter_peak"]:,} cell types — and '
-            "asked whether the factors present explain the level (Fig 8)."))
+            "asked whether the factors present explain the level (Fig 7)."))
     a(("p", "They do not. Factors with a peak at the <i>CD55</i> promoter track <i>CD55</i> expression across the cell "
             f'lines no better than factors without one: median absolute Spearman rho '
             f'{TA["binding_informs"]["median_abs_rho_bound"]:.3f} against '
@@ -940,7 +965,7 @@ def content(cm: dict) -> list[tuple]:
             f'ENCODE-rE2G prediction, the top-scoring element lies within 2 kb of the start site, a median of '
             f'{TA["elements"]["best_element_median_rel"]:+.0f} bp from it (Gschwind et al., 2023).'))
     a(("fig", F("fig8_binding_vs_expression.png"),
-       "Figure 8. Binding does not predict how much CD55 a cell makes. (A) Cumulative distributions of the absolute "
+       "Figure 7. Binding does not predict how much CD55 a cell makes. (A) Cumulative distributions of the absolute "
        "Spearman correlation between a transcription factor's own expression and CD55's, across the cell lines, for "
        "factors with a peak at the CD55 promoter and for factors without one; the two are indistinguishable, and the "
        "dotted line is the bar set by ordinary genes put through the same test. (B) The fraction of each group above "
@@ -959,7 +984,7 @@ def content(cm: dict) -> list[tuple]:
             f'(Hoerl and Kennard, 1970). Ridge regression reaches an out-of-fold R² of '
             f'{ridge_all["r2_group_folds"]:+.2f}, against a floor of {PR["baselines"]["mean only"]["r2"]:+.2f} and '
             f'{PR["baselines"]["best single gene"]["r2"]:+.2f} for the best single gene chosen inside the training fold '
-            f'(Fig 9). Gradient boosting, random forests, nearest neighbours and a small network all score lower, so nothing '
+            f'(Fig 8). Gradient boosting, random forests, nearest neighbours and a small network all score lower, so nothing '
             "about this locus requires a non-linear model."))
     a(("p", "The signature is not about culture. Applied unchanged to the "
             f'{PR["external_gtex"]["n_tissues"]} GTEx tissues, over the {PR["external_gtex"]["n_shared_genes"]:,} genes both '
@@ -967,7 +992,7 @@ def content(cm: dict) -> list[tuple]:
             "having seen a tissue. What it does badly is the level rather than the order: the median miss is "
             f'{PR["predictions"]["median_abs_error"]:.2f} on a log2 scale and the extremes are compressed at both ends.'))
     a(("fig", F("fig9_predictions.png"),
-       "Figure 9. The prediction for every cell line, made while that line was hidden. (A) One point per cell line, the "
+       "Figure 8. The prediction for every cell line, made while that line was hidden. (A) One point per cell line, the "
        "model's prediction against the measured value, both as log2 against that sample's median gene; the dotted line is "
        "perfect agreement and diamonds mark widely used lines. (B) The distribution of misses; 1.0 on this scale is a "
        "factor of two in CD55. Every prediction was made with that cell line and its whole expression cluster out of the "
@@ -981,9 +1006,9 @@ def content(cm: dict) -> list[tuple]:
             f'elastic net in at least half of 200 resamples, transcription factors are not enriched among them '
             f'({PR["enrichment_tf"]["in_set"]} of {PR["n_selected_half"]}, '
             f'{PR["enrichment_tf"]["fold"]:.1f}-fold, p = {PR["enrichment_tf"]["p"]:.2f}), and no gene is indispensable: '
-            f'shuffling the strongest costs the model {PR["permutation_top"][0]["importance"]:.3f} of R² (Fig 10).'))
+            f'shuffling the strongest costs the model {PR["permutation_top"][0]["importance"]:.3f} of R² (Fig 9).'))
     a(("fig", F("fig10_predictors.png"),
-       "Figure 10. The strongest predictors, and why none of them is a mechanism. The genes an elastic net keeps most "
+       "Figure 9. The strongest predictors, and why none of them is a mechanism. The genes an elastic net keeps most "
        "reliably across 200 resamples, with three measures side by side: how often the model keeps the gene (A), the "
        "gene's own correlation with CD55 (B), and what the model loses when that gene alone is shuffled (C). The three "
        "disagree: SLFN11 and PELI2 are kept in every resample yet correlate with CD55 at about zero on their own, while "
@@ -996,11 +1021,11 @@ def content(cm: dict) -> list[tuple]:
             "an AP-1, bZIP and nuclear-receptor programme, which is what a complement regulator answering to "
             "inflammation and stress should look like. The factors a penalised model keeps when all genes compete are "
             "different again — FOS, NR2F1, NR4A1, ZNF331, YBX3, SMAD9 — and share none of their members with the second "
-            "list (Fig 11). A factor is kept there for what it adds once the others are present, not for its own "
+            "list (Fig 10). A factor is kept there for what it adds once the others are present, not for its own "
             "correlation, so the three lists answer three different questions and only the second is a shortlist worth "
             "taking to an experiment."))
     a(("fig", F("fig11_factors.png"),
-       "Figure 11. Which transcription factors are predictive, under three meanings of the word. (A) The factors whose "
+       "Figure 10. Which transcription factors are predictive, under three meanings of the word. (A) The factors whose "
        "own expression tracks CD55 most strongly across the cell lines, above the bar set by ordinary genes. (B) Those "
        "that also have a peak at the promoter and clear the same bar across GTEx tissues. (C) Those an elastic net keeps "
        "when all 20,150 genes compete, scored as the fraction of 200 resamples retaining them. (D) The size of each "
@@ -1037,7 +1062,7 @@ def content(cm: dict) -> list[tuple]:
             "different published pipelines make them differently. Because the positional claims "
             "below rest on per-CpG values, we rebuilt every nanopore sample from its aligned reads "
             "under all 18 combinations of the three choices and measured what each one costs."))
-    a(("p", "The read filters are the pipeline\u2019s own: mapping quality \u2265 60, mode base "
+    a(("p", "The read filters are the pipeline's own: mapping quality \u2265 60, mode base "
             "quality \u2265 10, at least 0.9 of the window aligned, at most 0.7 of the read "
             "mismatching, the read spanning the window end to end, and at least one methylated "
             "call on the read. Applied in that order, they are far from equal. Two of the six "
@@ -1066,7 +1091,9 @@ def content(cm: dict) -> list[tuple]:
             "discarded call is silently re-counted as unmethylated. The same change of a single "
             "parameter moves one statistic up by 6 points and the other down by 24."))
     a(("p", "EM-seq on the same donor at the same day gives an external scale against which these "
-            "variants can be judged (4.42% unedited and 62.71% CRISPRoff over the 91 shared CpGs). "
+            "variants can be judged. Over the 91 shared CpGs its unweighted mean is 4.42% unedited "
+            "and 62.71% CRISPRoff; these differ slightly from the 4.9% and 62.7% quoted in the "
+            "Results because those are weighted by coverage, as the source table reports them. "
             "No variant is unbiased. Counted calls at a 0.7 threshold run high \u2014 +2.3 points "
             "for the control and +8.3 for CRISPRoff \u2014 while the filtered matrix value runs "
             "low for CRISPRoff (\u22124.2) and the strict matrix value far too low (\u221228.4). "
@@ -1086,9 +1113,9 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "One failure mode found in this audit generalises beyond our own data and is worth "
             "stating. Applying the same filter set to a public GM12878 nanopore run removed all 46 "
             "of its reads over this window. The cause was the mapping-quality cut: a mapping "
-            "quality is a position on one aligner\u2019s scale rather than a quantity, that scale "
+            "quality is a position on one aligner's scale rather than a quantity, that scale "
             "has a ceiling, and the ceiling of the aligner used for that dataset is 40 where "
-            "dorado\u2019s is 60. A threshold of 60 carried across therefore discarded every read "
+            "dorado's is 60. A threshold of 60 carried across therefore discarded every read "
             "on a difference of scale and not of quality. Thresholds of this kind should be "
             "expressed relative to what the run can produce, and a pipeline that silently returns "
             "an empty result is the dangerous case, because an empty result looks like an absence "
@@ -1118,7 +1145,7 @@ def content(cm: dict) -> list[tuple]:
             "editors, which suggests that the position of each CpG determines whether it is "
             "methylated. To determine what sets that position, we mapped the differential signal "
             "onto the locus in genomic coordinates together with the editors' target sites and with "
-            "published regulatory elements (Fig 7C)."))
+            "published regulatory elements (Fig 11C)."))
     a(("p", "Under the settled transcription start site (hg38 chr1:207,321,678), both editor targets "
             "sit just downstream of it and overlap each other: the CRISPRoff protospacer at "
             "chr1:207,321,713–207,321,732 (+35 to +54) and the ZFPoff recognition site at "
@@ -1133,7 +1160,7 @@ def content(cm: dict) -> list[tuple]:
             "surrounding 240 bp. On the statistic the stored arrays use — quality-filtered reads at a "
             "0.7 modification threshold, with uncalled positions counted as unmethylated — the gap is "
             f"{dip6:.1f}-fold at Day 6 and has narrowed to {dip35:.1f}-fold by Day 35, the editor's "
-            "shadow filling in once the editor is gone (Fig 7C). The dip is not an artefact of that "
+            "shadow filling in once the editor is gone (Fig 11C). The dip is not an artefact of that "
             f"choice. Re-derived under all {fr_var} combinations of read set, call threshold and summary "
             "rule that the processing audit rebuilds from the aligned reads, every one of the "
             f"{fr_hit} day-by-variant combinations shows a dip, from {fr_lo:.1f}-fold to {fr_hi:.1f}-fold. "
@@ -1164,7 +1191,7 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "We next set out to determine whether the differential region coincides with DNA that "
             "is occupied by protein in the unedited state. To that end, we queried ENCODE "
             "transcription-factor ChIP-seq over the identical window in K562 and intersected called "
-            "peaks with our per-CpG statistics (Fig 7E). Two of the confirmed factors are "
+            "peaks with our per-CpG statistics (Fig 11E). Two of the confirmed factors are "
             "documented as directly blocked by CpG methylation of their recognition sites — CTCF "
             "and NRF1 — and both are confirmed here by all four catalogues (Domcke et al., 2015). "
             "Their peaks and their binding sites are not interchangeable, and only the latter place "
@@ -1261,42 +1288,28 @@ def content(cm: dict) -> list[tuple]:
             "at that distance from the "
             "start site is excluded by neither measurement. We report it as the one position in this locus "
             "where the displacement hypothesis has a concrete address and a feasible experiment "
-            "(Fig 13A, Fig 13B)."))
-    a(("fig", M("fig11_tcell_island_zoom.png"),
-       "Figure 13A. The CpG island at single-CpG resolution in T cells. Each lollipop is one CpG: the "
-       "circle is its methylation before editing, the triangle after CRISPRoff, and the stem between "
-       "them is what the editor added, at Day 6 above and Day 35 below. Shaded columns are the gaps "
-       "that fall more than 0.10 below the mean of their neighbours within 200 bp at both timepoints, "
-       "cream where the gap is on the editor's own target and blue elsewhere; the hatched band is the "
-       "protospacer. The lower panel is every base-resolution binding site in the same window, one row "
-       "per catalogue, drawn solid and named where it falls inside a gap."))
-    a(("fig", M("fig12_tcell_dip_zoom.png"),
-       "Figure 13B. The two gaps that matter, at base resolution. Above, the methylation each CpG "
-       "gained, light bars Day 6 and dark Day 35; the dashed line is the average gain at the same "
-       "distance from the target on the other side, which is the control for the editor simply "
-       "reaching less far. Below, every binding site with its factor named. Left: the gap on the "
-       "protospacer, which is dCas9 itself. Right: +114 to +208, which is not."))
+            "(Fig 11J, Fig 11K)."))
     a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "
             "pyrimidine immediately 3' of its target CpG, which predicts that CpGs with C or T at "
             "position +2 should gain more methylation than those with A or G. Annotating all 137 "
             "CpGs with their flanking base from the reference and grouping the Day 6 gain "
             "accordingly gives medians of 10.3 percentage points for pyrimidines against 10.9 for "
-            "purines (Mann-Whitney p = 0.73) — no detectable preference (Fig 7F). We report this as "
+            "purines (Mann-Whitney p = 0.73) — no detectable preference (Fig 11F). We report this as "
             "a negative result. It does not refute the enzymology, which was measured in defined "
             "systems; it says that at this locus, at this depth, flanking base identity is not a "
             "visible determinant of where the editor writes."))
     a(("fig", E("mf7a_ucsc_locus_10kb.png"),
-       "Figure 7A. The CD55 locus in the UCSC browser, chr1:207,317,650-207,328,549, 10,900 bp, with "
+       "Figure 11A. The CD55 locus in the UCSC browser, chr1:207,317,650-207,328,549, 10,900 bp, with "
        "our own tracks added: the 6.5 kb region of interest and its 137 CpGs, the Day 6 "
        "CRISPRoff-against-unedited effect size, and the scaled differential signal, over GENCODE, "
        "consensus DNase I footprints and footprint motifs, SP1 and CTCF ChIP-seq, H3K4me1, H3K4me3 "
        "and H3K27ac, DNase-seq and total RNA-seq in T cells."))
     a(("fig", E("mf7b_ucsc_zoom_109bp.png"),
-       "Figure 7B. The same locus at base resolution, chr1:207,321,032-207,321,140, 109 bp, with the "
+       "Figure 11B. The same locus at base resolution, chr1:207,321,032-207,321,140, 109 bp, with the "
        "differentially methylated positions, the consensus footprint index and the overlapping "
        "transcription-factor motifs highlighted."))
     a(("fig", F("fig5_position.png"),
-       "Figure 7C-F. The differential signal against the editor's own geometry, extending the two "
+       "Figure 11C-F. The differential signal against the editor's own geometry, extending the two "
        "browser views above. (C) Methylation gained "
        "between unedited and CRISPRoff T cells at Day 6, per CpG, across the region around the "
        "target; the four CpGs under the protospacer and PAM are marked in blue. (D) The same "
@@ -1309,7 +1322,7 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Having established what sits on this promoter, we next set out to determine whether human "
             "genetic variation acts on the same bases. To that end we took every GTEx single-tissue eQTL "
             f"of <i>CD55</i> and placed it against the {NE['n_cpg']} CpGs, the editor's target and the 31 bp "
-            f"window (Fig 7G). {GEN['n_in_roi']} of the {GEN['n_variants']} variants fall inside the 6.5 kb "
+            f"window (Fig 11G). {GEN['n_in_roi']} of the {GEN['n_variants']} variants fall inside the 6.5 kb "
             f"region. None lies in the protospacer or the PAM, so the guide's target is not polymorphic in "
             f"this population — which is worth knowing before anything built on this reagent is used in "
             f"people. {GEN['n_on_cpg']} sit on a CpG and destroy it: "
@@ -1346,12 +1359,26 @@ def content(cm: dict) -> list[tuple]:
             "named factor that does. We report the geometry and not a mechanism: JASPAR matches are "
             "predictions, and a match inside a window 31 bp wide is not rare enough to be evidence on its own."))
     a(("fig", F("fig7g_variants_motifs.png"),
-       "Figure 7G-I. Common human variants, the named motifs and the CpGs the editor writes, in one coordinate "
+       "Figure 11G-I. Common human variants, the named motifs and the CpGs the editor writes, in one coordinate "
        f"frame. (G) The methylation CRISPRoff adds at each of the {NE['n_cpg']} CpGs, with the two CpGs a GTEx "
        "eQTL variant destroys marked. (H) The eQTL variants inside the region, at the strength of their best "
        "tissue, with the five that also segregate between our own two donors marked. (I) JASPAR matches for the "
        "factors the CD55 literature names, coloured by whether the match contains a CpG. Green band: the CpG "
        "island. Orange: the 31 bp window. Violet: the protospacer and PAM."))
+    a(("fig", M("fig11_tcell_island_zoom.png"),
+       "Figure 11J. The CpG island at single-CpG resolution in T cells. Each lollipop is one CpG: the "
+       "circle is its methylation before editing, the triangle after CRISPRoff, and the stem between "
+       "them is what the editor added, at Day 6 above and Day 35 below. Shaded columns are the gaps "
+       "that fall more than 0.10 below the mean of their neighbours within 200 bp at both timepoints, "
+       "cream where the gap is on the editor's own target and blue elsewhere; the hatched band is the "
+       "protospacer. The lower panel is every base-resolution binding site in the same window, one row "
+       "per catalogue, drawn solid and named where it falls inside a gap."))
+    a(("fig", M("fig12_tcell_dip_zoom.png"),
+       "Figure 11K. The two gaps that matter, at base resolution. Above, the methylation each CpG "
+       "gained, light bars Day 6 and dark Day 35; the dashed line is the average gain at the same "
+       "distance from the target on the other side, which is the control for the editor simply "
+       "reaching less far. Below, every binding site with its factor named. Left: the gap on the "
+       "protospacer, which is dCas9 itself. Right: +114 to +208, which is not."))
     a(("p", "Taken together, these data demonstrate that one of the two determinants we tested "
             "predicts the shape of the written profile and the other does not. The physical footprint "
             "of the editor is written into the data at single-CpG resolution and reproduces across "
@@ -1468,7 +1495,7 @@ def content(cm: dict) -> list[tuple]:
             f'between them: {HILLS[0]["start"] - TSS1:+,.0f} to {HILLS[0]["end"] - TSS1:+,.0f} bp '
             f'cresting at {HILLS[0]["crest_frac"]:.0%}, and {HILLS[-1]["start"] - TSS1:+,.0f} to '
             f'{HILLS[-1]["end"] - TSS1:+,.0f} bp cresting at {HILLS[-1]["crest_frac"]:.0%}, with the '
-            "CpG island as the valley floor (Fig 14). Against that shape the factor positions are "
+            "CpG island as the valley floor (Fig 13). Against that shape the factor positions are "
             f'not scattered: not one of the {MTtr["UniBind T-cell"]["cpgs_covered"]} CpGs under a '
             f'T-cell UniBind site, and not one of the '
             f'{MTtr["ChIP-Atlas T-cell centre"]["cpgs_covered"]} under a ChIP-Atlas T-cell peak '
@@ -1477,7 +1504,7 @@ def content(cm: dict) -> list[tuple]:
             "as the domain restriction above, read as biology rather than as a limit on a statistic. "
             "It does not by itself say which way the causation runs."))
     a(("fig", M("fig7_tcell_window.png"),
-       "Figure 14. The whole 6.4 kb window in T cells. Above, one point per CpG before and after "
+       "Figure 13. The whole 6.4 kb window in T cells. Above, one point per CpG before and after "
        "CRISPRoff at Day 6, with a Gaussian smoothing in base pairs so that CpG density does not set "
        "the scale; cream bands are hills, meaning stretches where the smoothed profile sits above its "
        "own median across the window, and the grey band is the CpG island. Below, where the factors "
@@ -1525,8 +1552,10 @@ def content(cm: dict) -> list[tuple]:
             "recognition sequence, the two tools provide an internal control on that claim."))
     a(("p", f"Reading per molecule also settles a question a population assay cannot reach at all. "
             f"The mark is written on both copies of the gene in essentially every cell: "
-            f"{ALL6C['edited_molecules']['all']['pct']:.0f}% of molecules carry it at Day 6 and "
-            f"{AL35A['edited_molecules']['all']['pct']:.0f}% at Day 35 in an unrelated donor, where "
+            f"{ALL6C['edited_molecules']['all']['pct']:.1f}% at Day 6, and "
+            f"{AL35A['edited_molecules']['all']['pct']:.1f}% and "
+            f"{AL35B['edited_molecules']['all']['pct']:.1f}% in two libraries from an unrelated "
+            f"donor at Day 35, where "
             f"monoallelic editing could not have put more than half of them above the threshold. The "
             f"editor also shows no preference between the two haplotypes at its target, to within "
             f"about one percentage point. Silencing here is therefore biallelic rather than a mosaic "
@@ -1635,7 +1664,7 @@ def content(cm: dict) -> list[tuple]:
             "mechanism. A novel antisense transcript, ENSG00000296591, starts 123 bp downstream of "
             "the <i>CD55</i> start on the opposite strand and runs back across <i>C4BPA</i>, so two "
             "transcription units share one CpG island and one open window; the 1 kb bin around its "
-            "own start carries 289 distinct bound factors against 269 around <i>CD55</i>\u2019s. No "
+            "own start carries 289 distinct bound factors against 269 around <i>CD55</i>'s. No "
             "ChIP-seq peak in this interval can therefore be assigned to the <i>CD55</i> promoter "
             "rather than to the divergent one, and no design we could apply to public data "
             "separates them. This does not weaken the negative result \u2014 occupancy fails to "
@@ -1950,7 +1979,7 @@ def content(cm: dict) -> list[tuple]:
             "written profile with their mirror controls."))
 
     a(("h2", "Figure plan: the source drafts against this draft"))
-    a(("p", "This draft now follows the seven-figure plan in Michal\u2019s own two drafts "
+    a(("p", "This draft now follows the seven-figure plan in Michal's own two drafts "
             "(<i>Results section FIGURES draft November 1_2026.pdf</i> and the September .docx, "
             "both in manuscript/results_section/). Panels she had already made are reproduced "
             "here; panels that existed only as a blue placeholder box are named as such; computed "
@@ -1959,7 +1988,7 @@ def content(cm: dict) -> list[tuple]:
     a(("table",
        "Table 2. Every panel in the plan, where it now comes from, and what is still missing. "
        "\u201cSource draft\u201d means a panel Michal had already made. \u201cComputed\u201d means a panel "
-       "built by epiCode/analysis/manuscript_figures.py in this repository.",
+       "built by epiCode/analysis/manuscript_figures.py in this repository. The Panel column follows the numbering of the source plan, which is this draft's numbering up to Figure 6 and diverges above it: the plan's Fig 7 is this draft's Figure 11.",
        ["Panel", "Content", "Where it comes from"],
        [
         ["Fig 1A-C", "Framework, CRISPRoff construct, Day 6 flow", "Source draft"],
@@ -1992,7 +2021,7 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Four panels in the plan have no artwork at all, and all four are schematics or "
             "controls rather than data: the time-course schematic (4A), the time-course "
             "statistics panel (4E), the Day 35 replicate comparison (4F), and the editor "
-            "size-comparison outline in Fig 5. A negative example for Fig 7 is also still a "
+            "size-comparison outline in Fig 5. A negative example for Fig 11 is also still a "
             "placeholder. Everything else in the plan now has a figure file behind it."))
     a(("note", "Four numbers in this draft were recomputed rather than copied from the source "
                "drafts and the project website, and they disagree with the older values: classifier "
@@ -2138,7 +2167,7 @@ def content(cm: dict) -> list[tuple]:
         "Author list and order, acknowledgements and funding.",
     ]:
         a(("task", t))
-    a(("note", "Reconciled 2026-12-06 against Michal’s own two drafts in manuscript/results_section/: "
+    a(("note", "Reconciled 2026-12-06 against Michal's own two drafts in manuscript/results_section/: "
                "this draft now follows her seven-figure plan, reproduces every panel she had already "
                "made, and fills the analysis slots she had marked. See ‘Figure plan’ above for the "
                "panel-by-panel audit."))
