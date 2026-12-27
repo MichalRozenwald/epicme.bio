@@ -74,11 +74,11 @@
         0.921,
         0.921
       ],
-      "HIGH\nvs mock": [
+      "HIGH\nvs unedited": [
         0.952,
         0.954
       ],
-      "LOW\nvs mock": [
+      "LOW\nvs unedited": [
         0.516,
         0.491
       ]
@@ -86,7 +86,7 @@
     "percent_methylated": {
       "low": 9.22,
       "high": 29.37,
-      "mock": 7.41
+      "unedited_day2": 7.41
     }
   },
   "fig4E_cross_system_r": 0.8193,
@@ -173,13 +173,13 @@
   "fig4F_unedited_k562": {
     "source": "ENCODE whole-genome bisulfite, K562, the same biosample set as Fig 6",
     "wgbs_mean_pct": 13.779612034355427,
-    "mock_mean_pct": 7.412656792573169,
+    "day2_mean_pct": 7.412656792573169,
     "low_mean_pct": 9.220095096361838,
     "high_mean_pct": 29.374341002745503,
-    "wgbs_vs_mock_pearson_r": 0.9612405311109743,
-    "wgbs_vs_mock_median_abs_diff_pp": 0.48543689320388345,
+    "wgbs_vs_day2_pearson_r": 0.9612405311109743,
+    "wgbs_vs_day2_median_abs_diff_pp": 0.48543689320388345,
     "island_wgbs_pct": 0.8101953964139649,
     "island_high_pct": 31.606187485461735,
-    "island_mock_pct": 0.1146170442286947
+    "island_day2_pct": 0.1146170442286947
   }
 }

@@ -45,7 +45,7 @@ EMSEQ = Path.home() / "code/ml_models/ml_epiCD55_model/results/emseq_ont_compari
 CD55MO_FIGS = Path.home() / "code/cd55-multiomics/figures"
 # ENCODE whole-genome bisulfite for K562, already aligned to our 137 CpGs by the
 # tf-k562 stage. This is K562 that was never electroporated and never passaged for
-# sixteen days, which is the one thing the Day 2 mock cannot be.
+# sixteen days, which is the one thing our own Day 2 sample cannot be.
 TFK562_PER_CPG = Path.home() / "code/cd55-multiomics/data/tfk562/per_cpg.csv"
 FONTS = Path.home() / "code/epicme.bio/manuscript/fonts"
 
@@ -84,7 +84,7 @@ GROUPS = {
 LABEL = {"d6_un": "unedited", "d6_cr": "CRISPRoff",
          "d28_un": "unedited", "d28_cr": "CRISPRoff", "d35_un": "unedited",
          "d35_cr": "CRISPRoff", "k_low": "CD55-LOW", "k_high": "CD55-HIGH",
-         "k_base": "mock baseline"}
+         "k_base": "unedited K562"}
 
 FACTS: dict = {}
 
@@ -455,12 +455,12 @@ def fig4(plt, ref):
     ax.text(0.02, 0.615, f"CD55-LOW  n = {len(low):,}", fontsize=7.0, color="white")
     ax.add_patch(plt.Rectangle((0.52, 0.57), 0.46, 0.13, color=ORANGE, alpha=0.9))
     ax.text(0.54, 0.615, f"CD55-HIGH  n = {len(high):,}", fontsize=7.0, color="white")
-    ax.text(0.0, 0.49, f"Day 2 mock, nanopore   n = {len(base)}", fontsize=7.4, color=MUT,
+    ax.text(0.0, 0.49, f"unedited K562, Day 2, nanopore   n = {len(base)}", fontsize=7.4,
+            color=MUT,
             va="top")
     ax.text(0.0, 0.40, "unedited K562, ENCODE bisulfite", fontsize=7.4, color=MUT, va="top")
-    ax.text(0.0, 0.28, "Two baselines, neither clean on its own: the\n"
-                       "mock confounds editing with time and procedure,\n"
-                       "the ENCODE sample was never edited but is a\n"
+    ax.text(0.0, 0.28, "Two unedited baselines, neither clean on its own:\n"
+                       "ours is 14 days earlier in culture, ENCODE's is a\n"
                        "different chemistry. They agree, so CD55-LOW\n"
                        "against CD55-HIGH is what the figure relies on.",
             fontsize=7.0, color=INK, linespacing=1.45, va="top")
@@ -471,7 +471,7 @@ def fig4(plt, ref):
                     label=f"unedited K562, ENCODE WGBS ({wgbs.mean():.1f}%)")
     for m, col, ls, lab in ((low, BLUE, "-", f"CD55-LOW ({low.mean()*100:.1f}%)"),
                             (high, ORANGE, "-", f"CD55-HIGH ({high.mean()*100:.1f}%)"),
-                            (base, MUT, ":", f"Day 2 mock ({base.mean()*100:.1f}%)")):
+                            (base, MUT, ":", f"unedited K562, Day 2 ({base.mean()*100:.1f}%)")):
         ax.plot(ref["rel"], m.mean(axis=0) * 100, ls, lw=1.3, color=col, label=lab)
     ax.axvspan(PROTO[0] - TSS, PAM[1] - TSS, color=MUT, alpha=0.18, lw=0)
     ax.set_xlabel("bp relative to the TSS")
@@ -485,17 +485,17 @@ def fig4(plt, ref):
     FACTS["fig4F_unedited_k562"] = {
         "source": "ENCODE whole-genome bisulfite, K562, the same biosample set as Fig 6",
         "wgbs_mean_pct": float(wgbs.mean()),
-        "mock_mean_pct": float(_b.mean()),
+        "day2_mean_pct": float(_b.mean()),
         "low_mean_pct": float(low.mean() * 100), "high_mean_pct": float(high.mean() * 100),
-        "wgbs_vs_mock_pearson_r": float(_st.pearsonr(wgbs, _b)[0]),
-        "wgbs_vs_mock_median_abs_diff_pp": float(np.median(np.abs(wgbs - _b))),
+        "wgbs_vs_day2_pearson_r": float(_st.pearsonr(wgbs, _b)[0]),
+        "wgbs_vs_day2_median_abs_diff_pp": float(np.median(np.abs(wgbs - _b))),
         "island_wgbs_pct": float(wgbs[(ref["rel"] > -480) & (ref["rel"] < 345)].mean()),
         "island_high_pct": float(high[:, (ref["rel"] > -480) & (ref["rel"] < 345)].mean() * 100),
-        "island_mock_pct": float(_b[(ref["rel"] > -480) & (ref["rel"] < 345)].mean())}
+        "island_day2_pct": float(_b[(ref["rel"] > -480) & (ref["rel"] < 345)].mean())}
 
     # C: molecules
     k562_cap = min(low.shape[0], high.shape[0], base.shape[0])
-    for i, (m, lab) in enumerate(((low, "CD55-LOW"), (high, "CD55-HIGH"), (base, "mock baseline"))):
+    for i, (m, lab) in enumerate(((low, "CD55-LOW"), (high, "CD55-HIGH"), (base, "unedited K562, Day 2"))):
         ax = fig.add_subplot(gs[1, i])
         heatmap(ax, m, ("G   " if i == 0 else "") + lab, cap=k562_cap)
         ax.set_xlabel("CpG 1 to 137", fontsize=7.4)
@@ -515,7 +515,7 @@ def fig4(plt, ref):
     ax.set_title(f"H   CD55-HIGH vs CD55-LOW: {nsig} of 137 CpGs pass 5% FDR")
 
     ax = fig.add_subplot(gs[2, 2])
-    pairs = {"HIGH\nvs LOW": (high, low), "HIGH\nvs mock": (high, base), "LOW\nvs mock": (low, base)}
+    pairs = {"HIGH\nvs LOW": (high, low), "HIGH\nvs unedited": (high, base), "LOW\nvs unedited": (low, base)}
     aucs = {}
     for k, (a, b) in pairs.items():
         X = np.vstack([a, b]); y = np.r_[np.ones(len(a)), np.zeros(len(b))]
@@ -538,7 +538,7 @@ def fig4(plt, ref):
                      "auc": {k: [round(v[0], 3), round(v[1], 3)] for k, v in aucs.items()},
                      "percent_methylated": {"low": round(low.mean() * 100, 2),
                                             "high": round(high.mean() * 100, 2),
-                                            "mock": round(base.mean() * 100, 2)}}
+                                            "unedited_day2": round(base.mean() * 100, 2)}}
     save(fig, "fig4_k562")
     plt.close(fig)
 

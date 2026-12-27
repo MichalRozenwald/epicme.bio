@@ -727,7 +727,7 @@ def content(cm: dict) -> list[tuple]:
             "<i>CD55</i>, and 16 days later sorted by flow cytometry on surface CD55 protein into a "
             "low-methylation fraction (CD55-LOW) and a high-methylation fraction (CD55-HIGH), named "
             "for their methylation status and sorted using surface expression as the readout "
-            "(Fig 5E). A mock-edited K562 population at Day 2 of passaging served as a baseline."))
+            "(Fig 5E). An unedited K562 population at Day 2 of passaging served as a baseline."))
     a(("p", "As shown in Fig 5F, the two sorted fractions differ in promoter methylation in the "
             "direction the canonical model predicts: 29.4% in CD55-HIGH against 9.2% in CD55-LOW "
             "(n = 1,433 and 2,163 molecules). Per-position Fisher exact tests with "
@@ -735,23 +735,25 @@ def content(cm: dict) -> list[tuple]:
             "and classifiers trained on single molecules separated them with cross-validated AUC "
             "0.922 and 0.912. Because the fractions were taken on the same day after the same "
             "procedure and differ only in the sort gate, this is the one internally controlled "
-            "comparison in the K562 dataset; comparisons against the Day 2 mock baseline confound "
-            "editing with passaging time and procedure, and we report them as such (CD55-LOW versus "
+            "comparison in the K562 dataset; comparisons against the Day 2 unedited baseline "
+            "confound editing with fourteen days of culture, and we report them as such (CD55-LOW "
+            "versus "
             "baseline: 18 of 137 CpGs significant, AUC 0.526)."))
-    a(("p", "That mock is the weakest part of the design, so we tested it against a baseline that "
-            "has neither of its problems. ENCODE whole-genome bisulfite of K562, the same panel of "
+    a(("p", "That baseline is the weakest part of the design, because it is fourteen days younger "
+            "in culture than the fractions it is compared with, so we tested it against one that is "
+            "not. ENCODE whole-genome bisulfite of K562, the same panel of "
             "biosamples used in the next section, measures this promoter in cells that were never "
-            "electroporated, never mock-treated and never passaged for sixteen days, at base "
+            "edited and never passaged alongside an editing experiment at all, at base "
             "resolution and on a chemistry independent of ours. Over the 137 CpGs the two baselines "
-            f"agree in shape at Pearson r = {UK['wgbs_vs_mock_pearson_r']:.2f}, with a median "
-            f"absolute difference of {UK['wgbs_vs_mock_median_abs_diff_pp']:.1f} percentage points, "
+            f"agree in shape at Pearson r = {UK['wgbs_vs_day2_pearson_r']:.2f}, with a median "
+            f"absolute difference of {UK['wgbs_vs_day2_median_abs_diff_pp']:.1f} percentage points, "
             f"and inside the CpG island both read essentially zero: {UK['island_wgbs_pct']:.1f}% by "
-            f"bisulfite against {UK['island_mock_pct']:.1f}% by nanopore, where CD55-HIGH reads "
-            f"{UK['island_high_pct']:.0f}%. The mock therefore behaves like unedited K562 wherever "
-            "the two can be compared, which removes the worry that the Day 2 timepoint had itself "
+            f"bisulfite against {UK['island_day2_pct']:.1f}% by nanopore, where CD55-HIGH reads "
+            f"{UK['island_high_pct']:.0f}%. Our Day 2 sample therefore behaves like K562 that no "
+            "experiment has touched, which removes the worry that the earlier timepoint had itself "
             "moved the promoter. What the comparison does not remove is the scale difference "
             f"between the assays: across the whole region bisulfite reads {UK['wgbs_mean_pct']:.1f}% "
-            f"against the mock's {UK['mock_mean_pct']:.1f}%, because the nanopore arrays count only "
+            f"against the Day 2 sample's {UK['day2_mean_pct']:.1f}%, because the nanopore arrays count only "
             "confident methylated calls and are floor estimates. The agreement is in the per-CpG "
             "profile, not in the absolute level, and Fig 5F draws them so that this is visible."))
     a(("p", "Having established that the sorted fractions differ, we next set out to determine "
@@ -769,8 +771,9 @@ def content(cm: dict) -> list[tuple]:
     a(("fig", F("fig4_k562.png"),
        "Figure 5E-I. Sorted K562 fractions after ZFPoff. (E) The design: the two fractions are taken "
        "on the same day after the same procedure and differ only in the sort gate, which is why "
-       "they, and not the Day 2 mock, carry the comparison. (F) Methylated fraction at each of the "
-       "137 CpGs, with two baselines rather than one: the Day 2 mock, measured on the same "
+       "they, and not the Day 2 baseline, carry the comparison. (F) Methylated fraction at each of "
+       "the 137 CpGs, with two unedited baselines rather than one: our own unedited K562 at Day 2 "
+       "of passaging, measured on the same "
        "platform as the sorted fractions, and unedited K562 from ENCODE whole-genome bisulfite, "
        "which was never electroporated and never passaged for sixteen days. The shaded band is a "
        "true methylated fraction and the three lines are floor estimates from the nanopore arrays, "
@@ -779,7 +782,7 @@ def content(cm: dict) -> list[tuple]:
        "panel so the three can be compared by eye; each title gives the number drawn and the "
        "number sequenced. (H) Per-CpG significance "
        "between the fractions, Fisher exact with Benjamini-Hochberg correction. (I) Cross-validated "
-       "AUC for each group pair; the near-chance LOW against mock comparison is shown rather than "
+       "AUC for each group pair; the near-chance LOW against unedited comparison is shown rather than "
        "omitted."))
     a(("fig", F("fig4e_cross_system.png"),
        "Figure 5J. The per-CpG difference between the K562 fractions against the per-CpG difference "
@@ -2009,7 +2012,8 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Three limitations bound what we claim. First, donor and timepoint are confounded: "
             "Day 6 and Day 35 are different people, so nothing here speaks to the kinetics of "
             "establishment or maintenance, and a single-donor time course is the experiment that "
-            "would. Second, the K562 baseline is a Day 2 mock-edited population, so every "
+            "would. Second, the K562 baseline is an unedited population harvested at Day 2 of "
+            "passaging rather than alongside the sorted fractions, so every "
             "comparison involving it mixes editing with passaging time and procedure; only the "
             "LOW-versus-HIGH comparison is internally controlled, and it is the one we rely on. "
             "Third, and most consequentially, we never measured methylation and gene activity on "
@@ -2162,8 +2166,10 @@ def content(cm: dict) -> list[tuple]:
             "this clone is the one used in the Day 16 experiment; delivery method]. At Day 16, "
             "cells were stained for surface CD55 [fill: antibody, clone, dilution] and sorted by "
             "flow cytometry [fill: instrument, gating strategy and boundaries, event counts] into "
-            "CD55-LOW and CD55-HIGH fractions. A mock-edited population harvested at Day 2 of "
-            "passaging served as the baseline; it is not a same-day unedited control."))
+            "CD55-LOW and CD55-HIGH fractions. An unedited K562 population harvested at Day 2 of "
+            "passaging served as the baseline; it is unedited but not same-day, so it differs from "
+            "the sorted fractions by fourteen days in culture as well as by editing "
+            "[fill: whether these cells were electroporated without an editor or left untreated]."))
     a(("h3", "Targeted nanopore sequencing and methylation calling"))
     a(("p", "Genomic DNA was prepared and the <i>CD55</i> locus enriched by targeted nanopore "
             "sequencing [fill: enrichment method, guides, library kit, flow cell] and sequenced on "
@@ -2180,7 +2186,7 @@ def content(cm: dict) -> list[tuple]:
             "files per group are the same sequencing run called at the two thresholds, not "
             "replicates, and were never pooled."))
     a(("p", "Molecule counts at the strict threshold, as used throughout: K562 CD55-LOW 2,163, "
-            "CD55-HIGH 1,433, mock baseline 206; T-cell Day 6 unedited 1,127 and CRISPRoff 2,242; "
+            "CD55-HIGH 1,433, unedited K562 Day 2 206; T-cell Day 6 unedited 1,127 and CRISPRoff 2,242; "
             "T-cell Day 35 unedited 201 and CRISPRoff 326."))
     a(("h3", "Enzymatic methyl sequencing"))
     a(("p", "Ten EM-seq libraries were prepared from a single donor at Day 35, covering a "
@@ -2422,7 +2428,7 @@ def content(cm: dict) -> list[tuple]:
             "analysis output and are listed here for the record."))
     for s in [
         "S1. Threshold sensitivity: the per-CpG profile at 0.7 against 0.995 for each group "
-        "(K562 CD55-LOW r = 0.976, CD55-HIGH r = 0.906, mock r = 0.974).",
+        "(K562 CD55-LOW r = 0.976, CD55-HIGH r = 0.906, unedited Day 2 r = 0.974).",
         "S2. Coverage and molecule counts per group, timepoint and platform.",
         "S3. Day 35 against Day 6 per-site reproducibility, with donor and timepoint annotated as "
         "confounded; the unedited baseline correlates more tightly than the CRISPRoff response.",
