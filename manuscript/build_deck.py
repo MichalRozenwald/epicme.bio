@@ -88,7 +88,9 @@ def plan():
         for j, (f, c) in enumerate(zip(sec["figs"], sec["caps"])):
             S.append(("sfig", i, sec["claim"], j == 0, f, c,
                       sec["takeaway"] if j == last else ""))
-    S.append(("asks",))
+    qs = openq()
+    for k in range(0, len(qs), PER_SLIDE):
+        S.append(("asks", qs[k:k + PER_SLIDE], k == 0, len(qs), nfill()))
     return S
 
 
@@ -97,25 +99,43 @@ SUB = plain(bm.SUBTITLE)
 BY = plain(bm.BYLINE)
 STATUS = plain(bm.STATUS)
 
-MISSING = [
-    "Flow percentages per group, per timepoint. The panels show the shift but do "
-    "not print the number, so the paper says 'over 90%' where it should give a figure.",
-    "Wet-lab parameters: donor and protocol, constructs and delivery, enrichment, "
-    "antibody and gating, kit and instrument versions.",
-    "Confirmation of which ZFPoff clone was used in the K562 Day 16 experiment.",
-    "Artwork for four planned panels: the time-course schematic, the Day 35 "
-    "replicate comparison, and the editor size comparison.",
-]
-ASKS = [
-    "Headline methylation numbers: keep the strict threshold on the stored arrays, "
-    "or move to counted calls at 0.7 and quote the offset? The processing audit "
-    "argues for the second; several figures still use the first.",
-    "Does the prediction arm belong in this paper, in two sentences of the "
-    "Discussion, or in a companion?",
-    "Is sequencing the ZFPoff T cells in scope? Until then the two editors are "
-    "compared across a cell-type boundary rather than within one.",
-    "Author list and order.",
-]
+def openq():
+    """The paper's own open questions, minus the ones it records as settled.
+
+    Hard-coding these went stale within a week: the deck was still asking for
+    artwork that had been drawn and for a decision that had been taken. They
+    now come from the content tree like everything else.
+    """
+    C = bm.content(json.loads(bm.COMETH.read_text(encoding="utf-8")))
+    inq, out = False, []
+    for b in C:
+        if b[0] == "h2":
+            inq = b[1] == "Open questions for co-authors"
+        elif inq and b[0] == "task":
+            t = plain(b[1])
+            if t.startswith("Settled"):
+                continue
+            # whole sentences up to about a line and a half, so a lead-in
+            # sentence like "all three need a decision" keeps what follows it
+            t = re.sub(r"^Added \d+ \w+ \d{4}, and ", "", t)   # bookkeeping, not content
+            t = t[0].upper() + t[1:] if t else t
+            take, n = [], 0
+            for sent in re.split(r"(?<=\.)\s+", t):
+                if len(take) >= 2 and n + len(sent) > 265:
+                    break
+                take.append(sent)
+                n += len(sent) + 1
+            out.append(" ".join(take).strip())
+    return out
+
+
+def nfill():
+    """How many wet-lab blanks are still open, counted in the built markdown."""
+    md = HERE / "epicme_cd55_manuscript.md"
+    return len(re.findall(r"\[fill", md.read_text(encoding="utf-8"))) if md.exists() else 0
+
+
+PER_SLIDE = 7
 
 
 def build_pptx(S, path: Path) -> None:
@@ -190,12 +210,13 @@ def build_pptx(S, path: Path) -> None:
             if take:
                 tb(s, take, 0.6, 3.0, 12.1, 2.2, 14)
         elif k == "asks":
-            tb(s, "What the draft still needs, and what only you can decide",
+            items, first, total, fills = sl[1], sl[2], sl[3], sl[4]
+            tb(s, "What the paper still needs from you" + ("" if first else " (continued)"),
                0.6, 0.5, 12.1, 0.8, 23, True)
-            tb(s, "Missing from the paper", 0.6, 1.5, 5.8, 0.4, 13, True, ACC)
-            tb(s, ["\u2022  " + m for m in MISSING], 0.6, 1.95, 5.8, 4.8, 11, space=9)
-            tb(s, "Decisions", 7.0, 1.5, 5.7, 0.4, 13, True, ACC)
-            tb(s, ["\u2022  " + a for a in ASKS], 7.0, 1.95, 5.7, 4.8, 11, space=9)
+            if first:
+                tb(s, f"{total} open questions, and {fills} wet-lab blanks still marked "
+                      f"[fill] in Methods", 0.6, 1.3, 12.1, 0.4, 12, False, ACC)
+            tb(s, ["\u2022  " + m for m in items], 0.6, 1.85, 12.1, 5.0, 13, space=14)
     prs.save(str(path))
     print(f"  PPTX -> {path.name}  ({len(prs.slides.__iter__.__self__._sldIdLst)} slides)")
 
@@ -272,17 +293,17 @@ def build_pdf(S, path: Path) -> None:
             if take:
                 flow.append(Paragraph(take, st))
         elif k == "asks":
-            flow.append(Paragraph("What the draft still needs, and what only you can decide", h))
+            items, first, total, fills = sl[1], sl[2], sl[3], sl[4]
             bullet = ParagraphStyle("bu", parent=st, leftIndent=5 * mm,
-                                    firstLineIndent=-5 * mm, spaceAfter=3.5 * mm)
-            flow.append(Spacer(1, 2 * mm))
-            flow.append(Paragraph("Missing from the paper", kick))
-            for m in MISSING:
+                                    firstLineIndent=-5 * mm, spaceAfter=4 * mm)
+            flow.append(Paragraph("What the paper still needs from you"
+                                  + ("" if first else " (continued)"), h))
+            if first:
+                flow.append(Paragraph(f"{total} open questions, and {fills} wet-lab blanks "
+                                      f"still marked [fill] in Methods", kick))
+            flow.append(Spacer(1, 3 * mm))
+            for m in items:
                 flow.append(Paragraph("\u2022&nbsp;&nbsp;" + m, bullet))
-            flow.append(Spacer(1, 5 * mm))
-            flow.append(Paragraph("Decisions", kick))
-            for a in ASKS:
-                flow.append(Paragraph("\u2022&nbsp;&nbsp;" + a, bullet))
     doc.build(flow)
     print(f"  PDF  -> {path.name}")
 
@@ -330,13 +351,14 @@ def build_docx(S, path: Path) -> None:
             if take:
                 para(take)
         elif k == "asks":
-            para("What the draft still needs, and what only you can decide", "Heading 2")
-            para("Missing from the paper", grey=True)
-            for m in MISSING:
+            items, first, total, fills = sl[1], sl[2], sl[3], sl[4]
+            para("What the paper still needs from you" + ("" if first else " (continued)"),
+                 "Heading 2")
+            if first:
+                para(f"{total} open questions, and {fills} wet-lab blanks still marked "
+                     f"[fill] in Methods", grey=True)
+            for m in items:
                 d.add_paragraph(m, style="List Bullet")
-            para("Decisions", grey=True)
-            for a in ASKS:
-                d.add_paragraph(a, style="List Bullet")
     d.save(str(path))
     print(f"  DOCX -> {path.name}")
 
