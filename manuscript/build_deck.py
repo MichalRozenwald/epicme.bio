@@ -68,7 +68,9 @@ def sections():
         elif b[0] == "p" and not cur["takeaway"]:
             t = plain(b[1])
             if t.startswith("Taken together"):
-                t = re.sub(r"^Taken together, these data demonstrate (that )?", "", t)
+                # the lead-in sometimes carries a clause of its own ("..., on peak calls and
+                # on measured signal alike, these data demonstrate that ..."), so allow one
+                t = re.sub(r"^Taken together,(?: [^,]+,)* these data demonstrate (?:that )?", "", t)
                 cur["takeaway"] = t[0].upper() + t[1:]
     for s in out:                       # a section whose conclusion comes last
         if not s["takeaway"]:

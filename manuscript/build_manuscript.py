@@ -1132,10 +1132,14 @@ def content(cm: dict) -> list[tuple]:
             f'assayed in {BO["powered_min_cells"]} or more cell lines — the only ones with power for '
             f'|rho| ≥ {BO["powered_detectable_rho"]:.2f} — not one reaches p < 0.05, and every one lies '
             f'inside the interval that {BO["auc_n_background"]} background genes occupy on the same occupancy vectors '
-            f'(Fig 8B); {BO["powered_positive"]} of {BO["n_powered"]} are nevertheless positive, which is the weak '
+            f'(Fig 8B; the other {BO["n_tested"] - BO["n_powered"]} factors, and why none of their larger '
+            "correlations survives, are in Figure S7). "
+            f'{BO["powered_positive"]} of {BO["n_powered"]} are nevertheless positive, which is the weak '
             "collective shift and not a factor. Put as separability, the median area under the curve for telling a "
             f'high-<i>CD55</i> cell line from a low one by occupancy alone is {BO["auc_median"]:.3f}, against a null '
-            f'distribution centred on 0.5 (Fig 8C).'))
+            "distribution centred on 0.5 (Fig 8C). Nine factors do reach an area under the curve of 0.80 or "
+            "more, and every one of them was assayed in fourteen cell lines or fewer; the best among the "
+            "eighteen powered factors reaches 0.729 and their median is 0.494 (Figure S8)."))
     a(("p", "One factor survives every filter we could apply to the correlation: BRD9, a subunit of the non-canonical "
             f'BAF remodelling complex, at rho {BOB["rho"]:+.3f} over {BOB["n_cells"]} cell lines '
             f'(p = {BOB["p"]:.3f}, q = {BOB["q"]:.2f}), holding at {BOB["partial"]:+.3f} once generic promoter occupancy '
@@ -1155,9 +1159,11 @@ def content(cm: dict) -> list[tuple]:
        "promoter mean over the \u00b150 kb local background, CD55 is log2 normalised transcripts per million centred "
        "on each sample's own median over genes. (B) Spearman rho with a 95% confidence interval for each factor "
        "assayed in 20 or more cell lines, ordered; the band holds the central 90% of the same quantity computed for "
-       "200 background genes on the same occupancy vectors. (C) Separability: the area under the curve for ranking "
-       "cell lines above or below the median CD55 by occupancy, for CD55 (orange) against the background genes; 0.5 "
-       "is no separability. (D) The same plot for H3K27ac at the same promoter across 391 cell types, with the "
+       "200 background genes on the same occupancy vectors. (C) Every bar of this histogram is one of 200 background "
+       "genes, not a transcription factor: separability is the area under the curve for ranking cell lines above "
+       "or below the median of a gene by a factor's occupancy, where 0.5 is no separability at all, and each "
+       "gene is summarised by the median of that quantity over factors. The orange line is CD55, at 0.542. The "
+       "per-factor form of the same measure is Figure S8. (D) The same plot for H3K27ac at the same promoter across 391 cell types, with the "
        "best-correlating transcription factor inset at the same aspect for comparison."))
     a(("p", "Taken together, on peak calls and on measured signal alike, these data demonstrate that the occupancy of "
             "this promoter carries little information about "
@@ -2498,8 +2504,9 @@ def content(cm: dict) -> list[tuple]:
                "as well. The recomputed values are the ones used throughout."))
 
     a(("h2", "Supplementary figures"))
-    a(("p", "Each main figure carries its legend directly beneath it. The panels below exist as "
-            "analysis output and are listed here for the record."))
+    a(("p", "Each main figure carries its legend directly beneath it. The items listed first exist as "
+            "analysis output and are recorded here; the two panels drawn below are supplementary figures in "
+            "their own right, cited from the Results."))
     for s in [
         "S1. Threshold sensitivity: the per-CpG profile at 0.7 against 0.995 for each group "
         "(K562 CD55-LOW r = 0.976, CD55-HIGH r = 0.906, unedited Day 2 r = 0.974).",
@@ -2515,6 +2522,24 @@ def content(cm: dict) -> list[tuple]:
         "[decision needed: keep as supplementary, or hold for a separate paper]",
     ]:
         a(("task", s))
+
+    a(("fig", F("figS7_rho_all_factors.png"),
+       "Figure S7. The correlation between occupancy and CD55 for every factor, and why the large ones are "
+       "small samples. (A) The distribution of Spearman rho over all 131 factors assayed in eight or more cell "
+       "lines (outline) against the same 131 factors correlated with 200 randomly chosen background genes on the "
+       "same occupancy vectors (filled). The CD55 distribution is the background distribution shifted by +0.12, "
+       "not a heavy tail: 19 factors exceed |rho| = 0.5 where 17 are expected. (B) The same rho against the "
+       "number of cell lines the factor was assayed in, with the interval containing 95% of pure noise. Every "
+       "factor above rho = 0.55 was measured in 8 to 13 cell lines and lies inside that interval, and the spread "
+       "falls from a standard deviation of 0.36 at 8 to 9 cell lines to 0.13 at 20 or more."))
+    a(("fig", F("figS8_separability_by_factor.png"),
+       "Figure S8. Separability factor by factor, the per-factor form of Figure 8C. (A) The area under the curve "
+       "for each factor against the number of cell lines it was assayed in; the black line is 0.5, no "
+       "separability, and the orange line the median over factors. Nine factors reach 0.80 or more and all nine "
+       "were assayed in 14 cell lines or fewer; among the eighteen factors assayed in 20 or more the best is "
+       "NR3C1 at 0.729 and the median is 0.494. (B) The fourteen factors that separate best, with the number of "
+       "cell lines in brackets; a factor is drawn in colour only if its correlation survives dropping any single "
+       "cell line and if the factor is present in the cell line where its occupancy is highest."))
 
     a(("h2", "References"))
     a(("p", "Every entry below was resolved against a source file in the project (<code>config/references.yaml</code>, <code>references.bib</code>), not typed from memory. Entries marked [verify] are cited in the text but have not yet been fetched and checked."))
