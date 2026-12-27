@@ -1139,7 +1139,9 @@ def content(cm: dict) -> list[tuple]:
             f'high-<i>CD55</i> cell line from a low one by occupancy alone is {BO["auc_median"]:.3f}, against a null '
             "distribution centred on 0.5 (Fig 8C). Nine factors do reach an area under the curve of 0.80 or "
             "more, and every one of them was assayed in fourteen cell lines or fewer; the best among the "
-            "eighteen powered factors reaches 0.729 and their median is 0.494 (Figure S8)."))
+            "eighteen powered factors reaches 0.729 and their median is 0.494 (Figure S8). Figure S9 puts "
+            "eighteen of these factors and the two histone marks on one pair of axes, which is the shortest "
+            "way to see that every steep relationship here is a sparse one."))
     a(("p", "One factor survives every filter we could apply to the correlation: BRD9, a subunit of the non-canonical "
             f'BAF remodelling complex, at rho {BOB["rho"]:+.3f} over {BOB["n_cells"]} cell lines '
             f'(p = {BOB["p"]:.3f}, q = {BOB["q"]:.2f}), holding at {BOB["partial"]:+.3f} once generic promoter occupancy '
@@ -2505,7 +2507,7 @@ def content(cm: dict) -> list[tuple]:
 
     a(("h2", "Supplementary figures"))
     a(("p", "Each main figure carries its legend directly beneath it. The items listed first exist as "
-            "analysis output and are recorded here; the two panels drawn below are supplementary figures in "
+            "analysis output and are recorded here; the three panels drawn below are supplementary figures in "
             "their own right, cited from the Results."))
     for s in [
         "S1. Threshold sensitivity: the per-CpG profile at 0.7 against 0.995 for each group "
@@ -2540,6 +2542,15 @@ def content(cm: dict) -> list[tuple]:
        "NR3C1 at 0.729 and the median is 0.494. (B) The fourteen factors that separate best, with the number of "
        "cell lines in brackets; a factor is drawn in colour only if its correlation survives dropping any single "
        "cell line and if the factor is present in the cell line where its occupancy is highest."))
+    a(("fig", F("figS9_gallery.png"),
+       "Figure S9. What each value of rho looks like, on one pair of axes. Eighteen factors ordered by rho, from "
+       "the strongest to the most negative, followed by the two histone marks; the x axis is log2 signal at the "
+       "CD55 promoter and the y axis CD55 expression, the same quantities as Figure 8A, and the line is an "
+       "ordinary least-squares fit drawn so the eye has something to follow while the quoted rho stays Spearman's. "
+       "Circles mark a factor assayed in 20 or more cell lines, triangles fewer than 20, and the fitted line is "
+       "drawn in colour where |rho| reaches 0.5. Read down the figure: the steep lines in the first rows run "
+       "through eight to thirteen points, the factors with thirty to fifty points have no shape at all, and the "
+       "only panel with structure a reader would call a relationship is H3K27ac, with 391."))
 
     a(("h2", "References"))
     a(("p", "Every entry below was resolved against a source file in the project (<code>config/references.yaml</code>, <code>references.bib</code>), not typed from memory. Entries marked [verify] are cited in the text but have not yet been fetched and checked."))
