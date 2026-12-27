@@ -318,6 +318,7 @@ def main():
              "base_resolution": four_wgbs_and_jurkat(),
              # Pinned by accession, both of them, so no sentence can inherit the wrong
              # element's contact or occupancy when the ranking moves again.
+             "top_pair": json.loads((MO / "data/structure/regulation.json").read_text())["top_pair"],
              "distal_element": element_dossier(EL_SUPP),
              "element_first_on_rel": element_dossier(EL_CORR),
              "element_first_on_raw_tpm": element_dossier(EL_SUPP),

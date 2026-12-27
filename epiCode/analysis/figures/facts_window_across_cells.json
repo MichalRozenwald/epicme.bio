@@ -538,6 +538,15 @@
    30
   ]
  },
+ "top_pair": {
+  "first": "EH38E1416949",
+  "second": "EH38E1416937",
+  "d_rho": 0.013535256124489803,
+  "n_bootstrap": 10000,
+  "n_undefined": 1,
+  "p_first_stays_first": 0.5637563756375638,
+  "note": "bootstrap over biosamples; a value near 0.5 means the order of the top two is noise and neither element has been selected by the scan"
+ },
  "distal_element": {
   "available": true,
   "ccre": "EH38E1416937",

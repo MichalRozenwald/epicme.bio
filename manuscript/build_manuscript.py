@@ -118,6 +118,7 @@ def content(cm: dict) -> list[tuple]:
     WZ, WS = WB["noise_check"], WB["sd_window_vs_random_rest"]
     WJ, WE = WC["base_resolution"], WC["element_first_on_raw_tpm"]
     WNE = WC["element_first_on_rel"]            # the other of the two; both pinned by accession
+    WTP = WC["top_pair"]                        # is the leader actually ahead, or is the order noise
     WH = WC["h3k27ac_elements"]
     W49, W37 = WH["EH38E1416949"], WH["EH38E1416937"]
     wtop = {q["cell"]: q for q in WB["top_window"]}
@@ -2033,17 +2034,23 @@ def content(cm: dict) -> list[tuple]:
             "raw TPM the strongest is a distal enhancer-like element "
             f'{abs(W37["rel_tss_kb"]):.1f} kb upstream, {W37["ccre"]}, which is occupied by '
             f'{WE["occupancy"]["K562"]} of the {WE["factors_assayed"]["K562"]} factors assayed in K562 '
-            f'and {WE["occupancy"]["HepG2"]} of {WE["factors_assayed"]["HepG2"]} in HepG2. On the housekeeping-relative '
-            f'measure it falls to second (rho {WE["rho"]:+.2f}, Bonferroni p = '
-            f'{WE["bonferroni_p"]:.3f}) and first place goes to {WNE["ccre"]}, '
-            f'{abs(WNE["rel_tss_kb"]):.2f} kb upstream (rho {WNE["rho"]:+.2f}, Bonferroni p = '
-            f'{WNE["bonferroni_p"]:.3f}), which was only {_ord(int(W49["rank_raw_tested"]))} of the '
-            f'{WE["n_elements_tested"]} on raw TPM. That element '
-            "lies inside the region we sequence, in the upstream flank that the per-CpG analysis had "
-            "already named as the part carrying the correlation, so the two analyses agree once the "
-            "expression measure is the same."))
-    a(("p", "The correlation is where the resemblance between the two elements ends, and every other "
-            "assay separates them the same way round: in favour of the one raw TPM had put first. "
+            f'and {WE["occupancy"]["HepG2"]} of {WE["factors_assayed"]["HepG2"]} in HepG2. On the '
+            f'housekeeping-relative measure {WNE["ccre"]}, {abs(WNE["rel_tss_kb"]):.2f} kb upstream, '
+            f'comes out ahead of it instead (rho {WNE["rho"]:+.2f} against {WE["rho"]:+.2f}, '
+            f'Bonferroni p = {WNE["bonferroni_p"]:.3f} against {WE["bonferroni_p"]:.3f}), having been '
+            f'{_ord(int(W49["rank_raw_tested"]))} of the {WE["n_elements_tested"]} on raw TPM. We do '
+            "not report either as the element the scan selects, because it selects neither: the two "
+            f'are separated by {WTP["d_rho"]:.3f} of rho, and resampling the biosamples puts the '
+            f'same one in front in only {WTP["p_first_stays_first"]:.0%} of '
+            f'{WTP["n_bootstrap"]:,} draws \u2014 an ordering a coin toss reproduces almost as often. '
+            "The dependence on the expression measure is that same fact seen from the other side. "
+            f'The {abs(WNE["rel_tss_kb"]):.2f} kb element does at least '
+            "lie inside the region we sequence, in the upstream flank that the per-CpG analysis had "
+            "already named as the part carrying the correlation, so the two analyses point to the "
+            "same stretch of sequence once the expression measure is the same."))
+    a(("p", "The correlation is where the resemblance between the two elements ends. The scan cannot "
+            "order them, but the assays that ask a different question all point the same way, and they "
+            "point away from the one the corrected measure happens to list first. "
             f'ENCODE-rE2G links <i>CD55</i> to the element {abs(W37["rel_tss_kb"]):.1f} kb upstream in '
             f'{WE["re2g"]["n_linking_the_element"]} of {WE["re2g"]["n_biosamples_with_a_cd55_link"]} '
             f'biosamples; it lies in the promoter\'s contact domain in K562 and HepG2 and contacts the '
@@ -2054,8 +2061,8 @@ def content(cm: dict) -> list[tuple]:
             "ChIA-PET contacts), and its accessibility tracks expression at the edge of significance "
             f'(rho {WE["accessibility_vs_expression"]["rho"]:+.2f}, p = '
             f'{WE["accessibility_vs_expression"]["p"]:.2f}). The element '
-            f'{abs(WNE["rel_tss_kb"]):.2f} kb upstream, the one the housekeeping-relative measure '
-            f'promotes to first, has none of that: {WNE["re2g"]["n_linking_the_element"]} rE2G links of '
+            f'{abs(WNE["rel_tss_kb"]):.2f} kb upstream has none of that: '
+            f'{WNE["re2g"]["n_linking_the_element"]} rE2G links of '
             f'the same {WNE["re2g"]["n_biosamples_with_a_cd55_link"]} biosamples, '
             f'{WNE["occupancy"]["K562"]} factors bound in K562 against '
             f'{WE["occupancy"]["K562"]}, no POLR2A contact in any cell, contact <i>below</i> what the '
@@ -2067,11 +2074,13 @@ def content(cm: dict) -> list[tuple]:
             f'{WNE["accessibility_vs_expression"]["p"]:.2f}). Neither element is therefore '
             "a demonstrated enhancer of this gene; they are the best cross-cell-type correlates we "
             "could find, and deleting or silencing them in K562 is the experiment that would decide. "
-            "We report the pair as a caution with its direction stated, because the direction is the "
-            "uncomfortable one: making expression comparable across library types reorders the "
-            "elements substantially and is the right thing to do, but here the reordering promoted "
-            "the element with the weaker independent support over the stronger one. Correcting the "
-            "measure fixed the measure; it did not settle which element matters."))
+            "We therefore carry the "
+            f'{abs(WE["rel_tss_kb"]):.1f} kb element forward as the candidate worth testing and treat '
+            "its rank as uninformative, which is what the resampling says it is. Reporting it this "
+            "way round also states the caution plainly: making expression comparable across library "
+            "types is the right correction and it reshuffles the elements substantially, but a "
+            "reshuffle within noise is not a result, and a list sorted by p is not a list of "
+            "candidates. Correcting the measure fixed the measure; it did not select an element."))
     a(("p", "The cell lines behave consistently around the better supported of the two. GM12878 "
             "contacts it no more than the distance predicts (observed over expected "
             f'{WE["three_d"]["GM12878"]["oe_promoter_element"]:.2f}, '
@@ -2438,12 +2447,13 @@ def content(cm: dict) -> list[tuple]:
         "correlation with expression is significant only on raw TPM and disappears on the housekeeping-relative "
         "measure we use everywhere else. I have written it up as that contrast, because the paper already argues "
         "the raw-TPM point in Methods and this is a clean example of it; it could equally be cut to a sentence. "
-        "(b) The two distal elements are reported as a caution about ranking elements on raw TPM, and the caution "
-        "runs against us: the element the correction <i>promotes</i> to first is the one with almost no rE2G "
-        "support, no POLR2A contact and below-expectation promoter contact, while the one it demotes to second "
-        f'carries all three. Both clear the correction, and {W49["rho_rel"] - W37["rho_rel"]:.3f} separates their '
-        "rho, so the paper does not pick "
-        "between them \u2014 but a reader may fairly ask why we show a ranking that our other evidence contradicts. "
+        "(b) The two distal elements are now written up as a tie the scan cannot break, with the "
+        "better-supported of the two carried forward on rE2G, contact and occupancy rather than on its rank. "
+        f'Resampling the {WH["n_biosamples"]} biosamples leaves the same element in front in only '
+        f'{WTP["p_first_stays_first"]:.0%} of {WTP["n_bootstrap"]:,} draws and {W49["rho_rel"] - W37["rho_rel"]:.3f} '
+        "separates their rho, so there is no ranking to defend. The caution is why the section exists, and it runs "
+        "against us: the element the corrected measure lists first is the one with almost no rE2G support, no "
+        "POLR2A contact and below-expectation promoter contact. Is that worth a paragraph or a sentence? "
         "(c) The Jurkat nanopore run is a "
         "fourth chemistry on the same CpGs, but it is one library of a cell line nobody asked for, and its only "
         "interesting number is the one we decline to interpret. Keep, move to supplementary, or cut?",
