@@ -1,0 +1,41 @@
+{
+ "n_pairs": 4799,
+ "n_factors": 1562,
+ "n_cell_lines": 366,
+ "rho_whole_cloud": 0.039113340126223375,
+ "n_tested": 131,
+ "n_p05": 8,
+ "n_p05_expected": 6.550000000000001,
+ "binomial_p": 0.33281749906301294,
+ "q_min": 0.113,
+ "n_bh10": 0,
+ "median_n_cells": 11,
+ "max_n_cells": 90,
+ "n_powered": 18,
+ "powered_min_cells": 20,
+ "powered_detectable_rho": 0.44964657587312684,
+ "powered_p05": 0,
+ "powered_positive": 16,
+ "auc_median": 0.5417,
+ "auc_percentile_of_null": 81,
+ "auc_n_background": 200,
+ "brd9": {
+  "n_cells": 17,
+  "rho": 0.6593,
+  "p": 0.003989,
+  "q": 0.1986,
+  "partial": 0.6903,
+  "own_mrna": 0.4583,
+  "human_log2fc": -0.1055,
+  "human_p": 0.5456,
+  "human_pct": 51.1,
+  "mouse_log2fc": 0.2659,
+  "mouse_p": 0.2618,
+  "mouse_pct": 53.96
+ },
+ "h3k27ac": {
+  "n_cell_types": 391,
+  "rho": 0.5192650307641073,
+  "p": 2.2218967475047194e-28
+ }
+}

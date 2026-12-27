@@ -78,6 +78,7 @@ MISSING = FIGDIR / "facts_missing_panels.json"      # the four panels the plan h
 TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupancy source over the same CpGs
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
+BOCC = FIGDIR / "facts_binding_occupancy.json"      # measured ChIP signal, not peak calls, against CD55 across cell types
 TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types
 TDIPS   = HERE.parent / "epiCode/mesmile/results/tcell_dip_facts.json"   # gaps in the CRISPRoff profile, T cells
 NSOME   = FIGDIR / "facts_nucleosome.json"          # ENCODE MNase over the same CpGs, K562 and GM12878
@@ -97,7 +98,7 @@ TITLE = ("Single-molecule readout of targeted DNA methylation at the human CD55 
 SUBTITLE = ("Two epigenome editors, two cell systems, and a methylation fingerprint "
             "legible on one DNA molecule")
 BYLINE = "Michal Rozenwald · UC Berkeley · Streets & Urnov labs"
-STATUS = "Draft · 26 December 2026 · not for circulation"
+STATUS = "Draft · 27 December 2026 · not for circulation"
 
 
 # --------------------------------------------------------------------- content
@@ -171,6 +172,8 @@ def content(cm: dict) -> list[tuple]:
     PT = TK["protection"]["tests_HIGH_0.7"]
     EF = TK["protection"]["editor_footprint"]
     TA = json.loads(TFATLAS.read_text(encoding="utf-8"))
+    BO = json.loads(BOCC.read_text(encoding="utf-8"))   # the same question on signal rather than peaks
+    BOB, BOH = BO["brd9"], BO["h3k27ac"]
     PR = json.loads(PREDICT.read_text(encoding="utf-8"))
     PRm = {(r["block"], r["model"]): r for r in PR["models"]}
     ridge_all = PRm[("every gene", "ridge")]
@@ -479,7 +482,7 @@ def content(cm: dict) -> list[tuple]:
        "never states the anchor its coordinates are counted from, an ATG-relative reading is more "
        "likely than a TSS-relative one and moves every cluster 86 bp, and nothing downstream of "
        "this panel rests on where they sit. The KLF4 geometry this paper does use is computed "
-       "against our own start site rather than quoted, in Fig 11I. (D) Share of CpG x molecule positions carrying a confident methylated call, "
+       "against our own start site rather than quoted, in Fig 12I. (D) Share of CpG x molecule positions carrying a confident methylated call, "
        "per group, at both calling thresholds. A floor estimate, not a per-site frequency. (E) The "
        "same data at native resolution, one point per CpG, never binned. (F) One row per sequenced "
        "molecule, sorted by methylation density; black is a confident methylated call and white is "
@@ -1115,7 +1118,49 @@ def content(cm: dict) -> list[tuple]:
        "dotted line is the bar set by ordinary genes put through the same test. (B) The fraction of each group above "
        "that bar. Both groups are sequence-specific transcription factors (Lambert et al., 2018) measured in the same "
        "cell lines, each profile centred on its own sample median."))
-    a(("p", "Taken together, these data demonstrate that the occupancy of this promoter carries little information about "
+    a(("p", "A peak call is a threshold, and a cell type in which a factor was assayed but called no peak is absent "
+            "from a peak table rather than recorded as unoccupied. We therefore repeated the question on measured "
+            f'signal: the per-experiment ChIP-Atlas coverage at the promoter (start site ±1 kb) over the '
+            f'±50 kb local background, for every hg38 experiment at this locus, which yields a number for '
+            f'every assayed pair. This gives {BO["n_pairs"]:,} factor × cell-line pairs with a known <i>CD55</i> '
+            f'level — {BO["n_factors"]:,} factors across {BO["n_cell_lines"]} cell lines, of which '
+            f'{BO["n_tested"]} factors are measured in eight or more (Fig 8).'))
+    a(("p", "The answer does not change. Over the whole cloud the Spearman correlation between occupancy and "
+            f'<i>CD55</i> is {BO["rho_whole_cloud"]:+.3f} (Fig 8A). Per factor, {BO["n_p05"]} reach p < 0.05 where '
+            f'{BO["n_p05_expected"]:.0f} are expected by chance (binomial p = {BO["binomial_p"]:.2f}) and none survives '
+            f'Benjamini-Hochberg correction (smallest q = {BO["q_min"]:.2f}). Among the {BO["n_powered"]} factors '
+            f'assayed in {BO["powered_min_cells"]} or more cell lines — the only ones with power for '
+            f'|rho| ≥ {BO["powered_detectable_rho"]:.2f} — not one reaches p < 0.05, and every one lies '
+            f'inside the interval that {BO["auc_n_background"]} background genes occupy on the same occupancy vectors '
+            f'(Fig 8B); {BO["powered_positive"]} of {BO["n_powered"]} are nevertheless positive, which is the weak '
+            "collective shift and not a factor. Put as separability, the median area under the curve for telling a "
+            f'high-<i>CD55</i> cell line from a low one by occupancy alone is {BO["auc_median"]:.3f}, against a null '
+            f'distribution centred on 0.5 (Fig 8C).'))
+    a(("p", "One factor survives every filter we could apply to the correlation: BRD9, a subunit of the non-canonical "
+            f'BAF remodelling complex, at rho {BOB["rho"]:+.3f} over {BOB["n_cells"]} cell lines '
+            f'(p = {BOB["p"]:.3f}, q = {BOB["q"]:.2f}), holding at {BOB["partial"]:+.3f} once generic promoter occupancy '
+            f'is partialled out and agreeing in sign with its own messenger RNA ({BOB["own_mrna"]:+.3f}). Perturbation '
+            "contradicts it. Degrading BRD9 with dBRD9 in MOLM-13, the cell line of the seventeen in which it occupies "
+            f'this promoter most, moves <i>CD55</i> by log2 {BOB["human_log2fc"]:+.3f} (p = {BOB["human_p"]:.2f}), the '
+            f'{_ord(round(BOB["human_pct"]))} percentile of all expressed genes; knocking <i>Brd9</i> out in murine '
+            f'haematopoietic progenitors moves <i>Cd55</i> by {BOB["mouse_log2fc"]:+.3f} (p = {BOB["mouse_p"]:.2f}), the '
+            f'{_ord(round(BOB["mouse_pct"]))} percentile, in the opposite direction. In the same knockout the promoter keeps '
+            "its active marks, while <i>Hoxa9</i> loses promoter H3K27ac and messenger RNA together, so the readout is "
+            "working. Histone acetylation at this promoter, by contrast, tracks <i>CD55</i> at rho "
+            f'{BOH["rho"]:+.3f} across {BOH["n_cell_types"]} cell types (p = {BOH["p"]:.0e}; Fig 8D) — a mark that '
+            "reads transcription out, not a protein that sets it."))
+    a(("fig", F("fig8_binding_occupancy.png"),
+       "Figure 8. Measured ChIP signal at the CD55 promoter does not separate the cell types that express CD55 from "
+       "those that do not. (A) Every assayed factor \u00d7 cell-line pair, occupancy against CD55; occupancy is the "
+       "promoter mean over the \u00b150 kb local background, CD55 is log2 normalised transcripts per million centred "
+       "on each sample's own median over genes. (B) Spearman rho with a 95% confidence interval for each factor "
+       "assayed in 20 or more cell lines, ordered; the band holds the central 90% of the same quantity computed for "
+       "200 background genes on the same occupancy vectors. (C) Separability: the area under the curve for ranking "
+       "cell lines above or below the median CD55 by occupancy, for CD55 (orange) against the background genes; 0.5 "
+       "is no separability. (D) The same plot for H3K27ac at the same promoter across 391 cell types, with the "
+       "best-correlating transcription factor inset at the same aspect for comparison."))
+    a(("p", "Taken together, on peak calls and on measured signal alike, these data demonstrate that the occupancy of "
+            "this promoter carries little information about "
             "its output across human cell types, and that the element driving <i>CD55</i> is the same promoter everywhere. "
             "Having established what does not explain the level, we next set out to determine what does."))
 
@@ -1128,7 +1173,7 @@ def content(cm: dict) -> list[tuple]:
             f'(Hoerl and Kennard, 1970). Ridge regression reaches an out-of-fold R² of '
             f'{ridge_all["r2_group_folds"]:+.2f}, against a floor of {PR["baselines"]["mean only"]["r2"]:+.2f} and '
             f'{PR["baselines"]["best single gene"]["r2"]:+.2f} for the best single gene chosen inside the training fold '
-            f'(Fig 8). Gradient boosting, random forests, nearest neighbours and a small network all score lower, so nothing '
+            f'(Fig 9). Gradient boosting, random forests, nearest neighbours and a small network all score lower, so nothing '
             "about this locus requires a non-linear model."))
     a(("p", "The signature is not about culture. Applied unchanged to the "
             f'{PR["external_gtex"]["n_tissues"]} GTEx tissues, over the {PR["external_gtex"]["n_shared_genes"]:,} genes both '
@@ -1136,7 +1181,7 @@ def content(cm: dict) -> list[tuple]:
             "having seen a tissue. What it does badly is the level rather than the order: the median miss is "
             f'{PR["predictions"]["median_abs_error"]:.2f} on a log2 scale and the extremes are compressed at both ends.'))
     a(("fig", F("fig9_predictions.png"),
-       "Figure 8. The prediction for every cell line, made while that line was hidden. (A) One point per cell line, the "
+       "Figure 9. The prediction for every cell line, made while that line was hidden. (A) One point per cell line, the "
        "model's prediction against the measured value, both as log2 against that sample's median gene; the dotted line is "
        "perfect agreement and diamonds mark widely used lines. (B) The distribution of misses; 1.0 on this scale is a "
        "factor of two in CD55. Every prediction was made with that cell line and its whole expression cluster out of the "
@@ -1150,9 +1195,9 @@ def content(cm: dict) -> list[tuple]:
             f'elastic net in at least half of 200 resamples, transcription factors are not enriched among them '
             f'({PR["enrichment_tf"]["in_set"]} of {PR["n_selected_half"]}, '
             f'{PR["enrichment_tf"]["fold"]:.1f}-fold, p = {PR["enrichment_tf"]["p"]:.2f}), and no gene is indispensable: '
-            f'shuffling the strongest costs the model {PR["permutation_top"][0]["importance"]:.3f} of R² (Fig 9).'))
+            f'shuffling the strongest costs the model {PR["permutation_top"][0]["importance"]:.3f} of R² (Fig 10).'))
     a(("fig", F("fig10_predictors.png"),
-       "Figure 9. The strongest predictors, and why none of them is a mechanism. The genes an elastic net keeps most "
+       "Figure 10. The strongest predictors, and why none of them is a mechanism. The genes an elastic net keeps most "
        "reliably across 200 resamples, with three measures side by side: how often the model keeps the gene (A), the "
        "gene's own correlation with CD55 (B), and what the model loses when that gene alone is shuffled (C). The three "
        "disagree: SLFN11 and PELI2 are kept in every resample yet correlate with CD55 at about zero on their own, while "
@@ -1165,11 +1210,11 @@ def content(cm: dict) -> list[tuple]:
             "an AP-1, bZIP and nuclear-receptor programme, which is what a complement regulator answering to "
             "inflammation and stress should look like. The factors a penalised model keeps when all genes compete are "
             "different again — FOS, NR2F1, NR4A1, ZNF331, YBX3, SMAD9 — and share none of their members with the second "
-            "list (Fig 10). A factor is kept there for what it adds once the others are present, not for its own "
+            "list (Fig 11). A factor is kept there for what it adds once the others are present, not for its own "
             "correlation, so the three lists answer three different questions and only the second is a shortlist worth "
             "taking to an experiment."))
     a(("fig", F("fig11_factors.png"),
-       "Figure 10. Which transcription factors are predictive, under three meanings of the word. (A) The factors whose "
+       "Figure 11. Which transcription factors are predictive, under three meanings of the word. (A) The factors whose "
        "own expression tracks CD55 most strongly across the cell lines, above the bar set by ordinary genes. (B) Those "
        "that also have a peak at the promoter and clear the same bar across GTEx tissues. (C) Those an elastic net keeps "
        "when all 20,150 genes compete, scored as the fraction of 200 resamples retaining them. (D) The size of each "
@@ -1289,7 +1334,7 @@ def content(cm: dict) -> list[tuple]:
             "editors, which suggests that the position of each CpG determines whether it is "
             "methylated. To determine what sets that position, we mapped the differential signal "
             "onto the locus in genomic coordinates together with the editors' target sites and with "
-            "published regulatory elements (Fig 11C)."))
+            "published regulatory elements (Fig 12C)."))
     a(("p", "Under the settled transcription start site (hg38 chr1:207,321,678), both editor targets "
             "sit just downstream of it and overlap each other: the CRISPRoff protospacer at "
             "chr1:207,321,713–207,321,732 (+35 to +54) and the ZFPoff recognition site at "
@@ -1304,7 +1349,7 @@ def content(cm: dict) -> list[tuple]:
             "surrounding 240 bp. On the statistic the stored arrays use — quality-filtered reads at a "
             "0.7 modification threshold, with uncalled positions counted as unmethylated — the gap is "
             f"{dip6:.1f}-fold at Day 6 and has narrowed to {dip35:.1f}-fold by Day 35, the editor's "
-            "shadow filling in once the editor is gone (Fig 11C). The dip is not an artefact of that "
+            "shadow filling in once the editor is gone (Fig 12C). The dip is not an artefact of that "
             f"choice. Re-derived under all {fr_var} combinations of read set, call threshold and summary "
             "rule that the processing audit rebuilds from the aligned reads, every one of the "
             f"{fr_hit} day-by-variant combinations shows a dip, from {fr_lo:.1f}-fold to {fr_hi:.1f}-fold. "
@@ -1335,7 +1380,7 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "We next set out to determine whether the differential region coincides with DNA that "
             "is occupied by protein in the unedited state. To that end, we queried ENCODE "
             "transcription-factor ChIP-seq over the identical window in K562 and intersected called "
-            "peaks with our per-CpG statistics (Fig 11E). Two of the confirmed factors are "
+            "peaks with our per-CpG statistics (Fig 12E). Two of the confirmed factors are "
             "documented as directly blocked by CpG methylation of their recognition sites — CTCF "
             "and NRF1 — and both are confirmed here by all four catalogues (Domcke et al., 2015). "
             "Their peaks and their binding sites are not interchangeable, and only the latter place "
@@ -1464,7 +1509,7 @@ def content(cm: dict) -> list[tuple]:
             "and it needs an assay that does not depend on base composition. It is not the same as calling the stretch open: "
             "the DNase hypersensitive core of this promoter ends at "
             f'+{max(c["half_max_span"][1] for c in NS["accessibility"]["hypersensitive_core"].values())} at the latest '
-            "in every cell type we could read, so the gap lies beyond it in all of them (Fig 11M). Two hundred base pairs "
+            "in every cell type we could read, so the gap lies beyond it in all of them (Fig 12M). Two hundred base pairs "
             "that admit neither DNase I nor the editor would be what a large, stably bound non-histone complex looks "
             "like, and a corepressor complex is larger than the footprint of the factor that recruits it. The "
             "base-resolution evidence does not support one, though. No UniBind site falls in the stretch in K562, "
@@ -1473,13 +1518,13 @@ def content(cm: dict) -> list[tuple]:
             f'that is {SQ["gap_gc"] * 100:.0f}% GC, which is what that composition yields by chance. '
             "We report it as the one position in this locus where the displacement hypothesis has a concrete "
             "address and a feasible experiment, with the caveat that part of the shortfall there is sequence "
-            "(Fig 11J, Fig 11K, Fig 11L, Fig 11M, Fig 11N)."))
+            "(Fig 12J, Fig 12K, Fig 12L, Fig 12M, Fig 12N)."))
     a(("p", "One mechanism we could test, we could not confirm. DNMT3A is reported to prefer a "
             "pyrimidine immediately 3' of its target CpG, which predicts that CpGs with C or T at "
             "position +2 should gain more methylation than those with A or G. Annotating all 137 "
             "CpGs with their flanking base from the reference and grouping the Day 6 gain "
             "accordingly gives medians of 10.3 percentage points for pyrimidines against 10.9 for "
-            "purines (Mann-Whitney p = 0.73) — no detectable preference (Fig 11F). We report this as "
+            "purines (Mann-Whitney p = 0.73) — no detectable preference (Fig 12F). We report this as "
             "a negative result for that comparison. Two things were wrong with it, and correcting them "
             "turns up a weak signal where there was none. It tested the base at +2 when the reported contact is strongest at +1, "
             "and it did not hold distance from the editor constant, which at this locus governs every "
@@ -1505,17 +1550,17 @@ def content(cm: dict) -> list[tuple]:
             "shortfall is deeper than a context effect of this size would give \u2014 but any account of the "
             "stretch now has to subtract this first."))
     a(("fig", E("mf7a_ucsc_locus_10kb.png"),
-       "Figure 11A. The CD55 locus in the UCSC browser, chr1:207,317,650-207,328,549, 10,900 bp, with "
+       "Figure 12A. The CD55 locus in the UCSC browser, chr1:207,317,650-207,328,549, 10,900 bp, with "
        "our own tracks added: the 6.5 kb region of interest and its 137 CpGs, the Day 6 "
        "CRISPRoff-against-unedited effect size, and the scaled differential signal, over GENCODE, "
        "consensus DNase I footprints and footprint motifs, SP1 and CTCF ChIP-seq, H3K4me1, H3K4me3 "
        "and H3K27ac, DNase-seq and total RNA-seq in T cells."))
     a(("fig", E("mf7b_ucsc_zoom_109bp.png"),
-       "Figure 11B. The same locus at base resolution, chr1:207,321,032-207,321,140, 109 bp, with the "
+       "Figure 12B. The same locus at base resolution, chr1:207,321,032-207,321,140, 109 bp, with the "
        "differentially methylated positions, the consensus footprint index and the overlapping "
        "transcription-factor motifs highlighted."))
     a(("fig", F("fig5_position.png"),
-       "Figure 11C-F. The differential signal against the editor's own geometry, extending the two "
+       "Figure 12C-F. The differential signal against the editor's own geometry, extending the two "
        "browser views above. (C) Methylation gained "
        "between unedited and CRISPRoff T cells at Day 6, per CpG, across the region around the "
        "target; the four CpGs under the protospacer and PAM are marked in blue. (D) The same "
@@ -1528,7 +1573,7 @@ def content(cm: dict) -> list[tuple]:
     a(("p", "Having established what sits on this promoter, we next set out to determine whether human "
             "genetic variation acts on the same bases. To that end we took every GTEx single-tissue eQTL "
             f"of <i>CD55</i> and placed it against the {NE['n_cpg']} CpGs, the editor's target and the 31 bp "
-            f"window (Fig 11G). {GEN['n_in_roi']} of the {GEN['n_variants']} variants fall inside the 6.5 kb "
+            f"window (Fig 12G). {GEN['n_in_roi']} of the {GEN['n_variants']} variants fall inside the 6.5 kb "
             f"region. None lies in the protospacer or the PAM, so the guide's target is not polymorphic in "
             f"this population — which is worth knowing before anything built on this reagent is used in "
             f"people. {GEN['n_on_cpg']} sit on a CpG and destroy it: "
@@ -1565,14 +1610,14 @@ def content(cm: dict) -> list[tuple]:
             "named factor that does. We report the geometry and not a mechanism: JASPAR matches are "
             "predictions, and a match inside a window 31 bp wide is not rare enough to be evidence on its own."))
     a(("fig", F("fig7g_variants_motifs.png"),
-       "Figure 11G-I. Common human variants, the named motifs and the CpGs the editor writes, in one coordinate "
+       "Figure 12G-I. Common human variants, the named motifs and the CpGs the editor writes, in one coordinate "
        f"frame. (G) The methylation CRISPRoff adds at each of the {NE['n_cpg']} CpGs, with the two CpGs a GTEx "
        "eQTL variant destroys marked. (H) The eQTL variants inside the region, at the strength of their best "
        "tissue, with the five that also segregate between our own two donors marked. (I) JASPAR matches for the "
        "factors the CD55 literature names, coloured by whether the match contains a CpG. Green band: the CpG "
        "island. Orange: the 31 bp window. Violet: the protospacer and PAM."))
     a(("fig", M("fig11_tcell_island_zoom.png"),
-       "Figure 11J. The CpG island at single-CpG resolution in T cells. Each lollipop is one CpG: the "
+       "Figure 12J. The CpG island at single-CpG resolution in T cells. Each lollipop is one CpG: the "
        "circle is its methylation before editing, the triangle after CRISPRoff, and the stem between "
        "them is what the editor added, at Day 6 above and Day 35 below. Shaded columns are the gaps "
        "that fall more than 0.10 below the mean of their neighbours within 200 bp at both timepoints, "
@@ -1580,13 +1625,13 @@ def content(cm: dict) -> list[tuple]:
        "protospacer. The lower panel is every base-resolution binding site in the same window, one row "
        "per catalogue, drawn solid and named where it falls inside a gap."))
     a(("fig", M("fig12_tcell_dip_zoom.png"),
-       "Figure 11K. The two gaps that matter, at base resolution. Above, the methylation each CpG "
+       "Figure 12K. The two gaps that matter, at base resolution. Above, the methylation each CpG "
        "gained, light bars Day 6 and dark Day 35; the dashed line is the average gain at the same "
        "distance from the target on the other side, which is the control for the editor simply "
        "reaching less far. Below, every binding site with its factor named. Left: the gap on the "
        "protospacer, which is dCas9 itself. Right: +114 to +208, which is not."))
     a(("fig", str(FIGDIR / "fig11l_nucleosomes.png"),
-       "Figure 11L. Nucleosomes and the mark the editor wrote, on one pair of axes. Blue, left: ENCODE "
+       "Figure 12L. Nucleosomes and the mark the editor wrote, on one pair of axes. Blue, left: ENCODE "
        "nucleosome signal in K562, a 75 bp mean over the per-base track, with GM12878 dashed. Orange "
        "squares, right: the methylation each CpG gained between the sorted fractions. Grey band: the "
        "editor's target. Orange band: the gap at +114 to +208, which falls in the trough and not under "
@@ -1596,7 +1641,7 @@ def content(cm: dict) -> list[tuple]:
        f'(partial rho {NS["vs_methylation_gain"]["occupancy_given_distance"]["rho"]:+.2f}). The signal is hg19 and was lifted onto our coordinates by one '
        f'offset shared by all {TK["roi"]["n_cpg"]} CpGs.'))
     a(("fig", str(FIGDIR / "fig11m_accessibility.png"),
-       "Figure 11M. The same question in cells that have no nucleosome map. No MNase-seq exists for "
+       "Figure 12M. The same question in cells that have no nucleosome map. No MNase-seq exists for "
        "any T cell, so DNase accessibility stands in, with K562 as the row where both measurements "
        "exist. Black bar: the hypersensitive core, at half of each track's maximum. The core ends "
        f'just downstream of the start site in every cell type, at +{max(c["half_max_span"][1] for c in NS["accessibility"]["hypersensitive_core"].values())} at the latest, so the gap '
@@ -1605,7 +1650,7 @@ def content(cm: dict) -> list[tuple]:
        f'{NS["accessibility"]["correlation_with_nucleosomes_in_K562"]["rho"]:+.2f}: this panel shows the geometry is shared across cell types, not that '
        "T cells lack a nucleosome there."))
     a(("fig", str(FIGDIR / "fig11n_cgg.png"),
-       "Figure 11N. The one sequence feature that survives the distance control. Left: every CpG, placed by "
+       "Figure 12N. The one sequence feature that survives the distance control. Left: every CpG, placed by "
        "distance from the editor's target, with the methylation it gained. Orange squares are CpGs followed "
        "by G, the CGG context DNMT3A handles worst; blue circles are the rest; the lines are binned means. "
        "The question a partial correlation asks is whether the two separate at the same x, and they do "
@@ -1643,7 +1688,7 @@ def content(cm: dict) -> list[tuple]:
             "+114 to +208 lies in the depleted stretch, so whatever holds it is not a nucleosome."))
     a(("p", "One check belongs with that conclusion, because the occupancy evidence above rests on "
             "catalogues of peaks and the alternative to a peak is a predicted site. Asking how far "
-            "a prediction can be trusted here gives a clean negative (Fig 11O-Q). "
+            "a prediction can be trusted here gives a clean negative (Fig 12O-Q). "
             f'{MP["fig11o_motif_vs_chip"]["funnel"]["a motif match here"]} transcription factors have '
             "a JASPAR match somewhere in this region, which is most of the human repertoire with a "
             "matrix; only "
@@ -1672,7 +1717,7 @@ def content(cm: dict) -> list[tuple]:
             f'{MP["fig11o_motif_vs_chip"]["motif_score_by_occupancy"]["mannwhitney_p"]:.2f}). '
             "We therefore report motif geometry in this paper as geometry and never as occupancy."))
     a(("fig", F("fig11o_motif_vs_chip.png"),
-       "Figure 11O-Q. What a predicted binding site is worth in this region. (O) Of the factors "
+       "Figure 12O-Q. What a predicted binding site is worth in this region. (O) Of the factors "
        "with a JASPAR match here, how many were ever assayed in K562, how many have a ChIP-seq "
        "peak, how many have a match that falls under a peak, and how many of those sites lie in a "
        "DNase footprint. (P) One positive and one negative example drawn the same way along the "
@@ -1719,12 +1764,12 @@ def content(cm: dict) -> list[tuple]:
             f'fingers ({", ".join(MS["losses"])}). The extremes are {MS["top_gain"]} at '
             f'{MS["top_gain_val"]:+.2f} and {MS["top_loss"]} at {MS["top_loss_val"]:+.2f} in log2 '
             "occupancy, so even the most responsive factor in the panel changes its grip on this "
-            "locus by less than a factor of two (Fig 12A). What the methylation does here is tilt "
+            "locus by less than a factor of two (Fig 13A). What the methylation does here is tilt "
             "an equilibrium rather than operate a switch, which is the same conclusion the "
             "expression data reach from the other direction: no single factor accounts for how "
             "much <i>CD55</i> a cell makes."))
     a(("fig", M("fig2_cd55_ranked.png"),
-       "Figure 12A. Predicted change in occupancy of the CD55 window between the measured CD55-LOW and "
+       "Figure 13A. Predicted change in occupancy of the CD55 window between the measured CD55-LOW and "
        f'CD55-HIGH methylation states, one bar per matrix, for the {MS["n_scored"]} meSMiLE-seq matrices that '
        "encode methylated bases. Positive is a predicted gain of binding on the more methylated state."))
     a(("p", "That conclusion has to be read against the quality of the sites it rests on. Only "
@@ -1740,11 +1785,11 @@ def content(cm: dict) -> list[tuple]:
             "and the first position of the #78\u201383 differential cluster reported above. The two "
             "maxima were computed from different things: the position and the fractions from our own "
             "nanopore molecules, the energy from a matrix measured in vitro on a synthetic library in "
-            "another laboratory. They coincide (Fig 12B). Where the matrices and our molecules agree is "
+            "another laboratory. They coincide (Fig 13B). Where the matrices and our molecules agree is "
             "on which base matters; about which protein sits on it they continue to disagree, or rather "
             "to stay silent."))
     a(("fig", M("fig4_ddg_vs_delta.png"),
-       "Figure 12B. The two independent ingredients of every predicted per-CpG contribution: the energy cost "
+       "Figure 13B. The two independent ingredients of every predicted per-CpG contribution: the energy cost "
        "of methylating that CpG, taken from the published matrix, against the methylation difference we measure "
        "between the sorted fractions at that CpG."))
     a(("p", "Scoring population averages understates the effect, and most where it is largest. "
@@ -1766,11 +1811,11 @@ def content(cm: dict) -> list[tuple]:
             f'{MM["low_frac_like_low"]:.0%} of CD55-LOW molecules themselves, and the real '
             f'molecules are {MM["spread_min"]:.1f} to {MM["spread_max"]:.1f} times more spread out '
             "than a null that keeps every CpG's own rate and destroys only the combinations that "
-            "occur together on one molecule (Fig 12C). The editing did not land the same way on "
+            "occur together on one molecule (Fig 13C). The editing did not land the same way on "
             "every molecule \u2014 the same conclusion the methylation data reach directly, here "
             "reached on a quantity derived from them through an independent model."))
     a(("fig", M("fig6_per_molecule_spread.png"),
-       "Figure 12C. Predicted occupancy of individual molecules rather than of one averaged molecule, for the "
+       "Figure 13C. Predicted occupancy of individual molecules rather than of one averaged molecule, for the "
        "factors that move most. Each distribution is over sequenced molecules of one sorted fraction."))
     a(("p", "Two limits of this assay are structural rather than incidental. CTCF and NRF1, the two "
             "factors the displacement hypothesis names, are not in the panel at all, so the one "
@@ -1798,7 +1843,7 @@ def content(cm: dict) -> list[tuple]:
             f'between them: {HILLS[0]["start"] - TSS1:+,.0f} to {HILLS[0]["end"] - TSS1:+,.0f} bp '
             f'cresting at {HILLS[0]["crest_frac"]:.0%}, and {HILLS[-1]["start"] - TSS1:+,.0f} to '
             f'{HILLS[-1]["end"] - TSS1:+,.0f} bp cresting at {HILLS[-1]["crest_frac"]:.0%}, with the '
-            "CpG island as the valley floor (Fig 13). Against that shape the factor positions are "
+            "CpG island as the valley floor (Fig 14). Against that shape the factor positions are "
             f'not scattered: not one of the {MTtr["UniBind T-cell"]["cpgs_covered"]} CpGs under a '
             f'T-cell UniBind site, and not one of the '
             f'{MTtr["ChIP-Atlas T-cell centre"]["cpgs_covered"]} under a ChIP-Atlas T-cell peak '
@@ -1807,7 +1852,7 @@ def content(cm: dict) -> list[tuple]:
             "as the domain restriction above, read as biology rather than as a limit on a statistic. "
             "It does not by itself say which way the causation runs."))
     a(("fig", M("fig7_tcell_window.png"),
-       "Figure 13. The whole 6.4 kb window in T cells. Above, one point per CpG before and after "
+       "Figure 14. The whole 6.4 kb window in T cells. Above, one point per CpG before and after "
        "CRISPRoff at Day 6, with a Gaussian smoothing in base pairs so that CpG density does not set "
        "the scale; cream bands are hills, meaning stretches where the smoothed profile sits above its "
        "own median across the window, and the grey band is the CpG island. Below, where the factors "
@@ -2235,6 +2280,35 @@ def content(cm: dict) -> list[tuple]:
             "were catalogued and read over the locus by the same mechanism; per-CpG values take only "
             "each CpG's own two cytosine rows, because 29 of the 136 inter-CpG gaps in this region "
             "are under 4 bp and a wider window would pool CpGs in CGCG runs."))
+    a(("p", "Because a peak call records only what crossed a threshold, occupancy across cell types was "
+            "additionally measured as signal. For every hg38 ChIP-Atlas experiment of class 'TFs and "
+            "others' the per-experiment coverage track was read over three windows — the promoter at "
+            "the start site ±1 kb, the region of interest, and a ±50 kb local background — and "
+            "occupancy is the promoter mean divided by the background mean, so that sequencing depth "
+            "and antibody efficiency cancel. Of 38,971 experiments 38,920 were read, giving "
+            f'{BO["n_pairs"]:,} factor × cell-line pairs in a cell line whose CD55 level is known from the '
+            f'Human Protein Atlas ({BO["n_factors"]:,} factors, {BO["n_cell_lines"]} cell lines), against '
+            "4,964 through peak tables. Expression is sample-centred on a log2 scale; the median "
+            "promoter occupancy over all factors in a cell line is partialled out by rank regression; "
+            f'the bar is set by {BO["auc_n_background"]} randomly chosen background genes correlated '
+            "against the same occupancy vectors, which reproduces the dependence between factors that "
+            "share cell lines; and power is stated per factor, because at the median of "
+            f'{BO["median_n_cells"]} cell lines only |rho| ≥ 0.62 is detectable. Every factor reaching '
+            "p < 0.05 was then put through four checks: the worst p over all single-cell-line drops, "
+            "agreement in sign between the plain and the partialled correlation, the factor's own "
+            "messenger RNA in the cell line where its occupancy is highest, and agreement in sign with "
+            "that messenger RNA across the same cell lines."))
+    a(("p", "The BRD9 perturbation data are two published series, neither generated for CD55: "
+            "GSE236958, MOLM-13 treated with the degrader dBRD9 against DMSO in triplicate, read as "
+            "gene-level transcripts per million; and GSE203322, Brd9 knockout against control in "
+            "murine haematopoietic progenitors in triplicate, with WT and knockout ChIP coverage for "
+            "Brd9, H3K27ac, H3K4me1, H3K4me3 and Brg1 read over the mouse Cd55 promoter on the same "
+            "promoter-over-background definition. A degrader does not lower its target's messenger "
+            "RNA, so the human arm is checked by its transcriptional response rather than by BRD9 "
+            "itself; the knockout is confirmed directly (Brd9 log2 −1.29, Hoxa9 −0.74, Itgam +1.31, "
+            "Cebpa +0.59). GSE129437, titled as a BRD9 knockdown expression series, was excluded: its "
+            "control RNA-seq is U937 and its knockdown RNA-seq is HeLa-S3, so it carries no matched "
+            "pair."))
     a(("p", "The natural-variation comparison uses 46 ENCODE biosamples across 19 donors for which "
             "whole-genome bisulfite sequencing and RNA-seq exist on the same donor. Chromatin and "
             "accessibility signal was calibrated per track as (signal − background) ÷ (reference − "
@@ -2370,7 +2444,7 @@ def content(cm: dict) -> list[tuple]:
     a(("table",
        "Table 2. Every panel in the plan and where it now comes from. "
        "\u201cSource draft\u201d means a panel Michal had already made. \u201cComputed\u201d means a panel "
-       "built in this repository, by epiCode/analysis/manuscript_figures.py or, for the five that replaced a blue placeholder box, by epiCode/analysis/missing_panels.py. Nothing in the plan is missing artwork any longer. The Panel column follows the numbering of the source plan, which is this draft's numbering up to Figure 6 and diverges above it: the plan's Fig 7 is this draft's Figure 11, and the plan's unlettered Fig 5 outline and Fig 7 negative example are this draft's Fig 5N and Fig 11O-Q.",
+       "built in this repository, by epiCode/analysis/manuscript_figures.py or, for the five that replaced a blue placeholder box, by epiCode/analysis/missing_panels.py. Nothing in the plan is missing artwork any longer. The Panel column follows the numbering of the source plan, which is this draft's numbering up to Figure 6 and diverges above it: the plan's Fig 7 is this draft's Figure 12, and the plan's unlettered Fig 5 outline and Fig 7 negative example are this draft's Fig 5N and Fig 12O-Q.",
        ["Panel", "Content", "Where it comes from"],
        [
         ["Fig 1A-C", "Framework, CRISPRoff construct, Day 6 flow", "Source draft"],
@@ -2396,15 +2470,15 @@ def content(cm: dict) -> list[tuple]:
         ["Fig 6", "Expression across cell types from public data", "Computed"],
         ["Fig 7A-B", "UCSC locus at 10.9 kb and at 109 bp", "Source draft"],
         ["Fig 7C-F", "Editor footprint geometry, TF occupancy, flanking base", "Computed"],
-        ["Fig 11O-Q", "Negative example", "Computed \u2014 motif matches against K562 occupancy"],
-        ["Fig 12A-C", "meSMiLE-seq predicted shifts, the energy-against-measurement convergence, "
+        ["Fig 12O-Q", "Negative example", "Computed \u2014 motif matches against K562 occupancy"],
+        ["Fig 13A-C", "meSMiLE-seq predicted shifts, the energy-against-measurement convergence, "
                       "and occupancy per molecule", "Computed \u2014 new, not in the plan"],
        ]))
     a(("p", "Every panel in the plan now has a figure file behind it. The four that had none, and "
             "the negative example beside them, were drawn last: the time-course design with its "
             "depths and its two donors (Fig 4A), the Day 35 replicate comparison (Fig 4F), the two "
             "editors to scale with the control their overlap makes possible (Fig 5N), and what a "
-            "predicted binding site is worth against the K562 occupancy catalogues (Fig 11O-Q). "
+            "predicted binding site is worth against the K562 occupancy catalogues (Fig 12O-Q). "
             "Two of those had been called undrawable in an earlier version of this draft. The "
             "replicate panel was: the second Day 35 library has been processed since, and the two "
             "agree. The editor outline was: the domain order is recorded on the source panels, and "
@@ -2527,7 +2601,7 @@ def content(cm: dict) -> list[tuple]:
         "T-cell panel prints a percentage at all. One number per group per timepoint would "
         "close this.",
         "All five panels that the plan carried as blue placeholder boxes are now drawn: Fig 4A, "
-        "Fig 4E, Fig 4F, Fig 5N and Fig 11N-P. Two claims in earlier versions of this draft are "
+        "Fig 4E, Fig 4F, Fig 5N and Fig 12N-P. Two claims in earlier versions of this draft are "
         "withdrawn with them. Day 35 was sequenced twice, not once, and the two libraries agree "
         "within about four percentage points per CpG with no position significant between them. "
         "The editor size comparison did not need the plasmid maps: the domain order is printed on "
@@ -3038,7 +3112,7 @@ def check_figure_labels(C) -> None:
     dup = sorted(k for k, v in collections.Counter(labels).items() if v > 1)
     if dup:
         raise SystemExit(f"  FAIL: two panels share a label: {', '.join(dup)}")
-    # a whole-label match is not enough: "Figure 11N" and "Figure 11N-P" are different
+    # a whole-label match is not enough: "Figure 12N" and "Figure 12N-P" are different
     # strings that both claim panel N, which is how the collision got in.
     claimed = collections.defaultdict(list)
     for cap in caps:
