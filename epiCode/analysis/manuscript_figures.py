@@ -43,6 +43,10 @@ OUT = HERE / "figures"
 REF = Path.home() / "code/ml_models/ml_epiCD55_model/data/reference/cd55_137cpgs_hg38_t2t.csv"
 EMSEQ = Path.home() / "code/ml_models/ml_epiCD55_model/results/emseq_ont_comparison.json"
 CD55MO_FIGS = Path.home() / "code/cd55-multiomics/figures"
+# ENCODE whole-genome bisulfite for K562, already aligned to our 137 CpGs by the
+# tf-k562 stage. This is K562 that was never electroporated and never passaged for
+# sixteen days, which is the one thing the Day 2 mock cannot be.
+TFK562_PER_CPG = Path.home() / "code/cd55-multiomics/data/tfk562/per_cpg.csv"
 FONTS = Path.home() / "code/epicme.bio/manuscript/fonts"
 
 RNG = np.random.default_rng(20261130)
@@ -437,35 +441,57 @@ def fig4(plt, ref):
     from sklearn.model_selection import cross_val_score
 
     low, high, base = load("k_low"), load("k_high"), load("k_base")
+    wgbs = (pd.read_csv(TFK562_PER_CPG).sort_values("idx")["wgbs_k562"].to_numpy() * 100)
+    assert wgbs.size == 137
     fig = plt.figure(figsize=(11.6, 8.4))
     gs = fig.add_gridspec(3, 3, height_ratios=[1.15, 1.35, 1.1], hspace=0.95, wspace=0.34)
 
     # A: design
     ax = fig.add_subplot(gs[0, 0]); ax.axis("off")
     ax.set_title("E   Same day, same procedure,\n      split only by the sort gate", fontsize=9.4)
-    ax.text(0.0, 0.80, "K562 + ZFPoff, Day 16", fontsize=8.6, color=INK)
-    ax.text(0.0, 0.68, "sorted on surface CD55", fontsize=7.8, color=MUT)
-    ax.add_patch(plt.Rectangle((0.0, 0.46), 0.46, 0.15, color=BLUE, alpha=0.85))
-    ax.text(0.02, 0.51, f"CD55-LOW  n = {len(low):,}", fontsize=7.0, color="white")
-    ax.add_patch(plt.Rectangle((0.52, 0.46), 0.46, 0.15, color=ORANGE, alpha=0.9))
-    ax.text(0.54, 0.51, f"CD55-HIGH  n = {len(high):,}", fontsize=7.0, color="white")
-    ax.text(0.0, 0.36, f"mock, Day 2 of passaging   n = {len(base)}", fontsize=7.6, color=MUT)
-    ax.text(0.0, 0.00, "The mock confounds editing with time and\n"
-                       "procedure, so CD55-LOW against CD55-HIGH\n"
-                       "is the comparison this figure relies on.",
-            fontsize=7.2, color=INK, linespacing=1.6, va="bottom")
+    ax.text(0.0, 0.99, "K562 + ZFPoff, Day 16", fontsize=8.6, color=INK, va="top")
+    ax.text(0.0, 0.88, "sorted on surface CD55", fontsize=7.8, color=MUT, va="top")
+    ax.add_patch(plt.Rectangle((0.0, 0.57), 0.46, 0.13, color=BLUE, alpha=0.85))
+    ax.text(0.02, 0.615, f"CD55-LOW  n = {len(low):,}", fontsize=7.0, color="white")
+    ax.add_patch(plt.Rectangle((0.52, 0.57), 0.46, 0.13, color=ORANGE, alpha=0.9))
+    ax.text(0.54, 0.615, f"CD55-HIGH  n = {len(high):,}", fontsize=7.0, color="white")
+    ax.text(0.0, 0.49, f"Day 2 mock, nanopore   n = {len(base)}", fontsize=7.4, color=MUT,
+            va="top")
+    ax.text(0.0, 0.40, "unedited K562, ENCODE bisulfite", fontsize=7.4, color=MUT, va="top")
+    ax.text(0.0, 0.28, "Two baselines, neither clean on its own: the\n"
+                       "mock confounds editing with time and procedure,\n"
+                       "the ENCODE sample was never edited but is a\n"
+                       "different chemistry. They agree, so CD55-LOW\n"
+                       "against CD55-HIGH is what the figure relies on.",
+            fontsize=7.0, color=INK, linespacing=1.45, va="top")
 
     # B: per-CpG profile
     ax = fig.add_subplot(gs[0, 1:])
+    ax.fill_between(ref["rel"], 0, wgbs, color=MUT, alpha=0.20, lw=0,
+                    label=f"unedited K562, ENCODE WGBS ({wgbs.mean():.1f}%)")
     for m, col, ls, lab in ((low, BLUE, "-", f"CD55-LOW ({low.mean()*100:.1f}%)"),
                             (high, ORANGE, "-", f"CD55-HIGH ({high.mean()*100:.1f}%)"),
-                            (base, MUT, ":", f"mock baseline ({base.mean()*100:.1f}%)")):
+                            (base, MUT, ":", f"Day 2 mock ({base.mean()*100:.1f}%)")):
         ax.plot(ref["rel"], m.mean(axis=0) * 100, ls, lw=1.3, color=col, label=lab)
     ax.axvspan(PROTO[0] - TSS, PAM[1] - TSS, color=MUT, alpha=0.18, lw=0)
     ax.set_xlabel("bp relative to the TSS")
     ax.set_ylabel("molecules with a\nmethylated call (%)")
     ax.set_title("F   The sorted fractions differ in the direction the canonical model predicts")
-    ax.legend(fontsize=7.2, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.30))
+    ax.legend(fontsize=7.0, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.30))
+    ax.text(0.995, 0.96, "shaded: true beta, bisulfite.  lines: floor estimates, nanopore",
+            transform=ax.transAxes, ha="right", va="top", fontsize=6.6, color=MUT)
+    from scipy import stats as _st
+    _b = base.mean(axis=0) * 100
+    FACTS["fig4F_unedited_k562"] = {
+        "source": "ENCODE whole-genome bisulfite, K562, the same biosample set as Fig 6",
+        "wgbs_mean_pct": float(wgbs.mean()),
+        "mock_mean_pct": float(_b.mean()),
+        "low_mean_pct": float(low.mean() * 100), "high_mean_pct": float(high.mean() * 100),
+        "wgbs_vs_mock_pearson_r": float(_st.pearsonr(wgbs, _b)[0]),
+        "wgbs_vs_mock_median_abs_diff_pp": float(np.median(np.abs(wgbs - _b))),
+        "island_wgbs_pct": float(wgbs[(ref["rel"] > -480) & (ref["rel"] < 345)].mean()),
+        "island_high_pct": float(high[:, (ref["rel"] > -480) & (ref["rel"] < 345)].mean() * 100),
+        "island_mock_pct": float(_b[(ref["rel"] > -480) & (ref["rel"] < 345)].mean())}
 
     # C: molecules
     k562_cap = min(low.shape[0], high.shape[0], base.shape[0])

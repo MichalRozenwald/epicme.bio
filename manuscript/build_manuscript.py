@@ -195,6 +195,8 @@ def content(cm: dict) -> list[tuple]:
     amp_bp = f'{EM["amplicon"]["length_bp"]:,}'                       # verified against the genome, not the old 1,341
     dip6 = DT["days"]["day6"]["gain 0.7"]["footprint_dip_fold"]
     dip35 = DT["days"]["day35"]["gain 0.7"]["footprint_dip_fold"]
+    UK = json.loads((HERE.parent / "epiCode/analysis/figures/facts_manuscript_figures.json")
+                    .read_text(encoding="utf-8"))["fig4F_unedited_k562"]
     FR = json.loads(FPROB.read_text(encoding="utf-8"))   # dip re-derived under every variant
     RR = json.loads(REPS.read_text(encoding="utf-8"))    # Day 35 replicate 1 against replicate 2B
     MP = json.loads(MISSING.read_text(encoding="utf-8"))  # the four formerly-missing panels
@@ -736,6 +738,22 @@ def content(cm: dict) -> list[tuple]:
             "comparison in the K562 dataset; comparisons against the Day 2 mock baseline confound "
             "editing with passaging time and procedure, and we report them as such (CD55-LOW versus "
             "baseline: 18 of 137 CpGs significant, AUC 0.526)."))
+    a(("p", "That mock is the weakest part of the design, so we tested it against a baseline that "
+            "has neither of its problems. ENCODE whole-genome bisulfite of K562, the same panel of "
+            "biosamples used in the next section, measures this promoter in cells that were never "
+            "electroporated, never mock-treated and never passaged for sixteen days, at base "
+            "resolution and on a chemistry independent of ours. Over the 137 CpGs the two baselines "
+            f"agree in shape at Pearson r = {UK['wgbs_vs_mock_pearson_r']:.2f}, with a median "
+            f"absolute difference of {UK['wgbs_vs_mock_median_abs_diff_pp']:.1f} percentage points, "
+            f"and inside the CpG island both read essentially zero: {UK['island_wgbs_pct']:.1f}% by "
+            f"bisulfite against {UK['island_mock_pct']:.1f}% by nanopore, where CD55-HIGH reads "
+            f"{UK['island_high_pct']:.0f}%. The mock therefore behaves like unedited K562 wherever "
+            "the two can be compared, which removes the worry that the Day 2 timepoint had itself "
+            "moved the promoter. What the comparison does not remove is the scale difference "
+            f"between the assays: across the whole region bisulfite reads {UK['wgbs_mean_pct']:.1f}% "
+            f"against the mock's {UK['mock_mean_pct']:.1f}%, because the nanopore arrays count only "
+            "confident methylated calls and are floor estimates. The agreement is in the per-CpG "
+            "profile, not in the absolute level, and Fig 5F draws them so that this is visible."))
     a(("p", "Having established that the sorted fractions differ, we next set out to determine "
             "whether the per-CpG pattern of that difference is specific to K562 and to sorting, or "
             "recurs in an independent system. To that end, we computed the per-CpG difference "
@@ -752,7 +770,12 @@ def content(cm: dict) -> list[tuple]:
        "Figure 5E-I. Sorted K562 fractions after ZFPoff. (E) The design: the two fractions are taken "
        "on the same day after the same procedure and differ only in the sort gate, which is why "
        "they, and not the Day 2 mock, carry the comparison. (F) Methylated fraction at each of the "
-       "137 CpGs. (G) Molecules, sorted by methylation density, the same number drawn in each "
+       "137 CpGs, with two baselines rather than one: the Day 2 mock, measured on the same "
+       "platform as the sorted fractions, and unedited K562 from ENCODE whole-genome bisulfite, "
+       "which was never electroporated and never passaged for sixteen days. The shaded band is a "
+       "true methylated fraction and the three lines are floor estimates from the nanopore arrays, "
+       "which is why the band sits above them in the flanks; shape, not height, is what the two "
+       "baselines share. (G) Molecules, sorted by methylation density, the same number drawn in each "
        "panel so the three can be compared by eye; each title gives the number drawn and the "
        "number sequenced. (H) Per-CpG significance "
        "between the fractions, Fisher exact with Benjamini-Hochberg correction. (I) Cross-validated "
