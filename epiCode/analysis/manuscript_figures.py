@@ -55,17 +55,15 @@ TSS = 207_321_678
 PROTO = (207_321_713, 207_321_732)        # CRISPRoff spacer, +35..+54
 PAM = (207_321_733, 207_321_735)          # CGG, read from the hg38 reference, +55..+57
 ZFP = (207_321_707, 207_321_726)          # ZFP_CD55 clone B4, +29..+48
-# An et al. 2024 (Front Immunol 14:1290684) predict FIVE paired-CACCC (KLF) clusters in the
-# CD55 promoter and designate three of them, the ones adjacent to a CRE, as sites A, B and C.
-# The paper never states its coordinate anchor. Our own reading of it
-# (cd55-multiomics/research_notes/CD55 transcriptional regulation review/
-# promoter_architecture_and_TFs.md) concludes the numbering is most likely ATG-relative, the
-# Ewulonu convention, which would move every site +86 bp against our TSS; a TSS-relative
-# reading is also defensible from the text and the paper does not let us choose. So each site
-# is drawn as the span its two readings allow, never as a point, and the figure says so.
-KLF_SHIFT = 86
-KLF_SITES = [(-106, -95, "A"), (-228, -214, None), (-310, -302, "B"),
-             (-567, -549, None), (-667, -652, "C")]
+# An et al. 2024's five predicted paired-CACCC (KLF) clusters are deliberately NOT drawn on
+# panel C. They cannot be placed: that paper never states the anchor its coordinates are
+# counted from, and our reading of it (cd55-multiomics/research_notes/CD55 transcriptional
+# regulation review/promoter_architecture_and_TFs.md) makes an ATG-relative numbering more
+# likely than a TSS-relative one, which moves every site 86 bp. Drawing a literature element
+# at base-pair precision on a 6,361 bp axis, when 86 bp of its position is unknown and nothing
+# downstream of this panel uses it, is a claim the panel cannot support and does not need.
+# The KLF4 geometry this paper does rely on is computed, not quoted: the JASPAR matches in
+# Fig 11I, anchored to our own TSS.
 CTCF_CPG, NRF1_CPG = (43, 86), (13, 43)   # ENCODE K562, provisional (see Methods)
 
 GROUPS = {
@@ -130,11 +128,17 @@ def save(fig, name: str):
 
 
 def heatmap(ax, mat, title, cap=400):
-    """One row per molecule, one column per CpG, sorted by methylation density."""
+    """One row per molecule, one column per CpG, sorted by methylation density.
+
+    Every panel in a row gets the SAME cap, set by the smallest group in that
+    row, so one drawn row is one molecule everywhere and the four panels can be
+    compared by eye. Equal panel heights holding unequal numbers of molecules is
+    what the earlier version did, and it invited exactly the wrong comparison.
+    """
     m = mat
     if m.shape[0] > cap:
         m = m[RNG.choice(m.shape[0], cap, replace=False)]
-        title += f"\n{cap} of {mat.shape[0]} molecules"
+    title += f"\n{m.shape[0]:,} of {mat.shape[0]:,} molecules"
     m = m[np.argsort(-m.mean(axis=1))]
     ax.imshow(m, aspect="auto", cmap="binary", interpolation="nearest", vmin=0, vmax=1)
     ax.set_title(title, fontsize=7.6)
@@ -180,25 +184,6 @@ def fig1(plt, ref):
     ax.text(rel.min(), 0.80, "137 CpGs", fontsize=8, color=MUT)
     ax.axvline(0, color=INK, lw=1.1)
     ax.text(0, 0.90, "TSS", fontsize=8.4, ha="center", color=INK)
-    named = 0
-    for s0, e0, name in KLF_SITES:
-        col = BLUE if name else MUT
-        # the whole span the two anchor readings allow, then the two readings inside it
-        ax.add_patch(plt.Rectangle((s0, 0.34), (e0 + KLF_SHIFT) - s0, 0.16,
-                                   facecolor=col, alpha=0.20, edgecolor="none"))
-        for off in (0, KLF_SHIFT):
-            ax.add_patch(plt.Rectangle((s0 + off, 0.34), e0 - s0, 0.16,
-                                       facecolor=col, alpha=0.85 if name else 0.5,
-                                       edgecolor="none"))
-        if name:
-            ax.text((s0 + e0 + KLF_SHIFT) / 2, 0.21 if named % 2 == 0 else 0.03,
-                    f"site {name}", fontsize=7.2, ha="center", color=BLUE)
-            named += 1
-    ax.text(KLF_SITES[-1][0] - 150, 0.42,
-            "five predicted paired-CACCC (KLF) clusters (An et al. 2024); blue are the three\n"
-            "designated A-C, the ones with ChIP support. Each is drawn across the 86 bp that\n"
-            "the paper's unstated coordinate anchor leaves open.",
-            fontsize=7.0, color=MUT, ha="right", va="center")
     ax.add_patch(plt.Rectangle((PROTO[0] - TSS, 0.34), PROTO[1] - PROTO[0], 0.16,
                                color=ORANGE, alpha=0.9))
     ax.add_patch(plt.Rectangle((PAM[0] - TSS, 0.34), PAM[1] - PAM[0], 0.16,
@@ -254,10 +239,13 @@ def fig1(plt, ref):
     ax.legend(fontsize=7, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.26))
 
     # ---- D: single molecules
-    for i, k in enumerate(["d6_un", "d6_cr", "d35_un", "d35_cr"]):
+    mol_keys = ["d6_un", "d6_cr", "d35_un", "d35_cr"]
+    mol = {k: load(k) for k in mol_keys}
+    mol_cap = min(v.shape[0] for v in mol.values())     # the smallest group sets the row
+    for i, k in enumerate(mol_keys):
         ax = fig.add_subplot(gs[2, i])
         head = "F   " if i == 0 else ""
-        heatmap(ax, load(k), f"{head}{LABEL[k]} · Day {'6' if 'd6' in k else '35'}")
+        heatmap(ax, mol[k], f"{head}{LABEL[k]} · Day {'6' if 'd6' in k else '35'}", cap=mol_cap)
         ax.set_xlabel("CpG 1 to 137", fontsize=7.4)
         if i == 0:
             ax.set_ylabel("one row = one molecule", fontsize=7.6)
@@ -480,9 +468,10 @@ def fig4(plt, ref):
     ax.legend(fontsize=7.2, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.30))
 
     # C: molecules
+    k562_cap = min(low.shape[0], high.shape[0], base.shape[0])
     for i, (m, lab) in enumerate(((low, "CD55-LOW"), (high, "CD55-HIGH"), (base, "mock baseline"))):
         ax = fig.add_subplot(gs[1, i])
-        heatmap(ax, m, ("G   " if i == 0 else "") + lab)
+        heatmap(ax, m, ("G   " if i == 0 else "") + lab, cap=k562_cap)
         ax.set_xlabel("CpG 1 to 137", fontsize=7.4)
         if i == 0:
             ax.set_ylabel("one row = one molecule", fontsize=7.6)

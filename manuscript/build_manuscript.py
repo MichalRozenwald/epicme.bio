@@ -181,12 +181,6 @@ def content(cm: dict) -> list[tuple]:
     LV = json.loads(LOCUSVAR.read_text(encoding="utf-8"))
     GEN, MOT, OURS = LV["genetics"], LV["motifs"], LV["our_donors"]
     on_cpg = sorted(GEN["on_cpg_detail"], key=lambda r: r["rel_cpg"])
-    # An et al.'s five predicted paired-CACCC clusters, and the 86 bp their unstated anchor
-    # leaves open; see manuscript_figures.KLF_SITES for the same constants and the reasoning.
-    KLF_SPANS = [(-106, -95, "A"), (-228, -214, None), (-310, -302, "B"),
-                 (-567, -549, None), (-667, -652, "C")]
-    klf_hit_spans = sum(1 for s0, e0, _ in KLF_SPANS
-                        if any(s0 <= q <= e0 + 86 for q in MOT["klf4"]["positions"]))
     RM = json.loads(REGMORE.read_text(encoding="utf-8"))
     DA = RM["accessibility"]["dnase_vs_atac"]
     CP = {r["region"]: r for r in RM["compartment"]["tests"]}
@@ -478,21 +472,19 @@ def content(cm: dict) -> list[tuple]:
        "Figure 3C-H. Per-CpG statistics behind the Day 6 footprint, extending panels A-B. "
        "CRISPRoff writes a positionally structured methylation pattern across the CD55 "
        "region of interest in primary human T cells. (C) The sequenced region in genomic "
-       "coordinates: all 137 CpGs, the predicted KLF/CACCC clusters, and the editor target with its "
-       "verified PAM. An et al. predict five paired-CACCC clusters in this promoter and designate "
-       "three of them, the ones adjacent to a CRE and occupied by KLF4 in endothelial ChIP, sites A "
-       "to C; those three are blue and the two they do not follow up are grey. That paper never "
-       "states the anchor its coordinates are counted from, and our reading of it makes an "
-       "ATG-relative numbering more likely than a TSS-relative one, which would move every cluster "
-       "86 bp towards the start site, so each is drawn across the whole span its two readings allow "
-       f"rather than as a point. {'All five' if klf_hit_spans == 5 else f'{klf_hit_spans} of the five'} "
-       f"spans contain at least one of the "
-       f"{MOT['klf4']['hits']} JASPAR KLF4 matches we compute independently (Fig 11I), which places "
-       "the clusters in the right neighbourhood without resolving the anchor. (D) Share of CpG x molecule positions carrying a confident methylated call, "
+       "coordinates: all 137 CpGs and the editor target with its verified PAM. The paired-CACCC "
+       "(KLF) clusters An et al. predict for this promoter are deliberately not drawn: that paper "
+       "never states the anchor its coordinates are counted from, an ATG-relative reading is more "
+       "likely than a TSS-relative one and moves every cluster 86 bp, and nothing downstream of "
+       "this panel rests on where they sit. The KLF4 geometry this paper does use is computed "
+       "against our own start site rather than quoted, in Fig 11I. (D) Share of CpG x molecule positions carrying a confident methylated call, "
        "per group, at both calling thresholds. A floor estimate, not a per-site frequency. (E) The "
        "same data at native resolution, one point per CpG, never binned. (F) One row per sequenced "
        "molecule, sorted by methylation density; black is a confident methylated call and white is "
-       "no call, which is not the same as unmethylated. (G, H) The per-molecule methylation load, "
+       "no call, which is not the same as unmethylated. All four panels draw the same number of "
+       "molecules, set by the smallest group, so one row is one molecule at the same height "
+       "everywhere and the four can be compared by eye; each title gives the number drawn and the "
+       "number sequenced. (G, H) The per-molecule methylation load, "
        "which distinguishes graded methylation on every molecule from switch-like methylation on a "
        "subset."))
     a(("p", "Having established that an edited population carries more methylation than an unedited "
@@ -760,7 +752,9 @@ def content(cm: dict) -> list[tuple]:
        "Figure 5E-I. Sorted K562 fractions after ZFPoff. (E) The design: the two fractions are taken "
        "on the same day after the same procedure and differ only in the sort gate, which is why "
        "they, and not the Day 2 mock, carry the comparison. (F) Methylated fraction at each of the "
-       "137 CpGs. (G) Every molecule, sorted by methylation density. (H) Per-CpG significance "
+       "137 CpGs. (G) Molecules, sorted by methylation density, the same number drawn in each "
+       "panel so the three can be compared by eye; each title gives the number drawn and the "
+       "number sequenced. (H) Per-CpG significance "
        "between the fractions, Fisher exact with Benjamini-Hochberg correction. (I) Cross-validated "
        "AUC for each group pair; the near-chance LOW against mock comparison is shown rather than "
        "omitted."))
