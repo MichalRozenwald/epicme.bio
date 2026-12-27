@@ -181,6 +181,12 @@ def content(cm: dict) -> list[tuple]:
     LV = json.loads(LOCUSVAR.read_text(encoding="utf-8"))
     GEN, MOT, OURS = LV["genetics"], LV["motifs"], LV["our_donors"]
     on_cpg = sorted(GEN["on_cpg_detail"], key=lambda r: r["rel_cpg"])
+    # An et al.'s five predicted paired-CACCC clusters, and the 86 bp their unstated anchor
+    # leaves open; see manuscript_figures.KLF_SITES for the same constants and the reasoning.
+    KLF_SPANS = [(-106, -95, "A"), (-228, -214, None), (-310, -302, "B"),
+                 (-567, -549, None), (-667, -652, "C")]
+    klf_hit_spans = sum(1 for s0, e0, _ in KLF_SPANS
+                        if any(s0 <= q <= e0 + 86 for q in MOT["klf4"]["positions"]))
     RM = json.loads(REGMORE.read_text(encoding="utf-8"))
     DA = RM["accessibility"]["dnase_vs_atac"]
     CP = {r["region"]: r for r in RM["compartment"]["tests"]}
@@ -316,7 +322,7 @@ def content(cm: dict) -> list[tuple]:
             "convertases on the cell surface, and it is not a passenger in the cells we edit: in "
             "CD4+ T cells, CD55 sets the gain of autocrine C3a/C5a receptor signalling, and KLF4, "
             "its principal described activator, falls together with <i>CD55</i> mRNA on activation "
-            "(An et al., 2024). Its promoter is a CpG island with mapped KLF/CACCC and CRE "
+            "(An et al., 2024). Its promoter is a CpG island with predicted KLF/CACCC and CRE "
             "elements, which makes it a locus where a methylation profile can be read against known "
             "regulatory architecture rather than against empty sequence."))
     a(("p", "Here we report the result of writing methylation at <i>CD55</i> with two editors, in "
@@ -472,8 +478,17 @@ def content(cm: dict) -> list[tuple]:
        "Figure 3C-H. Per-CpG statistics behind the Day 6 footprint, extending panels A-B. "
        "CRISPRoff writes a positionally structured methylation pattern across the CD55 "
        "region of interest in primary human T cells. (C) The sequenced region in genomic "
-       "coordinates: all 137 CpGs, the published KLF/CACCC elements, and the editor target with its "
-       "verified PAM. (D) Share of CpG x molecule positions carrying a confident methylated call, "
+       "coordinates: all 137 CpGs, the predicted KLF/CACCC clusters, and the editor target with its "
+       "verified PAM. An et al. predict five paired-CACCC clusters in this promoter and designate "
+       "three of them, the ones adjacent to a CRE and occupied by KLF4 in endothelial ChIP, sites A "
+       "to C; those three are blue and the two they do not follow up are grey. That paper never "
+       "states the anchor its coordinates are counted from, and our reading of it makes an "
+       "ATG-relative numbering more likely than a TSS-relative one, which would move every cluster "
+       "86 bp towards the start site, so each is drawn across the whole span its two readings allow "
+       f"rather than as a point. {'All five' if klf_hit_spans == 5 else f'{klf_hit_spans} of the five'} "
+       f"spans contain at least one of the "
+       f"{MOT['klf4']['hits']} JASPAR KLF4 matches we compute independently (Fig 11I), which places "
+       "the clusters in the right neighbourhood without resolving the anchor. (D) Share of CpG x molecule positions carrying a confident methylated call, "
        "per group, at both calling thresholds. A floor estimate, not a per-site frequency. (E) The "
        "same data at native resolution, one point per CpG, never binned. (F) One row per sequenced "
        "molecule, sorted by methylation density; black is a confident methylated call and white is "
@@ -1608,43 +1623,43 @@ def content(cm: dict) -> list[tuple]:
             "+114 to +208 lies in the depleted stretch, so whatever holds it is not a nucleosome."))
     a(("p", "One check belongs with that conclusion, because the occupancy evidence above rests on "
             "catalogues of peaks and the alternative to a peak is a predicted site. Asking how far "
-            "a prediction can be trusted here gives a clean negative (Fig 11N-P). "
-            f'{MP["fig11n_motif_vs_chip"]["funnel"]["a motif match here"]} transcription factors have '
+            "a prediction can be trusted here gives a clean negative (Fig 11O-Q). "
+            f'{MP["fig11o_motif_vs_chip"]["funnel"]["a motif match here"]} transcription factors have '
             "a JASPAR match somewhere in this region, which is most of the human repertoire with a "
             "matrix; only "
-            f'{MP["fig11n_motif_vs_chip"]["funnel"]["ever assayed in K562"]} of them have ever been '
+            f'{MP["fig11o_motif_vs_chip"]["funnel"]["ever assayed in K562"]} of them have ever been '
             "assayed here by ChIP-seq in K562, "
-            f'{MP["fig11n_motif_vs_chip"]["funnel"]["a ChIP-seq peak here"]} have a peak, '
-            f'{MP["fig11n_motif_vs_chip"]["funnel"]["a motif under a peak (UniBind)"]} have a match that '
+            f'{MP["fig11o_motif_vs_chip"]["funnel"]["a ChIP-seq peak here"]} have a peak, '
+            f'{MP["fig11o_motif_vs_chip"]["funnel"]["a motif under a peak (UniBind)"]} have a match that '
             "falls under one, and "
-            f'{MP["fig11n_motif_vs_chip"]["funnel"]["that site in a footprint"]} of those sites lie in a '
+            f'{MP["fig11o_motif_vs_chip"]["funnel"]["that site in a footprint"]} of those sites lie in a '
             "DNase footprint. Among the factors that were testable, "
-            f'{MP["fig11n_motif_vs_chip"]["n_motif_tfs_assayed_and_unbound"]} have a match here and no '
+            f'{MP["fig11o_motif_vs_chip"]["n_motif_tfs_assayed_and_unbound"]} have a match here and no '
             "peak in any of the four catalogues. "
-            f'{MP["fig11n_motif_vs_chip"]["negative_example"]} is the clearest case, with '
-            f'{MP["fig11n_motif_vs_chip"]["negative_example_detail"]["jaspar_hits"]} matches across the '
+            f'{MP["fig11o_motif_vs_chip"]["negative_example"]} is the clearest case, with '
+            f'{MP["fig11o_motif_vs_chip"]["negative_example_detail"]["jaspar_hits"]} matches across the '
             "region and nothing bound at any of them, against SP1, which has fewer matches and is "
             "bound. Two measurements explain why a prediction carries so little here: an ENCODE peak "
             "has a median width of "
-            f'{MP["fig11n_motif_vs_chip"]["median_width_bp"]["encode_peak"]:.0f} bp against '
-            f'{MP["fig11n_motif_vs_chip"]["median_width_bp"]["jaspar"]:.0f} bp for a motif, about '
-            f'{MP["fig11n_motif_vs_chip"]["median_width_bp"]["ratio"]:.0f} motif widths to a peak, so a '
+            f'{MP["fig11o_motif_vs_chip"]["median_width_bp"]["encode_peak"]:.0f} bp against '
+            f'{MP["fig11o_motif_vs_chip"]["median_width_bp"]["jaspar"]:.0f} bp for a motif, about '
+            f'{MP["fig11o_motif_vs_chip"]["median_width_bp"]["ratio"]:.0f} motif widths to a peak, so a '
             "peak cannot place a site inside itself; and motif score does not separate bound from "
             "unbound matches at all (median "
-            f'{MP["fig11n_motif_vs_chip"]["motif_score_by_occupancy"]["median_with_peak"]:.0f} with a peak '
-            f'against {MP["fig11n_motif_vs_chip"]["motif_score_by_occupancy"]["median_without_peak"]:.0f} '
+            f'{MP["fig11o_motif_vs_chip"]["motif_score_by_occupancy"]["median_with_peak"]:.0f} with a peak '
+            f'against {MP["fig11o_motif_vs_chip"]["motif_score_by_occupancy"]["median_without_peak"]:.0f} '
             "without, Mann-Whitney p = "
-            f'{MP["fig11n_motif_vs_chip"]["motif_score_by_occupancy"]["mannwhitney_p"]:.2f}). '
+            f'{MP["fig11o_motif_vs_chip"]["motif_score_by_occupancy"]["mannwhitney_p"]:.2f}). '
             "We therefore report motif geometry in this paper as geometry and never as occupancy."))
-    a(("fig", F("fig11n_motif_vs_chip.png"),
-       "Figure 11N-P. What a predicted binding site is worth in this region. (N) Of the factors "
+    a(("fig", F("fig11o_motif_vs_chip.png"),
+       "Figure 11O-Q. What a predicted binding site is worth in this region. (O) Of the factors "
        "with a JASPAR match here, how many were ever assayed in K562, how many have a ChIP-seq "
        "peak, how many have a match that falls under a peak, and how many of those sites lie in a "
-       "DNase footprint. (O) One positive and one negative example drawn the same way along the "
+       "DNase footprint. (P) One positive and one negative example drawn the same way along the "
        "region: down triangles are JASPAR matches, bars are ENCODE peaks, up triangles are matches "
        "that fall under a peak. SP1, named in the first description of this promoter, is bound; "
        "TCFL5 has the most matches of any assayed factor here and no peak in any catalogue. "
-       "(P) Why the two disagree: peak widths against motif widths in this region on a log scale, "
+       "(Q) Why the two disagree: peak widths against motif widths in this region on a log scale, "
        "and the motif scores of matches with and without a peak."))
     a(("p", "Taken together, these data demonstrate that one of the determinants we tested "
             "predicts the shape of the written profile and the others do not. The physical footprint "
@@ -2332,7 +2347,7 @@ def content(cm: dict) -> list[tuple]:
     a(("table",
        "Table 2. Every panel in the plan and where it now comes from. "
        "\u201cSource draft\u201d means a panel Michal had already made. \u201cComputed\u201d means a panel "
-       "built in this repository, by epiCode/analysis/manuscript_figures.py or, for the five that replaced a blue placeholder box, by epiCode/analysis/missing_panels.py. Nothing in the plan is missing artwork any longer. The Panel column follows the numbering of the source plan, which is this draft's numbering up to Figure 6 and diverges above it: the plan's Fig 7 is this draft's Figure 11, and the plan's unlettered Fig 5 outline and Fig 7 negative example are this draft's Fig 5N and Fig 11N-P.",
+       "built in this repository, by epiCode/analysis/manuscript_figures.py or, for the five that replaced a blue placeholder box, by epiCode/analysis/missing_panels.py. Nothing in the plan is missing artwork any longer. The Panel column follows the numbering of the source plan, which is this draft's numbering up to Figure 6 and diverges above it: the plan's Fig 7 is this draft's Figure 11, and the plan's unlettered Fig 5 outline and Fig 7 negative example are this draft's Fig 5N and Fig 11O-Q.",
        ["Panel", "Content", "Where it comes from"],
        [
         ["Fig 1A-C", "Framework, CRISPRoff construct, Day 6 flow", "Source draft"],
@@ -2358,7 +2373,7 @@ def content(cm: dict) -> list[tuple]:
         ["Fig 6", "Expression across cell types from public data", "Computed"],
         ["Fig 7A-B", "UCSC locus at 10.9 kb and at 109 bp", "Source draft"],
         ["Fig 7C-F", "Editor footprint geometry, TF occupancy, flanking base", "Computed"],
-        ["Fig 11N-P", "Negative example", "Computed \u2014 motif matches against K562 occupancy"],
+        ["Fig 11O-Q", "Negative example", "Computed \u2014 motif matches against K562 occupancy"],
         ["Fig 12A-C", "meSMiLE-seq predicted shifts, the energy-against-measurement convergence, "
                       "and occupancy per molecule", "Computed \u2014 new, not in the plan"],
        ]))
@@ -2366,7 +2381,7 @@ def content(cm: dict) -> list[tuple]:
             "the negative example beside them, were drawn last: the time-course design with its "
             "depths and its two donors (Fig 4A), the Day 35 replicate comparison (Fig 4F), the two "
             "editors to scale with the control their overlap makes possible (Fig 5N), and what a "
-            "predicted binding site is worth against the K562 occupancy catalogues (Fig 11N-P). "
+            "predicted binding site is worth against the K562 occupancy catalogues (Fig 11O-Q). "
             "Two of those had been called undrawable in an earlier version of this draft. The "
             "replicate panel was: the second Day 35 library has been processed since, and the two "
             "agree. The editor outline was: the domain order is recorded on the source panels, and "
@@ -3000,6 +3015,21 @@ def check_figure_labels(C) -> None:
     dup = sorted(k for k, v in collections.Counter(labels).items() if v > 1)
     if dup:
         raise SystemExit(f"  FAIL: two panels share a label: {', '.join(dup)}")
+    # a whole-label match is not enough: "Figure 11N" and "Figure 11N-P" are different
+    # strings that both claim panel N, which is how the collision got in.
+    claimed = collections.defaultdict(list)
+    for cap in caps:
+        m = re.match(r"Figure (\d+)([A-Z])?(?:-([A-Z]))?[.,]", cap)
+        if not m or not m.group(2):
+            continue
+        n, a, b = m.group(1), m.group(2), m.group(3)
+        for c in range(ord(a), ord(b or a) + 1):
+            claimed[(n, chr(c))].append(m.group(0).rstrip(".,"))
+    clash = {k: v for k, v in claimed.items() if len(v) > 1}
+    if clash:
+        raise SystemExit("  FAIL: two captions claim the same panel letter: "
+                         + "; ".join(f"Fig {n}{c} claimed by {' and '.join(v)}"
+                                     for (n, c), v in sorted(clash.items())))
     for n in sorted(set(refs), key=int):
         missing = sorted(refs[n] - panels[n])
         if missing:

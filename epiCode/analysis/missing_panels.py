@@ -11,7 +11,7 @@ than from a drawing of the design:
                                         replicate 2B, four ways
     fig5n_editors.png         Fig 5N    CRISPRoff and ZFPoff to scale on the
                                         promoter, and each sparing its own site
-    fig11n_motif_vs_chip.png  Fig 11N-P the negative example her draft asked for:
+    fig11o_motif_vs_chip.png  Fig 11O-Q the negative example her draft asked for:
                                         a motif match is not occupancy
 
 Two of the four were called undrawable in the draft and are not:
@@ -406,18 +406,18 @@ def fig5n_editors(plt, ref):
 
 
 # ------------------------------------------------------------ Figure 11N-P
-def fig11n_motif_vs_chip(plt):
-    """Fig 11N-P: the negative example the source draft asked for by name.
+def fig11o_motif_vs_chip(plt):
+    """Fig 11O-Q: the negative example the source draft asked for by name.
 
     Michal's draft put a blue box labelled 'Negative example' after two notes:
     'Mapping to specific candidates for regulations' and 'Buuut the ChIP-seq
     resolution is much broader'. Both are answered here from the K562 catalogues.
 
-    N  the funnel: of the factors with a motif match in this region, how many
+    O  the funnel: of the factors with a motif match in this region, how many
        were ever assayed here, how many are actually bound, how many have a site
        that is both a motif and a footprint
-    O  one positive and one negative example at the locus, drawn the same way
-    P  her own objection, measured: a ChIP-seq peak here is about forty times
+    P  one positive and one negative example at the locus, drawn the same way
+    Q  her own objection, measured: a ChIP-seq peak here is about forty times
        wider than a motif, and motif score does not separate bound from unbound
     """
     cat = pd.read_csv(TFK562 / "tf_catalogue.csv")
@@ -441,7 +441,7 @@ def fig11n_motif_vs_chip(plt):
     gs = fig.add_gridspec(1, 3, width_ratios=[1.25, 2.1, 1.5], wspace=0.42)
     axf, axe, axw = (fig.add_subplot(gs[0, i]) for i in range(3))
 
-    # ---- N, the funnel
+    # ---- O, the funnel
     ys = np.arange(len(steps))
     vals = [v for _, v in steps]
     axf.barh(ys, vals, color=[BLUE] + [MUT] * 2 + [ORANGE] * 2, height=0.66)
@@ -451,13 +451,13 @@ def fig11n_motif_vs_chip(plt):
     axf.set_xscale("log")
     axf.set_xlim(8, 1400)
     axf.set_xlabel("transcription factors (log scale)")
-    axf.set_title("N   A motif match is mostly untestable")
+    axf.set_title("O   A motif match is mostly untestable")
     for yv, v in zip(ys, vals):
         axf.text(v * 1.12, yv, f"{v}", va="center", fontsize=7.2, color=INK)
     axf.text(0.98, 0.06, f"{vals[0] - vals[1]} of the {vals[0]} were\nnever assayed here at all",
              transform=axf.transAxes, fontsize=6.9, color=MUT, va="bottom", ha="right")
 
-    # ---- O, one positive and one negative, drawn alike
+    # ---- P, one positive and one negative, drawn alike
     pos_tf, neg_tf = "SP1", "TCFL5"
     rows = ((pos_tf, 1.45, "positive example"), (neg_tf, 0.0, "negative example"))
     roi0, roi1 = 207_318_092, 207_324_452
@@ -492,14 +492,14 @@ def fig11n_motif_vs_chip(plt):
     axe.set_ylim(-0.80, 2.35)
     axe.set_yticks([])
     axe.set_xlabel("bp relative to the TSS")
-    axe.set_title("O   Same region, same evidence, opposite answer")
+    axe.set_title("P   Same region, same evidence, opposite answer")
     axe.grid(False)
     axe.spines["left"].set_visible(False)
     axe.text(0.5, -0.185, "down triangle: JASPAR match      bar: ENCODE peak      "
                           "up triangle: motif under a peak",
              transform=axe.transAxes, ha="center", fontsize=6.8, color=MUT)
 
-    # ---- P, her own objection, measured
+    # ---- Q, her own objection, measured
     enc = enc.assign(w=enc.end - enc.start0)
     jas = jas.assign(w=jas.end - jas.start0)
     axw.boxplot([jas.w, enc.w], vert=True, widths=0.5, showfliers=False,
@@ -511,7 +511,7 @@ def fig11n_motif_vs_chip(plt):
     axw.set_xticklabels([f"JASPAR match\n(n = {len(jas):,})", f"ENCODE peak\n(n = {len(enc):,})"],
                         fontsize=7.0)
     axw.set_ylabel("width in this region (bp, log scale)")
-    axw.set_title("P   Why a peak cannot place a motif")
+    axw.set_title("Q   Why a peak cannot place a motif")
     ratio = enc.w.median() / jas.w.median()
     axw.set_ylim(4, 90000)
     axw.set_yticks([10, 100, 1000])
@@ -529,7 +529,7 @@ def fig11n_motif_vs_chip(plt):
                           f"without, Mann-Whitney p = {u.pvalue:.2f}",
              transform=axw.transAxes, va="top", ha="center", fontsize=7.0, color=MUT)
 
-    FACTS["fig11n_motif_vs_chip"] = {
+    FACTS["fig11o_motif_vs_chip"] = {
         "funnel": {k.replace("\n", " "): v for k, v in steps},
         "positive_example": pos_tf, "negative_example": neg_tf,
         "negative_example_detail": {
@@ -544,7 +544,7 @@ def fig11n_motif_vs_chip(plt):
         "motif_score_by_occupancy": {"median_with_peak": float(sc["peak"].median()),
                                      "median_without_peak": float(sc["no peak"].median()),
                                      "mannwhitney_p": float(u.pvalue)}}
-    save(fig, "fig11n_motif_vs_chip")
+    save(fig, "fig11o_motif_vs_chip")
 
 
 def main():
@@ -555,7 +555,7 @@ def main():
     fig4a_design(plt)
     fig4f_replicates(plt)
     fig5n_editors(plt, ref)
-    fig11n_motif_vs_chip(plt)
+    fig11o_motif_vs_chip(plt)
     (OUT / "facts_missing_panels.json").write_text(json.dumps(FACTS, indent=2), encoding="utf-8")
     print("  wrote facts_missing_panels.json")
 
