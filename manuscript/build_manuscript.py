@@ -76,6 +76,10 @@ FPROB = EMONT / "facts_footprint_robustness.json"   # the dip under every proces
 REPS = EMONT / "facts_rep1_vs_rep2.json"            # the two Day 35 CRISPRoff libraries, compared
 MISSING = FIGDIR / "facts_missing_panels.json"      # the four panels the plan had left as blue boxes
 TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupancy source over the same CpGs
+CD55MO = Path("/home/michalula/code/cd55-multiomics")   # the analysis repo; figures and facts read in place
+TFAUDIT = CD55MO / "data/tfaudit/facts.json"        # the occupancy audit: what survives the controls
+TFBG = CD55MO / "data/tfbackground/facts.json"      # 400 matched active K562 promoters, the missing control
+def A(name): return str(CD55MO / "figures/tfaudit_v1" / name)
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
 BOCC = FIGDIR / "facts_binding_occupancy.json"      # measured ChIP signal, not peak calls, against CD55 across cell types
@@ -115,6 +119,8 @@ def content(cm: dict) -> list[tuple]:
     ECm, ECa, ECd = EC["mapping"], EC["agreement"], EC["delta"]["pileup_thr0.7"]
     NE = json.loads(NATEDIT.read_text(encoding="utf-8"))     # natural variation against the written mark
     TK = json.loads(TFK562.read_text(encoding="utf-8"))      # K562 occupancy against the single molecules
+    AU = json.loads(TFAUDIT.read_text(encoding="utf-8")) if TFAUDIT.exists() else None
+    BG = json.loads(TFBG.read_text(encoding="utf-8")) if TFBG.exists() else None
     rcs = f'{FACTS["fig4E_cross_system_r"]:.3f}'   # cross-system Pearson r, never typed
     TD = json.loads(TDIPS.read_text(encoding="utf-8"))
     MS = json.loads(MESMILE.read_text(encoding="utf-8"))     # the matrices scored on our window
@@ -1442,7 +1448,8 @@ def content(cm: dict) -> list[tuple]:
             "interval files of four catalogues — ENCODE, ReMap, ChIP-Atlas and UniBind — overturned "
             f'that. In K562 the region is bound by {TK["catalogue"]["tfs_bound_any_source"]} distinct '
             f'factors; its {TK["hot"]["bin_bp"]} bp bin holds {TK["hot"]["cd55_tss_bin_tfs"]} distinct '
-            "ENCODE factors, more than any other bin in the surrounding 200 kb. SP1, CREB1 and TFCP2, "
+            "ENCODE factors, more than any other bin in the surrounding 200 kb — a comparison we "
+            "later replaced, because that neighbourhood is almost entirely intergenic (below). SP1, CREB1 and TFCP2, "
             "reported absent in that first pass, all have peaks here. The exception is instructive: "
             "KLF4, the principal activator described for this promoter by reporter and ChIP work in "
             "other cell types (An et al., 2024), is expressed at "
@@ -1454,8 +1461,124 @@ def content(cm: dict) -> list[tuple]:
             f'it clears the same bar across {TA["expression_tissues"]["n_tissues"]} GTEx tissues, and four catalogues place '
             "it on this promoter in cell types where it is expressed - keratinocytes, fibroblasts, MCF-7, glioblastoma, "
             "pancreatic carcinoma and endothelium. K562 was the wrong cell line, not the wrong mechanism. Occupancy at a promoter of this "
-            "density is therefore not evidence that any particular factor matters; the region is the "
-            "kind of hyper-occupied element where presence is close to uninformative."))
+            "density is therefore not evidence that any particular factor matters; presence here is "
+            "close to uninformative."))
+    if BG and AU:
+        a(("p", "That density invited a conclusion we then had to withdraw. Being the busiest bin in "
+                "200 kb of mostly intergenic DNA says nothing about whether a promoter is unusual for a "
+                "promoter, and the only other RefSeq-select promoter inside that window, <i>CR2</i>, is "
+                "silent in K562. We therefore measured the same quantity at "
+                f'{BG["matching"]["n_measured"]} other K562 promoters drawn from the '
+                f'{BG["matching"]["n_matched"]:,} that match <i>CD55</i> on expression '
+                f'({BG["matching"]["tpm_lo"]:.0f}-{BG["matching"]["tpm_hi"]:.0f} TPM) and on carrying a CpG '
+                f'island, over intervals of the same {BG["window_bp"]:,} bp, using ReMap 2022 as a single '
+                "genome-wide indexed source so that no promoter depends on which catalogue happens to cover "
+                f'it. The matched median is {BG["background"]["median_tfs"]:.0f} distinct factors against '
+                f'{BG["cd55"]["n_tfs"]} at <i>CD55</i>, which places <i>CD55</i> at the '
+                f'{BG["cd55_percentile"]:.0f}th percentile, with {BG["n_background_at_or_above_cd55"]} of the '
+                f'{BG["matching"]["n_measured"]} matched promoters '
+                f'({100 * BG["frac_background_at_or_above_cd55"]:.0f}%) as crowded or more. <i>CD55</i> is '
+                "therefore a busy promoter and an ordinary one. The inference we draw from density is "
+                "unchanged and its scope is wider: occupancy is close to uninformative at active CpG-island "
+                "promoters generally, not peculiarly at this locus."))
+        a(("fig", A("a7_promoter_background.png"),
+           "Figure 7J. The CD55 promoter against matched active K562 promoters. (A) Distinct K562 "
+           f'factors with a ReMap 2022 peak over {BG["window_bp"]:,} bp centred on each of '
+           f'{BG["matching"]["n_measured"]} promoters matched to CD55 on K562 expression and CpG-island '
+           "status; orange line, CD55 measured identically; dashed line, the matched median. (B) The same "
+           "counts against each promoter's own expression."))
+        a(("p", "Density is also not the same as evidence, and separating the two changes what the "
+                f'occupancy tables can be used for. Of the {AU["n_bound"]} factors with a called peak in the '
+                f'region, {AU["bound_expressed"]} are expressed in K562, {AU["bound_sequence_specific"]} are '
+                f'sequence-specific transcription factors rather than co-factors, {AU["bound_with_motif"]} '
+                "have their own recognition motif anywhere in the region, and "
+                f'{AU["tiers"]["own motif under a footprint"]} have that motif under a DNase I footprint. '
+                f'{AU["tiers"]["peak only, no motif here"]} have a peak and no motif of their own; '
+                f'{AU["bound_silent"]} are not expressed at all, so whatever produced their peak it was not '
+                "the factor binding DNA. The underlying reason is visible in base pairs: ENCODE K562 TF peaks "
+                f'cover {AU["extra_controls"]["bp_under_an_encode_peak"]:,} of the region\'s '
+                f'{AU["extra_controls"]["roi_bp"]:,} bp, {100 * AU["extra_controls"]["frac_bp_under_a_peak"]:.1f}%, '
+                "so inside this interval overlapping a peak is close to unconditional. The share of assayed "
+                "factors called bound also depends on how good a peak must be: "
+                + ", then ".join(f'{100 * x["frac_of_assayed"]:.0f}% ({x["filter"]})'
+                                 for x in AU["extra_controls"]["threshold_sensitivity"][:4]) + "."))
+        a(("fig", A("a1_evidence_funnel.png"),
+           f'Figure 7K. What survives the controls. (A) The {AU["n_catalogued"]:,} catalogued factors after '
+           "each control in turn. (B) The factors with a peak, by their strongest single piece of evidence. "
+           f'(C) The negative control: of the {AU["n_assayed_encode"]} transcription-factor targets ENCODE '
+           f'assayed in K562, {AU["n_assayed_encode"] - AU["n_assayed_not_bound"]} have a peak here in some '
+           f'catalogue and {AU["n_assayed_not_bound"]} have none, so the assay can return a negative at this '
+           "locus."))
+        a(("p", "One property of the catalogues has to be stated because the counts above would otherwise "
+                "be read as replication. ReMap, ChIP-Atlas and UniBind re-process overlapping sets of "
+                "experiments, so agreement between them is frequently one experiment counted several times. "
+                "Over this region "
+                f'{100 * AU["sources"]["remap_datasets_encode_accession"] / AU["sources"]["remap_datasets_roi"]:.0f}% '
+                "of ReMap's datasets carry an ENCODE accession, as do "
+                f'{100 * AU["sources"]["unibind_datasets_encode_accession"] / AU["sources"]["unibind_datasets_roi"]:.0f}% '
+                "of UniBind's, and "
+                f'{100 * AU["sources"]["chipatlas_srx_naming_encode"] / AU["sources"]["chipatlas_srx_roi"]:.0f}% '
+                "of ChIP-Atlas experiments name an ENCODE library in their title, which is a lower bound "
+                f'because those titles do not always say. {AU["worked_example"]["tf"]} illustrates the trap: '
+                "it is called bound by all four catalogues, is expressed at "
+                f'{AU["worked_example"]["k562_tpm"]:.2f} TPM in K562, and all four entries trace to the single '
+                f'ENCODE experiment {AU["worked_example"]["encode_experiments"][0]}. A second control points '
+                "the same way: among the factors ENCODE assayed here, proteins that are not sequence-specific "
+                f'are bound at {100 * AU["extra_controls"]["cofactor_bound"] / AU["extra_controls"]["cofactor_n"]:.0f}% '
+                f'({AU["extra_controls"]["cofactor_bound"]} of {AU["extra_controls"]["cofactor_n"]}) against '
+                f'{100 * AU["extra_controls"]["seq_specific_bound"] / AU["extra_controls"]["seq_specific_n"]:.0f}% '
+                f'({AU["extra_controls"]["seq_specific_bound"]} of {AU["extra_controls"]["seq_specific_n"]}) for '
+                "sequence-specific transcription factors, a difference in the direction a regulatory reading "
+                f'does not predict, though at p = {AU["extra_controls"]["cofactor_vs_tf_p"]:.3f} it is '
+                "suggestive rather than significant."))
+        a(("fig", A("a2_catalogue_independence.png"),
+           "Figure 7L. Four catalogues, or one experiment four times. (A) Distinct datasets each catalogue "
+           "contributes over the region, and how many carry an ENCODE accession. (B) How many of the four "
+           "call each bound factor. (C) One factor traced through all four, accessions as written in the "
+           "tables."))
+        a(("p", "What does survive the controls is small, coherent and positioned. The "
+                f'{AU["tiers"]["own motif under a footprint"]} factors with a footprinted motif of their own '
+                "are the programme an erythroleukaemia line should show — the AP-1 and small-MAF basic-zipper "
+                "factors, the E-box factors at the start site, GATA1 and TAL1, the Ets and Runt factors, the "
+                "E2F factors any CpG-island promoter carries, and CTCF. Their sites are not spread across the "
+                f'region: the {AU["elements"]["n_footprinted_rows"]} footprinted UniBind rows reduce to '
+                f'{AU["elements"]["n_footprinted_sites"]} distinct intervals (UniBind emits one row per '
+                "dataset, and one CTCF interval alone is repeated fifteen times), and those intervals fall in "
+                f'{AU["elements"]["n_ccre_with_footprinted_site"]} of the {AU["elements"]["n_ccre_in_roi"]} '
+                "annotated candidate cis-regulatory elements in the region. "
+                + "; ".join(f'{r["sites"]} in {r["acc"]} ({r["type"].split(",")[0]})'
+                            for r in AU["elements"]["by_element"][:3]) + ". "
+                "The distal element carries a caveat that must travel with it: all "
+                f'{AU["elements"]["by_element"][1]["rows_in_repeat"]} of its rows overlap the '
+                f'{"/".join(AU["elements"]["by_element"][1]["repeat_classes"])} repeat '
+                f'{", ".join(AU["elements"]["by_element"][1]["repeats"])}, and '
+                f'{AU["elements"]["by_element"][1]["rows_fully_inside_repeat"]} lie wholly inside it. '
+                "Repeat-derived enhancers are real and well described, but a repeat is also where "
+                "multi-mapping reads and chance motif matches accumulate, so this element is a hypothesis "
+                "rather than a result."))
+        a(("fig", A("a3_footprinted_core.png"),
+           "Figure 7M. Where the footprinted binding sites are. Each footprinted UniBind site of the "
+           f'{AU["tiers"]["own motif under a footprint"]} factors with a footprinted motif, by position '
+           "relative to the CD55 transcription start site. Top strip: the ENCODE candidate cis-regulatory "
+           "elements that contain at least one such site, with the repeat family where one overlaps. Green "
+           "band, the CpG island; magenta, the editor targets; orange, the 31 bp window."))
+        a(("p", "Finally, the same controls can be turned on the factors this and other work have named as "
+                f'candidate regulators of <i>CD55</i>. Of the {AU["candidates"]["independent"]["n"]} named '
+                "independently of any footprint list, "
+                f'{AU["candidates"]["independent"]["n_in_catalogue"]} appear in the binding catalogue at all; '
+                f'the {len(AU["candidates"]["independent"]["not_in_catalogue"])} that do not — '
+                f'{", ".join(AU["candidates"]["independent"]["not_in_catalogue"])} — are precisely the ones '
+                "ENCODE never assayed in K562, so for them not bound and not tested coincide. Of those the "
+                f'catalogue does cover, {AU["candidates"]["independent"]["n_bound"]} have a peak and '
+                f'{AU["candidates"]["independent"]["n_footprinted"]} have their own footprinted site, '
+                f'{100 * AU["candidates"]["independent"]["frac_footprinted"]:.0f}% against '
+                f'{100 * AU["frac_bound_footprinted"]:.0f}% among bound factors generally (odds ratio 7.5, '
+                "p = 0.0006, Fisher's exact test). The named candidates are therefore a markedly "
+                "better-than-random set, even though binding evidence does not translate into function: "
+                f'across the {AU["knockdown"]["n_bound_with_knockdown"]} bound factors with an ENCODE '
+                "knockdown experiment, the footprinted ones move <i>CD55</i> by a median |z| of "
+                f'{AU["knockdown"]["median_abs_z_footprint"]:.2f} against '
+                f'{AU["knockdown"]["median_abs_z_other"]:.2f} for the rest.'))
     a(("p", "Having established that the region is densely occupied, we next set out to determine "
             "whether occupancy explains which CpGs resist the editor. Single molecules allow a test "
             "that bulk data do not: for every CpG on every partially methylated read we scored its own "
@@ -2008,7 +2131,8 @@ def content(cm: dict) -> list[tuple]:
             "follow."))
     a(("p", "The predictive and occupancy analyses converge on a point about what this locus is. "
             "Its promoter island is unmethylated in every one of the human samples we could assemble, "
-            "it is among the most densely bound regions of the surrounding 200 kb, and neither the "
+            "it carries about as many transcription-factor peaks as any other active CpG-island "
+            "promoter in the same cell line, and neither the "
             "identity nor the amount of the factors bound there explains how much <i>CD55</i> a cell "
             "makes. Natural regulation of this gene appears to run through the flanks and through "
             "chromatin state rather than through methylation of the island itself. Epigenome editing "
@@ -2031,6 +2155,16 @@ def content(cm: dict) -> list[tuple]:
             "correlation that does survive sits in the rest of the region. We report the window as a "
             "place worth looking at rather than as a mechanism, and note that the same measurement "
             "issue would have made it look like one."))
+    a(("p", "Two of the statements we made about occupancy did not survive their own controls, and "
+            "the corrections are worth stating because both are easy to repeat. Calling this promoter "
+            "hyper-occupied rested on comparing it with 200 kb of mostly intergenic DNA; against matched "
+            "active promoters it sits at the "
+            + (f'{BG["cd55_percentile"]:.0f}th percentile and is unremarkable. ' if BG else "typical range. ")
+            + "And treating agreement between ENCODE, ReMap, ChIP-Atlas and UniBind as independent support "
+            "was wrong, because those catalogues largely re-process the same experiments; a factor supported "
+            "by all four can rest on one. Neither correction changes a methylation measurement in this paper. "
+            "Both change what occupancy data may be used for, here and elsewhere: they describe where protein "
+            "has been found, not which protein matters."))
     a(("p", "The mechanistic hypothesis that follows from the positional analysis is specific and "
             "testable: methylation gained under editing displaces CTCF and/or NRF1 from sites "
             "inside the differential block, and the silencing we read is in part the consequence of "
