@@ -2,7 +2,7 @@
 
 *Two epigenome editors, two cell systems, and a methylation fingerprint legible on one DNA molecule*
 
-Michal Rozenwald · UC Berkeley · Streets & Urnov labs · Draft · 27 December 2026 · not for circulation
+Michal Rozenwald · UC Berkeley · Streets & Urnov labs · Draft · 28 December 2026 · not for circulation
 
 ## Abstract
 
@@ -344,7 +344,9 @@ What carries the prediction is not what the locus literature would suggest. Rest
 
 *Figure 10. The strongest predictors, and why none of them is a mechanism. The genes an elastic net keeps most reliably across 200 resamples, with three measures side by side: how often the model keeps the gene (A), the gene's own correlation with CD55 (B), and what the model loses when that gene alone is shuffled (C). The three disagree: SLFN11 and PELI2 are kept in every resample yet correlate with CD55 at about zero on their own, while PTGS2 correlates at +0.41 and costs almost nothing to remove. A gene is kept for what it adds once the others are present, so this is a list of non-redundant reporters of cell state, not of regulators.*
 
-Which transcription factors, then? The question has three answers and they are not the same set. By its own abundance across the cell lines the leaders are AHR, KLF4 and MAFF (rho +0.42, +0.41, +0.40), with KLF5, GATA6, VDR, ATF6, CEBPB and PPARG behind them. Requiring in addition a peak at the promoter and a repeat across tissues leaves CEBPB, KLF4, FOSL1, JUNB, NFE2L2, AHR, VDR, MAFF, NCOA3, ZFHX2 and ZNF800 — an AP-1, bZIP and nuclear-receptor programme, which is what a complement regulator answering to inflammation and stress should look like. The factors a penalised model keeps when all genes compete are different again — FOS, NR2F1, NR4A1, ZNF331, YBX3, SMAD9 — and share none of their members with the second list (Fig 11). A factor is kept there for what it adds once the others are present, not for its own correlation, so the three lists answer three different questions and only the second is a shortlist worth taking to an experiment.
+Which transcription factors, then? The question has three answers and they are not the same set. By its own abundance across the cell lines the strongest are AHR (rho +0.39), KLF4 (rho +0.38) and MAFF (rho +0.37), with FOXQ1, KLF5, PLSCR1, VDR and GATA6 behind them. Requiring in addition a peak at the promoter and a repeat across tissues leaves CEBPB, KLF4, FOSL1, JUNB, NFE2L2, AHR, VDR, MAFF, NCOA3, ZFHX2 and ZNF800 — an AP-1, bZIP and nuclear-receptor programme, which is what a complement regulator answering to inflammation and stress should look like. The factors a penalised model keeps when all genes compete are different again — FOS, NR2F1, NR4A1, ZNF331, YBX3, SMAD9 — and share none of their members with the second list (Fig 11). A factor is kept there for what it adds once the others are present, not for its own correlation, so the three lists answer three different questions and only the second is a shortlist worth taking to an experiment.
+
+How much of that ordering is real? Resampling the 1,206 cell lines 300 times and recomputing the whole ranking, AHR, KLF4, MAFF, FOXQ1, KLF5 and PLSCR1 stay in the top 10 in at least 80% of resamples, while VDR at 76%, GATA6 at 66%, PPARG at 46% and CEBPB at 46% do not, so only the first group should be called leading correlates. Within that group FOXQ1 should still not be quoted: it is rank-stable yet changes sign between the two panels. The ordering is also specific to the panel it was fitted on. The same bootstrap on the 68 GTEx tissues, where the top of the ranking is far more crowded - rho +0.843 at rank one against +0.800 at rank ten, with 31 factors inside 0.05 of the tenth - leaves 0 of the 10 stable in the top 5% of both panels. The sign of the association replicates across the two panels and the rank does not, so these are the strongest correlates in human cell lines rather than the strongest correlates of *CD55* (Figure S10).
 
 @@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/fig11_factors.png@@
 
@@ -633,7 +635,7 @@ Every panel in the plan now has a figure file behind it. The four that had none,
 
 ## Supplementary figures
 
-Each main figure carries its legend directly beneath it. The items listed first exist as analysis output and are recorded here; the three panels drawn below are supplementary figures in their own right, cited from the Results.
+Each main figure carries its legend directly beneath it. The items listed first exist as analysis output and are recorded here; the four panels drawn below are supplementary figures in their own right, cited from the Results.
 
 - S1. Threshold sensitivity: the per-CpG profile at 0.7 against 0.995 for each group (K562 CD55-LOW r = 0.976, CD55-HIGH r = 0.906, unedited Day 2 r = 0.974).
 - S2. Coverage and molecule counts per group, timepoint and platform.
@@ -649,6 +651,10 @@ Each main figure carries its legend directly beneath it. The items listed first 
 @@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/figS8_separability_by_factor.png@@
 
 *Figure S8. Separability factor by factor, the per-factor form of Figure 8C. (A) The area under the curve for each factor against the number of cell lines it was assayed in; the black line is 0.5, no separability, and the orange line the median over factors. Nine factors reach 0.80 or more and all nine were assayed in 14 cell lines or fewer; among the eighteen factors assayed in 20 or more the best is NR3C1 at 0.729 and the median is 0.494. (B) The fourteen factors that separate best, with the number of cell lines in brackets; a factor is drawn in colour only if its correlation survives dropping any single cell line and if the factor is present in the cell line where its occupancy is highest.*
+
+@@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/figS10_tf_association.png@@
+
+*Figure S10. Three meanings of being associated with CD55, and how far they disagree. (A) The ten factors whose own messenger RNA tracks CD55 most strongly across 1,206 human cell lines, each shown under three measures: that correlation, the same correlation across 68 GTEx tissues, and ChIP occupancy at the CD55 promoter where it exists. Dashed lines are the bar set by the 95th percentile of 2,000 non-transcription-factor genes put through the same test. (B) Rank stability: the share of 300 bootstraps, resampling the cell lines or the tissues with replacement, in which the factor stays in the top 5% of the whole ranking. (C) The two kinds of evidence against each other over the 79 factors that have both. The headline counts how many of 1,619 transcription factors clear the background bar against the 5% that do so by construction; all values are computed in scripts/tf_association.py and interpolated, none typed.*
 
 @@FIG:/home/michalula/code/epicme.bio/epiCode/analysis/figures/figS9_gallery.png@@
 

@@ -1,0 +1,205 @@
+{
+ "n_cell_lines": 1206,
+ "n_tfs": 1619,
+ "n_background": 2000,
+ "background_bar": 0.2670425510737218,
+ "n_tfs_clearing": 70,
+ "frac_tfs_clearing": 0.04323656578134651,
+ "enrichment_binomial_p": 0.2309009312767886,
+ "n_bootstraps": 300,
+ "top_n": 10,
+ "top": [
+  {
+   "tf": "AHR",
+   "rho_lines": 0.39138425447447533,
+   "rho_tissues": 0.7319540405389185,
+   "stability": 1.0,
+   "stability_tissues": 0.006666666666666667,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.64,
+   "rho_chip": null,
+   "chip_n": null
+  },
+  {
+   "tf": "KLF4",
+   "rho_lines": 0.3807401029628762,
+   "rho_tissues": 0.6906134290185196,
+   "stability": 0.9833333333333333,
+   "stability_tissues": 0.0033333333333333335,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.2866666666666667,
+   "rho_chip": null,
+   "chip_n": null
+  },
+  {
+   "tf": "MAFF",
+   "rho_lines": 0.3676091800048577,
+   "rho_tissues": 0.7185173874870439,
+   "stability": 0.9733333333333334,
+   "stability_tissues": 0.006666666666666667,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.5,
+   "rho_chip": null,
+   "chip_n": null
+  },
+  {
+   "tf": "FOXQ1",
+   "rho_lines": 0.35950499725664425,
+   "rho_tissues": -0.2373935946863903,
+   "stability": 0.91,
+   "stability_tissues": 0.0,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.0,
+   "rho_chip": null,
+   "chip_n": null
+  },
+  {
+   "tf": "KLF5",
+   "rho_lines": 0.35552168327680583,
+   "rho_tissues": 0.4636408749092935,
+   "stability": 0.85,
+   "stability_tissues": 0.0,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.0,
+   "rho_chip": -0.2527,
+   "chip_n": 14
+  },
+  {
+   "tf": "PLSCR1",
+   "rho_lines": 0.3552798606323847,
+   "rho_tissues": 0.6740084742527086,
+   "stability": 0.9,
+   "stability_tissues": 0.0033333333333333335,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.26,
+   "rho_chip": null,
+   "chip_n": null
+  },
+  {
+   "tf": "VDR",
+   "rho_lines": 0.3466287141264157,
+   "rho_tissues": 0.6890483643164547,
+   "stability": 0.7566666666666667,
+   "stability_tissues": 0.02666666666666667,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.33,
+   "rho_chip": null,
+   "chip_n": null
+  },
+  {
+   "tf": "GATA6",
+   "rho_lines": 0.3397729185848244,
+   "rho_tissues": 0.3580562659846183,
+   "stability": 0.6633333333333333,
+   "stability_tissues": 0.0,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.0,
+   "rho_chip": null,
+   "chip_n": null
+  },
+  {
+   "tf": "PPARG",
+   "rho_lines": 0.3305883483182019,
+   "rho_tissues": 0.46169408710916393,
+   "stability": 0.45666666666666667,
+   "stability_tissues": 0.0,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.0,
+   "rho_chip": null,
+   "chip_n": null
+  },
+  {
+   "tf": "CEBPB",
+   "rho_lines": 0.3277799922740997,
+   "rho_tissues": 0.6996220941328448,
+   "stability": 0.45666666666666667,
+   "stability_tissues": 0.04666666666666667,
+   "stability_q": 1.0,
+   "stability_q_tissues": 0.36333333333333334,
+   "rho_chip": 0.3324,
+   "chip_n": 16
+  }
+ ],
+ "n_leaders_stable80": 6,
+ "leaders_stable80": [
+  "AHR",
+  "KLF4",
+  "MAFF",
+  "FOXQ1",
+  "KLF5",
+  "PLSCR1"
+ ],
+ "n_tissues": 68,
+ "leaders_stable80_both": [],
+ "n_leaders_stable80_both": 0,
+ "leaders_stable80_both_q": [],
+ "n_leaders_stable80_both_q": 0,
+ "top5pct_n_lines": 81,
+ "top5pct_n_tissues": 81,
+ "tissue_rho_rank1": 0.8426155666678534,
+ "tissue_rho_rank10": 0.8003969920219058,
+ "n_within_005_of_rank10": 31,
+ "top_tissues": [
+  {
+   "tf": "REL",
+   "rho": 0.8426155666678534,
+   "stability": 0.8133333333333334
+  },
+  {
+   "tf": "NCOA3",
+   "rho": 0.8391418864754654,
+   "stability": 0.81
+  },
+  {
+   "tf": "HBP1",
+   "rho": 0.8345993816084962,
+   "stability": 0.7766666666666666
+  },
+  {
+   "tf": "BACH1",
+   "rho": 0.8260487842118486,
+   "stability": 0.6233333333333333
+  },
+  {
+   "tf": "IRF2",
+   "rho": 0.8218116578233312,
+   "stability": 0.5733333333333334
+  },
+  {
+   "tf": "ELF1",
+   "rho": 0.8218116578233312,
+   "stability": 0.5566666666666666
+  },
+  {
+   "tf": "TET2",
+   "rho": 0.8200175592624275,
+   "stability": 0.5333333333333333
+  },
+  {
+   "tf": "NFKB1",
+   "rho": 0.8136809558345548,
+   "stability": 0.4633333333333333
+  },
+  {
+   "tf": "SP1",
+   "rho": 0.8040233614535197,
+   "stability": 0.33666666666666667
+  },
+  {
+   "tf": "MBD2",
+   "rho": 0.8003969920219058,
+   "stability": 0.25
+  }
+ ],
+ "replication_rho": 0.1849487525042911,
+ "replication_p": 6.571709883192944e-14,
+ "n_top_positive_in_tissues": 9,
+ "n_top_clearing_bar_in_tissues": 9,
+ "n_top_with_chip": 2,
+ "sign_flip": [
+  "FOXQ1"
+ ],
+ "n_chipped": 79,
+ "chip_vs_mrna_rho": -0.19346750491609704,
+ "chip_vs_mrna_p": 0.0875715931926306
+}

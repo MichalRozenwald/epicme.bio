@@ -79,6 +79,7 @@ TFK562 = FIGDIR / "facts_tf_k562.json"              # every public K562 occupanc
 REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the main models never used
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
 BOCC = FIGDIR / "facts_binding_occupancy.json"      # measured ChIP signal, not peak calls, against CD55 across cell types
+TFASSOC = FIGDIR / "facts_tf_association.json"      # per-TF association + rank-stability bootstrap, both panels
 TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types
 TDIPS   = HERE.parent / "epiCode/mesmile/results/tcell_dip_facts.json"   # gaps in the CRISPRoff profile, T cells
 NSOME   = FIGDIR / "facts_nucleosome.json"          # ENCODE MNase over the same CpGs, K562 and GM12878
@@ -98,7 +99,7 @@ TITLE = ("Single-molecule readout of targeted DNA methylation at the human CD55 
 SUBTITLE = ("Two epigenome editors, two cell systems, and a methylation fingerprint "
             "legible on one DNA molecule")
 BYLINE = "Michal Rozenwald · UC Berkeley · Streets & Urnov labs"
-STATUS = "Draft · 27 December 2026 · not for circulation"
+STATUS = "Draft · 28 December 2026 · not for circulation"
 
 
 # --------------------------------------------------------------------- content
@@ -174,6 +175,7 @@ def content(cm: dict) -> list[tuple]:
     TA = json.loads(TFATLAS.read_text(encoding="utf-8"))
     BO = json.loads(BOCC.read_text(encoding="utf-8"))   # the same question on signal rather than peaks
     BOB, BOH = BO["brd9"], BO["h3k27ac"]
+    TA2 = json.loads(TFASSOC.read_text(encoding="utf-8"))
     PR = json.loads(PREDICT.read_text(encoding="utf-8"))
     PRm = {(r["block"], r["model"]): r for r in PR["models"]}
     ridge_all = PRm[("every gene", "ridge")]
@@ -1213,8 +1215,10 @@ def content(cm: dict) -> list[tuple]:
        "PTGS2 correlates at +0.41 and costs almost nothing to remove. A gene is kept for what it adds once the others "
        "are present, so this is a list of non-redundant reporters of cell state, not of regulators."))
     a(("p", "Which transcription factors, then? The question has three answers and they are not the same set. By its "
-            "own abundance across the cell lines the leaders are AHR, KLF4 and MAFF (rho +0.42, +0.41, +0.40), with "
-            "KLF5, GATA6, VDR, ATF6, CEBPB and PPARG behind them. Requiring in addition a peak at the promoter and a "
+            "own abundance across the cell lines the strongest are "
+            + _serial([f'{d["tf"]} (rho {d["rho_lines"]:+.2f})' for d in TA2["top"][:3]])
+            + ", with " + _serial([d["tf"] for d in TA2["top"][3:8]])
+            + " behind them. Requiring in addition a peak at the promoter and a "
             "repeat across tissues leaves CEBPB, KLF4, FOSL1, JUNB, NFE2L2, AHR, VDR, MAFF, NCOA3, ZFHX2 and ZNF800 — "
             "an AP-1, bZIP and nuclear-receptor programme, which is what a complement regulator answering to "
             "inflammation and stress should look like. The factors a penalised model keeps when all genes compete are "
@@ -1222,6 +1226,25 @@ def content(cm: dict) -> list[tuple]:
             "list (Fig 11). A factor is kept there for what it adds once the others are present, not for its own "
             "correlation, so the three lists answer three different questions and only the second is a shortlist worth "
             "taking to an experiment."))
+    unstable = [d for d in TA2["top"] if d["stability"] < 0.8]
+    a(("p", "How much of that ordering is real? Resampling the "
+            f'{TA2["n_cell_lines"]:,} cell lines {TA2["n_bootstraps"]} times and recomputing the '
+            "whole ranking, "
+            + _serial([d["tf"] for d in TA2["top"] if d["stability"] >= 0.8])
+            + f' stay in the top {TA2["top_n"]} in at least 80% of resamples, while '
+            + _serial([f'{d["tf"]} at {d["stability"]:.0%}' for d in unstable])
+            + " do not, so only the first group should be called leading correlates. "
+            + (f'Within that group {_serial(TA2["sign_flip"])} should still not be quoted: it is '
+               f'rank-stable yet changes sign between the two panels. '
+               if TA2["sign_flip"] else "")
+            + "The ordering is also specific to the panel it was fitted on. The same bootstrap on the "
+            f'{TA2["n_tissues"]} GTEx tissues, where the top of the ranking is far more crowded - '
+            f'rho {TA2["tissue_rho_rank1"]:+.3f} at rank one against {TA2["tissue_rho_rank10"]:+.3f} '
+            f'at rank ten, with {TA2["n_within_005_of_rank10"]} factors inside 0.05 of the tenth - '
+            f'leaves {TA2["n_leaders_stable80_both_q"]} of the {TA2["top_n"]} stable in the top 5% '
+            "of both panels. The sign of the association replicates across the two panels and the "
+            "rank does not, so these are the strongest correlates in human cell lines rather than "
+            "the strongest correlates of <i>CD55</i> (Figure S10)."))
     a(("fig", F("fig11_factors.png"),
        "Figure 11. Which transcription factors are predictive, under three meanings of the word. (A) The factors whose "
        "own expression tracks CD55 most strongly across the cell lines, above the bar set by ordinary genes. (B) Those "
@@ -2508,7 +2531,7 @@ def content(cm: dict) -> list[tuple]:
 
     a(("h2", "Supplementary figures"))
     a(("p", "Each main figure carries its legend directly beneath it. The items listed first exist as "
-            "analysis output and are recorded here; the three panels drawn below are supplementary figures in "
+            "analysis output and are recorded here; the four panels drawn below are supplementary figures in "
             "their own right, cited from the Results."))
     for s in [
         "S1. Threshold sensitivity: the per-CpG profile at 0.7 against 0.995 for each group "
@@ -2543,6 +2566,16 @@ def content(cm: dict) -> list[tuple]:
        "NR3C1 at 0.729 and the median is 0.494. (B) The fourteen factors that separate best, with the number of "
        "cell lines in brackets; a factor is drawn in colour only if its correlation survives dropping any single "
        "cell line and if the factor is present in the cell line where its occupancy is highest."))
+    a(("fig", F("figS10_tf_association.png"),
+       "Figure S10. Three meanings of being associated with CD55, and how far they disagree. (A) The ten factors "
+       "whose own messenger RNA tracks CD55 most strongly across 1,206 human cell lines, each shown under three "
+       "measures: that correlation, the same correlation across 68 GTEx tissues, and ChIP occupancy at the CD55 "
+       "promoter where it exists. Dashed lines are the bar set by the 95th percentile of 2,000 non-transcription-"
+       "factor genes put through the same test. (B) Rank stability: the share of 300 bootstraps, resampling the "
+       "cell lines or the tissues with replacement, in which the factor stays in the top 5% of the whole ranking. "
+       "(C) The two kinds of evidence against each other over the 79 factors that have both. The headline counts "
+       "how many of 1,619 transcription factors clear the background bar against the 5% that do so by "
+       "construction; all values are computed in scripts/tf_association.py and interpolated, none typed."))
     a(("fig", F("figS9_gallery.png"),
        "Figure S9. What each value of rho looks like, on one pair of axes. These eighteen factors are not a "
        "shortlist of candidates: they are a stratified sample of the 131, and the italic line above each panel "
