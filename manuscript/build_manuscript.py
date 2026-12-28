@@ -1478,15 +1478,9 @@ def content(cm: dict) -> list[tuple]:
                 f'{BG["cd55_percentile"]:.0f}th percentile, with {BG["n_background_at_or_above_cd55"]} of the '
                 f'{BG["matching"]["n_measured"]} matched promoters '
                 f'({100 * BG["frac_background_at_or_above_cd55"]:.0f}%) as crowded or more. <i>CD55</i> is '
-                "therefore a busy promoter and an ordinary one. The inference we draw from density is "
+                "therefore a busy promoter and an ordinary one (Fig 12R). The inference we draw from density is "
                 "unchanged and its scope is wider: occupancy is close to uninformative at active CpG-island "
                 "promoters generally, not peculiarly at this locus."))
-        a(("fig", A("a7_promoter_background.png"),
-           "Figure 7J. The CD55 promoter against matched active K562 promoters. (A) Distinct K562 "
-           f'factors with a ReMap 2022 peak over {BG["window_bp"]:,} bp centred on each of '
-           f'{BG["matching"]["n_measured"]} promoters matched to CD55 on K562 expression and CpG-island '
-           "status; orange line, CD55 measured identically; dashed line, the matched median. (B) The same "
-           "counts against each promoter's own expression."))
         a(("p", "Density is also not the same as evidence, and separating the two changes what the "
                 f'occupancy tables can be used for. Of the {AU["n_bound"]} factors with a called peak in the '
                 f'region, {AU["bound_expressed"]} are expressed in K562, {AU["bound_sequence_specific"]} are '
@@ -1498,17 +1492,10 @@ def content(cm: dict) -> list[tuple]:
                 "the factor binding DNA. The underlying reason is visible in base pairs: ENCODE K562 TF peaks "
                 f'cover {AU["extra_controls"]["bp_under_an_encode_peak"]:,} of the region\'s '
                 f'{AU["extra_controls"]["roi_bp"]:,} bp, {100 * AU["extra_controls"]["frac_bp_under_a_peak"]:.1f}%, '
-                "so inside this interval overlapping a peak is close to unconditional. The share of assayed "
+                "so inside this interval overlapping a peak is close to unconditional (Fig 12S). The share of assayed "
                 "factors called bound also depends on how good a peak must be: "
                 + ", then ".join(f'{100 * x["frac_of_assayed"]:.0f}% ({x["filter"]})'
                                  for x in AU["extra_controls"]["threshold_sensitivity"][:4]) + "."))
-        a(("fig", A("a1_evidence_funnel.png"),
-           f'Figure 7K. What survives the controls. (A) The {AU["n_catalogued"]:,} catalogued factors after '
-           "each control in turn. (B) The factors with a peak, by their strongest single piece of evidence. "
-           f'(C) The negative control: of the {AU["n_assayed_encode"]} transcription-factor targets ENCODE '
-           f'assayed in K562, {AU["n_assayed_encode"] - AU["n_assayed_not_bound"]} have a peak here in some '
-           f'catalogue and {AU["n_assayed_not_bound"]} have none, so the assay can return a negative at this '
-           "locus."))
         a(("p", "One property of the catalogues has to be stated because the counts above would otherwise "
                 "be read as replication. ReMap, ChIP-Atlas and UniBind re-process overlapping sets of "
                 "experiments, so agreement between them is frequently one experiment counted several times. "
@@ -1530,12 +1517,7 @@ def content(cm: dict) -> list[tuple]:
                 f'({AU["extra_controls"]["seq_specific_bound"]} of {AU["extra_controls"]["seq_specific_n"]}) for '
                 "sequence-specific transcription factors, a difference in the direction a regulatory reading "
                 f'does not predict, though at p = {AU["extra_controls"]["cofactor_vs_tf_p"]:.3f} it is '
-                "suggestive rather than significant."))
-        a(("fig", A("a2_catalogue_independence.png"),
-           "Figure 7L. Four catalogues, or one experiment four times. (A) Distinct datasets each catalogue "
-           "contributes over the region, and how many carry an ENCODE accession. (B) How many of the four "
-           "call each bound factor. (C) One factor traced through all four, accessions as written in the "
-           "tables."))
+                "suggestive rather than significant (Fig 12T)."))
         a(("p", "What does survive the controls is small, coherent and positioned. The "
                 f'{AU["tiers"]["own motif under a footprint"]} factors with a footprinted motif of their own '
                 "are the programme an erythroleukaemia line should show — the AP-1 and small-MAF basic-zipper "
@@ -1555,13 +1537,7 @@ def content(cm: dict) -> list[tuple]:
                 f'{AU["elements"]["by_element"][1]["rows_fully_inside_repeat"]} lie wholly inside it. '
                 "Repeat-derived enhancers are real and well described, but a repeat is also where "
                 "multi-mapping reads and chance motif matches accumulate, so this element is a hypothesis "
-                "rather than a result."))
-        a(("fig", A("a3_footprinted_core.png"),
-           "Figure 7M. Where the footprinted binding sites are. Each footprinted UniBind site of the "
-           f'{AU["tiers"]["own motif under a footprint"]} factors with a footprinted motif, by position '
-           "relative to the CD55 transcription start site. Top strip: the ENCODE candidate cis-regulatory "
-           "elements that contain at least one such site, with the repeat family where one overlaps. Green "
-           "band, the CpG island; magenta, the editor targets; orange, the 31 bp window."))
+                "rather than a result (Fig 12U)."))
         a(("p", "Finally, the same controls can be turned on the factors this and other work have named as "
                 f'candidate regulators of <i>CD55</i>. Of the {AU["candidates"]["independent"]["n"]} named '
                 "independently of any footprint list, "
@@ -1894,6 +1870,30 @@ def content(cm: dict) -> list[tuple]:
        "TCFL5 has the most matches of any assayed factor here and no peak in any catalogue. "
        "(Q) Why the two disagree: peak widths against motif widths in this region on a log scale, "
        "and the motif scores of matches with and without a peak."))
+    a(("fig", A("a7_promoter_background.png"),
+       "Figure 12R. The CD55 promoter against matched active K562 promoters. (A) Distinct K562 "
+       f'factors with a ReMap 2022 peak over {BG["window_bp"]:,} bp centred on each of '
+       f'{BG["matching"]["n_measured"]} promoters matched to CD55 on K562 expression and CpG-island '
+       "status; orange line, CD55 measured identically; dashed line, the matched median. (B) The same "
+       "counts against each promoter's own expression."))
+    a(("fig", A("a1_evidence_funnel.png"),
+       f'Figure 12S. What survives the controls. (A) The {AU["n_catalogued"]:,} catalogued factors after '
+       "each control in turn. (B) The factors with a peak, by their strongest single piece of evidence. "
+       f'(C) The negative control: of the {AU["n_assayed_encode"]} transcription-factor targets ENCODE '
+       f'assayed in K562, {AU["n_assayed_encode"] - AU["n_assayed_not_bound"]} have a peak here in some '
+       f'catalogue and {AU["n_assayed_not_bound"]} have none, so the assay can return a negative at this '
+       "locus."))
+    a(("fig", A("a2_catalogue_independence.png"),
+       "Figure 12T. Four catalogues, or one experiment four times. (A) Distinct datasets each catalogue "
+       "contributes over the region, and how many carry an ENCODE accession. (B) How many of the four "
+       "call each bound factor. (C) One factor traced through all four, accessions as written in the "
+       "tables."))
+    a(("fig", A("a3_footprinted_core.png"),
+       "Figure 12U. Where the footprinted binding sites are. Each footprinted UniBind site of the "
+       f'{AU["tiers"]["own motif under a footprint"]} factors with a footprinted motif, by position '
+       "relative to the CD55 transcription start site. Top strip: the ENCODE candidate cis-regulatory "
+       "elements that contain at least one such site, with the repeat family where one overlaps. Green "
+       "band, the CpG island; magenta, the editor targets; orange, the 31 bp window."))
     a(("p", "Taken together, these data demonstrate that one of the determinants we tested "
             "predicts the shape of the written profile and the others do not. The physical footprint "
             "of the editor is written into the data at single-CpG resolution and reproduces across "
