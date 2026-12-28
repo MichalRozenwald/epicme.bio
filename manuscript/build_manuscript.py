@@ -1250,7 +1250,14 @@ def content(cm: dict) -> list[tuple]:
        "own expression tracks CD55 most strongly across the cell lines, above the bar set by ordinary genes. (B) Those "
        "that also have a peak at the promoter and clear the same bar across GTEx tissues. (C) Those an elastic net keeps "
        "when all 20,150 genes compete, scored as the fraction of 200 resamples retaining them. (D) The size of each "
-       "pairwise overlap. A and B agree on ten factors; C shares none with B and three with A."))
+       "pairwise overlap. A and B agree on ten factors; C shares none with B and three with A. Panel A ranks on "
+       "correlations computed from raw transcripts per million rather than the sample-centred measure used "
+       "elsewhere here"
+       + (f'; re-ranking the identical selection on the centred measure keeps '
+          f'{TA2["fig11_measure_check"]["n_shared"]} of its '
+          f'{TA2["fig11_measure_check"]["n_shown"]} names, so the panel is unchanged'
+          if TA2.get("fig11_measure_check") else "")
+       + "."))
     a(("p", "Accessibility, the measurement an epigenome-editing paper is most often asked for, does not carry it either. "
             f'In the {PR["table_b"]["n_samples"]} same-donor biosamples, calibrated DNase alone scores '
             f'{next(r["r2_alone"] for r in PR["table_b"]["ablation"] if r["layer"] == "DNase"):+.2f} and pooled '

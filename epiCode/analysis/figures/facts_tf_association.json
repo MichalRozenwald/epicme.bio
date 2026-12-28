@@ -201,5 +201,16 @@
  ],
  "n_chipped": 79,
  "chip_vs_mrna_rho": -0.19346750491609704,
- "chip_vs_mrna_p": 0.0875715931926306
+ "chip_vs_mrna_p": 0.0875715931926306,
+ "fig11_measure_check": {
+  "n_shown": 12,
+  "n_shared": 11,
+  "dropped": [
+   "ZBED2"
+  ],
+  "added": [
+   "MAFK"
+  ],
+  "same_order": false
+ }
 }
