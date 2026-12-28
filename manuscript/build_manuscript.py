@@ -80,6 +80,9 @@ REGMORE = FIGDIR / "facts_regulatory_more.json"     # the same-donor assays the 
 LOCUSVAR = FIGDIR / "facts_locus_variants.json"     # GTEx variants and the named motifs against the 137 CpGs
 BOCC = FIGDIR / "facts_binding_occupancy.json"      # measured ChIP signal, not peak calls, against CD55 across cell types
 TFASSOC = FIGDIR / "facts_tf_association.json"      # per-TF association + rank-stability bootstrap, both panels
+TFEDIT = FIGDIR / "facts_tf_vs_editing.json"        # does the factor layer reach the written mark
+EXPCPG = FIGDIR / "facts_expression_linked_cpgs.json"  # the CpGs whose methylation tracks CD55
+LOCMAP = FIGDIR / "facts_cpg_locus_map.json"        # where they sit on the DNA
 TFATLAS = FIGDIR / "facts_tf_atlas.json"            # the same question asked across 1,312 cell types
 TDIPS   = HERE.parent / "epiCode/mesmile/results/tcell_dip_facts.json"   # gaps in the CRISPRoff profile, T cells
 NSOME   = FIGDIR / "facts_nucleosome.json"          # ENCODE MNase over the same CpGs, K562 and GM12878
@@ -176,6 +179,9 @@ def content(cm: dict) -> list[tuple]:
     BO = json.loads(BOCC.read_text(encoding="utf-8"))   # the same question on signal rather than peaks
     BOB, BOH = BO["brd9"], BO["h3k27ac"]
     TA2 = json.loads(TFASSOC.read_text(encoding="utf-8"))
+    TE = json.loads(TFEDIT.read_text(encoding="utf-8"))
+    EC = json.loads(EXPCPG.read_text(encoding="utf-8"))
+    LM = json.loads(LOCMAP.read_text(encoding="utf-8"))
     PR = json.loads(PREDICT.read_text(encoding="utf-8"))
     PRm = {(r["block"], r["model"]): r for r in PR["models"]}
     ridge_all = PRm[("every gene", "ridge")]
@@ -2215,6 +2221,55 @@ def content(cm: dict) -> list[tuple]:
             f'as the promoter, at {WE["three_d"]["HepG2"]["oe_promoter_element"]:.2f} against '
             f'{WE["three_d"]["K562"]["oe_promoter_element"]:.2f} in K562. What separates those two '
             "cells is not this element."))
+    # The geometry of the edit, built as plain strings first: these three paragraphs
+    # carry a dozen interpolated values and nesting them inside a(("p", ...)) by hand is
+    # how the quoting goes wrong.
+    _g1 = (
+        "One geometry runs through all of that and is worth stating on its own, because it bears "
+        "on where this kind of editing should be aimed. The CpG island at this promoter is "
+        "unmethylated in every biosample we can read: {:.1f}% on average with a spread of {:.1f} "
+        "points between samples, against {:.1f}% and {:.1f} in the flanks (Figure S12B). A CpG "
+        "that does not vary cannot carry information about anything, and accordingly the positions "
+        "whose natural methylation tracks <i>CD55</i> expression lie outside the island: {} of {} "
+        "CpGs reach p below 0.05 where {:.0f} are expected, all {} of them negative, and only {} of "
+        "those sit inside the island against {} of the other {} (Figure S12A, Figure S13). The "
+        "cutoff-free form of the same statement is a sign test over every CpG: {} of {} "
+        "correlations are negative, p {:.0e}."
+    ).format(EC["island_mean"], EC["island_sd"], EC["outside_mean"], EC["outside_sd"],
+             EC["n_hits"], EC["n_cpgs"], EC["expected"], EC["n_negative_of_hits"],
+             EC["hits_in_island"], EC["rest_in_island"], EC["n_rest"],
+             EC["n_negative_all"], EC["n_with_rho"], EC["sign_test_p"])
+    _g2 = (
+        "The editor writes into the island, which is where the room is. Expressed as the share of "
+        "the available headroom rather than as raw points, so that a CpG already at 95% is not "
+        "counted as a failure, deposition still falls with the unedited level at Spearman {:+.3f} "
+        "and with distance from the target at {:+.3f} (Figure S11B). The consequence is that the "
+        "expression-linked positions and the written mark are separated in space rather than set "
+        "against each other: those CpGs sit a median of {:.0f} bp from the protospacer against "
+        "{:.0f} bp for the rest (Figure S13G), and they do gain less in raw points (p {:.3f}) but "
+        "not as a share of the room (p {:.3f}); with the unedited level and the distance partialled "
+        "out the association is {:+.3f} (p {:.2f}). The editor is not avoiding the functional "
+        "positions. It is aimed at a stretch where nothing varies, and it works there for that "
+        "reason."
+    ).format(TE["L1"]["frac_vs_baseline"], TE["L1"]["frac_vs_distance"],
+             LM["median_dist_hits"], LM["median_dist_rest"],
+             TE["L2"]["gain_p"], TE["L2"]["frac_p"],
+             TE["L2"]["partial_rho"], TE["L2"]["partial_p"])
+    _g3 = (
+        "Nor does the factor layer reach the written mark. {} of the CpGs carry a core motif at "
+        "all, and across them the association with deposition is {:+.3f} (p {:.2f}); the matrices "
+        "that do appear to mark differently methylated CpGs mark the same {} positions in {} runs, "
+        "the first of them a GC repeat, and a null that keeps those runs intact rather than "
+        "scattering them returns p {:.3f} where a label shuffle returns p {:.4f} (Figure S11D). "
+        "For the translation of this work the practical form of the result is that what a cell "
+        "type will do with this editor should be predicted from its baseline methylation at the "
+        "target and from the geometry of the guide, not from which transcription factors that cell "
+        "type happens to express."
+    ).format(TE["L3"]["any_motif_n"], TE["L3"]["any_motif_rho"], TE["L3"]["any_motif_p"],
+             TE["L3"]["union_n"], len(TE["L3"]["runs"]),
+             TE["L3"]["p_circular_shift"], TE["L3"]["p_label_shuffle"])
+    for _g in (_g1, _g2, _g3):
+        a(("p", _g))
 
     a(("h2", "Methods"))
     a(("note", "Items marked [fill] are wet-lab parameters not recorded in the analysis "
@@ -2538,8 +2593,8 @@ def content(cm: dict) -> list[tuple]:
 
     a(("h2", "Supplementary figures"))
     a(("p", "Each main figure carries its legend directly beneath it. The items listed first exist as "
-            "analysis output and are recorded here; the four panels drawn below are supplementary figures in "
-            "their own right, cited from the Results."))
+            "analysis output and are recorded here; the seven panels drawn below are supplementary figures in "
+            "their own right, cited from the Results and the Discussion."))
     for s in [
         "S1. Threshold sensitivity: the per-CpG profile at 0.7 against 0.995 for each group "
         "(K562 CD55-LOW r = 0.976, CD55-HIGH r = 0.906, unedited Day 2 r = 0.974).",
@@ -2573,6 +2628,54 @@ def content(cm: dict) -> list[tuple]:
        "NR3C1 at 0.729 and the median is 0.494. (B) The fourteen factors that separate best, with the number of "
        "cell lines in brackets; a factor is drawn in colour only if its correlation survives dropping any single "
        "cell line and if the factor is present in the cell line where its occupancy is highest."))
+    a(("fig", F("figS11_tf_vs_editing.png"),
+       "Figure S11. Four ways the transcription-factor layer could have reached the written methylation, and "
+       "none of them does. (A) The region with natural methylation, our donor's unedited level and the gain "
+       "after editing on one axis. (B) The share of the available room the editor wrote, against the unedited "
+       f'level and coloured by distance to the target: both matter, at Spearman {TE["L1"]["frac_vs_baseline"]:+.3f} '
+       f'and {TE["L1"]["frac_vs_distance"]:+.3f}, and neither is only a ceiling effect, since the raw gain '
+       f'gives {TE["L1"]["raw_vs_baseline"]:+.3f} against {TE["L1"]["frac_vs_baseline"]:+.3f} for the share. '
+       f'(C) The {TE["L2"]["n_expression_linked"]} expression-linked CpGs gain less in raw points '
+       f'(p {TE["L2"]["gain_p"]:.3f}) but not as a share of the room (p {TE["L2"]["frac_p"]:.3f}), and with '
+       f'the unedited level and the distance partialled out the association is {TE["L2"]["partial_rho"]:+.3f} '
+       f'(p {TE["L2"]["partial_p"]:.2f}); they sit {TE["L2"]["dist_in"]:.0f} bp from the target against '
+       f'{TE["L2"]["dist_out"]:.0f} and start at {TE["L2"]["baseline_in"]:.1f}% against '
+       f'{TE["L2"]["baseline_out"]:.1f}%. (D) The factors whose motifs appear to mark differently methylated '
+       f'CpGs mark the same {TE["L3"]["union_n"]} positions in {len(TE["L3"]["runs"])} runs, the first a GC '
+       "repeat; a label shuffle calls that "
+       f'p {TE["L3"]["p_label_shuffle"]:.4f} and a circular shift that keeps the runs intact calls it '
+       f'p {TE["L3"]["p_circular_shift"]:.3f}. Any core motif at all gives {TE["L3"]["any_motif_rho"]:+.3f} '
+       f'(p {TE["L3"]["any_motif_p"]:.2f}).'))
+    a(("fig", F("figS12_expression_linked_cpgs.png"),
+       "Figure S12. Where natural methylation carries information about CD55, and where it cannot. "
+       f'(A) The Spearman correlation between each of the {EC["n_cpgs"]} CpGs of the region of interest and '
+       f'CD55 expression across the matched biosamples, against position; the {EC["n_hits"]} reaching '
+       f'p < 0.05 are marked, and all {EC["n_negative_of_hits"]} of them are negative. (B) Mean methylation '
+       "against its spread between biosamples, one point per CpG: the island sits at "
+       f'{EC["island_mean"]:.1f}% with a spread of {EC["island_sd"]:.1f} points, the flanks at '
+       f'{EC["outside_mean"]:.1f}% and {EC["outside_sd"]:.1f}, so a CpG inside the island has no variation '
+       "to carry information with. (C) CpGs reaching p < 0.05 by quartile of that spread, against the number "
+       f'expected by chance: in the most variable quartile {EC["top_quartile_hits"]} of {EC["top_quartile_n"]} '
+       f'reach it where {EC["top_quartile_expected"]:.1f} are expected, so the result is not merely a '
+       f'restatement of which CpGs vary. (D) The raw points behind the strongest single case, CpG '
+       f'{EC["strongest"]["cpg"]} at {EC["strongest"]["rel"]:+d} bp: one point per biosample, Spearman '
+       f'{EC["strongest"]["rho"]:+.3f}. The claim is about the set rather than about any one CpG - '
+       f'{EC["n_bh05"]} survive Benjamini-Hochberg individually - and the form that needs no threshold is '
+       f'the sign test: {EC["n_negative_all"]} of {EC["n_with_rho"]} correlations are negative, p '
+       f'{EC["sign_test_p"]:.0e}.'))
+    a(("fig", F("figS13_cpg_locus_map.png"),
+       "Figure S13. The same CpGs placed on the DNA. All spans are read from the analysis code rather than "
+       f'typed: the sequenced amplicon at {LM["amplicon_rel"][0]:+d} to {LM["amplicon_rel"][1]:+d}, the CpG '
+       f'island at {LM["island_rel"][0]:+d} to {LM["island_rel"][1]:+d}, the 31 bp window at '
+       f'{LM["window_rel"][0]:+d} to {LM["window_rel"][1]:+d} and the protospacer with its PAM at '
+       f'{LM["footprint_rel"][0]:+d} to {LM["footprint_rel"][1]:+d}, all relative to the transcription start '
+       f'site at chr1:{LM["tss"]:,}. Reading the left column downwards: every CpG as a tick with the '
+       f'{LM["n_hits"]} marked; natural methylation with its spread, which is flat at zero across the island; '
+       "the correlation with expression, which therefore has nothing to say there; and what the editor wrote, "
+       "which is concentrated in exactly that stretch. (F) A zoom on the promoter. (G) Distance to the "
+       f'editor footprint, median {LM["median_dist_hits"]:.0f} bp for the marked CpGs against '
+       f'{LM["median_dist_rest"]:.0f} for the rest. (H) The share of each region qualifying: '
+       f'{LM["island_share"]:.0f}% inside the island against {LM["outside_share"]:.0f}% outside it.'))
     a(("fig", F("figS10_tf_association.png"),
        "Figure S10. Three meanings of being associated with CD55, and how far they disagree. (A) The ten factors "
        "whose own messenger RNA tracks CD55 most strongly across 1,206 human cell lines, each shown under three "

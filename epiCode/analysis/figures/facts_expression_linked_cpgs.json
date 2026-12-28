@@ -1,0 +1,207 @@
+{
+ "n_cpgs": 137,
+ "n_hits": 29,
+ "expected": 6.8500000000000005,
+ "binomial_p": 3.854965904601696e-11,
+ "n_bh05": 4,
+ "n_bh10": 8,
+ "n_negative_of_hits": 29,
+ "median_rho_hits": -0.344435286705524,
+ "n_negative_all": 103,
+ "n_with_rho": 137,
+ "sign_test_p": 2.8993549295363596e-09,
+ "median_rho_all": -0.137603287210075,
+ "island_mean": 0.5255478847606272,
+ "island_sd": 1.6752906764309217,
+ "outside_mean": 30.85218509042142,
+ "outside_sd": 15.265945675240838,
+ "hits_in_island": 5,
+ "rest_in_island": 67,
+ "n_rest": 108,
+ "island_fisher_p": 1.7761422241295047e-05,
+ "top_quartile_n": 34,
+ "top_quartile_hits": 14,
+ "top_quartile_expected": 1.7000000000000002,
+ "top_quartile_p": 3.2735497663734043e-10,
+ "top_quartile_negative": 14,
+ "by_region": {
+  "Gene Body / Downstream": [
+   5,
+   10
+  ],
+  "Promoter": [
+   17,
+   107
+  ],
+  "Upstream Flank": [
+   7,
+   20
+  ]
+ },
+ "quartiles": [
+  {
+   "q": 1,
+   "lo": 0.1879162186287905,
+   "hi": 1.4967381094646146,
+   "n": 35,
+   "hits": 2,
+   "expected": 1.75
+  },
+  {
+   "q": 2,
+   "lo": 1.5002422306065173,
+   "hi": 3.084750032937796,
+   "n": 34,
+   "hits": 5,
+   "expected": 1.7000000000000002
+  },
+  {
+   "q": 3,
+   "lo": 3.530140503677763,
+   "hi": 14.949435410487332,
+   "n": 34,
+   "hits": 8,
+   "expected": 1.7000000000000002
+  },
+  {
+   "q": 4,
+   "lo": 15.1469063272459,
+   "hi": 27.4070964160372,
+   "n": 34,
+   "hits": 14,
+   "expected": 1.7000000000000002
+  }
+ ],
+ "factors_at_hits": {
+  "n_motif_tested": 25,
+  "n_motif_p05": 0,
+  "motif_expected": 1.25,
+  "motif_top": [
+   {
+    "tf": "FOXF2",
+    "at_hits": 2,
+    "elsewhere": 1,
+    "odds": 7.925925925925926,
+    "p": 0.1133104336625161
+   },
+   {
+    "tf": "PAX8",
+    "at_hits": 2,
+    "elsewhere": 3,
+    "odds": 2.5925925925925926,
+    "p": 0.2855820443555201
+   },
+   {
+    "tf": "ZNF131",
+    "at_hits": 1,
+    "elsewhere": 10,
+    "odds": 0.35,
+    "p": 0.457061751931526
+   },
+   {
+    "tf": "SP2",
+    "at_hits": 1,
+    "elsewhere": 2,
+    "odds": 1.8928571428571428,
+    "p": 0.5130098754830399
+   },
+   {
+    "tf": "KLF7",
+    "at_hits": 0,
+    "elsewhere": 4,
+    "odds": 0.0,
+    "p": 0.5784264593733779
+   },
+   {
+    "tf": "SLC2A4RG",
+    "at_hits": 0,
+    "elsewhere": 4,
+    "odds": 0.0,
+    "p": 0.5784264593733779
+   }
+  ],
+  "n_unibind_tested": 12,
+  "n_unibind_p05": 0,
+  "unibind_expected": 0.6000000000000001,
+  "unibind_top": [
+   {
+    "tf": "CTCF",
+    "at_hits": 1,
+    "elsewhere": 2,
+    "odds": 1.8928571428571428,
+    "p": 0.5130098754830399
+   },
+   {
+    "tf": "NFE2L2",
+    "at_hits": 1,
+    "elsewhere": 2,
+    "odds": 1.8928571428571428,
+    "p": 0.5130098754830399
+   },
+   {
+    "tf": "NR2F6",
+    "at_hits": 0,
+    "elsewhere": 4,
+    "odds": 0.0,
+    "p": 0.5784264593733779
+   },
+   {
+    "tf": "JUN",
+    "at_hits": 0,
+    "elsewhere": 4,
+    "odds": 0.0,
+    "p": 0.5784264593733779
+   },
+   {
+    "tf": "MITF",
+    "at_hits": 0,
+    "elsewhere": 5,
+    "odds": 0.0,
+    "p": 0.5839734796447809
+   },
+   {
+    "tf": "E2F6",
+    "at_hits": 1,
+    "elsewhere": 8,
+    "odds": 0.44642857142857145,
+    "p": 0.6839876973294279
+   }
+  ],
+  "unibind_names_at_hits": [
+   "CTCF",
+   "E2F4",
+   "E2F6",
+   "MYC",
+   "NFE2L2",
+   "NRF1"
+  ],
+  "encode_median_hit": 38.0,
+  "encode_median_rest": 147.5,
+  "encode_p": 6.763248000635452e-05,
+  "encode_island": 172.0,
+  "encode_outside": 34.0,
+  "stratified": {
+   "island": {
+    "n_hit": 5,
+    "n_rest": 67,
+    "median_hit": 169.0,
+    "median_rest": 172.0,
+    "p": 0.7817572754576612
+   },
+   "outside": {
+    "n_hit": 24,
+    "n_rest": 41,
+    "median_hit": 18.5,
+    "median_rest": 48.0,
+    "p": 0.3724757104932468
+   }
+  }
+ },
+ "strongest": {
+  "cpg": 12,
+  "rel": -2669,
+  "rho": -0.5307612296722405,
+  "p": 0.0001479032156172,
+  "region": "Upstream Flank"
+ }
+}

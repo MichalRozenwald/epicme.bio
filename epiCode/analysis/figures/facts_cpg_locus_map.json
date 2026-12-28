@@ -1,0 +1,40 @@
+{
+ "tss": 207321678,
+ "island_rel": [
+  -479,
+  341
+ ],
+ "amplicon_rel": [
+  -1077,
+  340
+ ],
+ "window_rel": [
+  -811,
+  -781
+ ],
+ "footprint_rel": [
+  35,
+  61
+ ],
+ "n_cpgs": 137,
+ "n_hits": 29,
+ "median_dist_hits": 834.0,
+ "median_dist_rest": 347.5,
+ "in_zoom": 21,
+ "by_region": {
+  "Promoter": [
+   17,
+   107
+  ],
+  "Upstream Flank": [
+   7,
+   20
+  ],
+  "Gene Body / Downstream": [
+   5,
+   10
+  ]
+ },
+ "island_share": 6.944444444444445,
+ "outside_share": 36.92307692307692
+}
