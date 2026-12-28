@@ -1251,8 +1251,8 @@ def content(cm: dict) -> list[tuple]:
        "that also have a peak at the promoter and clear the same bar across GTEx tissues. (C) Those an elastic net keeps "
        "when all 20,150 genes compete, scored as the fraction of 200 resamples retaining them. (D) The size of each "
        "pairwise overlap. A and B agree on ten factors; C shares none with B and three with A. Panel A ranks on "
-       "correlations computed from raw transcripts per million rather than the sample-centred measure used "
-       "elsewhere here"
+       "sample-centred correlations whose per-sample median is taken over this panel's own reference set of about "
+       "4,100 genes rather than over the whole transcriptome"
        + (f'; re-ranking the identical selection on the centred measure keeps '
           f'{TA2["fig11_measure_check"]["n_shared"]} of its '
           f'{TA2["fig11_measure_check"]["n_shown"]} names, so the panel is unchanged'
